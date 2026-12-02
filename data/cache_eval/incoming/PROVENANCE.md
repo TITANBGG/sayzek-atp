@@ -2,7 +2,7 @@
 
 | Dosya | SHA-256 | Geliş | Gönderen kodu | Köken bayrağı |
 | :--- | :--- | :--- | :--- | :--- |
-| `gorev_a_cumle_ciftleri.xlsx` | `abdadba57dcc0edbf01c87eafb70053fae73ecdbd6004d95d6039c3c388a8b89` | `2026-12-03` | `TODO(proje sahibi): D1 / D2` | `ai_assisted_suspected` |
+| `gorev_a_cumle_ciftleri.xlsx` | `abdadba57dcc0edbf01c87eafb70053fae73ecdbd6004d95d6039c3c388a8b89` | `2026-12-03` | `D1` | `ai_assisted_suspected` |
 
 ## `gorev_a_cumle_ciftleri.xlsx` notları
 - Dosya, değerlendiriciden geldiği biçimiyle bayt bayt korunur; üzerinde düzeltme yapılmaz.
