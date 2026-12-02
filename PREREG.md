@@ -20,6 +20,7 @@
 - **Görev türüne göre doğruluk eşiği (3A):** İkili puanlayıcılarda (`numeric`, `label`) **`skor == 100`**, kısmi/sürekli puanlayıcılarda (`em_f1`, ADR-010 `rubric`) **`skor ≥ 80`** (`src/sayzek/scoring/oracle.py`).
 - Bir katman en az **2/3** doğru cevap verirse o soruda **"yeterli"** sayılır.
 - **Oracle örnekleme ve düşünme ayarı (2A):** `temperature = 0.7`, `top_p = 0.95`, tekrar başı `seed = 42·1000 + tekrar`; `small` (`gemma-4-31b`) ve `medium` (`qwen3.8-flash-next`) için `enable_thinking: false`, `max_tokens: 256`; `large` (`glm-5.3`) için `enable_thinking: true`, `max_tokens: 4096`. (`TR-RouteBench v1` üretiminde katman ayrımını belirginleştirmek için daha yüksek zorluklu sorular hedeflenir.)
+  - **B1 ("hep büyük") maliyet asimetrisi ve ek duyarlılık:** Düşünme modu yalnız `large` katmanda açık tutulduğu için B1 çıktı tokenı küçük katmanın ~37×'ine (`P95 = 140.283 ms`, ayrıca Koşu 2'de `21` adet `503`/`429` hatası) çıkmaktadır; bu durum tek başına B1 referansıyla `≥ %40` maliyet düşüşü karşılaştırmasını kolaylaştırabileceğinden, RQ1 raporunda **B1 (düşünme açık, birincil)** yanında **B1 (düşünme kapalı, ikincil duyarlılık)** referansı ve asimetri notu birlikte sunulur.
 - **Oracle etiketi:** Yeterli olan **en ucuz** katmandır (sıralı etiket).
 - Hiçbir katman yeterli değilse soru **"çözülemez"** işaretlenir (yönlendirici eğitiminden çıkarılır, test raporunda ayrı gösterilir).
 - Küçük katmanın yeterli olup orta katmanın yeterli olmadığı örnekler **"monoton olmayan"** olarak ayrı işaretlenir.
