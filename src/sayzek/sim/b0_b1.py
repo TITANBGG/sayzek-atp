@@ -131,10 +131,21 @@ def load_tier_pricing(models_yaml: Path) -> dict[str, TierPricing]:
     for tier_name, spec in tiers_raw.items():
         if not isinstance(spec, dict):
             continue
+        name = str(spec.get("name", tier_name))
+        raw_rev_val = spec.get("revision")
+        raw_rev = str(raw_rev_val).strip() if raw_rev_val is not None else ""
+        src_val = spec.get("source_model")
+        source_model = str(src_val).strip() if src_val is not None else ""
+        if raw_rev and not raw_rev.startswith("TODO"):
+            revision = raw_rev
+        elif source_model:
+            revision = f"{name}@{source_model}"
+        else:
+            revision = raw_rev or "TODO(ölçülecek)"
         tiers[str(tier_name)] = TierPricing(
             tier=str(tier_name),
-            name=str(spec.get("name", tier_name)),
-            revision=str(spec.get("revision", "TODO(ölçülecek)")),
+            name=name,
+            revision=revision,
             quantization=str(spec.get("quantization", "4-bit")),
             server=str(spec.get("server", "vllm")),
             price_per_1m_in_usd=float(spec.get("price_per_1m_in_usd", 0.0)),

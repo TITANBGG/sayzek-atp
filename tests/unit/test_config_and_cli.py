@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+import yaml
 
 from sayzek.cli import main as cli_main
 from sayzek.config import load_yaml_config
@@ -39,7 +40,22 @@ def test_load_runtime_config_reads_repo_yamls() -> None:
     assert {m.tier for m in runtime.models} == {"small", "medium", "large"}
 
 
-def test_cli_main_help_and_missing_data_exit() -> None:
-    """CLI entrypoint prints help on empty args and exits 1 when pilot data is missing."""
+def test_cli_main_help_and_missing_data_exit(tmp_path: Path) -> None:
+    """CLI entrypoint prints help on empty args and exits 1 when store entries are missing."""
     assert cli_main([]) == 0
-    assert cli_main(["eval", "run", str(REPO_ROOT / "configs/experiments/pilot-b0-b1.yaml")]) == 1
+    missing_cfg = tmp_path / "missing_store.yaml"
+    missing_cfg.write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": 1,
+                "experiment_id": "missing-store-test",
+                "data_path": str(REPO_ROOT / "data" / "pilot" / "route_pilot.jsonl"),
+                "models_config": str(REPO_ROOT / "configs" / "models.yaml"),
+                "output_store_dir": str(tmp_path / "empty_store"),
+                "runs_dir": str(tmp_path / "runs"),
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    assert cli_main(["eval", "run", str(missing_cfg)]) == 1

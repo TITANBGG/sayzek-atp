@@ -10,7 +10,7 @@ from scripts.reproduce import reproduce_run
 
 from sayzek.cli import main as cli_main
 from sayzek.manifest import RunManifest
-from sayzek.sim import RouteItem
+from sayzek.sim import RouteItem, load_tier_pricing
 from sayzek.store import ImmutableParquetStore, OutputRecord, compute_output_key
 from sayzek.telemetry import read_records
 
@@ -221,3 +221,37 @@ def test_end_to_end_b0_b1_cli_and_reproduce_l1(tmp_path: Path) -> None:
     csv_text = csv_a.read_text(encoding="utf-8")
     assert "B0" in csv_text
     assert "B1" in csv_text
+
+
+def test_load_tier_pricing_resolves_source_model_revision(tmp_path: Path) -> None:
+    """Resolve `<name>@<source_model>` when revision is omitted or a TODO placeholder."""
+    models_yaml = tmp_path / "models.yaml"
+    models_yaml.write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": 1,
+                "tiers": {
+                    "small": {
+                        "name": "gemma-4-31b",
+                        "source_model": "google/gemma-4-31b",
+                        "revision": "TODO(ölçülecek): per-run system_fingerprint",
+                    },
+                    "medium": {
+                        "name": "qwen3.8-flash-next",
+                        "source_model": "qwen/qwen3.8-flash-next",
+                        "revision": "pinned-sha-123",
+                    },
+                    "large": {
+                        "name": "glm-5.3",
+                    },
+                },
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+
+    tiers = load_tier_pricing(models_yaml)
+    assert tiers["small"].revision == "gemma-4-31b@google/gemma-4-31b"
+    assert tiers["medium"].revision == "pinned-sha-123"
+    assert tiers["large"].revision == "TODO(ölçülecek)"
