@@ -4,25 +4,26 @@ Compares `lightweight_rule`, `zeyrek`, and `zemberek` on raw Turkish text (no st
 across hard-negative catch rate, positive preservation rate, init time, and per-pair latency.
 """
 
+from __future__ import annotations
+
 import argparse
 import importlib
 import json
 import logging
 import math
 import re
+import sys
 import time
 from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from sayzek.normalize.turkish import turkish_casefold
 
-try:
+if TYPE_CHECKING:
     from scripts.build_cache_pilot import CachePair
-except ModuleNotFoundError:  # When executed directly as `python scripts/bench_morph_analyzers.py`.
-    from build_cache_pilot import CachePair
 
 logger = logging.getLogger(__name__)
 
@@ -421,12 +422,17 @@ def benchmark_analyzer(
 
 def load_cache_pairs(path: Path) -> list[CachePair]:
     """Load and validate CachePair JSONL lines."""
+    repo_root = str(Path(__file__).resolve().parents[1])
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
+    from scripts.build_cache_pilot import CachePair as cache_pair_cls
+
     pairs: list[CachePair] = []
     with path.open("r", encoding="utf-8") as handle:
         for line in handle:
             stripped = line.strip()
             if stripped:
-                pairs.append(CachePair.model_validate_json(stripped))
+                pairs.append(cache_pair_cls.model_validate_json(stripped))
     return pairs
 
 

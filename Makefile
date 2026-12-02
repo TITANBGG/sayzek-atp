@@ -9,6 +9,7 @@ lint:
 
 typecheck:
 	uv run mypy src/sayzek
+	uv run mypy --strict --explicit-package-bases scripts
 
 test:
 	uv run pytest -m "not contract and not pilot"

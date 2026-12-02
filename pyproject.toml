@@ -79,6 +79,7 @@ module = [
   "sayzek.store.*",
   "sayzek.stats.*",
   "sayzek.scoring.*",
+  "sayzek.sim.*",
   "sayzek.manifest",
   "sayzek.config",
   "sayzek.cli",
