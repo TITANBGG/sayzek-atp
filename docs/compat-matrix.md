@@ -2,35 +2,37 @@
 
 Bu belge, SAYZEK-ATP ağ geçidinin (`src/sayzek/gateway/`) OpenAI uyumlu uç noktalarında desteklediği, kısmen desteklediği ve reddettiği parametreleri kayıt altına alır.
 
-> **Durum:** İskelet — **Görev C.2** (pass-through ağ geçidi + `openai` Python SDK kontrat testleri) tamamlandığında doğrulanmış davranışlarla doldurulacaktır.
+> **Doğrulama Kaynağı:** Faz 0 pass-through ağ geçidi davranışları [test_openai_sdk_contract.py](../tests/contract/test_openai_sdk_contract.py) (`openai` Python SDK), [test_gateway.py](../tests/unit/test_gateway.py) ve [test_gateway_security.py](../tests/security/test_gateway_security.py) ile doğrulanmıştır. LangGraph tool-calling canlı duman testi Faz 0.6 kapsamında `TODO(ölçülecek)` olarak beklemektedir.
 
 ## Uç Noktalar
 
 | Uç Nokta | Yöntem | Durum | Not |
 | :--- | :--- | :--- | :--- |
-| `/v1/chat/completions` | `POST` | `TODO(ölçülecek)` | Akışsız ve SSE streaming (`stream: true`), araç geçişi |
-| `/v1/models` | `GET` | `TODO(ölçülecek)` | `configs/models.yaml` katman/model kaydını döner |
-| `/healthz` | `GET` | `TODO(ölçülecek)` | Sağlık ve yapılandırma durumu |
+| `/v1/chat/completions` | `POST` | **Desteklenir** | Akışsız JSON ve SSE streaming (`stream: true`), `tools` / `tool_calls` delta geçişi |
+| `/v1/models` | `GET` | **Desteklenir** | `configs/models.yaml` katman/model kaydını OpenAI `list` formatında döner (`Authorization` zorunlu) |
+| `/healthz` | `GET` | **Desteklenir** | Ağ geçidi durumu, `redact_payloads` ve kayıtlı model sayısını döner |
 
-## İstek Parametreleri (`/v1/chat/completions`)
+## İstek Parametreleri ve Başlıklar (`/v1/chat/completions`)
 
 | Parametre / Başlık | Durum | Davranış / Not |
 | :--- | :--- | :--- |
-| `model`, `messages` | `TODO(ölçülecek)` | Zorunlu alanlar; geçersizse `400` OpenAI hata gövdesi |
-| `stream` | `TODO(ölçülecek)` | `true` ise SSE (`data: ...\n\n` + `data: [DONE]`) |
-| `tools`, `tool_choice` | `TODO(ölçülecek)` | Pass-through ve `tool_calls` delta birleştirme |
-| `temperature`, `top_p`, `max_tokens`, `stop`, `seed` | `TODO(ölçülecek)` | Örnekleme parametreleri |
-| `response_format` | `TODO(ölçülecek)` | Structured output yetenek kontrolüyle |
-| `logprobs`, `top_logprobs` | `TODO(ölçülecek)` | vLLM uyumlu katmanlarda |
-| `Authorization: Bearer <key>` | `TODO(ölçülecek)` | Zorunlu; eksik/geçersizse `401` |
-| `X-Agent-Step` | `TODO(ölçülecek)` | İsteğe bağlı ipucu başlığı |
+| `model` (str), `messages` (boş olmayan list) | **Desteklenir (zorunlu)** | Eksik veya geçersiz tipte ise `400 invalid_request_error` döner |
+| `stream` | **Desteklenir** | `true` ise `text/event-stream` (`data: ...\n\n` + `data: [DONE]\n\n`); istemci kopmasında upstream iptal edilir |
+| `tools`, `tool_choice` | **Desteklenir (pass-through)** | Upstream'e aynen iletilir; SSE `tool_calls` delta parçaları `openai` SDK tarafından eksiksiz birleştirilir |
+| `temperature`, `top_p`, `max_tokens`, `stop`, `seed` | **Desteklenir (pass-through)** | Upstream model sunucusuna iletilir |
+| `response_format`, `logprobs`, `top_logprobs` | **Pass-through (modele bağlı)** | Faz 0'da upstream'e iletilir; Faz 1'de `configs/models.yaml` yetenek filtresi uygulanacaktır |
+| `Authorization: Bearer <key>` | **Zorunlu** | Eksik/geçersiz anahtarda `401 authentication_error`; kiracı, RPM ve günlük bütçe eşlemesi uygulanır |
+| `X-Agent-Step` | **İsteğe bağlı ipucu** | Zorunlu değildir; gönderilirse telemetride `route_decision` alanına ipucu olarak işlenir |
+| Çok turlu / `tools` içeren isteklerde önbellek | **Bypass (Faz 2)** | Faz 0'da önbellek yoktur; Faz 2'de ADR-006 uyarınca bypass edilecektir |
 
 ## Hata Biçimi (OpenAI Standart Zarflama)
 
-| HTTP Kodu | Senaryo | OpenAI Hata Türü |
-| :--- | :--- | :--- |
-| `400` | Geçersiz istek gövdesi / desteklenmeyen parametre | `invalid_request_error` |
-| `401` | Eksik veya geçersiz API anahtarı | `authentication_error` |
-| `429` | Anahtar bazlı rate limit veya günlük bütçe aşımı | `rate_limit_error` |
-| `502` | Upstream model sunucusu hatası / bozuk yanıt | `bad_gateway_error` |
-| `504` | Upstream zaman aşımı | `timeout_error` |
+Tüm hatalar `{"error": {"message": ..., "type": ..., "param": ..., "code": ...}}` biçiminde döner.
+
+| HTTP Kodu | Senaryo | OpenAI Hata Türü (`type`) | Örnek `code` |
+| :--- | :--- | :--- | :--- |
+| `400` | Geçersiz JSON veya eksik `model`/`messages`; upstream `4xx` | `invalid_request_error` | `invalid_json`, `invalid_request` |
+| `401` | Eksik, hatalı biçimli veya tanımsız Bearer API anahtarı | `authentication_error` | `invalid_api_key` |
+| `429` | Anahtar bazlı RPM limiti veya UTC günlük bütçe aşımı | `rate_limit_error` | `rate_limit_exceeded`, `daily_budget_exceeded` |
+| `502` | Upstream `5xx`, bağlantı hatası veya bozuk JSON yanıtı | `bad_gateway_error` | `upstream_error`, `upstream_invalid_json` |
+| `504` | Upstream zaman aşımı (`httpx.TimeoutException`) | `timeout_error` | `upstream_timeout` |

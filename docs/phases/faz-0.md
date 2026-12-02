@@ -13,7 +13,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | 0.2 | Repo iskeleti (`uv`, `ruff`, `mypy`, `pytest`, `pre-commit`, CI; Docker yok) | CI her PR'da yeşil; duman testi geçer | – | [x] |
 | 0.3 | GPU envanteri ve ölçüm (3B, 8B, büyük katman adayı, embedding) → ADR-004 | VRAM, throughput, log-olasılık desteği yazılı; büyük katman kilitli | 0.1 | [ ] |
 | 0.4 | ADR taslakları (ADR-001, 005, 006, 007, 008; ölçüm/pilot sonrası 004, 009) | `docs/adr/` altında taslak ve önerilen dosyaları güncel | – | [ ] |
-| 0.5 | Pass-through ağ geçidi (`/v1/chat/completions` SSE+araçlar, `/v1/models`, `/healthz`, auth, maskeleme, disconnect iptali) | Her istek tek JSONL satırı; auth/rate limit/bütçe/iptal testleri yeşil | 0.2 | [ ] |
+| 0.5 | Pass-through ağ geçidi (`/v1/chat/completions` SSE+araçlar, `/v1/models`, `/healthz`, auth, maskeleme, disconnect iptali) | Her istek tek JSONL satırı; auth/rate limit/bütçe/iptal testleri yeşil | 0.2 | [x] |
 | 0.6 | OpenAI uyumluluk matrisi (`docs/compat-matrix.md`), `openai` SDK kontrat testleri, LangGraph tool-calling duman testi | SSE, tool-call delta birleştirme ve OpenAI hata biçimi kontrat testleri yeşil | 0.5 | [ ] |
 | 0.7 | Türkçe normalleştirici (NFC, İ/I/i/ı casefold, sayı/tarih/para/URL/kod/JSON koruma; deasciifier/kök bulma ablasyon modunda kapalı) | Hypothesis idempotentlik ve koruma testleri yeşil | 0.2 | [ ] |
 | 0.8 | Aşama bazında gecikme ölçümü (embedding CPU ve GPU ayrı) | Ölçüm betiği hazır; donanım üzerinde ek yük bütçesi sabitlendi | 0.3, 0.7 | [ ] |
