@@ -2,7 +2,7 @@
 
 Bu belge, SAYZEK-ATP ağ geçidinin (`src/sayzek/gateway/`) OpenAI uyumlu uç noktalarında desteklediği, kısmen desteklediği ve reddettiği parametreleri kayıt altına alır.
 
-> **Doğrulama Kaynağı:** Faz 0 pass-through ağ geçidi davranışları [test_openai_sdk_contract.py](../tests/contract/test_openai_sdk_contract.py) (`openai` Python SDK), [test_gateway.py](../tests/unit/test_gateway.py) ve [test_gateway_security.py](../tests/security/test_gateway_security.py) ile doğrulanmıştır. LangGraph tool-calling canlı duman testi Faz 0.6 kapsamında `TODO(ölçülecek)` olarak beklemektedir.
+> **Doğrulama Kaynağı:** Faz 0 pass-through ağ geçidi davranışları [test_openai_sdk_contract.py](../tests/contract/test_openai_sdk_contract.py) (`openai` Python SDK: çok adımlı `plan` → `tool_calls` → `role="tool"` ajan döngüsü, SSE tool-call delta birleştirme, `X-Agent-Step` telemetrisi ve `400`/`401`/`429`/`502`/`504` hata zarfları), [test_gateway.py](../tests/unit/test_gateway.py) ve [test_gateway_security.py](../tests/security/test_gateway_security.py) ile doğrulanmıştır. Canlı LangGraph çerçeve duman testi `faz-0.md` kesim kuralı #1 uyarınca Faz 1.9 (T09 pilotu) kapsamına bırakılmıştır.
 
 ## Uç Noktalar
 
