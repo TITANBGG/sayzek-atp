@@ -93,14 +93,15 @@
 
 ## 5. Hesaplama Bütçesi Tahmini ve Durdurma Kuralı (Faz 0.15)
 - **Oracle tahmini çağrı sayısı:** Oransal taban plan `900 × 3 katman × 3 tekrar = 8.100` çağrı; `K3` planlama satırıyla (`ICC = 0,25`) **`2.930 × 3 × 3 = 26.370`** çağrı. Nihai sayı Faz 1 `ICC_val` ölçümünden sonra §4b kuralıyla sabitlenir.
-- **EVREN token ve kredi tahmini (`configs/models.yaml`, 10M token/gün kotası; öğe başı = 3 katman × 3 tekrar toplamı):**
+- **EVREN token ve kredi tahmini (`configs/models.yaml`, tüm API anahtarları toplamı `10M token/gün`, sıfırlama her gün TSİ `03:00`; öğe başı = 3 katman × 3 tekrar toplamı):**
+  - **Önbellek ağırlıklı kota (EVREN paneli, 2026-12-03):** EVREN yanıtlarında önbellekten okunan girdi tokenları (`cached_tokens_in`) telemetriye ayrı kaydedilir ve günlük `10M` kotaya **`%3`** ağırlıkla yansır (`uncached_in + 0,03 × cached_in + out`). Tam oracle koşularında fiili önbellek isabet oranı henüz ölçülmediğinden **`TODO(ölçülecek)`** kabul edilir; aşağıdaki tavanlar tutucu biçimde `%0` önbellek isabeti varsayar.
   - **Düşünme kapalı profili (`134026`, `n = 100`):** öğe başı `~1.017` token → 900 öğe: **`915.570`** token (`~2,30 CR` off-peak).
   - **Büyük katman thinking açık profili (`185839`, `n = 81`; birincil, K4):** öğe başı `~1.480` token → 900 öğe: **`1.331.812`** token (`~9,49 CR` off-peak); `K3` planlama boyutu 2.930 öğe: **`~4,34M`** token (`~0,43` gün kota). Pilot yanıtları kısa olduğu için bunlar alt sınırdır.
-  - **GPU-saniye karşılığı (Onaylı 4A):** EVREN API GPU-saniye raporlamaz; bu görünüm Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme/doğrulama koşusuyla ölçülüp ayrı raporlanır (`PREREG.md` §1).
+  - **GPU-saniye karşılığı (Onaylı 4A):** EVREN API GPU-saniye raporlamaz; bu görünüm Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme/doğrulama koşusuyla ölçülüp ayrı raporlanır (`PREREG.md` §1). *(Not: Kaggle 2× T4 EVREN büyük katmanının yedeği değildir; `ADR-004`.)*
 - **Koşu başı bütçe sınırı ve durdurma kuralı:**
   1. Tüm büyük oracle toplama koşuları hafta içi `09:00–18:00` (Europe/Istanbul) **dışında** (off-peak `1×` tarife) çalıştırılır.
-  2. Koşu başı üst sınır (`1,2×` güvenlik payı), koşudaki öğe sayısı `N` ile ölçeklenir: thinking açık oracle koşusu için **`N × 1.776` token** (`N = 2.930` için `~5,20M`); düşünme kapalı için `N × 1.221` token. Kredi sınırı aynı oranla ölçeklenir. Aşımında koşu durdurulur (`daily_budget_usd` / kredi tavanı) ve küme boyutu küçültülür. Aşımında koşu durdurulur (`daily_budget_usd` / kredi tavanı) ve küme boyutu küçültülür.
-  3. `routed_model` değişirse (`RevisionDriftError`, Sert Kapı 8) veya ardışık üstel geri çekilme sonrası `503 upstream_overloaded` oranı `%20`'yi aşarsa toplama durdurulup kapasite/alternatif model incelenir.
+  2. Koşu başı üst sınır (`1,2×` güvenlik payı), koşudaki öğe sayısı `N` ile ölçeklenir: thinking açık oracle koşusu için **`N × 1.776` token** (`N = 2.930` için `~5,20M`); düşünme kapalı için `N × 1.221` token. Kredi sınırı aynı oranla ölçeklenir. Aşımında veya kalan günlük kota koşu başı tavanın (`per_run_token_cap`) altına düştüğünde yeni çağrı başlatılmadan durulur; **TSİ 03:00** kota sıfırlamasından sonra değişmez depo üzerinden kaldığı yerden devam edilir (yarım yanıt veya üzerine yazma yok).
+  3. `routed_model` değişirse (`RevisionDriftError`, Sert Kapı 8) veya `max_retries`/`max_total_wait_s` üstel geri çekilme (`429`/`503`, `resets_at`/`Retry-After` uyumlu) sonrası hata oranı `%20`'yi aşarsa toplama durdurulup kapasite incelenir.
 
 ## 6. Bağımsız Morfoloji Değerlendirme Protokolü (Faz 0.12 / ADR-009 — Karar 2026-12-03, K5)
 - **Bağımsız değerlendiriciler:** İki bağımsız değerlendirici, tüm dosya ve çıktılarda yalnızca anonim kodlarıyla (**`D1`**, **`D2`**) yer alır; gerçek isim hiçbir dosyaya yazılmaz. Kurallar: yapay zekâ kullanılmaz, repoya bakılmaz, birbirleriyle konuşulmaz.

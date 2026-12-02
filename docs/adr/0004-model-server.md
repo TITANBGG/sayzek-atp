@@ -1,12 +1,12 @@
-# ADR-004: Model Sunucusu ve Hesaplama Ortamı (EVREN birincil, Kaggle yedek)
+# ADR-004: Model Sunucusu ve Hesaplama Ortamı (EVREN birincil; Kaggle profil/embedding)
 
 ## Bağlam
 Model katmanları (küçük / orta / büyük) bir sunucu üzerinden servis edilmelidir. Tek geçişli cascade güven sinyali için token log-olasılıkları (`logprobs`) ve tekrarlanabilirlik için sabit model revizyonu gerekir (Sert Kapı 8).
 
 İlk taslak, deneylerin yerel donanımda vLLM, geliştirmenin Ollama ile yapılmasını öneriyordu. **2026-12-02 tarihli proje sahibi kararıyla yerel donanım deney ve model koşuları için kullanılmayacaktır.** Erişilebilir hesaplama kaynakları:
 
-- **EVREN** (SSB milli yapay zekâ platformu): açık ağırlıklı modellere tek bir API üzerinden erişim; proje için **günlük 10 milyon token'a kadar** kullanım hakkı. Gerekirse platformdaki GPU kaynakları (yüksek GPU/RAM gerektiren iş) ayrıca kullanılabilir.
-- **Kaggle:** 2× NVIDIA T4 (16 GB) notebook ortamı; EVREN yetmezse yedek.
+- **EVREN** (SSB milli yapay zekâ platformu): açık ağırlıklı modellere tek bir API üzerinden erişim; proje için tüm API anahtarlarının toplamı **günlük 10 milyon token** kotası (her gün **TSİ 03:00** / `00:00 UTC` sıfırlanır; önbellekten okunan girdi tokenı kotaya **`%3`** ağırlıkla yansır).
+- **Kaggle 2× NVIDIA T4 (16 GB × 2):** **EVREN büyük katmanının yedeği DEĞİLDİR** (`glm-5.3` 2× T4'e sığmaz; tek bir oracle koşusunda sağlayıcı/model karıştırmak Sert Kapı 8'i ihlal eder). Kaggle'ın tek rolü: **(1)** `4A` kapsamındaki GPU-saniye profilleme koşusu (ADR-005) ve **(2)** Faz `0.8` GPU embedding gecikme ölçümüdür (ADR-003).
 - **Yerel makine:** Yalnızca GPU'suz işler: birim/özellik/kontrat/altın/güvenlik testleri (sahte sağlayıcı ile) ve `make reproduce` (L1).
 
 ## Karar
@@ -14,7 +14,7 @@ Model katmanları (küçük / orta / büyük) bir sunucu üzerinden servis edilm
 
 1. **Birincil upstream: EVREN API.** Ağ geçidi yine yalnızca `127.0.0.1` üzerinde dinler; upstream uzak bir HTTPS uç noktasıdır. Upstream anahtarı yalnızca `SAYZEK_UPSTREAM_API_KEY` ortam değişkeninden okunur (`SecretStr`, repoya girmez); `SAYZEK_UPSTREAM_BASE_URL` EVREN uç noktasını gösterir.
 2. **Kota davranışı:** Upstream 429 (hız limiti / günlük token kotası) istemciye `429 rate_limit_error` (`upstream_rate_limited`) olarak, upstream 401/403 ise ağ geçidi yapılandırma hatası olarak `502` (`upstream_auth_error`) döner.
-3. **Yedek: Kaggle 2× T4 üzerinde vLLM.** EVREN'de `logprobs` veya revizyon sabitleme yoksa, kota yetmezse ya da GPU-saniye ölçümü gerekiyorsa kullanılır. Sunucu notebook içinde `localhost` üzerinde çalışır; çıktılar (JSONL, manifest, Parquet) indirilip değişmez depoya eklenir.
+3. **Kaggle 2× T4 rolü (`4A` profilleme ve `0.8` GPU embedding):** Kaggle **EVREN büyük katmanının (`glm-5.3`) yedeği değildir** (`glm-5.3` sığmaz ve tek oracle koşusunda farklı sağlayıcı karıştırılamaz — Sert Kapı 8). Yalnızca GPU-saniye profilleme koşusu (`4A` / ADR-005) ve GPU embedding gecikme ölçümü (`0.8` / ADR-003) için kullanılır; çıktılar (`JSONL`, manifest) değişmez depoya eklenir.
 4. **Yerel Ollama profili** isteğe bağlı duman testi olarak kalır; deney sonuçları için kullanılmaz.
 
 **Sert Kapı 1:** Bu ADR `Kabul Edildi` durumuna geçmeden Faz 1'deki **cascade** kodu yazılmaz.
@@ -34,14 +34,19 @@ Taban URL: `https://evren-llmapi.ssyz.org.tr/v1` (anahtarsız istek OpenAI biçi
 - [x] **Düşünme (reasoning) modu:** Modeller varsayılan olarak düşünme token'ı üretir. `chat_template_kwargs: {"enable_thinking": false}` dört modelde de düşünmeyi kapattı; deneylerde bu ayar sabitlenir. `reasoning_effort` her modelde desteklenmez (`gemma-4-31b` 400 döndürür).
 - [x] **Revizyon sabitleme (pilot koşusunda ölçüldü):** EVREN aynı modeli birden çok kopyadan (replica) sunar; `system_fingerprint` istekten isteğe değişir (ör. `gemma-4-31b` için `vllm-0.28.0-tp2-5ac704fc` ve `vllm-0.28.0-1bc396dd`). Bu nedenle sürüm kimliği `<model>@<usage.evren.routed_model>` (ör. `gemma-4-31b@google/gemma-4-31b`) olarak sabitlenir; kopya imzası her çıktıyla birlikte depoya (`upstream_fingerprint`) yazılır ve dağılımı raporlanır. `routed_model` değişirse koşu durur ve yeni deney açılır (Sert Kapı 8). **Kısıt:** Kopyalar arası küçük sayısal farklar (ör. farklı tensor-parallel ayarı) kontrol edilemez; raporda belirtilir.
 - [x] **Kota/kredi bilgisi:** Her yanıtta `usage.evren` (`credits_charged_cr`, `credits_remaining_cr`, `quota_weight`). Hafta içi 09:00–18:00 (Europe/Istanbul) fiyat çarpanı **×2**; büyük koşular bu saatlerin dışında planlanır.
-- [ ] **Kapasite:** `glm-5.3` ölçüm sırasında `503 model_capacity_exhausted` (`resets_at` alanıyla) döndürdü; thinking açık Koşu 2'de (`185839`) de `21` çağrı `503`/`429` nedeniyle düştü (`19` eksik öğe). Büyük katman için yeniden deneme/geri çekilme politikası ve alternatif büyük katman gerekir.
-- [ ] **Günlük 10M token kotasının sıfırlanma saati:** `TODO(ölçülecek)`.
-- [ ] **Kullanım koşulları (yayın izni):** `TODO(ölçülecek)` (`docs/scope.md` §3).
+- [x] **Kapasite ve yeniden deneme politikası (`2026-12-03` güncellendi):** `glm-5.3` ölçüm sırasında `503 model_capacity_exhausted` (`resets_at` alanıyla) döndürdü ve thinking açık Koşu 2'de (`185839`) `21` çağrı `503`/`429` nedeniyle düştü (`19` eksik öğe). Bunu yönetmek için toplayıcıya (`src/sayzek/sim/collect.py`, `gateway/`) şu politika eklenmiştir:
+  - `429`/`503` (ve `502`/`504`) için üstel geri çekilme (`retry_base_delay_s = 2.0`, `retry_max_delay_s = 60.0`) + jitter (`retry_jitter_ratio = 0.25`); varsa sunucunun `resets_at` ve `Retry-After` ipuçlarına uyulur (`max(backoff, server_wait)`).
+  - Çağrı başına `max_retries` (varsayılan `8`) ve toplam bekleme üst sınırı (`max_total_wait_s = 300.0`) deney YAML'ından okunur; `400` ve diğer 4xx hatalarda yeniden deneme yapılmaz (`0` deneme).
+  - Her çağrının `retry_count`, `retry_wait_ms` ve yanıt `usage` alanındaki önbellekten okunan girdi tokenı (`cached_tokens_in`) telemetri satırına yazılır; yarım yanıt kesinlikle yazılmaz, değişmez depodaki kaydın üzerine yazılmaz ve `seed`/`repeat_idx` denemeler arasında değişmez.
+  - **Kota koruması ve devam etme:** Kalan günlük EVREN kotası `per_run_token_cap`'in altına düşerse yeni çağrı başlatılmadan durulur (`stopped_for_quota=true`); **TSİ 03:00** sıfırlamasından sonra aynı depo ve durum dosyası (`evren-quota.json`) üzerinden tamamlanmış öğeler atlanarak devam edilir.
+  - **Oracle sonuçlarına etki:** Geçici `503`/`429` yoğunlaşmalarında eksik öğe oranı azalır; buna karşın üst sınır aşımı veya kalıcı hata durumunda eksik öğeler başka sağlayıcıdan doldurulmaz (Sert Kapı 8), `collect_result.json` içinde başarısız/atlanan olarak açıkça raporlanır.
+- [x] **Günlük 10M token kotasının sıfırlanma saati ve ağırlık (`2026-12-03` EVREN paneli):** `10M token/gün`, tüm API anahtarlarının toplamıdır ve her gün **TSİ 03:00**'te (`00:00 UTC`) sıfırlanır. Önbellekten okunan girdi tokenı (`cached_tokens_in`) kotaya **`%3`** ağırlıkla yansır.
+- [ ] **Kullanım koşulları (yayın izni):** `TODO(proje sahibi)` (`docs/scope.md` §3).
 
 ### Katman eşlemesi ve düşünme ayarı (Proje sahibi onaylı `2A` [2026-12-02] ve `K4` [2026-12-03])
 - **Katmanlar:** `small` = `gemma-4-31b`, `medium` = `qwen3.8-flash-next`, `large` = `glm-5.3` (büyük/küçük çıktı fiyatı oranı ≈ 13×). EVREN'de 3B/8B sınıfı küçük model yoktur; "küçük" katman burada "en ucuz" anlamındadır ve bu sapma raporda açıkça belirtilir.
 - **Düşünme modu:** `small` ve `medium` katmanlarında `enable_thinking: false` (`max_tokens: 256`), `large` katmanında `enable_thinking: true` (`max_tokens: 4096`) sabitlenir (`PREREG.md` §2). Pilot bulgularında `gemma-4-31b` soruların %93+'ünü çözdüğünden `TR-RouteBench v1` üretiminde katman ayrımını büyütecek daha yüksek zorluklu sorular eklenecektir. Düşünme modunun yalnız `large` katmanda açık olması B1 çıktı tokenını (~37×) ve gecikmesini (`P95 = 140.283 ms`) yükselttiği için RQ1 raporlamasında ikincil B1 (düşünme kapalı) duyarlılık karşılaştırması ve yukarıdaki `503`/`429` kayıp takibi birlikte tutulur.
-- *(Not: ADR-004 durumu `glm-5.3` `503` yedek/geri çekilme politikası, kota sıfırlama saati ve kullanım koşulları netleşene kadar `Önerilen` kalır.)*
+- *(Not: ADR-004 durumu EVREN kullanım koşulları (`docs/scope.md` §3) netleşene kadar `Önerilen` kalır.)*
 
 ## Alternatifler
 - **Yerel vLLM / Ollama (ilk taslak):** Proje sahibi yerel donanımın deneylerde kullanılmasını istemiyor.

@@ -1,4 +1,5 @@
-# Model tier registry. Primary provider: EVREN API (ADR-004, measured 2026-12-02); fallback: vLLM on Kaggle 2x T4.
+# Model tier registry. Primary provider: EVREN API (ADR-004, measured 2026-12-02; 10M tokens/day reset TSİ 03:00, cached input 3%).
+# Kaggle 2x T4 is ONLY for 4A GPU-second profiling & 0.8 GPU embedding (NEVER an EVREN large-tier fallback; Hard Gate 8).
 # Prices are EVREN credits (CR) per 1M tokens, stored in the *_usd fields until ADR-005 adds a currency field.
 # Off-peak prices; weekdays 09:00-18:00 Europe/Istanbul apply a x2 multiplier.
 # Revisions are not pinnable on EVREN: record system_fingerprint + routed_model per run (Hard Gate 8).
