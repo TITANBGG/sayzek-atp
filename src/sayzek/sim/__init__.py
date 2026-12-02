@@ -19,8 +19,10 @@ from sayzek.sim.collect import (
     RetryPolicy,
     RevisionDriftError,
     collect_outputs,
+    compute_daily_quota_buffer,
     compute_quota_weighted_tokens,
     next_evren_quota_reset,
+    resolve_run_token_cap,
 )
 from sayzek.sim.splits import (
     AuditMode,
@@ -41,8 +43,10 @@ __all__ = [
     "RetryPolicy",
     "RevisionDriftError",
     "collect_outputs",
+    "compute_daily_quota_buffer",
     "compute_quota_weighted_tokens",
     "next_evren_quota_reset",
+    "resolve_run_token_cap",
     "AuditMode",
     "LeakageAuditReport",
     "NearDuplicateMatch",

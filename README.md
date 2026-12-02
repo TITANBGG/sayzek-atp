@@ -25,6 +25,10 @@ Türkçe sorgular ve çok adımlı ajan hatları için zorluk temelli yönlendir
    ```bash
    make reproduce
    ```
+5. EVREN üzerinden oracle yanıtı toplama (koşudan önce EVREN panelinden o gün kullanılan toplam token değerini girin; yerel `evren-quota.json` dosyasıyla karşılaştırılıp büyüğü kullanılır, TSİ 03:00 sıfırlamasından sonra kaldığı yerden devam eder):
+   ```bash
+   uv run sayzek eval collect configs/experiments/pilot-b0-b1-think.yaml --quota-used-today <EVREN_GUNLUK_KULLANILAN_TOKEN>
+   ```
 
 ## Donmuş Test Kümeleri (SHA-256)
 

@@ -17,8 +17,10 @@ from sayzek.sim import (
     RouteItem,
     TierPricing,
     collect_outputs,
+    compute_daily_quota_buffer,
     compute_quota_weighted_tokens,
     next_evren_quota_reset,
+    resolve_run_token_cap,
     simulate_b0_b1,
 )
 from sayzek.store import ImmutableParquetStore
@@ -393,7 +395,7 @@ async def test_collect_honors_resets_at_and_retry_after_on_503_and_429(tmp_path:
                     "usage": {
                         "prompt_tokens": 1,
                         "completion_tokens": 1,
-                        "evren": {"routed_model": "v/m"},
+                        "evren": {"routed_model": "vendor/m-large"},
                     },
                 },
             )
@@ -414,7 +416,7 @@ async def test_collect_honors_resets_at_and_retry_after_on_503_and_429(tmp_path:
                 "usage": {
                     "prompt_tokens": 10,
                     "completion_tokens": 2,
-                    "evren": {"routed_model": "v/m"},
+                    "evren": {"routed_model": "vendor/m-large"},
                 },
             },
         )
@@ -465,7 +467,7 @@ async def test_collect_stops_when_max_total_wait_exceeded_without_partial_write(
                     "usage": {
                         "prompt_tokens": 1,
                         "completion_tokens": 1,
-                        "evren": {"routed_model": "v/m"},
+                        "evren": {"routed_model": "vendor/m-large"},
                     },
                 },
             )
@@ -520,7 +522,7 @@ async def test_collect_does_not_retry_400_bad_request(tmp_path: Path) -> None:
                     "usage": {
                         "prompt_tokens": 1,
                         "completion_tokens": 1,
-                        "evren": {"routed_model": "v/m"},
+                        "evren": {"routed_model": "vendor/m-large"},
                     },
                 },
             )
@@ -599,7 +601,11 @@ async def test_collect_records_cached_tokens_and_weighted_quota(tmp_path: Path) 
 async def test_collect_stops_before_quota_cap_and_resumes_after_tsi_0300_reset(
     tmp_path: Path,
 ) -> None:
-    """Collector stops cleanly when remaining quota drops below cap and resumes after TSİ 03:00."""
+    """Stop when remaining daily quota drops below in-flight buffer; resume after 03:00 TSİ."""
+    assert compute_daily_quota_buffer(
+        concurrency=2, max_tokens=64, mean_input_tokens=36.0
+    ) == pytest.approx(240.0)
+
     # 02:50 TSİ = 23:50 UTC on previous UTC date -> reset is 10 min later at 03:00 TSİ.
     clock = FakeClock(datetime(2026, 12, 2, 23, 50, 0, tzinfo=UTC))
     expected_reset = next_evren_quota_reset(clock.now_utc)
@@ -609,11 +615,14 @@ async def test_collect_stops_before_quota_cap_and_resumes_after_tsi_0300_reset(
     quota_state = tmp_path / "evren-quota.json"
     fake = FakeUpstream()  # each call uses 10 in + 2 out = 12 tokens
 
-    # daily=1000, cap=500, used=470 -> rem=530. Probe(12)+2 work(24) -> rem=494 < 500 -> stop.
+    # Effective run cap = 2000 > remaining (130), proving old remaining < run_cap is gone.
+    # Buffer = 1 * (64 + 10) * 1.2 = 88.8. Probe(12)+2 work(24)=36 -> used=906 (rem=94>=88.8);
+    # 3rd work(12) -> used=918 (rem=82 < 88.8) -> stops cleanly after 3rd work call!
     quota_before = QuotaPolicy(
         daily_token_quota=1000,
-        per_run_token_cap=500,
-        used_today_tokens=470.0,
+        per_item_token_cap=1000,
+        initial_mean_input_tokens=10.0,
+        used_today_tokens=870.0,
         quota_state_path=quota_state,
     )
     async with httpx.AsyncClient(
@@ -633,17 +642,19 @@ async def test_collect_stops_before_quota_cap_and_resumes_after_tsi_0300_reset(
         )
 
     assert res1.stopped_for_quota is True
+    assert res1.quota_stop_reason == "remaining_daily_quota_below_inflight_buffer"
     assert res1.next_quota_reset_at == "2026-12-03T03:00:00+03:00"
-    assert res1.written == 2
-    assert res1.skipped_for_quota == 4
-    assert len(store.iter_all()) == 2
+    assert res1.written == 3
+    assert res1.skipped_for_quota == 3
+    assert len(store.iter_all()) == 3
 
     # Advance fake clock past TSİ 03:00 reset -> 03:05 TSİ (00:05 UTC).
     clock.now_utc = datetime(2026, 12, 3, 0, 5, 0, tzinfo=UTC)
     fake_resume = FakeUpstream()
     quota_after = QuotaPolicy(
         daily_token_quota=1000,
-        per_run_token_cap=500,
+        per_item_token_cap=1000,
+        initial_mean_input_tokens=10.0,
         quota_state_path=quota_state,
     )
     async with httpx.AsyncClient(
@@ -663,6 +674,243 @@ async def test_collect_stops_before_quota_cap_and_resumes_after_tsi_0300_reset(
         )
 
     assert res2.stopped_for_quota is False
-    assert res2.skipped == 2
-    assert res2.written == 4
+    assert res2.skipped == 3
+    assert res2.written == 3
     assert len(store.iter_all()) == 6
+
+
+async def test_resolve_run_token_cap_scales_and_stops_mid_run(tmp_path: Path) -> None:
+    """`per_item_token_cap * n_items` scales cap and takes min with fixed `per_run_token_cap`."""
+    assert resolve_run_token_cap(100, per_item_token_cap=1776) == 177_600
+    assert resolve_run_token_cap(100, per_item_token_cap=1776, per_run_token_cap=100_000) == 100_000
+    assert resolve_run_token_cap(100, per_item_token_cap=1776, per_run_token_cap=500_000) == 177_600
+    assert resolve_run_token_cap(100) is None
+
+    clock = FakeClock(datetime(2026, 12, 3, 10, 0, 0, tzinfo=UTC))
+    store = ImmutableParquetStore(tmp_path / "store")
+    fake = FakeUpstream()  # 12 tokens/call
+    # 2 items -> per_item=20 -> effective cap = 40; probe(12)+2 work(24)=36 < 40; 3rd(12)->48 >= 40
+    quota = QuotaPolicy(
+        daily_token_quota=10_000_000,
+        per_item_token_cap=20,
+        initial_mean_input_tokens=10.0,
+    )
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(fake.handler), base_url="http://gw/v1"
+    ) as client:
+        res = await collect_outputs(
+            _items(),
+            {"large": _tiers()["large"]},
+            store,
+            client=client,
+            sampling_params=SAMPLING,
+            repeats=3,
+            concurrency=1,
+            quota_policy=quota,
+            sleep=clock.sleep,
+            now=clock,
+        )
+
+    assert res.stopped_for_quota is True
+    assert res.quota_stop_reason == "per_run_token_cap_reached"
+    assert res.written == 3
+    assert res.skipped_for_quota == 3
+
+
+async def test_capacity_breaker_trips_immediately_on_long_resets_at_and_resumes(
+    tmp_path: Path,
+) -> None:
+    """Long `resets_at` > `max_total_wait_s` trips breaker after first failing call and resumes."""
+    clock = FakeClock(datetime(2026, 12, 3, 10, 0, 0, tzinfo=UTC))
+    resets_at = (clock.now_utc + timedelta(seconds=1800)).isoformat()
+    work_calls = 0
+
+    def handler_trip(request: httpx.Request) -> httpx.Response:
+        nonlocal work_calls
+        body = json.loads(request.content)
+        if body.get("max_tokens") == 1:
+            return httpx.Response(
+                200,
+                json={
+                    "model": body["model"],
+                    "choices": [{"message": {"content": "ok"}}],
+                    "usage": {
+                        "prompt_tokens": 1,
+                        "completion_tokens": 1,
+                        "evren": {"routed_model": "vendor/m-large"},
+                    },
+                },
+            )
+        work_calls += 1
+        return httpx.Response(503, json={"error": {"message": "busy", "resets_at": resets_at}})
+
+    items_10 = [
+        RouteItem(
+            item_id=f"i{n}",
+            package="numeric",
+            prompt=f"{n} + {n}?",
+            gold_answer=str(2 * n),
+            scorer_type="numeric",
+            template_id="t",
+            source_group_id=f"g{n}",
+        )
+        for n in range(10)
+    ]
+    store = ImmutableParquetStore(tmp_path / "store")
+    policy = RetryPolicy(
+        max_retries=6, base_delay_s=2.0, max_delay_s=60.0, max_total_wait_s=10.0, jitter_ratio=0.0
+    )
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(handler_trip), base_url="http://gw/v1"
+    ) as client:
+        res1 = await collect_outputs(
+            items_10,
+            {"large": _tiers()["large"]},
+            store,
+            client=client,
+            sampling_params=SAMPLING,
+            repeats=1,
+            concurrency=1,
+            retry_policy=policy,
+            sleep=clock.sleep,
+            now=clock,
+        )
+
+    assert work_calls == 1
+    assert clock.sleeps == []
+    assert res1.stopped_for_capacity is True
+    assert res1.next_resume_at == resets_at
+    assert res1.failed == 1
+    assert res1.skipped_for_capacity == 9
+    assert store.iter_all() == []
+
+    # Restart against healthy upstream -> completes all 10 items.
+    fake_ok = FakeUpstream()
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(fake_ok.handler), base_url="http://gw/v1"
+    ) as client:
+        res2 = await collect_outputs(
+            items_10,
+            {"large": _tiers()["large"]},
+            store,
+            client=client,
+            sampling_params=SAMPLING,
+            repeats=1,
+            concurrency=1,
+            retry_policy=policy,
+            sleep=clock.sleep,
+            now=clock,
+        )
+
+    assert res2.stopped_for_capacity is False
+    assert res2.written == 10
+    assert len(store.iter_all()) == 10
+
+
+async def test_capacity_breaker_trips_on_sliding_window_over_20pct_and_resumes(
+    tmp_path: Path,
+) -> None:
+    """Sliding window of 50 logical calls with >20% capacity failures halts remaining calls."""
+    clock = FakeClock(datetime(2026, 12, 3, 10, 0, 0, tzinfo=UTC))
+    items_60 = [
+        RouteItem(
+            item_id=f"i{n:02d}",
+            package="numeric",
+            prompt=f"{n} + 1?",
+            gold_answer=str(n + 1),
+            scorer_type="numeric",
+            template_id="t",
+            source_group_id=f"g{n}",
+        )
+        for n in range(60)
+    ]
+    failing_prompts = {item.prompt for item in items_60[:11]}  # 11 / 50 = 22% > 20%
+    work_item_prompts_seen: list[str] = []
+
+    def handler_window(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        if body.get("max_tokens") == 1:
+            return httpx.Response(
+                200,
+                json={
+                    "model": body["model"],
+                    "choices": [{"message": {"content": "ok"}}],
+                    "usage": {
+                        "prompt_tokens": 1,
+                        "completion_tokens": 1,
+                        "evren": {"routed_model": "vendor/m-large"},
+                    },
+                },
+            )
+        prompt = str(body["messages"][0]["content"])
+        work_item_prompts_seen.append(prompt)
+        if prompt in failing_prompts:
+            return httpx.Response(503, json={"error": {"message": "capacity exhausted"}})
+        return httpx.Response(
+            200,
+            json={
+                "model": body["model"],
+                "choices": [{"message": {"content": "1"}}],
+                "usage": {
+                    "prompt_tokens": 5,
+                    "completion_tokens": 1,
+                    "evren": {"routed_model": "vendor/m-large"},
+                },
+            },
+        )
+
+    store = ImmutableParquetStore(tmp_path / "store")
+    policy = RetryPolicy(
+        max_retries=1,
+        base_delay_s=0.1,
+        max_delay_s=45.0,
+        max_total_wait_s=60.0,
+        jitter_ratio=0.0,
+        capacity_window_size=50,
+        capacity_failure_rate_threshold=0.20,
+    )
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(handler_window), base_url="http://gw/v1"
+    ) as client:
+        res1 = await collect_outputs(
+            items_60,
+            {"large": _tiers()["large"]},
+            store,
+            client=client,
+            sampling_params=SAMPLING,
+            repeats=1,
+            concurrency=1,
+            retry_policy=policy,
+            sleep=clock.sleep,
+            now=clock,
+        )
+
+    assert res1.stopped_for_capacity is True
+    assert res1.failed == 11
+    assert res1.written == 39
+    assert res1.skipped_for_capacity == 10
+    assert res1.next_resume_at == (clock.now_utc + timedelta(seconds=45.0)).isoformat()
+    assert len(store.iter_all()) == 39
+
+    # Restart against healthy upstream completes the 21 missing items without overwriting the 39.
+    fake_ok = FakeUpstream()
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(fake_ok.handler), base_url="http://gw/v1"
+    ) as client:
+        res2 = await collect_outputs(
+            items_60,
+            {"large": _tiers()["large"]},
+            store,
+            client=client,
+            sampling_params=SAMPLING,
+            repeats=1,
+            concurrency=1,
+            retry_policy=policy,
+            sleep=clock.sleep,
+            now=clock,
+        )
+
+    assert res2.stopped_for_capacity is False
+    assert res2.skipped == 39
+    assert res2.written == 21
+    assert len(store.iter_all()) == 60

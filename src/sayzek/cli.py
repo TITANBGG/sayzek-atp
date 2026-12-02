@@ -31,6 +31,12 @@ def build_parser() -> argparse.ArgumentParser:
     collect_parser.add_argument(
         "--env-file", type=Path, default=Path(".env"), help="Dotenv file with upstream settings."
     )
+    collect_parser.add_argument(
+        "--quota-used-today",
+        type=int,
+        default=None,
+        help="Weighted EVREN tokens already consumed today (read from EVREN dashboard before run).",
+    )
     return parser
 
 
@@ -50,8 +56,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.command == "eval" and args.eval_command == "collect":
+        if args.quota_used_today is not None and args.quota_used_today < 0:
+            logger.error("--quota-used-today must be >= 0 (got %s)", args.quota_used_today)
+            return 1
         try:
-            run_dir = run_collection_from_config(args.config, env_file=args.env_file)
+            run_dir = run_collection_from_config(
+                args.config,
+                env_file=args.env_file,
+                quota_used_today=args.quota_used_today,
+            )
         except (FileNotFoundError, KeyError, ValueError, CollectError, RevisionDriftError) as exc:
             logger.error("Collection failed for %s: %s", args.config, exc)
             return 1

@@ -16,6 +16,7 @@ import random
 import secrets
 import time
 import uuid
+from collections import deque
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, timezone
@@ -70,6 +71,8 @@ class RetryPolicy:
     max_delay_s: float = 60.0
     max_total_wait_s: float = 300.0
     jitter_ratio: float = 0.25
+    capacity_window_size: int = 50
+    capacity_failure_rate_threshold: float = 0.20
 
 
 @dataclass(frozen=True)
@@ -78,8 +81,10 @@ class QuotaPolicy:
 
     daily_token_quota: int = 10_000_000
     cached_input_weight: float = 0.03
+    per_item_token_cap: int | None = None
     per_run_token_cap: int | None = None
     used_today_tokens: float = 0.0
+    initial_mean_input_tokens: float = 150.0
     quota_state_path: Path | None = None
 
 
@@ -90,10 +95,22 @@ class RevisionDriftError(RuntimeError):
 class CollectError(RuntimeError):
     """Raised when an upstream call fails permanently (non-retryable or retries exhausted)."""
 
-    def __init__(self, message: str, *, retries: int = 0, wait_s: float = 0.0) -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        retries: int = 0,
+        wait_s: float = 0.0,
+        status_code: int = 0,
+        capacity_trip: bool = False,
+        next_resume_at: str | None = None,
+    ) -> None:
         super().__init__(message)
         self.retries = retries
         self.wait_s = wait_s
+        self.status_code = status_code
+        self.capacity_trip = capacity_trip
+        self.next_resume_at = next_resume_at
 
 
 class CollectResult(BaseModel):
@@ -114,6 +131,10 @@ class CollectResult(BaseModel):
     skipped_for_quota: int = 0
     quota_stop_reason: str | None = None
     next_quota_reset_at: str | None = None
+    stopped_for_capacity: bool = False
+    skipped_for_capacity: int = 0
+    capacity_stop_reason: str | None = None
+    next_resume_at: str | None = None
     fingerprints: dict[str, dict[str, int]] = Field(default_factory=dict)
     failures: list[str] = Field(default_factory=list)
 
@@ -148,6 +169,47 @@ def compute_quota_weighted_tokens(
         + cached_input_weight * float(max(0, cached_tokens_in))
         + float(max(0, tokens_out))
     )
+
+
+def resolve_run_token_cap(
+    n_items: int,
+    *,
+    per_item_token_cap: int | None = None,
+    per_run_token_cap: int | None = None,
+) -> int | None:
+    """Scale `per_item_token_cap * n_items` and take `min` if a fixed cap is also given."""
+    scaled = per_item_token_cap * max(0, n_items) if per_item_token_cap is not None else None
+    if scaled is not None and per_run_token_cap is not None:
+        return min(scaled, per_run_token_cap)
+    return scaled if scaled is not None else per_run_token_cap
+
+
+def compute_daily_quota_buffer(
+    concurrency: int,
+    max_tokens: int,
+    mean_input_tokens: float,
+    safety_factor: float = 1.2,
+) -> float:
+    """Return remaining daily quota reserve needed to cover in-flight concurrent calls."""
+    return (
+        float(max(1, concurrency))
+        * (float(max(1, max_tokens)) + float(max(0.0, mean_input_tokens)))
+        * safety_factor
+    )
+
+
+def _max_configured_tokens(
+    sampling_params: dict[str, Any],
+    tier_sampling_params: dict[str, dict[str, Any]] | None,
+) -> int:
+    """Return the highest `max_tokens` configured across base and tier sampling parameters."""
+    values: list[int] = []
+    if sampling_params.get("max_tokens") is not None:
+        values.append(int(sampling_params["max_tokens"]))
+    for override in (tier_sampling_params or {}).values():
+        if override.get("max_tokens") is not None:
+            values.append(int(override["max_tokens"]))
+    return max(values, default=256)
 
 
 def _evren_usage(body: dict[str, Any]) -> dict[str, Any]:
@@ -206,14 +268,17 @@ def _parse_reset_value(raw: Any, now_utc: datetime) -> float | None:
     return None
 
 
-def _parse_retry_wait_seconds(response: httpx.Response, now_utc: datetime) -> float | None:
-    """Extract wait duration in seconds from HTTP `Retry-After` or JSON `resets_at`."""
-    candidates: list[float] = []
+def _parse_retry_hint(
+    response: httpx.Response, now_utc: datetime
+) -> tuple[float | None, str | None]:
+    """Extract wait duration (s) and optional ISO resume hint from `Retry-After` / `resets_at`."""
+    candidates: list[tuple[float, str]] = []
     retry_after = response.headers.get("retry-after")
     if retry_after is not None:
         parsed_hdr = _parse_reset_value(retry_after, now_utc)
         if parsed_hdr is not None:
-            candidates.append(parsed_hdr)
+            resume_iso = (now_utc + timedelta(seconds=parsed_hdr)).isoformat()
+            candidates.append((parsed_hdr, resume_iso))
     try:
         body = response.json()
     except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
@@ -225,18 +290,80 @@ def _parse_retry_wait_seconds(response: httpx.Response, now_utc: datetime) -> fl
         if raw_reset is not None:
             parsed_reset = _parse_reset_value(raw_reset, now_utc)
             if parsed_reset is not None:
-                candidates.append(parsed_reset)
-    return max(candidates) if candidates else None
+                resume_iso = (
+                    raw_reset.strip()
+                    if isinstance(raw_reset, str) and "T" in raw_reset
+                    else (now_utc + timedelta(seconds=parsed_reset)).isoformat()
+                )
+                candidates.append((parsed_reset, resume_iso))
+    if not candidates:
+        return None, None
+    return max(candidates, key=lambda pair: pair[0])
+
+
+class _CapacityCircuitBreaker:
+    """Halt launching new requests when upstream signals long wait or >20% recent failures."""
+
+    def __init__(self, *, window_size: int = 50, failure_rate_threshold: float = 0.20) -> None:
+        self.window_size = max(1, window_size)
+        self.threshold = failure_rate_threshold
+        self.window: deque[bool] = deque(maxlen=self.window_size)
+        self.tripped = False
+        self.reason: str | None = None
+        self.next_resume_at: str | None = None
+
+    def trip_immediate(self, reason: str, next_resume_at: str | None) -> None:
+        """Trip the breaker immediately (e.g. `resets_at` exceeds `max_total_wait_s`)."""
+        self.tripped = True
+        self.reason = reason
+        if self.next_resume_at is None or next_resume_at is not None:
+            self.next_resume_at = next_resume_at
+
+    def record_outcome(
+        self,
+        is_capacity_failure: bool,
+        *,
+        now_utc: datetime,
+        resume_hint: str | None,
+        fallback_delay_s: float,
+    ) -> None:
+        """Update sliding failure window and trip if failure rate exceeds `threshold`."""
+        self.window.append(is_capacity_failure)
+        if not self.tripped and len(self.window) >= self.window_size:
+            rate = sum(1 for item in self.window if item) / len(self.window)
+            if rate > self.threshold:
+                self.tripped = True
+                self.reason = "capacity_failure_rate_exceeded"
+                self.next_resume_at = (
+                    resume_hint or (now_utc + timedelta(seconds=fallback_delay_s)).isoformat()
+                )
 
 
 class _QuotaTracker:
-    """Track daily EVREN token budget across TSİ 03:00 windows with atomic pre-call checks."""
+    """Track daily EVREN token budget across TSİ 03:00 windows with in-flight stop reserve."""
 
-    def __init__(self, policy: QuotaPolicy, now_utc: datetime) -> None:
+    def __init__(
+        self,
+        policy: QuotaPolicy,
+        now_utc: datetime,
+        *,
+        n_items: int,
+        concurrency: int,
+        max_tokens: int,
+    ) -> None:
         self.policy = policy
+        self.concurrency = concurrency
+        self.max_tokens = max_tokens
+        self.effective_run_cap = resolve_run_token_cap(
+            n_items,
+            per_item_token_cap=policy.per_item_token_cap,
+            per_run_token_cap=policy.per_run_token_cap,
+        )
         self.window_start = evren_quota_window_start(now_utc)
         self.used_today = float(policy.used_today_tokens)
         self.run_used = 0.0
+        self.observed_prompt_tokens = 0
+        self.observed_calls = 0
         self.stopped_reason: str | None = None
         if policy.quota_state_path is not None and policy.quota_state_path.exists():
             try:
@@ -281,28 +408,34 @@ class _QuotaTracker:
         """Return remaining EVREN daily token budget."""
         return float(self.policy.daily_token_quota) - self.used_today
 
+    def mean_input_tokens(self) -> float:
+        """Return observed mean prompt tokens per call, falling back to configured estimate."""
+        if self.observed_calls > 0:
+            return float(self.observed_prompt_tokens) / float(self.observed_calls)
+        return float(self.policy.initial_mean_input_tokens)
+
     def can_start_call(self, now_utc: datetime) -> str | None:
-        """Return stop reason if quota cap prevents starting a new upstream call."""
+        """Return stop reason if in-flight daily buffer or scaled run cap is exhausted."""
         self.refresh_window(now_utc)
         if self.stopped_reason is not None:
             return self.stopped_reason
         remaining = self.remaining_daily()
-        if remaining <= 0.0:
-            self.stopped_reason = "daily_quota_exhausted"
+        buffer = compute_daily_quota_buffer(
+            self.concurrency, self.max_tokens, self.mean_input_tokens()
+        )
+        if remaining <= 0.0 or remaining < buffer:
+            self.stopped_reason = "remaining_daily_quota_below_inflight_buffer"
             return self.stopped_reason
-        cap = self.policy.per_run_token_cap
-        if cap is not None:
-            if remaining < float(cap):
-                self.stopped_reason = "remaining_daily_quota_below_per_run_cap"
-                return self.stopped_reason
-            if self.run_used >= float(cap):
-                self.stopped_reason = "per_run_token_cap_reached"
-                return self.stopped_reason
+        if self.effective_run_cap is not None and self.run_used >= float(self.effective_run_cap):
+            self.stopped_reason = "per_run_token_cap_reached"
+            return self.stopped_reason
         return None
 
-    def record_usage(self, effective_tokens: float, now_utc: datetime) -> None:
-        """Record weighted token usage against the current daily window."""
+    def record_usage(self, prompt_tokens: int, effective_tokens: float, now_utc: datetime) -> None:
+        """Record prompt size and weighted token usage against the current daily window."""
         self.refresh_window(now_utc)
+        self.observed_prompt_tokens += max(0, prompt_tokens)
+        self.observed_calls += 1
         self.used_today += effective_tokens
         self.run_used += effective_tokens
         self._save()
@@ -340,17 +473,34 @@ async def _post_with_retry(
             return parsed, latency_ms, call_retries, call_wait_s
         if status != 0 and response is not None:
             detail = response.text[:200]
+        server_wait, resume_at_iso = (
+            _parse_retry_hint(response, now())
+            if response is not None and status in (429, 503)
+            else (None, None)
+        )
+        if (
+            status in (429, 503)
+            and server_wait is not None
+            and server_wait > retry_policy.max_total_wait_s
+        ):
+            msg = (
+                f"HTTP {status} capacity wait {server_wait:.2f}s exceeds "
+                f"max_total_wait_s={retry_policy.max_total_wait_s:.2f}s: {detail}"
+            )
+            raise CollectError(
+                msg,
+                retries=call_retries,
+                wait_s=call_wait_s,
+                status_code=status,
+                capacity_trip=True,
+                next_resume_at=resume_at_iso,
+            )
         if (status in RETRYABLE_STATUS or status == 0) and attempt < retry_policy.max_retries:
             attempt += 1
             base_exp = retry_policy.base_delay_s * (2.0 ** (attempt - 1))
             capped_exp = min(retry_policy.max_delay_s, base_exp)
             unit = max(0.0, min(1.0, jitter_fn(float(attempt))))
             backoff = capped_exp * (1.0 + retry_policy.jitter_ratio * unit)
-            server_wait = (
-                _parse_retry_wait_seconds(response, now())
-                if response is not None and status in (429, 503)
-                else None
-            )
             delay = max(backoff, server_wait or 0.0)
             if call_wait_s + delay > retry_policy.max_total_wait_s:
                 msg = (
@@ -358,7 +508,13 @@ async def _post_with_retry(
                     f"(next wait {delay:.2f}s exceeds max_total_wait_s="
                     f"{retry_policy.max_total_wait_s:.2f}s): {detail}"
                 )
-                raise CollectError(msg, retries=call_retries, wait_s=call_wait_s)
+                raise CollectError(
+                    msg,
+                    retries=call_retries,
+                    wait_s=call_wait_s,
+                    status_code=status,
+                    next_resume_at=resume_at_iso,
+                )
             call_retries += 1
             call_wait_s += delay
             result.retries += 1
@@ -366,7 +522,13 @@ async def _post_with_retry(
             await sleep(delay)
             continue
         msg = f"HTTP {status} after {call_retries} retries: {detail}"
-        raise CollectError(msg, retries=call_retries, wait_s=call_wait_s)
+        raise CollectError(
+            msg,
+            retries=call_retries,
+            wait_s=call_wait_s,
+            status_code=status,
+            next_resume_at=resume_at_iso,
+        )
 
 
 async def collect_outputs(
@@ -398,7 +560,22 @@ async def collect_outputs(
     result = CollectResult(revisions={})
     per_tier = tier_sampling_params or {}
     active_retry = retry_policy or RetryPolicy(max_retries=max_retries)
-    active_quota = _QuotaTracker(quota_policy, now()) if quota_policy is not None else None
+    max_tokens_cfg = _max_configured_tokens(sampling_params, per_tier)
+    active_quota = (
+        _QuotaTracker(
+            quota_policy,
+            now(),
+            n_items=len(items),
+            concurrency=concurrency,
+            max_tokens=max_tokens_cfg,
+        )
+        if quota_policy is not None
+        else None
+    )
+    breaker = _CapacityCircuitBreaker(
+        window_size=active_retry.capacity_window_size,
+        failure_rate_threshold=active_retry.capacity_failure_rate_threshold,
+    )
     rng = random.Random(base_seed)
     resolve_jitter = jitter_fn or (lambda _step: rng.random())
 
@@ -454,7 +631,7 @@ async def collect_outputs(
         result.effective_quota_tokens += weighted
         result.credits_charged += credits
         if active_quota is not None:
-            active_quota.record_usage(weighted, now())
+            active_quota.record_usage(t_in, weighted, now())
         return t_in, t_out, c_in, weighted, credits
 
     for tier_name, tier in tiers.items():
@@ -530,6 +707,9 @@ async def collect_outputs(
             "seed": repeat_seed(base_seed, repeat_idx),
         }
         async with semaphore:
+            if breaker.tripped:
+                result.skipped_for_capacity += 1
+                return
             if active_quota is not None:
                 stop_reason = active_quota.can_start_call(now())
                 if stop_reason is not None:
@@ -551,6 +731,21 @@ async def collect_outputs(
             except CollectError as exc:
                 result.failed += 1
                 result.failures.append(f"{tier_name}/{item.item_id}/r{repeat_idx}: {exc}")
+                if exc.capacity_trip:
+                    breaker.trip_immediate(
+                        "capacity_wait_exceeded_max_total_wait", exc.next_resume_at
+                    )
+                else:
+                    breaker.record_outcome(
+                        exc.status_code in (429, 503),
+                        now_utc=now(),
+                        resume_hint=exc.next_resume_at,
+                        fallback_delay_s=active_retry.max_delay_s,
+                    )
+                if breaker.tripped:
+                    result.stopped_for_capacity = True
+                    result.capacity_stop_reason = breaker.reason
+                    result.next_resume_at = breaker.next_resume_at
                 await _emit_call_telemetry(
                     tier_name=tier_name,
                     revision=revision,
@@ -563,6 +758,16 @@ async def collect_outputs(
                     "Collect failed %s/%s r%d: %s", tier_name, item.item_id, repeat_idx, exc
                 )
                 return
+            breaker.record_outcome(
+                False,
+                now_utc=now(),
+                resume_hint=None,
+                fallback_delay_s=active_retry.max_delay_s,
+            )
+            if breaker.tripped:
+                result.stopped_for_capacity = True
+                result.capacity_stop_reason = breaker.reason
+                result.next_resume_at = breaker.next_resume_at
         observed = _pinned_revision(tier.name, body)
         if observed != revision:
             msg = f"Revision drift for {tier_name}: pinned {revision}, observed {observed}"
@@ -630,6 +835,7 @@ def run_collection_from_config(
     transport: httpx.AsyncBaseTransport | None = None,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    quota_used_today: int | None = None,
 ) -> Path:
     """Collect oracle outputs for an experiment config through the in-process gateway.
 
@@ -663,18 +869,33 @@ def run_collection_from_config(
         max_delay_s=float(collect_cfg.get("retry_max_delay_s", 60.0)),
         max_total_wait_s=float(collect_cfg.get("max_total_wait_s", 300.0)),
         jitter_ratio=float(collect_cfg.get("retry_jitter_ratio", 0.25)),
+        capacity_window_size=int(collect_cfg.get("capacity_window_size", 50)),
+        capacity_failure_rate_threshold=float(
+            collect_cfg.get("capacity_failure_rate_threshold", 0.20)
+        ),
     )
+    raw_item_cap = collect_cfg.get("per_item_token_cap")
     raw_cap = collect_cfg.get("per_run_token_cap")
     raw_state = collect_cfg.get("quota_state_path")
+    used_today_val = max(
+        float(collect_cfg.get("used_today_tokens", 0.0)), float(quota_used_today or 0)
+    )
     quota_policy = QuotaPolicy(
         daily_token_quota=int(collect_cfg.get("daily_token_quota", 10_000_000)),
         cached_input_weight=float(collect_cfg.get("cached_input_weight", 0.03)),
+        per_item_token_cap=int(raw_item_cap) if raw_item_cap is not None else None,
         per_run_token_cap=int(raw_cap) if raw_cap is not None else None,
-        used_today_tokens=float(collect_cfg.get("used_today_tokens", 0.0)),
+        used_today_tokens=used_today_val,
+        initial_mean_input_tokens=float(collect_cfg.get("initial_mean_input_tokens", 150.0)),
         quota_state_path=Path(str(raw_state)) if raw_state else runs_dir / "evren-quota.json",
     )
 
     items = load_route_items(data_path)
+    effective_run_cap = resolve_run_token_cap(
+        len(items),
+        per_item_token_cap=quota_policy.per_item_token_cap,
+        per_run_token_cap=quota_policy.per_run_token_cap,
+    )
     tiers = load_tier_pricing(models_path)
     started_at = now()
     run_dir = runs_dir / f"collect-{build_run_id(started_at, sha256_file(config_path))}"
@@ -763,9 +984,13 @@ def run_collection_from_config(
             "retry_max_delay_s": retry_policy.max_delay_s,
             "max_total_wait_s": retry_policy.max_total_wait_s,
             "retry_jitter_ratio": retry_policy.jitter_ratio,
+            "capacity_window_size": retry_policy.capacity_window_size,
+            "capacity_failure_rate_threshold": retry_policy.capacity_failure_rate_threshold,
             "daily_token_quota": quota_policy.daily_token_quota,
             "cached_input_weight": quota_policy.cached_input_weight,
-            "per_run_token_cap": quota_policy.per_run_token_cap,
+            "per_item_token_cap": quota_policy.per_item_token_cap,
+            "per_run_token_cap": effective_run_cap,
+            "quota_used_today_input": quota_used_today,
             "cost_currency": "CR (EVREN credits) stored in cost.usd",
         },
         cost=CostSummary(
@@ -783,11 +1008,12 @@ def run_collection_from_config(
     )
     write_manifest(manifest, run_dir / "manifest.json")
     logger.info(
-        "Collected %d outputs (%d skipped, %d failed, %d quota_skipped) into %s",
+        "Collected %d outputs (%d skipped, %d failed, quota=%d, capacity=%d) into %s",
         result.written,
         result.skipped,
         result.failed,
         result.skipped_for_quota,
+        result.skipped_for_capacity,
         run_dir,
     )
     return run_dir

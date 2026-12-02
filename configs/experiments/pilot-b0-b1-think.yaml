@@ -40,6 +40,7 @@ collect:
   retry_jitter_ratio: 0.25
   timeout_s: 600
   # EVREN 10M/day total quota resetting at TSİ 03:00 (cached input counted at 3%).
+  # Run cap scales automatically: per_item_token_cap * N (PREREG §5: 1776/item with thinking).
   daily_token_quota: 10000000
   cached_input_weight: 0.03
-  per_run_token_cap: 1953324
+  per_item_token_cap: 1776
