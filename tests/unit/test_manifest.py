@@ -158,3 +158,16 @@ def test_write_manifest_and_export_schema_roundtrip(tmp_path: Path) -> None:
     schema_path = export_manifest_json_schema(tmp_path / "schemas" / "manifest.schema.json")
     schema_obj = json.loads(schema_path.read_text(encoding="utf-8"))
     assert REQUIRED_T05_FIELDS.issubset(set(schema_obj["properties"].keys()))
+
+
+def test_committed_run_manifest_schema_matches_export(tmp_path: Path) -> None:
+    """Committed static T05 JSON schema stays identical to export_manifest_json_schema()."""
+    repo_root = Path(__file__).resolve().parents[2]
+    committed = repo_root / "data" / "schema" / "run_manifest.schema.json"
+    assert committed.exists(), f"Missing committed schema at {committed}"
+
+    exported = export_manifest_json_schema(tmp_path / "run_manifest.schema.json")
+    committed_text = committed.read_text(encoding="utf-8")
+    exported_text = exported.read_text(encoding="utf-8")
+    assert committed_text == exported_text
+    assert json.loads(committed_text) == json.loads(exported_text)

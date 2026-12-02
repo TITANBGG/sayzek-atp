@@ -1,0 +1,209 @@
+{
+  "$defs": {
+    "CostSummary": {
+      "description": "Aggregate token and GPU-second cost summary for a run (ADR-005).",
+      "properties": {
+        "tokens_in": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Tokens In",
+          "type": "integer"
+        },
+        "tokens_out": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Tokens Out",
+          "type": "integer"
+        },
+        "usd": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Usd",
+          "type": "number"
+        },
+        "gpu_seconds_isolated": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gpu Seconds Isolated"
+        },
+        "gpu_seconds_amortized": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gpu Seconds Amortized"
+        }
+      },
+      "title": "CostSummary",
+      "type": "object"
+    },
+    "HardwareInfo": {
+      "description": "Host hardware snapshot; unmeasured GPU fields remain TODO(ölçülecek).",
+      "properties": {
+        "gpu": {
+          "default": "TODO(ölçülecek)",
+          "title": "Gpu",
+          "type": "string"
+        },
+        "driver": {
+          "default": "TODO(ölçülecek)",
+          "title": "Driver",
+          "type": "string"
+        },
+        "vram": {
+          "default": "TODO(ölçülecek)",
+          "title": "Vram",
+          "type": "string"
+        },
+        "cpu": {
+          "title": "Cpu",
+          "type": "string"
+        }
+      },
+      "title": "HardwareInfo",
+      "type": "object"
+    },
+    "ModelEntry": {
+      "description": "Registered model tier metadata captured per experiment run.",
+      "properties": {
+        "tier": {
+          "title": "Tier",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "string"
+        },
+        "quantization": {
+          "title": "Quantization",
+          "type": "string"
+        },
+        "server": {
+          "title": "Server",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tier",
+        "name",
+        "revision",
+        "quantization",
+        "server"
+      ],
+      "title": "ModelEntry",
+      "type": "object"
+    }
+  },
+  "description": "T05 run manifest linking code, config, data, models, hardware, and outputs.",
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "git_commit": {
+      "title": "Git Commit",
+      "type": "string"
+    },
+    "git_dirty": {
+      "title": "Git Dirty",
+      "type": "boolean"
+    },
+    "config_path": {
+      "title": "Config Path",
+      "type": "string"
+    },
+    "config_sha256": {
+      "title": "Config Sha256",
+      "type": "string"
+    },
+    "data_version": {
+      "title": "Data Version",
+      "type": "string"
+    },
+    "data_sha256": {
+      "title": "Data Sha256",
+      "type": "string"
+    },
+    "models": {
+      "items": {
+        "$ref": "#/$defs/ModelEntry"
+      },
+      "title": "Models",
+      "type": "array"
+    },
+    "prompt_version": {
+      "title": "Prompt Version",
+      "type": "string"
+    },
+    "scorer_version": {
+      "title": "Scorer Version",
+      "type": "string"
+    },
+    "seed": {
+      "title": "Seed",
+      "type": "integer"
+    },
+    "hardware": {
+      "$ref": "#/$defs/HardwareInfo"
+    },
+    "server_settings": {
+      "additionalProperties": true,
+      "title": "Server Settings",
+      "type": "object"
+    },
+    "cost": {
+      "$ref": "#/$defs/CostSummary"
+    },
+    "outputs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Outputs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "created_at",
+    "git_commit",
+    "git_dirty",
+    "config_path",
+    "config_sha256",
+    "data_version",
+    "data_sha256",
+    "models",
+    "prompt_version",
+    "scorer_version",
+    "seed"
+  ],
+  "title": "RunManifest",
+  "type": "object"
+}

@@ -17,12 +17,12 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | 0.6 | OpenAI uyumluluk matrisi (`docs/compat-matrix.md`), `openai` SDK kontrat testleri, LangGraph tool-calling duman testi | SSE, tool-call delta birleştirme ve OpenAI hata biçimi kontrat testleri yeşil *(canlı LangGraph kesim kuralı #1 ile Faz 1.9'a)* | 0.5 | [x] |
 | 0.7 | Türkçe normalleştirici (NFC, İ/I/i/ı casefold, sayı/tarih/para/URL/kod/JSON koruma; deasciifier/kök bulma ablasyon modunda kapalı) | Hypothesis idempotentlik ve koruma testleri yeşil | 0.2 | [x] |
 | 0.8 | Aşama bazında gecikme ölçümü (embedding CPU ve GPU ayrı) | Ölçüm betiği hazır; donanım üzerinde ek yük bütçesi sabitlendi | 0.3, 0.7 | [ ] |
-| 0.9 | Veri şeması (`template_id`, `source_group_id` zorunlu) ve 100 soruluk mikro pilot (3 paket) | Şema dosyası ve 100 soruluk pilot kümesi doğrulanmış | 0.1 | [x] |
-| 0.10 | **T05** Koşu manifesti şeması ve üreticisi | Pydantic + JSON Schema + unit testler; kirli ağaç uyarısı aktif | 0.2 | [x] |
+| 0.9 | Veri şeması (`template_id`, `source_group_id` zorunlu) ve 100 soruluk mikro pilot (3 paket) | Şema dosyası ve 100 soruluk pilot kümesi doğrulanmış *(paket seçimi mentor onayı bekliyor)* | 0.1 | [x] |
+| 0.10 | **T05** Koşu manifesti şeması ve üreticisi | Pydantic + JSON Schema (`data/schema/run_manifest.schema.json`) + unit/drift testleri; kirli ağaç uyarısı aktif | 0.2 | [x] |
 | 0.11 | **T07** Değişmez çıktı deposu v1 (Parquet, içerik hash'li) ve simülatörden B0/B1 | Üzerine yazma hata testi + simülatör birim testi yeşil | 0.9, 0.10 | [x] |
 | 0.12 | RQ2 öncül pilotu ve ADR-009 analizör karşılaştırması (hafif kural / Zeyrek / Zemberek) | Kategori bazında doğruluk ve gecikme tablosu, ADR-009 kararı | 0.7, 0.9 | [ ] |
 | 0.13 | **T06** Literatür matrisi (`docs/literature.md`) | ≥ 15 çalışma, her RQ için "en yakın çalışma ve fark" tek satır, RQ4 metni son hali | – | [ ] |
-| 0.14 | Metrik ve oracle tanımı (`docs/metrics.md`), skorlayıcı ve istatistik altın testleri | Türkçe EM/F1, sayısal tolerans, bootstrap, McNemar, Holm altın testleri CI'da yeşil | 0.2 | [x] |
+| 0.14 | Metrik ve oracle tanımı (`docs/metrics.md`), skorlayıcı ve istatistik altın testleri | Türkçe EM/F1, sayısal tolerans, bootstrap, McNemar, Holm altın testleri CI'da yeşil *(CI ilk koşu doğrulaması bekleniyor)* | 0.2 | [x] |
 | 0.15 | `PREREG.md` (`δ_max=3`, `%40`, karışım, 2/3 kuralı), güç analizi (%80) ve ~9.900 çağrı bütçe tahmini | Güç analizi + bütçe sınırı/durdurma kuralı yazılı; tarihli git etiketi atıldı | 0.9, 0.14 | [ ] |
 | 0.16 | `make reproduce` (L1) pilot tabloları ve `docs/reports/2026-12-18-rapor-1.md` | L1 komutu B0/B1 tablolarını üretir; 1. rapor teslim hazır | 0.11, 0.12, 0.13, 0.15 | [ ] |
 
