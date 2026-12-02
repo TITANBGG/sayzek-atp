@@ -39,6 +39,7 @@ class RouteItem(BaseModel):
     scorer_type: Literal["em_f1", "numeric", "label"]
     template_id: str = Field(min_length=1)
     source_group_id: str = Field(min_length=1)
+    difficulty: Literal["easy", "medium", "hard"] | None = None
     sampling_params: dict[str, Any] = Field(default_factory=dict)
     repeat_idx: int = Field(default=0, ge=0)
 
@@ -68,6 +69,35 @@ class BaselineSummary(BaseModel):
     cost_per_1m_tokens_usd: float
     gpu_seconds_isolated: float | None
     gpu_seconds_amortized: float | None
+
+
+def effective_sampling_params(
+    base: dict[str, Any], item: RouteItem, tier_params: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Merge sampling params: experiment defaults < per-tier overrides < per-item overrides."""
+    return {**base, **(tier_params or {}), **item.sampling_params}
+
+
+def _str_mapping(value: object, what: str, config_path: Path) -> dict[str, Any]:
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        msg = f"`{what}` must be a mapping in {config_path}"
+        raise ValueError(msg)
+    return {str(k): v for k, v in value.items()}
+
+
+def load_sampling_config(
+    cfg: dict[str, Any], config_path: Path
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Return (`sampling_params`, `tier_sampling_params`) from an experiment config."""
+    base = _str_mapping(cfg.get("sampling_params"), "sampling_params", config_path)
+    raw_tiers = _str_mapping(cfg.get("tier_sampling_params"), "tier_sampling_params", config_path)
+    per_tier = {
+        tier: _str_mapping(params, f"tier_sampling_params.{tier}", config_path)
+        for tier, params in raw_tiers.items()
+    }
+    return base, per_tier
 
 
 def score_item(item: RouteItem, prediction: str) -> float:
@@ -117,8 +147,17 @@ def simulate_b0_b1(
     items: list[RouteItem],
     store: ImmutableParquetStore,
     tiers: dict[str, TierPricing],
+    *,
+    sampling_params: dict[str, Any] | None = None,
+    tier_sampling_params: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[list[BaselineSummary], list[TelemetryRecord]]:
-    """Simulate B0 (always-small) and B1 (always-large) offline from the immutable store."""
+    """Simulate B0 (always-small) and B1 (always-large) offline from the immutable store.
+
+    `sampling_params` are the experiment-level defaults, `tier_sampling_params` per-tier
+    overrides; per-item params override both.
+    """
+    base_params = sampling_params or {}
+    per_tier = tier_sampling_params or {}
     baseline_to_tier = [("B0", "small"), ("B1", "large")]
     summaries: list[BaselineSummary] = []
     telemetry_records: list[TelemetryRecord] = []
@@ -140,7 +179,9 @@ def simulate_b0_b1(
             key = compute_output_key(
                 prompt=item.prompt,
                 model_revision=tier_info.revision,
-                sampling_params=item.sampling_params,
+                sampling_params=effective_sampling_params(
+                    base_params, item, per_tier.get(tier_name)
+                ),
                 repeat_idx=item.repeat_idx,
             )
             output = store.get(key)
@@ -289,7 +330,14 @@ def run_experiment_from_config(config_path: Path) -> Path:
     items = load_route_items(data_path)
     tiers = load_tier_pricing(models_path)
     store = ImmutableParquetStore(store_dir)
-    summaries, telemetry_records = simulate_b0_b1(items, store, tiers)
+    sampling_params, tier_sampling_params = load_sampling_config(cfg, config_path)
+    summaries, telemetry_records = simulate_b0_b1(
+        items,
+        store,
+        tiers,
+        sampling_params=sampling_params,
+        tier_sampling_params=tier_sampling_params,
+    )
 
     model_entries = [
         ModelEntry(

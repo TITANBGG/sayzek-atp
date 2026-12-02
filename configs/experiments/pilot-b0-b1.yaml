@@ -1,4 +1,6 @@
-# Phase 0 micro-pilot B0/B1 offline simulation configuration skeleton.
+# Phase 0 micro-pilot: collect oracle outputs on EVREN (`sayzek eval collect`), then
+# simulate B0/B1 offline from the immutable store (`sayzek eval run`). Same file for both,
+# so store keys match. Sampling params are part of the store key: changing them = new run.
 schema_version: 1
 
 experiment_id: "pilot-b0-b1"
@@ -13,3 +15,15 @@ baselines:
   - "B1"
 prompt_version: "v0.1"
 scorer_version: "v0.1"
+
+# Oracle sampling (2/3 rule needs non-degenerate repeats; per-repeat seed = seed*1000 + repeat).
+sampling_params:
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 256
+
+collect:
+  repeats: 3
+  concurrency: 8
+  max_retries: 6
+  timeout_s: 300

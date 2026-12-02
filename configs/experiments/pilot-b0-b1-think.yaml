@@ -1,0 +1,36 @@
+# Phase 0 micro-pilot, run 2: identical to pilot-b0-b1 except the large tier runs with
+# thinking enabled (glm-5.3 without thinking under-performed the small tier; see
+# docs/OPEN_QUESTIONS.md). Per-tier params are part of the store key, so small/medium outputs
+# from run 1 are reused unchanged and run-1 large outputs stay in the store (Hard Gate 8).
+schema_version: 1
+
+experiment_id: "pilot-b0-b1-think"
+seed: 42
+data_version: "pilot-v0"
+data_path: "data/pilot/route_pilot.jsonl"
+models_config: "configs/models.yaml"
+output_store_dir: "runs/store"
+runs_dir: "runs"
+baselines:
+  - "B0"
+  - "B1"
+prompt_version: "v0.1"
+scorer_version: "v0.1"
+
+sampling_params:
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 256
+
+# Overrides merged over sampling_params for one tier (experiment < tier < item).
+tier_sampling_params:
+  large:
+    max_tokens: 4096
+    chat_template_kwargs:
+      enable_thinking: true
+
+collect:
+  repeats: 3
+  concurrency: 8
+  max_retries: 8
+  timeout_s: 600

@@ -6,7 +6,8 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from sayzek import __version__
-from sayzek.sim import run_experiment_from_config
+from sayzek.sim import CollectError, RevisionDriftError, run_experiment_from_config
+from sayzek.sim.collect import run_collection_from_config
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +23,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     run_parser = eval_subparsers.add_parser("run", help="Execute an experiment YAML config.")
     run_parser.add_argument("config", type=Path, help="Path to the experiment YAML config.")
+
+    collect_parser = eval_subparsers.add_parser(
+        "collect", help="Collect oracle outputs from the upstream into the immutable store."
+    )
+    collect_parser.add_argument("config", type=Path, help="Path to the experiment YAML config.")
+    collect_parser.add_argument(
+        "--env-file", type=Path, default=Path(".env"), help="Dotenv file with upstream settings."
+    )
     return parser
 
 
@@ -38,6 +47,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             logger.error("Experiment run failed for %s: %s", args.config, exc)
             return 1
         logger.info("Experiment outputs written to %s", run_dir)
+        return 0
+
+    if args.command == "eval" and args.eval_command == "collect":
+        try:
+            run_dir = run_collection_from_config(args.config, env_file=args.env_file)
+        except (FileNotFoundError, KeyError, ValueError, CollectError, RevisionDriftError) as exc:
+            logger.error("Collection failed for %s: %s", args.config, exc)
+            return 1
+        logger.info("Collection outputs written to %s", run_dir)
         return 0
 
     parser.print_help()

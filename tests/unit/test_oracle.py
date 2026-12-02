@@ -1,0 +1,67 @@
+"""Unit tests for the fixed 2/3 oracle labelling rule (PREREG §2, docs/metrics.md §2)."""
+
+import pytest
+
+from sayzek.scoring.oracle import (
+    UNSOLVABLE,
+    is_sufficient,
+    oracle_label,
+    paired_discordance,
+)
+
+TIERS = ["small", "medium", "large"]
+
+
+def test_is_sufficient_needs_two_of_three_correct() -> None:
+    """A tier is sufficient when at least 2 of 3 repeats reach the correctness threshold."""
+    assert is_sufficient([100.0, 100.0, 0.0])
+    assert not is_sufficient([100.0, 0.0, 0.0])
+    assert is_sufficient([100.0, 100.0, 100.0])
+
+
+def test_is_sufficient_respects_threshold_for_partial_scores() -> None:
+    """Partial F1 scores count only if they reach the explicit threshold."""
+    assert not is_sufficient([80.0, 80.0, 80.0])
+    assert is_sufficient([80.0, 80.0, 0.0], correct_threshold=50.0)
+
+
+def test_is_sufficient_rejects_wrong_repeat_count() -> None:
+    """The rule is defined for exactly 3 repeats."""
+    with pytest.raises(ValueError):
+        is_sufficient([100.0, 100.0])
+
+
+def test_oracle_label_is_cheapest_sufficient_tier() -> None:
+    """Cheapest sufficient tier wins; none sufficient → unsolvable."""
+    assert oracle_label({"small": False, "medium": True, "large": True}, TIERS).label == "medium"
+    assert oracle_label({"small": True, "medium": True, "large": True}, TIERS).label == "small"
+    assert (
+        oracle_label({"small": False, "medium": False, "large": False}, TIERS).label == UNSOLVABLE
+    )
+
+
+def test_oracle_label_flags_non_monotonic_items() -> None:
+    """Small sufficient but medium not → non-monotonic flag (label stays small)."""
+    result = oracle_label({"small": True, "medium": False, "large": True}, TIERS)
+    assert result.label == "small"
+    assert result.non_monotonic
+    assert not oracle_label({"small": False, "medium": True, "large": False}, TIERS).non_monotonic
+
+
+def test_oracle_label_requires_every_tier() -> None:
+    """Missing tier verdicts are an error, not a silent 'insufficient'."""
+    with pytest.raises(KeyError):
+        oracle_label({"small": True, "large": True}, TIERS)
+
+
+def test_paired_discordance_counts_disagreements() -> None:
+    """Discordance = share of items where exactly one of the two systems is correct."""
+    a = [True, True, False, False]
+    b = [True, False, True, False]
+    result = paired_discordance(a, b)
+    assert result.n == 4
+    assert result.only_a == 1
+    assert result.only_b == 1
+    assert result.rate == pytest.approx(0.5)
+    with pytest.raises(ValueError):
+        paired_discordance([True], [True, False])
