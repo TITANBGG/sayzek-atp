@@ -1,1 +1,9 @@
-"""Turkish text normalizer module (implemented in Task C.3)."""
+"""Turkish text normalizer module."""
+
+from sayzek.normalize.turkish import NormalizeOptions, normalize_turkish, turkish_casefold
+
+__all__ = [
+    "NormalizeOptions",
+    "normalize_turkish",
+    "turkish_casefold",
+]
