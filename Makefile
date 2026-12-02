@@ -20,7 +20,7 @@ test-contract:
 test-pilot:
 	uv run pytest -m pilot
 
-check: lint typecheck test
+check: lint typecheck test test-contract
 
 dev:
 	uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000

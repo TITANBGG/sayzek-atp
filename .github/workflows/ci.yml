@@ -32,10 +32,16 @@ jobs:
       - name: Test (CPU / mock provider)
         run: make test
 
+      - name: Test (OpenAI SDK contract)
+        run: make test-contract
+
+      - name: T03 split & leakage audit (pilot)
+        run: uv run python scripts/audit_splits.py --split-input data/pilot/route_pilot.jsonl --out-dir "${RUNNER_TEMP:-/tmp}/sayzek-t03-pilot" --seed 42 --mode pilot
+
       - name: Secret scan (gitleaks)
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Phase 1+: add leakage check (`T03`) and `make reproduce` L1 smoke run here.
+      # Phase 1+: expand T03 leakage check to frozen TR-RouteBench v1 (`--mode strict`) and add `make reproduce` L1 smoke run here.
       # Release tags (`v*`): Trivy + SBOM workflow will be added in Phase 4 (v1.0).
