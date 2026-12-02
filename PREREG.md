@@ -78,6 +78,8 @@
 
 *\*Not: Toplam veri `ceil(Gerekli Test n / 0.40)`, oracle çağrı sayısı `Toplam Veri × 3 katman × 3 tekrar`, paket başına bağımsız bileşen sayısı `ceil(Toplam Veri / (6 paket × m))` eşitliğiyle; EVREN gün sayısı ise Koşu 2 pilotta ölçülen katman başına ortalama tokenlarla (`small: 100.26/4.55`, `medium: 104.22/4.67`, `large: 109.88/169.69` girdi/çıktı token) günlük `10M` token kotasına oranlanarak hesaplanmıştır.*
 
+- **Ödünleşim ve bağlayıcı kısıt notu (Açık karar):** Pilot token ortalamalarına göre EVREN `10M/gün` token kotası bağlayıcı değildir (en kötü senaryo `m = 8, ICC = 0,25` için bile `~0,604` gün); ancak pilot soruları ve yanıtları kısa olduğu için bu süre bir **alt sınırdır** (`TR-RouteBench v1` metin parçalı çıkarım ve daha zor sorularda girdi/çıktı tokenı birkaç kat artabilir). Asıl bağlayıcı kısıtlar: **(1)** büyük katmanda `503`/`429` kapasite ve yeniden deneme kayıpları (Koşu 2 pilotta `~%8`, `21` hata) ve **(2)** paket başına bağımsız şablon yazma ile altın cevap doğrulama **emek maliyetidir** (`m = 8` → `86`, `m = 4` → `109`, `m = 3` → `124` bileşen/paket). Küçük `m` API çağrı ve yeniden deneme yükünü azaltırken yazım/doğrulama emeğini artırır; nihai `m` ve `max(ICC_val, 0.25)` seçimi proje sahibi ile mentor onayına açıktır.
+
 ## 5. Hesaplama Bütçesi Tahmini ve Durdurma Kuralı (Faz 0.15)
 - **Oracle tahmini çağrı sayısı:** `1.100 × 3 katman × 3 tekrar = 9.900` çağrı.
 - **EVREN token ve kredi tahmini (`configs/models.yaml`, 10M token/gün kotası):**
