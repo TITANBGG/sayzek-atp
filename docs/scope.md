@@ -13,8 +13,9 @@
 ## 2. Ağ, Donanım ve Model Politikası
 - **Kapalı ağ / Harici API izni:** `TODO(ölçülecek)`
 - **Hugging Face indirme izni:** `TODO(ölçülecek)`
-- **Erişilebilir GPU ve VRAM envanteri:** `TODO(ölçülecek)`
-- **vLLM için Linux/CUDA erişimi:** `TODO(ölçülecek)`
+- **Hesaplama ortamı (proje sahibi kararı, 2026-12-02):** Yerel donanım deney/model koşusu için kullanılmaz. Birincil: EVREN API (günlük 10M token'a kadar). Yedek: Kaggle 2× T4. Ayrıntı: ADR-004.
+- **EVREN kullanım koşulları (çıktı/benchmark yayını, veri sınıfı):** `TODO(ölçülecek)`
+- **vLLM için Linux/CUDA erişimi:** Kaggle notebook (yedek yol); EVREN GPU kaynakları gerekirse ayrıca değerlendirilir.
 
 ## 3. Fikri Mülkiyet ve Yayın İzni (Yazılı Onay)
 - **Kod açık kaynak (repo) yayın izni:** `TODO(ölçülecek)`

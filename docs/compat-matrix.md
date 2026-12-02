@@ -20,6 +20,7 @@ Bu belge, SAYZEK-ATP ağ geçidinin (`src/sayzek/gateway/`) OpenAI uyumlu uç no
 | `stream` | **Desteklenir** | `true` ise `text/event-stream` (`data: ...\n\n` + `data: [DONE]\n\n`); istemci kopmasında upstream iptal edilir |
 | `tools`, `tool_choice` | **Desteklenir (pass-through)** | Upstream'e aynen iletilir; SSE `tool_calls` delta parçaları `openai` SDK tarafından eksiksiz birleştirilir |
 | `temperature`, `top_p`, `max_tokens`, `stop`, `seed` | **Desteklenir (pass-through)** | Upstream model sunucusuna iletilir |
+| `chat_template_kwargs` | **Varsayılan eklenir** | İstemci göndermezse `configs/models.yaml` → `defaults.extra_body` değeri eklenir (EVREN için `enable_thinking: false`); istemcinin değeri asla ezilmez |
 | `response_format`, `logprobs`, `top_logprobs` | **Pass-through (modele bağlı)** | Faz 0'da upstream'e iletilir; Faz 1'de `configs/models.yaml` yetenek filtresi uygulanacaktır |
 | `Authorization: Bearer <key>` | **Zorunlu** | Eksik/geçersiz anahtarda `401 authentication_error`; kiracı, RPM ve günlük bütçe eşlemesi uygulanır |
 | `X-Agent-Step` | **İsteğe bağlı ipucu** | Zorunlu değildir; gönderilirse telemetride `route_decision` alanına ipucu olarak işlenir |
@@ -31,8 +32,9 @@ Tüm hatalar `{"error": {"message": ..., "type": ..., "param": ..., "code": ...}
 
 | HTTP Kodu | Senaryo | OpenAI Hata Türü (`type`) | Örnek `code` |
 | :--- | :--- | :--- | :--- |
-| `400` | Geçersiz JSON veya eksik `model`/`messages`; upstream `4xx` | `invalid_request_error` | `invalid_json`, `invalid_request` |
+| `400` | Geçersiz JSON veya eksik `model`/`messages`; upstream `4xx` (401/403/429 hariç) | `invalid_request_error` | `invalid_json`, `invalid_request`, `upstream_bad_request` |
 | `401` | Eksik, hatalı biçimli veya tanımsız Bearer API anahtarı | `authentication_error` | `invalid_api_key` |
-| `429` | Anahtar bazlı RPM limiti veya UTC günlük bütçe aşımı | `rate_limit_error` | `rate_limit_exceeded`, `daily_budget_exceeded` |
-| `502` | Upstream `5xx`, bağlantı hatası veya bozuk JSON yanıtı | `bad_gateway_error` | `upstream_error`, `upstream_invalid_json` |
+| `429` | Anahtar bazlı RPM limiti, UTC günlük bütçe aşımı veya upstream `429` (EVREN hız/token kotası) | `rate_limit_error` | `rate_limit_exceeded`, `daily_budget_exceeded`, `upstream_rate_limited` |
+| `502` | Upstream `5xx`, bağlantı hatası, bozuk JSON yanıtı veya upstream `401/403` (ağ geçidinin upstream anahtarı geçersiz) | `bad_gateway_error` | `upstream_error`, `upstream_connection_error`, `upstream_invalid_json`, `upstream_auth_error` |
+| `503` | Upstream model kapasitesi dolu (EVREN `model_capacity_exhausted`); istemci kısa süre sonra yeniden denemeli | `service_unavailable_error` | `upstream_overloaded` |
 | `504` | Upstream zaman aşımı (`httpx.TimeoutException`) | `timeout_error` | `upstream_timeout` |

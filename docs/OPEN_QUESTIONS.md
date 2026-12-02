@@ -10,14 +10,25 @@ Plan v3 (s. 24) kapsamındaki açık sorular ile geliştirme ortamına özgü te
   - *Varsayılan:* Yazılı izin alınana kadar Hugging Face yayını yapılmaz; kurumsal alan paketi gerekirse ayrı ve gizli tutulur.
 - [ ] **Ağ erişimi:** Harici API'lere ve Hugging Face indirmelerine izin var mı, yoksa tamamen kapalı ağ mı?
   - *Varsayılan:* Yerel öncelikli mimari; kapalı ağ şartında yerel model ve wheel aynası esas alınır.
-- [ ] **GPU ve VRAM envanteri:** Hangi GPU'lar ve toplam kaç GB VRAM erişilebilir (üniversite, FloLabs, kişisel)?
-  - *Varsayılan:* `configs/models.yaml` yer tutucularla başlar; büyük katman VRAM'e göre 14B veya 32B (4-bit) olarak Faz 0.3'te kilitlenir.
-- [ ] **vLLM ortamı:** vLLM için Linux/CUDA ortamı var mı?
-  - *Varsayılan:* Geliştirme/duman testi için Windows/yerelde Ollama profili; deneyler ve `logprobs` için vLLM (ADR-004).
+- [x] **Hesaplama ortamı (2026-12-02):** Yerel donanım kullanılmaz. Birincil EVREN API (günlük 10M token), yedek Kaggle 2× T4 (ADR-004).
+- [ ] **EVREN API ayrıntıları:** OpenAI uyumluluğu (SSE, `tools`, `usage`), `logprobs` desteği, model katalogu ve revizyon sabitleme, kota sıfırlama saati ve dakikalık hız limiti.
+  - *Varsayılan:* Doğrulanana kadar `configs/models.yaml` alanları `TODO(ölçülecek)`; ADR-004 `Önerilen` kalır ve cascade kodu yazılmaz.
+- [ ] **GPU-saniye görünümü (RQ1):** `PREREG.md` maliyet hedefini hem token hem GPU-saniye görünümünde istiyor; EVREN API'sinde GPU-saniye ölçülemez. Seçenekler: (a) aynı açık modelleri Kaggle'da vLLM ile koşup GPU-saniyeyi orada ölçmek, (b) PREREG'i test koşulmadan önce ve gerekçesiyle güncellemek.
+  - *Varsayılan:* Karar verilene kadar PREREG değiştirilmez; GPU-saniye alanları boş (`None`) kaydedilir.
 - [ ] **Ekip ve ikinci etiketleyici:** Ekip mi bireysel mi? İkinci etiketleyici kim, haftada kaç saat ayırabilir ve hangi görevleri etiketleyecek?
   - *Varsayılan:* İkinci etiketleyici bulunamazsa 200 öğelik kör çift etiketleme yapılır ve kısıt tezde raporlanır.
 - [ ] **Tipik istek karışımı:** Mentorun kurumunda tipik istek karışımı ne? (`PREREG.md` görev karışımının ilanı için.)
   - *Varsayılan:* Mentor verisi gelene kadar `PREREG.md` içindeki karışım ağırlıkları `TODO(ölçülecek)` bırakılır.
+
+## 1b. Ölçüm ve Puanlama
+
+- [ ] **Sayısal puanlayıcıda Türkçe binlik ayırıcı (`scoring/metrics.py`):** `parse_turkish_number("1.250")` → `1.25` döner; Türkçe yazımda `1.250` bin iki yüz elli demektir. Pilotta altın değerler ayırıcısız yazılır ve modelden ayırıcı kullanmaması istenir. Düzeltme altın testleri değiştirir; Faz 1 ölçümünden **önce** ayrı bir regresyon testiyle ele alınmalıdır.
+- [ ] **Oracle doğruluk eşiği (kısmi puan):** `docs/metrics.md` ve `PREREG.md`, F1 gibi kısmi puanlarda bir tekrarın ne zaman "doğru" sayılacağını tanımlamıyor. Pilot analizinde katı eşik kullanıldı (skor `= 100`; `scripts/pilot_report.py --correct-threshold`). Eşik, TR-RouteBench test kümesi koşulmadan **önce** PREREG'de sabitlenmelidir.
+- [ ] **Oracle örnekleme ayarı:** Pilot koşusunda `temperature 0.7`, `top_p 0.95`, `max_tokens 256`, tekrar başına `seed = 42·1000 + tekrar` kullanıldı (`configs/experiments/pilot-b0-b1.yaml`). PREREG'de sabitlenmesi gerekir.
+- [ ] **Büyük katmanda düşünme modu (pilot koşu 1, 2026-12-02):** Düşünme kapalıyken `glm-5.3` tekrar-0 doğruluğu %70 (sayısal %39) ve küçük katmanın (%92) altında kaldı; oracle'da orta/büyük etiketi hiç çıkmadı (93 küçük, 7 unsolvable). Yanıt incelemesinde büyük modelin ara adımsız hesapta yanıldığı ve "Wait, let me recalculate" gibi düşünmeyi yanıta sızdırdığı görüldü; altın değerler elle doğrulandı. Koşu 2 (`configs/experiments/pilot-b0-b1-think.yaml`) yalnızca büyük katmanda `enable_thinking: true`, `max_tokens 4096` ile tekrarlandı; koşu 1 kayıtları depoda kalır (Sert Kapı 8). Katman başına düşünme ayarı PREREG'de sabitlenmeli.
+- [ ] **Çıkarım şablonunda belirsiz soru:** `ext_contract_v1` "teslim edilecek ürün nedir?" sorusunda üç model de "351 adet dizüstü bilgisayar" yazıyor; altın "dizüstü bilgisayar" olduğundan katı eşikte yanlış sayılıyor. Soru ifadesi veya altın kabul kümesi pilot-v1'de düzeltilmeli (test kümesi değil, pilot olduğu için bu düzeltme sonuca göre metrik değiştirme sayılmaz; yine de gerekçesiyle kaydedilir).
+- [ ] **Pilot zorluk dağılımı:** Koşu 1'de öğelerin %93'ü küçük katmanla çözüldü; yönlendirme sinyali için daha zor öğeler gerekebilir. Koşu 2 sonucuna göre değerlendirilecek.
+- [ ] **Pilot paket seçimi:** Faz 0.9 "3 paket" için mevcut üç puanlayıcıya karşılık gelen bilgi çıkarma / sayısal / sınıflandırma seçildi (mentor ve ajan paketleri Faz 1'e). Mentor onayı bekliyor.
 
 ## 2. Çalışma Alanı ve Araç Varsayılanları (Görev A/B)
 

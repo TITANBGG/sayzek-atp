@@ -27,7 +27,7 @@ istek → normalleştirici → [önbellek + guard] → yönlendirici → model k
 - `docs/`: `PLAN.md`, `phases/`, `adr/`, `kaynak/`, `reports/`, `scope.md`, `metrics.md`, `literature.md`, `compat-matrix.md`, `OPEN_QUESTIONS.md`.
 
 ## Sabit Teknik Kararlar ve Anti-Hedefler
-- **Yerel öncelikli & sunucular:** Deney ve log-olasılık için vLLM, dizüstü geliştirme/duman testi için Ollama (ADR-004); yalnızca `localhost` üzerinde dinler.
+- **Hesaplama ortamı & sunucular (ADR-004):** Yerel donanım deney/model koşusu için kullanılmaz. Birincil upstream EVREN API'sidir (günlük 10M token); yetmezse Kaggle 2× T4 üzerinde vLLM. Yerelde yalnızca GPU'suz testler ve `make reproduce` çalışır. Ağ geçidi yalnızca `localhost` üzerinde dinler; upstream anahtarı yalnızca `SAYZEK_UPSTREAM_API_KEY` ortam değişkenindedir.
 - **Ağ geçidi:** OpenAI uyumlu `/v1/chat/completions` (SSE dahil), `/v1/models`, `/healthz`. İstemciler yalnızca `base_url` değiştirir; `X-Agent-Step` ipucudur.
 - **Embedding & Normalleştirme:** Varsayılan `multilingual-e5-small` (int8/ONNX; ADR-003). Kök bulma ve deasciifier varsayılan kapalıdır; guard ham metin üzerinde çalışır (ADR-009).
 - **Önbellek & Cascade:** Önbellek yalnızca tek kullanıcı mesajlı, `tools` tanımsız, `tool` rolü olmayan isteklerde devrede ve kiracı+kullanıcı/rol kapsamlıdır (ADR-006, Faz 2). Cascade açıkken yanıt tamponlanır (ADR-007, Faz 1).
