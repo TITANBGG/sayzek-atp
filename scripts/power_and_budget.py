@@ -1,0 +1,171 @@
+"""Compute Faz 0.15 power analysis and ~9,900-call oracle budget from pilot reports."""
+
+import argparse
+import json
+import logging
+from collections.abc import Sequence
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+from sayzek.sim import load_tier_pricing
+from sayzek.stats import estimate_oracle_budget, paired_non_inferiority_power
+
+logger = logging.getLogger(__name__)
+
+
+def analyze_pilot_report(
+    pilot_json_path: Path,
+    models_config: Path,
+    *,
+    n_items: int = 1100,
+    repeats: int = 3,
+    margin_points: float = 3.0,
+    planned_test_size: int = 440,
+    daily_token_quota: int = 10_000_000,
+) -> dict[str, Any]:
+    """Analyze one `pilot_oracle.json` file for sample-size power and compute budget."""
+    data = json.loads(pilot_json_path.read_text(encoding="utf-8"))
+    items = data.get("items", [])
+    n_pilot = int(data.get("n_items", len(items)))
+    if not items or n_pilot < 1:
+        msg = f"No complete items found in {pilot_json_path}"
+        raise ValueError(msg)
+
+    small_scores = [float(item["scores"]["small"][0]) for item in items]
+    large_scores = [float(item["scores"]["large"][0]) for item in items]
+    power_res = paired_non_inferiority_power(
+        small_scores,
+        large_scores,
+        margin_points=margin_points,
+        planned_test_size=planned_test_size,
+    )
+
+    pilot_repeats = len(items[0]["scores"]["small"])
+    calls_per_tier_pilot = n_pilot * pilot_repeats
+    tier_mean_tokens: dict[str, tuple[float, float]] = {}
+    for tier_row in data["tiers"]:
+        tier_name = str(tier_row["tier"])
+        mean_in = float(tier_row["tokens_in"]) / calls_per_tier_pilot
+        mean_out = float(tier_row["tokens_out"]) / calls_per_tier_pilot
+        tier_mean_tokens[tier_name] = (mean_in, mean_out)
+
+    pricing = load_tier_pricing(models_config)
+    tier_prices = {
+        name: (t.price_per_1m_in_usd, t.price_per_1m_out_usd) for name, t in pricing.items()
+    }
+    budget_res = estimate_oracle_budget(
+        tier_mean_tokens=tier_mean_tokens,
+        tier_prices_per_1m=tier_prices,
+        n_items=n_items,
+        repeats=repeats,
+        daily_token_quota=daily_token_quota,
+    )
+
+    return {
+        "pilot_json": pilot_json_path.as_posix(),
+        "tier_mean_tokens_per_call": {
+            k: {"in": round(v[0], 2), "out": round(v[1], 2)} for k, v in tier_mean_tokens.items()
+        },
+        "power": asdict(power_res),
+        "budget": asdict(budget_res),
+    }
+
+
+def render_markdown(analyses: list[dict[str, Any]]) -> str:
+    """Render Markdown summary tables for power analysis and compute budget."""
+    lines = [
+        "# Faz 0.15 · Power & Oracle Compute Budget Summary",
+        "",
+        "## 1. Paired Non-Inferiority Power Analysis (`δ_max = 3`, `α = 0.05`, `1 - β = 0.80`)",
+        "",
+        "| Pilot Report | N | Discordance | Paired SD (pt) | Req. Binary | Req. Continuous | "
+        "Recommended N | Mode (`planned=440`) |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
+    ]
+    for entry in analyses:
+        p = entry["power"]
+        label = (
+            Path(entry["pilot_json"]).parts[-3]
+            if len(Path(entry["pilot_json"]).parts) >= 3
+            else entry["pilot_json"]
+        )
+        lines.append(
+            f"| `{label}` | {p['n_pilot']} | {p['discordance_rate']:.3f} | "
+            f"{p['paired_sd_points']:.2f} | {p['n_required_binary']} | "
+            f"{p['n_required_continuous']} | {p['recommended_test_size']} | "
+            f"`{p['reporting_mode']}` |"
+        )
+
+    lines += [
+        "",
+        "## 2. Oracle Compute Budget (`1.100` soru × `3` katman × `3` tekrar = `9.900` çağrı)",
+        "",
+        "| Pilot Report | Est. In Tokens | Est. Out Tokens | Total Tokens | Off-Peak CR | "
+        "Peak ×2 CR | Days @ 10M/day | Per-Run Token Cap (1.2×) | Per-Run CR Cap |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for entry in analyses:
+        b = entry["budget"]
+        label = (
+            Path(entry["pilot_json"]).parts[-3]
+            if len(Path(entry["pilot_json"]).parts) >= 3
+            else entry["pilot_json"]
+        )
+        lines.append(
+            f"| `{label}` | {b['estimated_tokens_in']:,} | {b['estimated_tokens_out']:,} | "
+            f"{b['estimated_total_tokens']:,} | {b['estimated_credits_offpeak']:.2f} | "
+            f"{b['estimated_credits_peak_x2']:.2f} | {b['estimated_days_at_quota']:.3f} | "
+            f"{b['per_run_token_cap']:,} | {b['per_run_credit_cap']:.2f} |"
+        )
+
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """CLI entrypoint writing `power_budget_summary.{json,md}`."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    parser = argparse.ArgumentParser(description="Compute Faz 0.15 power and oracle budget.")
+    parser.add_argument(
+        "--pilot-json",
+        type=Path,
+        action="append",
+        required=True,
+        help="Path to a `pilot_oracle.json` report (repeatable).",
+    )
+    parser.add_argument("--models-config", type=Path, default=Path("configs/models.yaml"))
+    parser.add_argument("--out-dir", type=Path, default=Path("runs/power-budget"))
+    parser.add_argument("--n-items", type=int, default=1100)
+    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--margin-points", type=float, default=3.0)
+    parser.add_argument("--planned-test-size", type=int, default=440)
+    parser.add_argument("--daily-token-quota", type=int, default=10_000_000)
+    args = parser.parse_args(argv)
+
+    analyses = [
+        analyze_pilot_report(
+            pilot_path,
+            args.models_config,
+            n_items=args.n_items,
+            repeats=args.repeats,
+            margin_points=args.margin_points,
+            planned_test_size=args.planned_test_size,
+            daily_token_quota=args.daily_token_quota,
+        )
+        for pilot_path in args.pilot_json
+    ]
+
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    json_path = args.out_dir / "power_budget_summary.json"
+    md_path = args.out_dir / "power_budget_summary.md"
+    json_path.write_text(
+        json.dumps({"analyses": analyses}, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    md_path.write_text(render_markdown(analyses), encoding="utf-8")
+    logger.info("Power & budget summary written to %s", args.out_dir)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
