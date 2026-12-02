@@ -1,0 +1,42 @@
+{
+  "D1": {
+    "by_kategori": {
+      "kisi": 8,
+      "olumsuzluk": 8,
+      "soru": 8,
+      "yazim_farki": 6,
+      "yeniden_ifade": 14,
+      "yeterlilik_izin": 8,
+      "zaman_kip": 8
+    },
+    "flagged": [],
+    "issues": [],
+    "n_pairs": 60,
+    "soru_total": 8,
+    "soru_without_question_mark": 4
+  },
+  "D2": {
+    "by_kategori": {
+      "kisi": 8,
+      "olumsuzluk": 8,
+      "soru": 8,
+      "yazim_farki": 6,
+      "yeniden_ifade": 14,
+      "yeterlilik_izin": 8,
+      "zaman_kip": 8
+    },
+    "flagged": [
+      "D2-015",
+      "D2-021",
+      "D2-029",
+      "D2-037",
+      "D2-053"
+    ],
+    "issues": [],
+    "n_pairs": 60,
+    "soru_total": 8,
+    "soru_without_question_mark": 5
+  },
+  "cross_set": [],
+  "pairs_sha256": "79bc786f258931f8a12bb2675277d2854c3460472451c213e8858de6b9230454"
+}

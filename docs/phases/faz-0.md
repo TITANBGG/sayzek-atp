@@ -26,6 +26,16 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | 0.15 | `PREREG.md` (`δ_max=3`, `%40`, karışım, 2/3 kuralı), güç analizi (%80) ve ~9.900 çağrı bütçe tahmini | Güç analizi + bütçe sınırı/durdurma kuralı yazılı; tarihli git etiketi atıldı | 0.9, 0.14 | [ ] |
 | 0.16 | `make reproduce` (L1) pilot tabloları ve `docs/reports/2026-12-18-rapor-1.md` | L1 komutu B0/B1 tablolarını üretir; 1. rapor teslim hazır | 0.11, 0.12, 0.13, 0.15 | [ ] |
 
+## 0.12 Alt Adımları (K5, `PREREG.md` §6)
+- [x] Görev A şablonları ve değerlendirici rehberi (`data/cache_eval/templates/`).
+- [x] Görev A setleri alındı ve köken kaydı tutuldu (`D1`, `D2`; `data/cache_eval/incoming/PROVENANCE.md`, K7).
+- [x] İçe aktarma ve doğrulama (`scripts/cache_eval.py import` → `data/cache_eval/pairs_v1.jsonl`; iki sette de hata/uyarı yok).
+- [x] Görev B kör etiketleme sayfaları ve gizli anahtar (`data/cache_eval/blind/`).
+- [ ] Görev B etiketleri alındı (teslim `2026-12-13`) ve içe aktarıldı (`ingest-labels`).
+- [ ] Cohen κ / uyum raporu (`agreement`).
+- [ ] Dev/test bölünmesi ve test özetinin `PREREG.md` §6'ya sabitlenmesi (`split --update-prereg PREREG.md`).
+- [ ] Analizörlerin `dev`'de ayarlanması ve `test`'te tek seferlik ölçüm; ADR-009 kararı.
+
 ## Kapı (18 Ara 2026)
 - Kapsam (`docs/scope.md`) yazılı ve proje sahibi onaylı (K1).
 - Model katmanları donanıma göre kilitli (`configs/models.yaml`, ADR-004).

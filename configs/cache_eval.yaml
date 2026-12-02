@@ -1,0 +1,31 @@
+# Faz 0.12 independent evaluator data (PREREG §6, K5/K7). Hidden from evaluators; never
+# copied into blind sheets. Paths are relative to the repository root.
+version: 1
+blind_seed: 4212
+split_seed: 4213
+dev_fraction: 0.3
+due_date_gorev_b: "2026-12-13"
+sets:
+  - author: D1
+    path: data/cache_eval/incoming/gorev_a_cumle_ciftleri.duzeltilmis.csv
+    provenance: insan_yazimi
+  - author: D2
+    path: data/cache_eval/incoming/D2_gorev_a.csv
+    provenance: insan_yazimi
+# Pair-level flags by author and Görev A row number (see incoming/PROVENANCE.md).
+flags:
+  D2:
+    ornek_ortusmesi: [15, 21, 29, 37, 53]
+# labeler -> author whose pairs they label blind.
+assignments:
+  D1: D2
+  D2: D1
+outputs:
+  pairs: data/cache_eval/pairs_v1.jsonl
+  validation: data/cache_eval/pairs_v1.validation.json
+  blind_dir: data/cache_eval/blind
+  labels_dir: data/cache_eval/labels
+  agreement: data/cache_eval/reports/agreement_v1.json
+  dev: data/cache_eval/dev/pairs.jsonl
+  test: data/cache_eval/test/pairs.jsonl
+  excluded: data/cache_eval/excluded.jsonl

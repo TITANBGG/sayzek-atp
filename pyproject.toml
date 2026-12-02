@@ -52,6 +52,9 @@ dev = [
   "mypy>=1.13",
   "pre-commit>=4.0",
   "types-PyYAML>=6.0",
+  # Read/write evaluator .xlsx sheets with dropdowns for Faz 0.12 (scripts/cache_eval.py only).
+  "openpyxl>=3.1.5",
+  "types-openpyxl>=3.1.5.20261122",
 ]
 
 [tool.hatch.build.targets.wheel]
