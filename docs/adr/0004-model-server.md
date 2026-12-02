@@ -38,8 +38,10 @@ Taban URL: `https://evren-llmapi.ssyz.org.tr/v1` (anahtarsız istek OpenAI biçi
 - [ ] **Günlük 10M token kotasının sıfırlanma saati:** `TODO(ölçülecek)`.
 - [ ] **Kullanım koşulları (yayın izni):** `TODO(ölçülecek)` (`docs/scope.md` §3).
 
-### Önerilen katman eşlemesi (proje sahibi onayı bekliyor)
-Fiyata göre: küçük = `gemma-4-31b`, orta = `qwen3.8-flash-next`, büyük = `glm-5.3` (büyük/küçük çıktı fiyatı oranı ≈ 13×). EVREN'de 3B/8B sınıfı küçük model yoktur; "küçük" katman burada "en ucuz" anlamındadır ve bu sapma raporda açıkça belirtilir.
+### Katman eşlemesi ve düşünme ayarı (Proje sahibi onaylı 2A, 2026-12-02)
+- **Katmanlar:** `small` = `gemma-4-31b`, `medium` = `qwen3.8-flash-next`, `large` = `glm-5.3` (büyük/küçük çıktı fiyatı oranı ≈ 13×). EVREN'de 3B/8B sınıfı küçük model yoktur; "küçük" katman burada "en ucuz" anlamındadır ve bu sapma raporda açıkça belirtilir.
+- **Düşünme modu:** `small` ve `medium` katmanlarında `enable_thinking: false` (`max_tokens: 256`), `large` katmanında `enable_thinking: true` (`max_tokens: 4096`) sabitlenir (`PREREG.md` §2). Pilot bulgularında `gemma-4-31b` soruların %93+'ünü çözdüğünden `TR-RouteBench v1` üretiminde katman ayrımını büyütecek daha yüksek zorluklu sorular eklenecektir.
+- *(Not: ADR-004 durumu `glm-5.3` `503` yedek/geri çekilme politikası, kota sıfırlama saati ve kullanım koşulları netleşene kadar `Önerilen` kalır.)*
 
 ## Alternatifler
 - **Yerel vLLM / Ollama (ilk taslak):** Proje sahibi yerel donanımın deneylerde kullanılmasını istemiyor.

@@ -18,6 +18,7 @@ Maliyet modeli token bazında ve **iki ayrı görünümle** raporlanır; bu iki 
 ## Sonuçlar
 - `configs/models.yaml` her katman için hem token fiyatını hem de `gpu_sec_profile` alanlarını taşır.
 - Pareto eğrileri her iki maliyet görünümü için ayrı çizilir.
+- **EVREN / Kaggle ayrımı (Onaylı 4A):** EVREN API GPU-saniye raporlamadığından birincil RQ1 maliyet görünümü `$/1M` token / `CR` olarak ölçülür; izole ve amorti GPU-saniye görünümleri Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme koşusuyla elde edilip raporlanır.
 
 ## Durum
 Taslak

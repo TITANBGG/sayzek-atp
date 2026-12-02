@@ -19,8 +19,9 @@ Bu belge, deneylerde kullanılan puanlama metriklerini, oracle etiketleme kural�
   - Bitişik/bozuk ayırıcılı belirteçler (`103575.395.879,50`, `2.2.4400` gibi) 3 basamaklı grup doğrulamasından (`_parse_single_number_token`) geçemediği için atlanır ve yalnızca o sayısal belirteç varsa `None` (`0` puan) döner.
   - Çift ayırıcılı (`1.250,50` / `1,250.50`), çoklu noktalı (`1.250.000`) ve tek noktalı 3 basamaklı grup (`[1-9]\d{0,2}\.\d{3}`, ör. `1.250`) biçimleri Türkçe binlik ayırıcı sayılır (`0.xxx` ve `3.14` gibi 1–2 basamaklılar ondalık kalır). **Ödünleşim:** Bu kural gereği `2.125 saat` → `2125.0`, `1.500 kg` → `1500.0` okunur; üç ondalık basamaklı Türkçe değerlerde virgül (`2,125`) kullanılmalıdır.
 
-## 2. Oracle Etiketleme Kuralı (Sabit)
+## 2. Oracle Etiketleme Kuralı (Sabit — Onaylı 3A)
 - Her soru her model katmanına **3 kez** sorulur.
+- **Görev türüne göre doğruluk eşiği (`src/sayzek/scoring/oracle.py`):** İkili puanlayıcılarda (`numeric`, `label`) **`skor == 100`**, kısmi/sürekli puanlayıcılarda (`em_f1`, ADR-010 `rubric`) **`skor ≥ 80`**.
 - En az **2/3** doğru yanıt veren katman o soruda **yeterli** kabul edilir.
 - **Oracle etiketi:** Yeterli olan en ucuz katman (sıralı etiket).
 - Hiçbir katman yeterli değilse **"çözülemez"** (yönlendirici eğitiminden çıkarılır, testte ayrı raporlanır).
@@ -32,6 +33,7 @@ Bu belge, deneylerde kullanılan puanlama metriklerini, oracle etiketleme kural�
    - İzole tek istek GPU-saniyesi
    - Hedef eşzamanlılıkta throughput'tan amorti GPU-saniye
 - İki görünüm tek sayıya birleştirilmez; Pareto eğrileri ayrı çizilir.
+- **Uygulama kuralı (Onaylı 4A):** EVREN API üzerinde birincil RQ1 değerlendirmesi token/kredi (`$/1M` + `CR`) görünümünde raporlanır; GPU-saniye (izole + amorti) görünümleri Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme koşusuyla elde edilir (`PREREG.md` §1).
 
 ## 4. İstatistiksel Protokol ve Altın Test Gereksinimleri
 - **Eşleştirilmiş bootstrap:** `10.000` yeniden örnekleme, sabit tohum, `%95` güven aralığı (iki yanlı veya önbellek yanlış isabetinde tek yönlü `%95` üst sınır).

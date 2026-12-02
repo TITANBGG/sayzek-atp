@@ -6,18 +6,20 @@
 ## 1. Ön Kayıtlı Sabit Hedefler
 
 - **Kalite marjı (`δ_max`):** `3` puan (0–100 normalize skor, eşleştirilmiş bootstrap 10.000 yeniden örnekleme ile %95 güven aralığının üst sınırı `≤ 3` puan; "hep büyük model" B1'e göre).
-- **Maliyet düşüş hedefi (RQ1):** `≥ %40` düşüş, **hem `$/1M` girdi+çıktı token** görünümünde **hem de yerel `GPU-saniye`** görünümünde ayrı ayrı (yardımcı modeller dahil).
+- **Maliyet düşüş hedefi (RQ1, Onaylı 4A):** EVREN API üzerinde birincil maliyet hedefi token/kredi (`$/1M` girdi+çıktı token / `CR`, yardımcı modeller dahil) görünümünde `≥ %40` düşüştür; EVREN API GPU-saniye raporlamadığı için **izole ve amorti GPU-saniye** görünümleri Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme/doğrulama koşusuyla raporlanır (test öncesi gerekçeli güncelleme).
 - **Yönlendirici ayrım hedefi:** "Küçük katman yeterli mi?" ikili ayrımında `AUROC ≥ 0,80`.
 - **Önbellek hedefleri (RQ2):**
   - Sert negatif yanlış isabet (tek turlu): genel tek yönlü %95 üst sınır `≤ %2` (kategori bazında nokta tahmini + GA).
   - Gerçek parafraz isabeti: `≥ %60`.
   - Çok turlu / araçlı isteklerde isabet: `%0` (bypass).
   - Kullanıcı A → B izolasyon ihlali: `%0`.
-- **Onay etiketi:** `TODO(ölçülecek)` *(Faz 0.15 sonunda tarihli git etiketi atılacak)*
+- **Onay etiketi (Onaylı 5B):** `prereg-v0-draft-2026-12-02` *(varsayılan orantılı görev karışımı ve onaylı `1A/2A/3A/4A` kararlarıyla Faz 0 taslak kilidi; mentor görüşmesi farklı trafik karışımı verirse test koşulmadan önce güncellenip nihai `prereg-v0` etiketi atılır)*.
 
-## 2. Oracle Etiketleme Kuralı (Sabit)
+## 2. Oracle Etiketleme Kuralı ve Örnekleme Ayarı (Sabit — Onaylı 2A & 3A)
 - TR-RouteBench'teki her soru, değerlendirilen her model katmanına (küçük, orta, büyük) **3 kez** sorulur.
+- **Görev türüne göre doğruluk eşiği (3A):** İkili puanlayıcılarda (`numeric`, `label`) **`skor == 100`**, kısmi/sürekli puanlayıcılarda (`em_f1`, ADR-010 `rubric`) **`skor ≥ 80`** (`src/sayzek/scoring/oracle.py`).
 - Bir katman en az **2/3** doğru cevap verirse o soruda **"yeterli"** sayılır.
+- **Oracle örnekleme ve düşünme ayarı (2A):** `temperature = 0.7`, `top_p = 0.95`, tekrar başı `seed = 42·1000 + tekrar`; `small` (`gemma-4-31b`) ve `medium` (`qwen3.8-flash-next`) için `enable_thinking: false`, `max_tokens: 256`; `large` (`glm-5.3`) için `enable_thinking: true`, `max_tokens: 4096`. (`TR-RouteBench v1` üretiminde katman ayrımını belirginleştirmek için daha yüksek zorluklu sorular hedeflenir.)
 - **Oracle etiketi:** Yeterli olan **en ucuz** katmandır (sıralı etiket).
 - Hiçbir katman yeterli değilse soru **"çözülemez"** işaretlenir (yönlendirici eğitiminden çıkarılır, test raporunda ayrı gösterilir).
 - Küçük katmanın yeterli olup orta katmanın yeterli olmadığı örnekler **"monoton olmayan"** olarak ayrı işaretlenir.
@@ -26,17 +28,18 @@
 - `parse_turkish_number` (`src/sayzek/scoring/metrics.py`), yanıt içi ara adımlardan değil sonuçtan puanlamak için **son geçerli sayısal belirteci** seçer; bozuk gruplamalı/yapışık sayıları (`103575.395.879,50`, `2.2.4400`) geçersiz sayarak atlar.
 - Türkçe metin varsayımı gereği `[1-9]\d{0,2}(?:\.\d{3})+` kalıbı binlik ayırıcı kabul edilir (`0.xxx` ondalık kalır); bu seçimin ödünleşimi olarak İngilizce üç ondalıklı değerler (`2.125`, `1.500`) binlik olarak ayrıştırılır ve istemlerde virgüllü ondalık (`2,125`) / ayırıcısız çıktı esas alınır. Bu kural test kümesi koşulmadan önce sabitlenmiştir.
 
-## 3. Görev Karışımı (Trafik Ağırlıkları)
-*(Kaynak: `docs/scope.md` mentor kurumu tipik istek karışımı görüşmesinden sonra Faz 0.15'te kesinleşir; test koşulmadan sabitlenir.)*
+## 3. Görev Karışımı (Trafik Ağırlıkları — Onaylı 5B Taslak Kilidi)
+*(Varsayılan orantılı ağırlıklar TR-RouteBench v1 hedef boyutlarına göre sabitlenmiştir; mentor kurumu farklı trafik karışımı verirse test koşulmadan önce güncellenir.)*
 
-| Görev Paketi | TR-RouteBench Hedef Boyut | İlan Edilen Trafik Ağırlığı |
+| Görev Paketi | TR-RouteBench Hedef Boyut | İlan Edilen Trafik Ağırlığı (5B Taslak) |
 | :--- | :---: | :--- |
-| Belgeden bilgi çıkarma | 250 | `TODO(ölçülecek)` |
-| Çok kaynaklı karşılaştırma | 200 | `TODO(ölçülecek)` |
-| Sayısal akıl yürütme | 200 | `TODO(ölçülecek)` |
-| Basit sohbet / sınıflandırma | 150 | `TODO(ölçülecek)` |
-| Çok adımlı ajan görevi (RQ4) | 100 | `TODO(ölçülecek)` |
-| Mentor alan paketi | 200 | `TODO(ölçülecek)` |
+| Belgeden bilgi çıkarma | 250 | **`%22,7`** (`250 / 1100`) |
+| Çok kaynaklı karşılaştırma | 200 | **`%18,2`** (`200 / 1100`) |
+| Sayısal akıl yürütme | 200 | **`%18,2`** (`200 / 1100`) |
+| Basit sohbet / sınıflandırma | 150 | **`%13,6`** (`150 / 1100`) |
+| Çok adımlı ajan görevi (RQ4) | 100 | **`%9,1`** (`100 / 1100`) |
+| Mentor alan paketi | 200 | **`%18,2`** (`200 / 1100`) |
+| **Toplam** | **1.100** | **`%100,0`** |
 
 ## 4. Güç Analizi (Faz 0.15)
 *(Ölçüm aracı: `scripts/power_and_budget.py`, `src/sayzek/stats/power.py` · sonuç: `runs/power-budget/power_budget_summary.json`)*
@@ -55,7 +58,7 @@
 - **EVREN token ve kredi tahmini (`configs/models.yaml`, 10M token/gün kotası):**
   - **Düşünme kapalı profili (`134026`, `n = 100`):** `~1.059.300` girdi + `~59.730` çıktı = **`1.119.030` toplam token** (`~2,81 CR` off-peak, `~5,62 CR` hafta içi 09:00–18:00 ×2; günlük `10M` kotanın `%11,2`'si).
   - **Büyük katman thinking açık profili (`185839`, `n = 81`):** `~1.037.382` girdi + `~590.388` çıktı = **`1.627.770` toplam token** (`~11,60 CR` off-peak, `~23,20 CR` peak ×2; günlük `10M` kotanın `%16,3`'ü).
-  - **GPU-saniye karşılığı:** `TODO(ölçülecek)` *(EVREN API GPU-saniye raporlamaz; Kaggle 2× T4 ölçümü veya PREREG güncellemesi `docs/OPEN_QUESTIONS.md`'de karar bekliyor)*.
+  - **GPU-saniye karşılığı (Onaylı 4A):** EVREN API GPU-saniye raporlamaz; bu görünüm Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme/doğrulama koşusuyla ölçülüp ayrı raporlanır (`PREREG.md` §1).
 - **Koşu başı bütçe sınırı ve durdurma kuralı:**
   1. Tüm büyük oracle toplama koşuları hafta içi `09:00–18:00` (Europe/Istanbul) **dışında** (off-peak `1×` tarife) çalıştırılır.
   2. Koşu başı üst sınır (`1,2×` güvenlik payı): thinking açık oracle koşusu için **`1.953.324` toplam token** veya **`13,92 CR`** (düşünme kapalı için `1.342.836` token / `3,37 CR`). Aşımında koşu durdurulur (`daily_budget_usd` / kredi tavanı) ve küme boyutu küçültülür.
