@@ -1,0 +1,32 @@
+# Faz 1 · Yönlendirici ve Cascade (RQ1)
+
+- **Tarih aralığı:** 19 Ara 2026 – 26 Şub 2027 *(2 haftalık final/mezuniyet tamponu dahil)*
+- **Bağlı SAYZEK teslimi:** 2. Rapor (26 Şub 2027)
+
+## Amaç
+TR-RouteBench v1'i (~1.100 soru) üretip 2/3 oracle kuralıyla değişmez depoya kaydetmek, tek arayüzlü zorluk yönlendiricilerini (kural, embedding+LR, kNN) ve ADR-004 sonrası cascade mekanizmasını geliştirip online simülatör doğrulamasını (T02) tamamlamaktır. Ocak sonu RQ4 fizibilite kapısı (T09) ve RQ1 Pareto/GA sonuçlarıyla 2. raporu teslim etmektir.
+
+## Görev Tablosu
+| ID | Görev | Kabul kriteri (DoD + test) | Bağımlılık | Durum |
+| :--- | :--- | :--- | :--- | :--- |
+| 1.1 | Güç analizi → test boyutu (`≥ 400`) ve test öncesi ön kayıt git etiketi | Test boyutu `PREREG.md`'ye işlendi ve git etiketi atıldı | Faz 0 | [ ] |
+| 1.2 | TR-RouteBench v1 (~1.100 soru: 250/200/200/150/100/200) + datasheet + günlük yedek | Taslak modeli katmanlardan farklı; `template_id`/`source_group_id` tam; `κ ≥ 0,80` (veya 200 kör çift) | 1.1 | [ ] |
+| 1.3 | Oracle etiketleme (3×/katman, 2/3 kuralı, çözülemez ve monoton olmayanlar işaretli) | Tüm çıktılar değişmez Parquet deposunda; üzerine yazma koruması doğrulanmış | 1.2 | [ ] |
+| 1.4 | Yönlendiriciler (`score(sorgu, bağlam) → katman dağılımı`, yetenek filtresi): kural, embedding+LR, kNN; B0–B4, B6 offline | Yetenek filtresi birim testi; yeni yönlendirici tek sınıf | 1.3 | [ ] |
+| 1.5 | Cascade (ADR-004 kabulünden sonra): log-olasılık/entropi, ECE, `tools` şema doğrulama, max 2 basamak, bütçe tavanı | Geçersiz `tool_calls` istemciye dönmez testi + ADR-007 tamponlu SSE testi | ADR-004, 1.4 | [ ] |
+| 1.6 | Maliyet modeli v1, trafik karışımı ve fiyat oranı duyarlılık eğrisi | `$/1M token` ve iki `GPU-saniye` görünümü ayrı üretiliyor | 1.3, 1.4 | [ ] |
+| 1.7 | **T02** Simülatör doğrulaması (seçili 3 yapılandırmada offline vs online) | Kalite farkı GA içinde raporu | 1.4, 1.5 | [ ] |
+| 1.8 | **T03** Veri sızıntısı denetimi (RouteBench): 50/10/40 grup bölünmesi + yakın kopya taraması | Bölünme bütünlük raporu (`0` sızıntı) ve CI'da otomatik sızıntı testi yeşil | 1.2 | [ ] |
+| 1.9 | **T09** RQ4 fizibilite kapısı (Ocak sonu): 20 görevlik pilot | Geçerli `tool_calls` + adım çıkarım doğruluğu eşiğe göre yazılı devam/keşifsel kararı (ADR-008) | 1.2, 1.5 | [ ] |
+| 1.10 | **T01 (tanım)** Önbellek yaşam döngüsü kuralları ADR-006'ya yazılır; CacheBench kılavuzu ve bağımsız negatifler (`≥ %30`) hash'i | Bağımsız negatif hash'i guard ilk commit'inden önce sabitlendi | Faz 0 | [ ] |
+| 1.11 | RouteBench test dondurma (SHA-256 `README.md`'de) ve RQ1 tek koşu (Pareto, AUC, GA, paket bazında, AUROC `≥ 0,80`) | Test kümesi tek kez koşuldu; 2. rapor tabloları `make reproduce` ile üretiliyor | 1.7, 1.8 | [ ] |
+
+## Kapı (26 Şub 2027)
+- RQ1 kalite–maliyet Pareto eğrisi (iki maliyet görünümünde ayrı) ve GA'lar hazır.
+- TR-RouteBench v1 test kümesi donduruldu ve SHA-256 `README.md`'ye işlendi.
+- RQ4 Ocak fizibilite kapısı (T09) yazılı kararı verildi.
+
+## Faz Sonunda Kesilecekler (Zaman Yetmezse, Sırayla)
+1. İsteğe bağlı ablasyon yönlendiricileri: **BERTurk** ve **LLM-as-router** (yalnızca ablasyondaydı, ilk kesilenler).
+2. **Mentor alan paketi** (200 soru) ayrı/gizli veya Faz 3 başına ertelenebilir; çekirdek 900 soruyla RQ1 kapanır.
+3. CacheBench taslak üretiminin bir kısmı Faz 2'nin ilk haftasına kaydırılır (ancak bağımsız test negatif hash'i kesinlikle Faz 1'de sabitlenir).

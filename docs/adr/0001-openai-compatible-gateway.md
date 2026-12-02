@@ -1,0 +1,29 @@
+# ADR-001: Neden OpenAI Uyumlu Ağ Geçidi, Neden Kütüphane Değil?
+
+## Bağlam
+SAYZEK-ATP, mevcut ajan çatıları (LangGraph, n8n, doğrudan `openai` Python SDK istemcileri) ile kod değişikliği gerektirmeden çalışabilmelidir. Ayrıca yönlendirme, önbellek, rate limit, bütçe takibi, telemetri maskeleme ve streaming iptali gibi kontrollerin merkezi olarak tek noktadan uygulanması gerekir.
+
+## Karar
+Proje çekirdeği, Python içi bir SDK sarmalayıcı kütüphane yerine HTTP üzerinde OpenAI uyumlu bir ağ geçidi (`/v1/chat/completions` SSE streaming dahil, `/v1/models`, `/healthz`) olarak tasarlanır.
+- İstemciler yalnızca `base_url` ve API anahtarını değiştirerek bağlanır.
+- `X-Agent-Step` gibi özel HTTP başlıkları yalnızca isteğe bağlı ipucudur, zorunlu değildir.
+- İstek başına API anahtarı → kiracı eşlemesi, rate limit, günlük bütçe, OpenAI biçimli hata gövdeleri (`400`, `401`, `429`, `502`, `504`) ve istemci kopmasında upstream iptali (`asyncio.CancelledError`) ağ geçidi katmanında uygulanır.
+
+## Alternatifler
+- **Yalnızca Python kütüphanesi / SDK sarmalayıcı:** LangGraph veya n8n gibi dış araçlarla ve dil bağımsız istemcilerle doğrudan çalışamaz; telemetri ve bütçe denetimi istemciye dağılır.
+- **Ters vekil + harici plugin (Nginx/Envoy):** Önbellek uygunluğu, Türkçe morfoloji guard ve cascade mantığını ifade etmek için uygun değildir.
+
+## Sonuçlar
+- Mevcut OpenAI istemcileri kod değişikliği olmadan bağlanabilir; uyumluluk `docs/compat-matrix.md` ve `openai` SDK kontrat testleriyle doğrulanır.
+- Ağ geçidi katmanı ek HTTP atlama gecikmesi getirir; bu ek yük Faz 0'da aşama zamanlayıcısı ile ölçülür.
+
+## Durum
+Taslak
+
+## Tarih
+2026-12-02
+
+## Bağlantılar
+- [docs/PLAN.md](../PLAN.md)
+- [docs/phases/faz-0.md](../phases/faz-0.md) (Görev 0.5, 0.6)
+- [docs/compat-matrix.md](../compat-matrix.md)

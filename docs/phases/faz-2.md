@@ -1,0 +1,31 @@
+# Faz 2 · Türkçe Önbellek ve Guard (RQ2)
+
+- **Tarih aralığı:** 27 Şub – 28 Mar 2027
+- **Bağlı SAYZEK teslimi:** Kış Kampı (Mart) · Repo `v0.1`
+
+## Amaç
+TR-CacheBench v1'i (500 pozitif, 500 sert negatif) tamamlamak, ADR-006 kabulü sonrasında gömülü vektör indeksli anlamsal önbelleği ve ADR-009 analizörlü Türkçe morfoloji guard'ını geliştirip RQ2 deneyini (`≤ %2` yanlış isabet üst sınırı, `≥ %60` parafraz isabeti) ve güvenlik/yaşam döngüsü testlerini geçmektir.
+
+## Görev Tablosu
+| ID | Görev | Kabul kriteri (DoD + test) | Bağımlılık | Durum |
+| :--- | :--- | :--- | :--- | :--- |
+| 2.1 | TR-CacheBench v1 (1.000 çift: 500 pozitif [≥50 ASCII/karışık], 500 sert negatif [≥50/kategori]) + `κ` | `template_id`/`source_group_id` tam, `κ ≥ 0,80` (veya 200 kör çift) | 1.10 | [ ] |
+| 2.2 | Önbellek çekirdeği (ADR-006 sonrası): gömülü vektör indeksi (ADR-002), uygunluk, kapsamlı anahtar, yazma politikası, single-flight, fail-open | Çok turlu/araçlı bypass `%0`, single-flight, fail-open çökme/timeout testleri yeşil | ADR-006, 1.10 | [ ] |
+| 2.3 | **T01 (kod)** Yaşam döngüsü: kategori TTL, model revizyonu/belge/rol invalidation, LRU, yanlış isabet silme, `schema_version` | ADR-006'daki her yaşam döngüsü kuralı için ayrı otomatik test yeşil | 2.2 | [ ] |
+| 2.4 | Morfoloji guard (ADR-009 analizörü): olumsuzluk, kişi, zaman/kip, soru, yeterlilik + varlık/sayı farkı; B5 ve B5b | Her red gerekçesi loglu; guard dışı alt küme ve B5b karşılaştırması raporlu | 1.10, 2.2 | [ ] |
+| 2.5 | Normalleştirme ablasyonu (deasciifier dahil) ve dev çapraz doğrulamayla kategori bazında eşikler (val yalnızca son kontrol) | Eşikler yalnızca dev/val üzerinden seçildi; test sızıntısı yok | 2.1, 2.4 | [ ] |
+| 2.6 | **T08** Parametrik iş yükü üreteci (tekrar, parafraz, Zipf, zamana duyarlı oran; tohumlu) | Üretilen akışın ölçülen istatistikleri giriş parametreleriyle uyuşuyor | 2.1 | [ ] |
+| 2.7 | **T03 (CacheBench)** şablon/kaynak bölünmesi ve anlamsal yakın kopya sızıntı denetimi | Bölünme bütünlük raporu (`0` kopya) ve CI testi yeşil | 2.1 | [ ] |
+| 2.8 | **T04** İzolasyon ve zehirlenme testleri CI'da (kullanıcı A→B `%0`, yazma politikası, enjeksiyonlu yanıt, yetkisiz parafraz) | Tüm güvenlik test paketi CI'da geçiyor | 2.2, 2.3 | [ ] |
+| 2.9 | **T10** Tek sayfalık tehdit modeli (`docs/threat-model.md`) | Her tehdit için bir kontrol ve bir test adı eşleşmiş | 2.8 | [ ] |
+| 2.10 | CacheBench test dondurma, RQ2 tek koşu, `v0.1` etiketi | Yanlış isabet tek yönlü %95 üst sınır `≤ %2`, parafraz isabeti `≥ %60`, `v0.1` etiketli | 2.4, 2.5, 2.7, 2.8 | [ ] |
+
+## Kapı (Mart Sonu)
+- RQ2 sonuçları hazır: sert negatif yanlış isabet tek yönlü %95 üst sınır `≤ %2`, gerçek parafraz isabeti `≥ %60`, çok turlu/araçlı isabet `%0`.
+- TR-CacheBench v1 test kümesi donduruldu (SHA-256 `README.md`'de).
+- Güvenlik ve yaşam döngüsü testleri CI'da yeşil; repo `v0.1` etiketlendi.
+
+## Faz Sonunda Kesilecekler (Zaman Yetmezse, Sırayla)
+1. Kural yetersiz kalırsa planlanan ikincil guard sınıflandırıcısı (kural + varlık/sayı farkıyla yetinilir).
+2. Gömülü vektör indeksinde alternatif backend kıyaslaması (ADR-002'de tek seçilen gömülü indeks ile devam edilir).
+3. Docker Compose kurulumu gerekmiyorsa Faz 3'e bırakılır (Plan v3: yalnızca ihtiyaç kanıtlanırsa).

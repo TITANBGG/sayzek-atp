@@ -1,0 +1,31 @@
+# ADR-005: Token Bazlı Maliyet Modeli ve İki GPU-Saniye Görünümü
+
+## Bağlam
+v2 denetiminde maliyetin istek bazında tanımlanmasının çıktı uzunluğu farklılıklarını ve yardımcı bileşen (embedding, guard, yönlendirici, ablasyonda self-consistency) maliyetlerini gizlediği tespit edilmiştir. Ayrıca yerel GPU kullanımını keyfi bir bulut fiyatıyla tek bir dolar sayısına sıkıştırmak sonuçları dönüşüm katsayısına duyarlı hale getirmektedir.
+
+## Karar
+Maliyet modeli token bazında ve **iki ayrı görünümle** raporlanır; bu iki görünüm zorla tek bir sayıya birleştirilmez:
+1. **Token bazlı maliyet (`$/1M` girdi + çıktı token):** Referans fiyat tarifesi üzerinden tüm model katmanları ile embedding, guard, yönlendirici ve (ablasyonda) self-consistency maliyetlerini içerir.
+2. **Yerel GPU-saniye görünümü (iki ayrı tanım):**
+   - **İzole tek istek GPU-saniyesi:** Tek bir isteğin model yürütmesinde tükettiği GPU süresi.
+   - **Amorti throughput GPU-saniyesi:** Hedef eşzamanlılıkta ölçülen throughput üzerinden istek başına düşen amorti GPU süresi.
+- Referans bulut GPU fiyatıyla yapılan TL/USD dönüşümleri yalnızca duyarlılık analizi olarak verilir; dönüşüm katsayısına bağlı hiçbir ana iddia kurulmaz.
+
+## Alternatifler
+- **İstek sayısı bazlı maliyet:** Uzun ve kısa yanıtları eşit saydığı için yanıltıcıdır.
+- **Tek bir birleşik karma maliyet skoru:** Referans GPU fiyat varsayımına göre sıralamayı değiştirebilir.
+
+## Sonuçlar
+- `configs/models.yaml` her katman için hem token fiyatını hem de `gpu_sec_profile` alanlarını taşır.
+- Pareto eğrileri her iki maliyet görünümü için ayrı çizilir.
+
+## Durum
+Taslak
+
+## Tarih
+2026-12-02
+
+## Bağlantılar
+- [docs/PLAN.md](../PLAN.md)
+- [docs/metrics.md](../metrics.md)
+- [docs/phases/faz-1.md](../phases/faz-1.md) (Görev 1.6)

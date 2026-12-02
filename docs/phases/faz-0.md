@@ -1,0 +1,39 @@
+# Faz 0 · Çekirdek ve Mikro Pilot
+
+- **Tarih aralığı:** 29 Kas – 18 Ara 2026
+- **Bağlı SAYZEK teslimi:** 1. Rapor (18 Ara 2026)
+
+## Amaç
+Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabilir çekirdek altyapıyı (pass-through OpenAI ağ geçidi, Türkçe normalleştirici, JSONL telemetri, değişmez Parquet deposu, T05 koşu manifesti) ayağa kaldırmak. Mikro pilot verisiyle B0/B1 simülasyonunu, RQ2 öncül analizini ve güç/bütçe analizini tamamlayarak 1. raporu üretmektir.
+
+## Görev Tablosu
+| ID | Görev | Kabul kriteri (DoD + test) | Bağımlılık | Durum |
+| :--- | :--- | :--- | :--- | :--- |
+| 0.1 | Mentor görüşmesi ve yazılı kapsam notu (`docs/scope.md`) | Alan, kapalı ağ/API izni, ham veri, fikri mülkiyet/yayın izni, ikinci etiketleyici ve istek karışımı yazılı | – | [ ] |
+| 0.2 | Repo iskeleti (`uv`, `ruff`, `mypy`, `pytest`, `pre-commit`, CI; Docker yok) | CI her PR'da yeşil; duman testi geçer | – | [ ] |
+| 0.3 | GPU envanteri ve ölçüm (3B, 8B, büyük katman adayı, embedding) → ADR-004 | VRAM, throughput, log-olasılık desteği yazılı; büyük katman kilitli | 0.1 | [ ] |
+| 0.4 | ADR taslakları (ADR-001, 005, 006, 007, 008; ölçüm/pilot sonrası 004, 009) | `docs/adr/` altında taslak ve önerilen dosyaları güncel | – | [ ] |
+| 0.5 | Pass-through ağ geçidi (`/v1/chat/completions` SSE+araçlar, `/v1/models`, `/healthz`, auth, maskeleme, disconnect iptali) | Her istek tek JSONL satırı; auth/rate limit/bütçe/iptal testleri yeşil | 0.2 | [ ] |
+| 0.6 | OpenAI uyumluluk matrisi (`docs/compat-matrix.md`), `openai` SDK kontrat testleri, LangGraph tool-calling duman testi | SSE, tool-call delta birleştirme ve OpenAI hata biçimi kontrat testleri yeşil | 0.5 | [ ] |
+| 0.7 | Türkçe normalleştirici (NFC, İ/I/i/ı casefold, sayı/tarih/para/URL/kod/JSON koruma; deasciifier/kök bulma ablasyon modunda kapalı) | Hypothesis idempotentlik ve koruma testleri yeşil | 0.2 | [ ] |
+| 0.8 | Aşama bazında gecikme ölçümü (embedding CPU ve GPU ayrı) | Ölçüm betiği hazır; donanım üzerinde ek yük bütçesi sabitlendi | 0.3, 0.7 | [ ] |
+| 0.9 | Veri şeması (`template_id`, `source_group_id` zorunlu) ve 100 soruluk mikro pilot (3 paket) | Şema dosyası ve 100 soruluk pilot kümesi doğrulanmış | 0.1 | [ ] |
+| 0.10 | **T05** Koşu manifesti şeması ve üreticisi | Pydantic + JSON Schema + unit testler; kirli ağaç uyarısı aktif | 0.2 | [ ] |
+| 0.11 | **T07** Değişmez çıktı deposu v1 (Parquet, içerik hash'li) ve simülatörden B0/B1 | Üzerine yazma hata testi + simülatör birim testi yeşil | 0.9, 0.10 | [ ] |
+| 0.12 | RQ2 öncül pilotu ve ADR-009 analizör karşılaştırması (hafif kural / Zeyrek / Zemberek) | Kategori bazında doğruluk ve gecikme tablosu, ADR-009 kararı | 0.7, 0.9 | [ ] |
+| 0.13 | **T06** Literatür matrisi (`docs/literature.md`) | ≥ 15 çalışma, her RQ için "en yakın çalışma ve fark" tek satır, RQ4 metni son hali | – | [ ] |
+| 0.14 | Metrik ve oracle tanımı (`docs/metrics.md`), skorlayıcı ve istatistik altın testleri | Türkçe EM/F1, sayısal tolerans, bootstrap, McNemar, Holm altın testleri CI'da yeşil | 0.2 | [ ] |
+| 0.15 | `PREREG.md` (`δ_max=3`, `%40`, karışım, 2/3 kuralı), güç analizi (%80) ve ~9.900 çağrı bütçe tahmini | Güç analizi + bütçe sınırı/durdurma kuralı yazılı; tarihli git etiketi atıldı | 0.9, 0.14 | [ ] |
+| 0.16 | `make reproduce` (L1) pilot tabloları ve `docs/reports/2026-12-18-rapor-1.md` | L1 komutu B0/B1 tablolarını üretir; 1. rapor teslim hazır | 0.11, 0.12, 0.13, 0.15 | [ ] |
+
+## Kapı (18 Ara 2026)
+- Kapsam (`docs/scope.md`) yazılı ve mentor onaylı.
+- Model katmanları donanıma göre kilitli (`configs/models.yaml`, ADR-004).
+- B0/B1 tablosu `make reproduce` (L1) ile tek komutta üretiliyor.
+- RQ2 öncülü ve ADR-009 analizör karşılaştırması ölçüldü.
+- `PREREG.md` taslağı tarihli git etiketiyle kilitli.
+
+## Faz Sonunda Kesilecekler (Zaman Yetmezse, Sırayla)
+1. LangGraph gerçek ajan duman testi yerine yalnızca sahte SDK kontrat testiyle kapıyı geçip ajanı Faz 1.9 pilotuna bırakmak.
+2. Pilot soru sayısını 100 yerine 60 (paket başına 20) ile başlatıp tam 100'ü Faz 1 başında tamamlamak.
+3. Literatür matrisini 15 çekirdek çalışmada kilitleyip ikincil taramaları Faz 1'e aktarmak.
