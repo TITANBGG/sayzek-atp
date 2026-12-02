@@ -137,3 +137,72 @@ def test_render_and_main_write_tables(tmp_path: Path) -> None:
     assert (run_dir / "tables" / "pilot_oracle.md").exists()
     payload = json.loads((run_dir / "tables" / "pilot_oracle.json").read_text(encoding="utf-8"))
     assert payload["n_unsolvable"] == 1
+
+
+def test_build_report_uses_per_scorer_thresholds_for_em_f1(tmp_path: Path) -> None:
+    """Approved 3A threshold passes F1=80.0 for em_f1 while keeping numeric at 100.0."""
+    items = [
+        RouteItem(
+            item_id="ex-80",
+            package="extraction",
+            prompt="Ürün nedir?",
+            gold_answer="dizüstü bilgisayar",
+            scorer_type="em_f1",
+            template_id="t1",
+            source_group_id="g1",
+        ),
+        RouteItem(
+            item_id="num-80",
+            package="numeric",
+            prompt="Sayı kaç?",
+            gold_answer="100",
+            scorer_type="numeric",
+            template_id="t2",
+            source_group_id="g2",
+        ),
+    ]
+    tiers = {
+        tier: TierPricing(tier=tier, name=f"m-{tier}", revision=f"m-{tier}@rev")
+        for tier in TIER_ORDER
+    }
+    store = ImmutableParquetStore(tmp_path / "store_3a")
+    for item in items:
+        # em_f1: token F1("yeni dizüstü bilgisayar", "dizüstü bilgisayar") == 80.0
+        # numeric: "200" vs "100" == 0.0; exact "100" == 100.0
+        for tier_idx, tier in enumerate(TIER_ORDER):
+            for repeat_idx in range(3):
+                if item.item_id == "ex-80":
+                    ans = "yeni dizüstü bilgisayar"
+                else:
+                    ans = "100" if tier == "large" else "0"
+                key = compute_output_key(
+                    prompt=item.prompt,
+                    model_revision=tiers[tier].revision,
+                    sampling_params=SAMPLING,
+                    repeat_idx=repeat_idx,
+                )
+                store.put(
+                    OutputRecord(
+                        content_hash=key,
+                        item_id=item.item_id,
+                        tier=tier,
+                        model_name=tiers[tier].name,
+                        model_revision=tiers[tier].revision,
+                        sampling_params_json="{}",
+                        repeat_idx=repeat_idx,
+                        response_text=ans,
+                        tokens_in=5,
+                        tokens_out=2,
+                        latency_ms=10.0 * (tier_idx + 1),
+                    )
+                )
+
+    report_3a = build_report(items, store, tiers, TIER_ORDER, sampling_params=SAMPLING)
+    labels_3a = {row.item_id: row.label for row in report_3a.items}
+    assert labels_3a == {"ex-80": "small", "num-80": "large"}
+
+    report_100 = build_report(
+        items, store, tiers, TIER_ORDER, sampling_params=SAMPLING, correct_threshold=100.0
+    )
+    labels_100 = {row.item_id: row.label for row in report_100.items}
+    assert labels_100 == {"ex-80": "unsolvable", "num-80": "large"}

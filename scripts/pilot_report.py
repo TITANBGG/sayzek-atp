@@ -9,19 +9,21 @@ import json
 import logging
 import statistics
 from collections import Counter, defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from sayzek.config import load_yaml_config
 from sayzek.scoring.oracle import (
+    DEFAULT_SCORER_THRESHOLDS,
     UNSOLVABLE,
     Discordance,
     is_sufficient,
     oracle_label,
     paired_discordance,
+    threshold_for_scorer,
 )
 from sayzek.sim import (
     RouteItem,
@@ -45,6 +47,7 @@ class ItemRow(BaseModel):
     item_id: str
     package: str
     difficulty: str | None
+    threshold: float = 100.0
     scores: dict[str, list[float]]
     sufficient: dict[str, bool]
     label: str
@@ -70,7 +73,10 @@ class TierRow(BaseModel):
 class PilotReport(BaseModel):
     """Full pilot report."""
 
-    correct_threshold: float
+    correct_threshold: float | None = None
+    scorer_thresholds: dict[str, float] = Field(
+        default_factory=lambda: dict(DEFAULT_SCORER_THRESHOLDS)
+    )
     n_items: int
     missing: int
     n_unsolvable: int
@@ -99,13 +105,24 @@ def build_report(
     *,
     sampling_params: dict[str, Any],
     tier_sampling_params: dict[str, dict[str, Any]] | None = None,
-    correct_threshold: float = 100.0,
+    correct_threshold: float | None = None,
+    scorer_thresholds: Mapping[str, float] | None = None,
 ) -> PilotReport:
     """Score stored outputs and apply the 2/3 oracle rule; incomplete items are excluded."""
+    resolved_thresholds = (
+        dict(scorer_thresholds)
+        if scorer_thresholds is not None
+        else dict(DEFAULT_SCORER_THRESHOLDS)
+    )
     rows: list[ItemRow] = []
     records: dict[str, list[OutputRecord]] = defaultdict(list)
     missing = 0
     for item in items:
+        item_threshold = (
+            correct_threshold
+            if correct_threshold is not None
+            else threshold_for_scorer(item.scorer_type, resolved_thresholds)
+        )
         per_tier: dict[str, list[OutputRecord]] = {}
         for tier in tier_order:
             params = effective_sampling_params(
@@ -133,8 +150,7 @@ def build_report(
             for tier, outs in per_tier.items()
         }
         sufficient = {
-            tier: is_sufficient(s, correct_threshold=correct_threshold)
-            for tier, s in scores.items()
+            tier: is_sufficient(s, correct_threshold=item_threshold) for tier, s in scores.items()
         }
         verdict = oracle_label(sufficient, tier_order)
         rows.append(
@@ -142,6 +158,7 @@ def build_report(
                 item_id=item.item_id,
                 package=item.package,
                 difficulty=item.difficulty,
+                threshold=item_threshold,
                 scores=scores,
                 sufficient=sufficient,
                 label=verdict.label,
@@ -152,7 +169,7 @@ def build_report(
             records[tier].extend(outs)
 
     def correct(row: ItemRow, tier: str, repeat: int = 0) -> bool:
-        return row.scores[tier][repeat] >= correct_threshold
+        return row.scores[tier][repeat] >= row.threshold
 
     def pct(part: float, whole: float) -> float:
         return 100.0 * part / whole if whole else 0.0
@@ -162,7 +179,7 @@ def build_report(
         by_package: dict[str, list[bool]] = defaultdict(list)
         for row in rows:
             by_package[row.package].append(correct(row, tier))
-        all_scores = [s for row in rows for s in row.scores[tier]]
+        all_checks = [s >= row.threshold for row in rows for s in row.scores[tier]]
         latencies = [o.latency_ms for o in records[tier]]
         tier_rows.append(
             TierRow(
@@ -170,9 +187,7 @@ def build_report(
                 model=tiers[tier].name,
                 revision=tiers[tier].revision,
                 accuracy_repeat0=pct(sum(correct(r, tier) for r in rows), len(rows)),
-                accuracy_all_repeats=pct(
-                    sum(s >= correct_threshold for s in all_scores), len(all_scores)
-                ),
+                accuracy_all_repeats=pct(sum(all_checks), len(all_checks)),
                 sufficient_rate=pct(sum(r.sufficient[tier] for r in rows), len(rows)),
                 tokens_in=sum(o.tokens_in for o in records[tier]),
                 tokens_out=sum(o.tokens_out for o in records[tier]),
@@ -188,6 +203,7 @@ def build_report(
     first, last = tier_order[0], tier_order[-1]
     return PilotReport(
         correct_threshold=correct_threshold,
+        scorer_thresholds=resolved_thresholds,
         n_items=len(rows),
         missing=missing,
         n_unsolvable=sum(r.label == UNSOLVABLE for r in rows),
@@ -205,11 +221,23 @@ def build_report(
 def render_markdown(report: PilotReport) -> str:
     """Render a Turkish markdown summary of the pilot report."""
     labels = ["small", "medium", "large", UNSOLVABLE]
+    if report.correct_threshold is not None:
+        thresh_line = (
+            f"- Doğruluk eşiği: skor ≥ {report.correct_threshold:g} (0–100); "
+            "yeterlilik: 3 tekrarın en az 2'si doğru."
+        )
+    else:
+        thresh_summary = ", ".join(
+            f"`{name}` ≥ {val:g}" for name, val in sorted(report.scorer_thresholds.items())
+        )
+        thresh_line = (
+            f"- Doğruluk eşiği (görev türüne göre, PREREG §2): {thresh_summary}; "
+            "yeterlilik: 3 tekrarın en az 2'si doğru."
+        )
     lines = [
         "# Mikro Pilot · Oracle ve Katman Sonuçları",
         "",
-        f"- Doğruluk eşiği: skor ≥ {report.correct_threshold:g} (0–100); "
-        "yeterlilik: 3 tekrarın en az 2'si doğru.",
+        thresh_line,
         f"- Tam öğe: {report.n_items}; eksik çıktılı (hariç tutulan): {report.missing}.",
         f"- Çözülemez (`unsolvable`): {report.n_unsolvable}; monoton olmayan: "
         f"{report.n_non_monotonic}.",
@@ -262,7 +290,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--run-dir", type=Path, required=True, help="collect-* run directory")
-    parser.add_argument("--correct-threshold", type=float, default=100.0)
+    parser.add_argument("--correct-threshold", type=float, default=None)
     args = parser.parse_args(argv)
 
     cfg = load_yaml_config(args.config)

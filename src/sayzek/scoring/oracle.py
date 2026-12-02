@@ -7,6 +7,23 @@ from pydantic import BaseModel
 UNSOLVABLE = "unsolvable"
 REQUIRED_REPEATS = 3
 MIN_CORRECT = 2
+DEFAULT_SCORER_THRESHOLDS: dict[str, float] = {
+    "numeric": 100.0,
+    "label": 100.0,
+    "em_f1": 80.0,
+    "rubric": 80.0,
+}
+
+
+def threshold_for_scorer(
+    scorer_type: str,
+    thresholds: Mapping[str, float] | None = None,
+    *,
+    default: float = 100.0,
+) -> float:
+    """Return the oracle correctness threshold (0–100) for `scorer_type`."""
+    mapping = thresholds if thresholds is not None else DEFAULT_SCORER_THRESHOLDS
+    return float(mapping.get(scorer_type, default))
 
 
 class OracleLabel(BaseModel):

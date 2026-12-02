@@ -3,10 +3,12 @@
 import pytest
 
 from sayzek.scoring.oracle import (
+    DEFAULT_SCORER_THRESHOLDS,
     UNSOLVABLE,
     is_sufficient,
     oracle_label,
     paired_discordance,
+    threshold_for_scorer,
 )
 
 TIERS = ["small", "medium", "large"]
@@ -65,3 +67,19 @@ def test_paired_discordance_counts_disagreements() -> None:
     assert result.rate == pytest.approx(0.5)
     with pytest.raises(ValueError):
         paired_discordance([True], [True, False])
+
+
+def test_threshold_for_scorer_defaults_and_overrides() -> None:
+    """Per-scorer oracle thresholds follow PREREG 3A rules and allow explicit overrides."""
+    assert DEFAULT_SCORER_THRESHOLDS == {
+        "numeric": 100.0,
+        "label": 100.0,
+        "em_f1": 80.0,
+        "rubric": 80.0,
+    }
+    assert threshold_for_scorer("numeric") == 100.0
+    assert threshold_for_scorer("label") == 100.0
+    assert threshold_for_scorer("em_f1") == 80.0
+    assert threshold_for_scorer("rubric") == 80.0
+    assert threshold_for_scorer("unknown") == 100.0
+    assert threshold_for_scorer("em_f1", {"em_f1": 90.0}) == 90.0
