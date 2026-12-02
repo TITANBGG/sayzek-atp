@@ -44,7 +44,7 @@ def test_benchmark_stages_warmup_and_separate_cpu_gpu_reporting() -> None:
         embed_fn=lambda text: cpu_calls.append(text),
         clock=lambda: next(ticks_cpu),
     )
-    assert len(cpu_calls) == 4
+    assert len(cpu_calls) == 8  # 4 embed + 4 normalize-then-embed pipeline calls
     assert report_cpu["stages"]["embed_cpu"]["n"] == 3
     assert report_cpu["stages"]["embed_cpu"]["p95_ms"] == pytest.approx(2.0)
     assert report_cpu["stages"]["embed_cuda"] == "TODO(ölçülecek)"

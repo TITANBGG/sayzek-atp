@@ -13,6 +13,9 @@ Faz 0 ölçümünü bekliyor. *(Varsayılan aday: `multilingual-e5-small` int8/O
 
 ## Sonuçlar
 - Faz 0.8'de CPU ve GPU'da ayrı aşama gecikmesi ölçülerek ek yük bütçesi ve yardımcı model maliyeti kesinleştirilecektir.
+- **Ölçüm protokolü (`2026-12-03`):** `scripts/bench_latency.py`, Kaggle 2× T4 oturumunda (yerel donanım kullanılmaz, ADR-004) üç hedef: CPU fp32, CPU ONNX dinamik int8 (`avx512_vnni` destekleniyorsa o, yoksa `avx2`), GPU fp32. Girdi `data/pilot/route_pilot.jsonl` (100 soru), batch = 1, `query: ` ön eki, `20` ısınma atılır, `500` ölçüm. Adımlar: `docs/runbooks/kaggle-0.8-embedding.md`.
+- **Ek yük bütçesi kuralı (ölçümden önce sabitlendi, `2026-12-03`):** Her cihaz için bütçe = ölçülen `pipeline_embed_*` (normalleştirme + embedding) **P95 × 1,5**, en yakın üst `5 ms`'ye yuvarlanır. Faz 2'de önbellek yolunun ek yükü bu bütçeyi aşarsa regresyon sayılır. Bütçe ölçüm sonucuna göre değiştirilmez; yalnızca donanım veya model revizyonu değişirse yeni ölçümle yeniden hesaplanır (Sert Kapı 8).
+- **Ölçüm sonuçları:** `TODO(ölçülecek)`
 
 ## Durum
 Önerilen
