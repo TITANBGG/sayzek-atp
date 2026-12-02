@@ -39,7 +39,7 @@ def test_load_runtime_config_reads_repo_yamls() -> None:
     assert {m.tier for m in runtime.models} == {"small", "medium", "large"}
 
 
-def test_cli_main_help_and_eval_run_placeholder() -> None:
-    """CLI entrypoint handles no-args help and unimplemented eval run cleanly."""
+def test_cli_main_help_and_missing_data_exit() -> None:
+    """CLI entrypoint prints help on empty args and exits 1 when pilot data is missing."""
     assert cli_main([]) == 0
-    assert cli_main(["eval", "run", str(REPO_ROOT / "configs/experiments/pilot-b0-b1.yaml")]) == 2
+    assert cli_main(["eval", "run", str(REPO_ROOT / "configs/experiments/pilot-b0-b1.yaml")]) == 1
