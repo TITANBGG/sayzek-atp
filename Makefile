@@ -1,4 +1,4 @@
-.PHONY: setup lint typecheck test test-contract check dev pilot reproduce regenerate clean
+.PHONY: setup lint typecheck test test-contract test-pilot check dev pilot reproduce regenerate clean
 
 setup:
 	uv sync --python 3.12 --all-groups
@@ -11,10 +11,13 @@ typecheck:
 	uv run mypy src/sayzek
 
 test:
-	uv run pytest -m "not contract"
+	uv run pytest -m "not contract and not pilot"
 
 test-contract:
 	uv run pytest tests/contract
+
+test-pilot:
+	uv run pytest -m pilot
 
 check: lint typecheck test
 

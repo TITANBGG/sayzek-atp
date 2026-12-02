@@ -72,6 +72,72 @@ def test_parse_turkish_number_thousands_separator_regression() -> None:
     assert numeric_tolerance_score("0.005", "0") == 100.0
 
 
+def test_parse_turkish_number_last_valid_and_malformed_regression() -> None:
+    """Last valid number extraction handles multi-step answers, glued tokens, and trade-offs."""
+    # All 9 audited multi-step / self-corrected response patterns resolve to final answer.
+    cases = [
+        ("5061 * 0.9 = 4554.9\n4554.9 * 1.2 = 5465.88\n\n5465.88", "5465.88", 5465.88),
+        (
+            "5.061 × 0,90 = 4.554,90\n\n4.554,90 × 1,20 = 5.465,88\n\n5465.88",
+            "5465.88",
+            5465.88,
+        ),
+        (
+            "5061 * 0.90 = 4554.9\n\n4554.9 * 1.20 = 5465.88\n\n5465.88",
+            "5465.88",
+            5465.88,
+        ),
+        (
+            "3824.7\n\nWait, let me recalculate.\n\n2897.50 * 0.90 = 2607.75\n"
+            "2607.75 * 1.20 = 3129.30\n\n3129.3",
+            "3129.30",
+            3129.3,
+        ),
+        (
+            "41964.7-8.75\n\nYalnızca sonucu yazman istendiği için düzeltiyorum:\n\n-19.625\n\n"
+            "Hesaplama: 6.596,50 × 5 = 32.982,50 → %20 indirim → 26.386 → %10 indirim → "
+            "23.747,40 → %20 KDV → 28.496,88\n\n28496.88",
+            "28496.88",
+            28496.88,
+        ),
+        (
+            "103575.395.879,50 TL\n\n**Hesaplama:**\n\n1. %20 indirim: 6.596,50 × 0,80 = "
+            "5.277,20 TL\n4. 5 adet: 5.699,376 × 5 = **28.496,88 TL**\n\n"
+            "Toplam ödenecek tutar: **28496.88**",
+            "28496.88",
+            28496.88,
+        ),
+        (
+            "2821.368\n\nBirim fiyat: 1.198,90 TL\n\nCevap: 2186.7936",
+            "2186.79",
+            2186.7936,
+        ),
+        (
+            "**30**\n\nOrtalama hız = 283 / 2,25 ≈ 125,78 km/s\n\nDoğru cevap:\n\n**126**",
+            "125.78",
+            126.0,
+        ),
+        (
+            '16\n\nSo the answer is 2.2.4400\n\nThe problem says "2.244,00 TL" ... '
+            "So the answer is 2000.2000",
+            "2000",
+            2000.2,
+        ),
+    ]
+    for response_text, gold_text, expected_float in cases:
+        assert parse_turkish_number(response_text) == pytest.approx(expected_float)
+        assert numeric_tolerance_score(response_text, gold_text) == 100.0
+
+    # Malformed / glued groupings are rejected cleanly.
+    assert parse_turkish_number("103575.395.879,50") is None
+    assert parse_turkish_number("2.2.4400") is None
+
+    # Documented trade-off: dot-3-digit groups are Turkish thousands; comma denotes decimals.
+    assert parse_turkish_number("2.125 saat") == pytest.approx(2125.0)
+    assert parse_turkish_number("1.500 kg") == pytest.approx(1500.0)
+    assert parse_turkish_number("2,125 saat") == pytest.approx(2.125)
+
+
 def test_golden_macro_weighted_score() -> None:
     """Macro weighted score computes exact normalized weighted average and validates inputs."""
     scores = {"extract": 80.0, "numeric": 100.0, "chat": 60.0}

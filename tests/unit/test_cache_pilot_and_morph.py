@@ -127,6 +127,7 @@ def test_question_detection_without_punctuation_leakage() -> None:
     )
 
 
+@pytest.mark.pilot
 def test_optional_morph_analyzers_question_and_unseen_inflected_negations() -> None:
     """Zeyrek and Zemberek catch punctuation-free questions and unseen inflected negations."""
     zeyrek = pytest.importorskip("zeyrek")

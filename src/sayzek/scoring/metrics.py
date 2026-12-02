@@ -8,7 +8,12 @@ from sayzek.normalize import normalize_turkish
 _PUNCT_STRIP_RE = re.compile(r"[^\w\s]", flags=re.UNICODE)
 _WHITESPACE_RE = re.compile(r"\s+")
 _NUMBER_TOKEN_RE = re.compile(r"[+-]?\d+(?:[.,]\d+)*")
-_TR_SINGLE_DOT_THOUSANDS_RE = re.compile(r"^[1-9]\d{0,2}\.\d{3}$")
+_PURE_INT_RE = re.compile(r"^\d+$")
+_TR_THOUSANDS_RE = re.compile(r"^[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?$")
+_EN_MULTI_COMMA_RE = re.compile(r"^[1-9]\d{0,2}(?:,\d{3}){2,}(?:\.\d+)?$")
+_EN_COMMA_DOT_RE = re.compile(r"^[1-9]\d{0,2}(?:,\d{3})+\.\d+$")
+_TR_COMMA_DEC_RE = re.compile(r"^\d+,\d+$")
+_DOT_DEC_RE = re.compile(r"^\d+\.\d+$")
 
 
 def _clean_for_em_f1(text: str) -> str:
@@ -45,41 +50,48 @@ def turkish_token_f1(prediction: str, reference: str) -> float:
     return 100.0 * (2.0 * precision * recall) / (precision + recall)
 
 
-def parse_turkish_number(text: str) -> float | None:
-    """Extract and parse a Turkish or English formatted number from text.
-
-    Single-dot tokens matching `[1-9]\\d{0,2}\\.\\d{3}` (e.g. `1.250`) are treated as Turkish
-    thousands separators while preserving `0.xxx` and non-grouped dot decimals (`3.14`).
-    """
-    match = _NUMBER_TOKEN_RE.search(text.strip())
-    if match is None:
-        return None
-    raw = match.group(0)
+def _parse_single_number_token(token: str) -> float | None:
+    """Validate and parse a single numeric token, rejecting malformed separator groupings."""
     sign = ""
+    raw = token
     if raw[0] in "+-":
         sign = raw[0]
         raw = raw[1:]
 
-    if "." in raw and "," in raw:
-        # The rightmost separator is the decimal point.
-        if raw.rfind(",") > raw.rfind("."):
-            canonical = raw.replace(".", "").replace(",", ".")
-        else:
-            canonical = raw.replace(",", "")
-    elif "," in raw:
-        canonical = raw.replace(",", "") if raw.count(",") > 1 else raw.replace(",", ".")
-    elif "." in raw:
-        if raw.count(".") > 1 or _TR_SINGLE_DOT_THOUSANDS_RE.fullmatch(raw) is not None:
-            canonical = raw.replace(".", "")
-        else:
-            canonical = raw
-    else:
+    if _PURE_INT_RE.fullmatch(raw) is not None:
         canonical = raw
+    elif _TR_THOUSANDS_RE.fullmatch(raw) is not None:
+        canonical = raw.replace(".", "").replace(",", ".")
+    elif (
+        _EN_MULTI_COMMA_RE.fullmatch(raw) is not None or _EN_COMMA_DOT_RE.fullmatch(raw) is not None
+    ):
+        canonical = raw.replace(",", "")
+    elif _TR_COMMA_DEC_RE.fullmatch(raw) is not None:
+        canonical = raw.replace(",", ".")
+    elif _DOT_DEC_RE.fullmatch(raw) is not None:
+        canonical = raw
+    else:
+        return None
 
     try:
         return float(f"{sign}{canonical}")
     except ValueError:
         return None
+
+
+def parse_turkish_number(text: str) -> float | None:
+    """Extract and parse the last valid numeric token from Turkish or English text.
+
+    Uses strict 3-digit grouping so glued/malformed tokens (e.g. `103575.395.879,50`)
+    are skipped. Trade-off: `[1-9]\\d{0,2}(?:\\.\\d{3})+` tokens such as `2.125` are parsed
+    as Turkish thousands (`2125.0`), whereas comma decimals (`2,125`) and `0.xxx` remain
+    fractional (`2.125`, `0.005`).
+    """
+    for match in reversed(list(_NUMBER_TOKEN_RE.finditer(text.strip()))):
+        value = _parse_single_number_token(match.group(0))
+        if value is not None:
+            return value
+    return None
 
 
 def numeric_tolerance_score(

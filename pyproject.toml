@@ -97,4 +97,5 @@ asyncio_default_fixture_loop_scope = "function"
 addopts = "--cov=sayzek --cov-report=term-missing"
 markers = [
   "contract: OpenAI SDK contract tests",
+  "pilot: tests requiring optional pilot NLP packages (zeyrek/zemberek)",
 ]
