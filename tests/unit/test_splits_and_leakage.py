@@ -355,7 +355,11 @@ def test_pilot_dataset_splits_and_audits_cleanly_via_cli(tmp_path: Path) -> None
     assert pilot_report["mode"] == "pilot"
     assert sum(pilot_report["counts"].values()) == 100
     assert len(pilot_report["warnings"]) > 0
-    assert (out_dir / "split_audit_report.md").exists()
+    md_path = out_dir / "split_audit_report.md"
+    assert md_path.exists()
+    top_summary = md_path.read_text(encoding="utf-8").split("## Bölünme Dağılımı")[0]
+    assert "41.0% / 28.0% / 31.0%" in top_summary
+    assert "Yapısal / Oran Uyarıları" in top_summary
 
     # Same pilot split must fail in default strict mode due to <25 components and >8% share.
     rc_strict = audit_cli_main(["--audit-dir", str(out_dir), "--mode", "strict"])

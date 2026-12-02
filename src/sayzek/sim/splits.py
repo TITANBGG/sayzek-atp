@@ -466,12 +466,31 @@ def audit_splits(
 def render_audit_markdown(report: LeakageAuditReport) -> str:
     """Render a Turkish Markdown summary of the T03 split & leakage audit report."""
     status_label = "GEÇTİ (0 sızıntı)" if report.passed else "KALDI"
+    ratio_str = " / ".join(f"{100.0 * report.ratios.get(s, 0.0):.1f}%" for s in SPLIT_NAMES)
     lines = [
         "# T03 · Bölünme Bütünlüğü ve Veri Sızıntısı Denetim Raporu",
         "",
         f"- **Durum:** `{status_label}`",
         f"- **Denetim modu:** `{report.mode}`",
+        f"- **Gerçekleşen oran (train/val/test):** `{ratio_str}` (hedef `%50.0 / %10.0 / %40.0`)",
         f"- **Karakter n-gram eşiği:** `{report.char_ngram_threshold:.2f}`",
+    ]
+    if report.balance_violations:
+        ratio_msgs = [v for v in report.balance_violations if "Split `" in v]
+        other_cnt = len(report.balance_violations) - len(ratio_msgs)
+        summary_parts = ratio_msgs + ([f"{other_cnt} bileşen/pay ihlali"] if other_cnt else [])
+        lines.append(
+            f"- **Yapısal / Oran İhlalleri ({len(report.balance_violations)}):** "
+            + "; ".join(summary_parts)
+        )
+    elif report.warnings:
+        ratio_msgs = [w for w in report.warnings if "Split `" in w]
+        other_cnt = len(report.warnings) - len(ratio_msgs)
+        summary_parts = ratio_msgs + ([f"{other_cnt} bileşen/pay uyarısı"] if other_cnt else [])
+        lines.append(
+            f"- **Yapısal / Oran Uyarıları ({len(report.warnings)}):** " + "; ".join(summary_parts)
+        )
+    lines += [
         "",
         "## Bölünme Dağılımı (50 / 10 / 40 Hedefi)",
         "",
