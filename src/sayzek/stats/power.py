@@ -159,7 +159,7 @@ def build_deff_budget_grid(
     test_fraction: float = 0.40,
     n_tiers: int = 3,
     repeats: int = 3,
-    n_packages: int = 6,
+    n_packages: int = 5,
     tier_mean_tokens: dict[str, tuple[float, float]] | None = None,
     daily_token_quota: int = 10_000_000,
 ) -> list[DeffBudgetRow]:
@@ -229,7 +229,7 @@ def estimate_oracle_budget(
     *,
     tier_mean_tokens: dict[str, tuple[float, float]],
     tier_prices_per_1m: dict[str, tuple[float, float]],
-    n_items: int = 1100,
+    n_items: int = 900,
     repeats: int = 3,
     daily_token_quota: int = 10_000_000,
     safety_factor: float = 1.2,

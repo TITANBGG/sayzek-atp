@@ -10,13 +10,14 @@
 | # | Konu | Karar |
 | :--- | :--- | :--- |
 | **K1** | Yetki Devri | Mentor 2026-12-03 itibarıyla süreci tamamen proje sahibine devretti; tüm kapsam ve `PREREG.md` kararları proje sahibinindir. |
-| **K2** | Görev Karışımı | `5B` orantılı görev karışımı (`250 / 200 / 200 / 150 / 100 / 200` = `1.100`) korunur. |
+| **K2** | Görev Karışımı | `5B` orantılı görev karışımı korunur; `K6` sonrası 5 paket: `250 / 200 / 200 / 150 / 100` = `900` (oransal taban plan; mutlak boyut `K3` ile). |
 | **K3** | Küme Boyutu `m` ve `ICC` | Paket bazında: altın cevabı koddan hesaplanan paketlerde (sayısal) hedef `m = 8`; elle etiketlenen paketlerde (çıkarım, sınıflandırma) hedef `m = 4`. Test boyutu kuralı: `max(ICC_val, 0.25)`. |
 | **K4** | Düşünme Modu | `2A` korunur: `large` (`glm-5.3`) katmanda `enable_thinking: true`, `small`/`medium` kapalı; RQ1 raporunda `B1 (düşünme kapalı)` ikincil duyarlılık olarak sunulur. |
+| **K6** | Alan Paketi | 200 soruluk alan paketi (eski "Mentor alan paketi") kapsamdan çıkarıldı; kalan 5 paketin ağırlıkları yeniden normalize edildi (`PREREG.md` §3). Gerekçe: kurumsal alan verisinin kaynağı devirle ortadan kalktı; güç analizi paket sayısından bağımsızdır. |
 | **K5** | Bağımsız Değerlendirme | İki bağımsız değerlendirici (`D1`, `D2`): her biri 60 çift yazar, diğerinin çiftlerini kör etiketler. Birincil `0.12` değerlendirmesi yazar–etiketleyici uyuşan çiftlerde yapılır; uyuşmayanlar dışarıda bırakılıp ayrıca raporlanır. |
 
 ## 1. Alan ve Veri Kaynağı
-- **Seçilen alan:** `TODO(proje sahibi)` *(Genel Türkçe kıyaslama mı, yoksa belirli bir kurum/alan odağı mı olacak; eski "Mentor alan paketi" olan 200 soruluk 6. paket hangi alana ayrılacak?)*
+- **Seçilen alan:** Genel Türkçe kıyaslama; kurum/alan odağı yok (`K6`, 2026-12-03 — alan paketi kapsamdan çıkarıldı).
 - **Hazır ham veri durumu:** `TODO(proje sahibi)` *(Hazır alan verisi var mı, yoksa tüm paketler sentetik + açık kaynak mı üretilecek?)*
 - **Kurumsal veri gizlilik sınıfı:** `TODO(proje sahibi)`
 
@@ -31,7 +32,7 @@
 - **Kod açık kaynak (repo) yayın izni:** `TODO(proje sahibi)` *(Depo `TITANBGG/sayzek-atp` şu an `private`; tez/teslimde herkese açık yapılacak mı ve hangi lisansla?)*
 - **TR-RouteBench / TR-CacheBench yayın izni:** `TODO(proje sahibi)`
 - **Hugging Face benchmark / model çıktısı yayın izni:** `TODO(proje sahibi)`
-- **6. Alan paketi yayın kısıtı:** `TODO(proje sahibi)` *(Kurumsal alan paketi gizli mi tutulacak, yoksa açık/sentetik genel Türkçe paketi mi olacak?)*
+- **Alan paketi yayın kısıtı:** Uygulanmaz (`K6`: alan paketi kapsamdan çıkarıldı).
 
 ## 4. İkinci Etiketleyici ve Bağımsız Değerlendirici Planı (Karar K5 — 2026-12-03)
 - **Bağımsız değerlendiriciler:** İki bağımsız değerlendirici, tüm dosya ve çıktılarda yalnızca anonim kodlarıyla (**`D1`** ve **`D2`**) anılır; gerçek isim hiçbir dosyaya yazılmaz. Kurallar: yapay zekâ kullanılmaz, repoya bakılmaz, birbirleriyle konuşulmaz.
@@ -41,15 +42,14 @@
 - **Faz 1 Görev C (`Ocak`):** Altın cevap anahtarı kontrolü (`D1` / `D2` planlı).
 - **Faz 1–2 ek etiketleme kapasitesi (haftalık saat ve `%20` / `≥ %30` CacheBench negatif kapsamı):** `TODO(proje sahibi)` *(`D1`/`D2` Faz 1 Görev C dışında düzenli haftalık saat ayırabiliyor mu, yoksa Faz 1/2'de ek kör etiketleme kapsamı proje sahibince mi tanımlanacak?)*
 
-## 5. Tipik İstek Karışımı (Karar K2 — 2026-12-03, `5B` Sabit)
-*(Proje sahibi kararı `K2` uyarınca `5B` orantılı görev karışımı korunur; `PREREG.md` §3.)*
+## 5. Tipik İstek Karışımı (Karar K2 + K6 — 2026-12-03)
+*(Proje sahibi kararı `K2` uyarınca `5B` orantılı görev karışımı korunur; `K6` ile alan paketi çıkarılıp 5 paket yeniden normalize edildi; `PREREG.md` §3.)*
 
-- **Belgeden bilgi çıkarma oranı:** **`%22,7`** (`250 / 1.100`)
-- **Çok kaynaklı karşılaştırma oranı:** **`%18,2`** (`200 / 1.100`)
-- **Sayısal akıl yürütme oranı:** **`%18,2`** (`200 / 1.100`)
-- **Basit sohbet / sınıflandırma oranı:** **`%13,6`** (`150 / 1.100`)
-- **Çok adımlı ajan görevi oranı (RQ4):** **`%9,1`** (`100 / 1.100`)
-- **Alan paketi oranı *(eski "Mentor alan paketi")*:** **`%18,2`** (`200 / 1.100` — alan içeriği §1 `TODO(proje sahibi)` yanıtına bağlı)
+- **Belgeden bilgi çıkarma oranı:** **`%27,8`** (`250 / 900`)
+- **Çok kaynaklı karşılaştırma oranı:** **`%22,2`** (`200 / 900`)
+- **Sayısal akıl yürütme oranı:** **`%22,2`** (`200 / 900`)
+- **Basit sohbet / sınıflandırma oranı:** **`%16,7`** (`150 / 900`)
+- **Çok adımlı ajan görevi oranı (RQ4):** **`%11,1`** (`100 / 900`)
 
 ## 6. İmza / Onay Kaydı
 - **K1–K5 karar tarihi:** `2026-12-03` (Proje Sahibi)

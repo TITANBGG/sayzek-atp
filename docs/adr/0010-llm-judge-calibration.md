@@ -8,7 +8,7 @@ Faz 0 kapsam/model kilidi ve Faz 1 kalibrasyonunu bekliyor. *(Sabit kurallar: Ya
 
 ## Alternatifler
 - **Değerlendirilen büyük katmanı yargıç yapma:** Kendi çıktılarını kayırma riski taşır (anti-hedef).
-- **Tamamen insan puanlaması:** 1.100 soru × 3 katman × 3 tekrar (~9.900 çağrı) ölçeğinde pratik değildir.
+- **Tamamen insan puanlaması:** ~2.930 soru × 3 katman × 3 tekrar (~26.000 çağrı; `PREREG.md` §4b `K3`) ölçeğinde pratik değildir.
 - **Yalnızca ROUGE/BERTScore:** Çok kaynaklı karşılaştırma rubriğindeki mantıksal/maddesel eksiklikleri yakalayamaz.
 
 ## Sonuçlar

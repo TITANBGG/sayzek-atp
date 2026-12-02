@@ -29,18 +29,19 @@
 - `parse_turkish_number` (`src/sayzek/scoring/metrics.py`), yanıt içi ara adımlardan değil sonuçtan puanlamak için **son geçerli sayısal belirteci** seçer; bozuk gruplamalı/yapışık sayıları (`103575.395.879,50`, `2.2.4400`) geçersiz sayarak atlar.
 - Türkçe metin varsayımı gereği `[1-9]\d{0,2}(?:\.\d{3})+` kalıbı binlik ayırıcı kabul edilir (`0.xxx` ondalık kalır); bu seçimin ödünleşimi olarak İngilizce üç ondalıklı değerler (`2.125`, `1.500`) binlik olarak ayrıştırılır ve istemlerde virgüllü ondalık (`2,125`) / ayırıcısız çıktı esas alınır. Bu kural test kümesi koşulmadan önce sabitlenmiştir.
 
-## 3. Görev Karışımı (Trafik Ağırlıkları — Karar 2026-12-03, K2: `5B` Sabit)
-*(Proje sahibi kararı `K2` uyarınca `5B` orantılı ağırlıklar `TR-RouteBench v1` hedef boyutlarına göre sabitlenmiştir.)*
+## 3. Görev Karışımı (Trafik Ağırlıkları — Karar 2026-12-03, K2 + K6)
+*(Proje sahibi kararı `K2` uyarınca `5B` orantılı ağırlıklar korunur; `K6` (2026-12-03) ile alan paketi kapsamdan çıkarılmış ve kalan 5 paketin ağırlıkları yeniden normalize edilmiştir. Tablodaki boyutlar oransal taban plandır; nihai mutlak boyut §4b `K3` kuralıyla belirlenir.)*
 
 | Görev Paketi | TR-RouteBench Hedef Boyut | İlan Edilen Trafik Ağırlığı (`5B` / K2) |
 | :--- | :---: | :--- |
-| Belgeden bilgi çıkarma | 250 | **`%22,7`** (`250 / 1100`) |
-| Çok kaynaklı karşılaştırma | 200 | **`%18,2`** (`200 / 1100`) |
-| Sayısal akıl yürütme | 200 | **`%18,2`** (`200 / 1100`) |
-| Basit sohbet / sınıflandırma | 150 | **`%13,6`** (`150 / 1100`) |
-| Çok adımlı ajan görevi (RQ4) | 100 | **`%9,1`** (`100 / 1100`) |
-| Alan paketi *(eski "Mentor alan paketi")* | 200 | **`%18,2`** (`200 / 1100`) |
-| **Toplam** | **1.100** | **`%100,0`** |
+| Belgeden bilgi çıkarma | 250 | **`%27,8`** (`250 / 900`) |
+| Çok kaynaklı karşılaştırma | 200 | **`%22,2`** (`200 / 900`) |
+| Sayısal akıl yürütme | 200 | **`%22,2`** (`200 / 900`) |
+| Basit sohbet / sınıflandırma | 150 | **`%16,7`** (`150 / 900`) |
+| Çok adımlı ajan görevi (RQ4) | 100 | **`%11,1`** (`100 / 900`) |
+| **Toplam** | **900** | **`%100,0`** |
+
+*Çıkarılan paket: "Alan paketi" (eski "Mentor alan paketi", 200 soru). Gerekçe (K6): kurumsal alan verisinin kaynağı mentor devriyle ortadan kalktı; sentetik bir alan paketi ek 200 soruluk emek gerektirir ve RQ1–RQ4'ten hiçbirini tek başına sınamaz. Güç analizi paket sayısından bağımsız olduğu için gerekli test boyutu değişmez.*
 
 ## 4. Güç Analizi (Faz 0.15)
 *(Ölçüm aracı: `scripts/power_and_budget.py`, `src/sayzek/stats/power.py` · sonuç: `runs/power-budget/power_budget_summary.json`)*
@@ -51,8 +52,8 @@
   - Gereken test boyutu: ikili `1.580` · sürekli `1.211` → `diff_plus_ci` (düşünme kapalı `glm-5.3` bozuk olduğu için referans alınmaz).
 - **Koşu 2 (büyük katman thinking açık, `collect-20261202-185839-b8ebd59f`, `n = 81` tam öğe):**
   - B0/B1 ikili uyuşmazlık oranı: `0,086` (`3` yalnız küçük, `4` yalnız büyük) · eşleştirilmiş fark SD: `22,97` puan.
-  - Gereken test boyutu: ikili `594` · sürekli `363` (önerilen taban `594`, planlanan `1.100 × %40 = 440`).
-- **Yedek kural:** Test kümesi `594` öğeye büyütülemezse (planlanan `440` kalırsa) veya EVREN katman seçimi değişirse RQ1 non-inferiority yerine `fark + GA` olarak raporlanır ve iddia daraltılır (`δ_max` asla güç analizine göre genişletilmez).
+  - Gereken test boyutu: ikili `594` · sürekli `363` (önerilen taban `594`; oransal taban plan `900 × %40 = 360`, nihai boyut §4b `K3` ile).
+- **Yedek kural:** Test kümesi `594` öğeye (ve `K3` DEFF düzeltmesiyle gereken boyuta) büyütülemezse veya EVREN katman seçimi değişirse RQ1 non-inferiority yerine `fark + GA` olarak raporlanır ve iddia daraltılır (`δ_max` asla güç analizine göre genişletilmez).
 
 ## 4b. Şablon Kümelenmesi (DEFF) Örneklem Boyutu ve Bütçe Kararı (Karar 2026-12-03 — K3)
 *(Proje sahibi kararı `K3`, 2026-12-03. Nihai ön kayıt git etiketi `prereg-v0-<YYYY-MM-DD>` Aşama 6'da atılacaktır.)*
@@ -63,34 +64,42 @@
 - **Değerlendirme uyumu:** Nihai RQ1 karşılaştırmalarında bağlı bileşen düzeyinde blok bootstrap (`paired_bootstrap_ci(..., cluster_ids=...)`, `src/sayzek/stats/tests.py`) kullanılır.
 - **Koşu 2 (`collect-20261202-185839-b8ebd59f`, `n = 81`, thinking açık) tabanlı duyarlılık tablosu (`scripts/power_and_budget.py`):**
 
-| ICC | `m` | DEFF | Gerekli Test `n` | Toplam Veri (`Test %40`) | Oracle Çağrı (`×3×3`) | Bileşen / Paket (`6` paket) | EVREN Gün (`10M/gün`) |
+| ICC | `m` | DEFF | Gerekli Test `n` | Toplam Veri (`Test %40`) | Oracle Çağrı (`×3×3`) | Bileşen / Paket (`5` paket) | EVREN Gün (`10M/gün`) |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0.05 | 3 | 1.10 | 654 | 1,635 | 14,715 | 91 | 0.242 |
-| 0.05 | 4 | 1.15 | 683 | 1,708 | 15,372 | 72 | 0.253 |
-| 0.05 | 6 | 1.25 | 743 | 1,858 | 16,722 | 52 | 0.275 |
-| 0.05 | 8 | 1.35 | 802 | 2,005 | 18,045 | 42 | 0.297 |
-| 0.15 | 3 | 1.30 | 772 | 1,930 | 17,370 | 108 | 0.286 |
-| 0.15 | 4 | 1.45 | 861 | 2,153 | 19,377 | 90 | 0.319 |
-| 0.15 | 6 | 1.75 | 1,039 | 2,598 | 23,382 | 73 | 0.384 |
-| 0.15 | 8 | 2.05 | 1,218 | 3,045 | 27,405 | 64 | 0.451 |
-| 0.25 | 3 | 1.50 | 891 | 2,228 | 20,052 | 124 | 0.330 |
-| 0.25 | 4 | 1.75 | 1,039 | 2,598 | 23,382 | 109 | 0.384 |
-| 0.25 | 6 | 2.25 | 1,336 | 3,340 | 30,060 | 93 | 0.494 |
-| 0.25 | 8 | 2.75 | 1,633 | 4,083 | 36,747 | 86 | 0.604 |
+| 0.05 | 3 | 1.10 | 654 | 1,635 | 14,715 | 109 | 0.242 |
+| 0.05 | 4 | 1.15 | 683 | 1,708 | 15,372 | 86 | 0.253 |
+| 0.05 | 6 | 1.25 | 743 | 1,858 | 16,722 | 62 | 0.275 |
+| 0.05 | 8 | 1.35 | 802 | 2,005 | 18,045 | 51 | 0.297 |
+| 0.15 | 3 | 1.30 | 772 | 1,930 | 17,370 | 129 | 0.286 |
+| 0.15 | 4 | 1.45 | 861 | 2,153 | 19,377 | 108 | 0.319 |
+| 0.15 | 6 | 1.75 | 1,039 | 2,598 | 23,382 | 87 | 0.384 |
+| 0.15 | 8 | 2.05 | 1,218 | 3,045 | 27,405 | 77 | 0.451 |
+| 0.25 | 3 | 1.50 | 891 | 2,228 | 20,052 | 149 | 0.330 |
+| 0.25 | 4 | 1.75 | 1,039 | 2,598 | 23,382 | 130 | 0.384 |
+| 0.25 | 6 | 2.25 | 1,336 | 3,340 | 30,060 | 112 | 0.494 |
+| 0.25 | 8 | 2.75 | 1,633 | 4,083 | 36,747 | 103 | 0.604 |
 
-*\*Not: Toplam veri `ceil(Gerekli Test n / 0.40)`, oracle çağrı sayısı `Toplam Veri × 3 katman × 3 tekrar`, paket başına bağımsız bileşen sayısı `ceil(Toplam Veri / (6 paket × m))` eşitliğiyle; EVREN gün sayısı ise Koşu 2 pilotta ölçülen katman başına ortalama tokenlarla (`small: 100.26/4.55`, `medium: 104.22/4.67`, `large: 109.88/169.69` girdi/çıktı token) günlük `10M` token kotasına oranlanarak hesaplanmıştır.*
+*\*Not: Toplam veri `ceil(Gerekli Test n / 0.40)`, oracle çağrı sayısı `Toplam Veri × 3 katman × 3 tekrar`, paket başına bağımsız bileşen sayısı `ceil(Toplam Veri / (5 paket × m))` (`K6`; eski 6 paketlik tablo `git` geçmişindedir) eşitliğiyle; EVREN gün sayısı ise Koşu 2 pilotta ölçülen katman başına ortalama tokenlarla (`small: 100.26/4.55`, `medium: 104.22/4.67`, `large: 109.88/169.69` girdi/çıktı token) günlük `10M` token kotasına oranlanarak hesaplanmıştır.*
 
-- **Karar gerekçesi (Kapasite vs. Emek Ödünleşimi):** Pilot token ortalamalarına göre EVREN `10M/gün` token kotası bağlayıcı değildir (`m = 8, ICC = 0,25` için bile `~0,604` gün); ancak pilot soruları ve yanıtları kısa olduğu için bu süre bir **alt sınırdır** (`TR-RouteBench v1` metin parçalı çıkarım ve daha zor sorularda girdi/çıktı tokenı birkaç kat artabilir). Asıl bağlayıcı kısıtlar: **(1)** büyük katmanda `503`/`429` kapasite ve yeniden deneme kayıpları (Koşu 2 pilotta `~%8`, `21` hata) ile **(2)** iki ters bileşene ayrılan insan emeğidir: küçük `m` API çağrı yükünü azaltıp daha az toplam öğenin altın cevabını doğrulatır (`m = 3` → `2.228` vs `m = 8` → `4.083` öğe), buna karşılık paket başına daha fazla bağımsız şablon/bileşen yazdırır (`m = 3` → `124` vs `m = 8` → `86` bileşen/paket). Altın cevabı koddan hesaplanan paketlerde (sayısal) öğe başı doğrulama ucuz olduğundan `m = 8`, elle etiketlenen paketlerde (çıkarım, sınıflandırma) öğe başı doğrulama yükünü sınırlamak için `m = 4` seçilerek bu ödünleşim paket türüne göre dengelenmiştir.
+- **Karar gerekçesi (Kapasite vs. Emek Ödünleşimi):** Pilot token ortalamalarına göre EVREN `10M/gün` token kotası bağlayıcı değildir (`m = 8, ICC = 0,25` için bile `~0,604` gün); ancak pilot soruları ve yanıtları kısa olduğu için bu süre bir **alt sınırdır** (`TR-RouteBench v1` metin parçalı çıkarım ve daha zor sorularda girdi/çıktı tokenı birkaç kat artabilir). Asıl bağlayıcı kısıtlar: **(1)** büyük katmanda `503`/`429` kapasite ve yeniden deneme kayıpları (Koşu 2 pilotta `~%8`, `21` hata) ile **(2)** iki ters bileşene ayrılan insan emeğidir: küçük `m` API çağrı yükünü azaltıp daha az toplam öğenin altın cevabını doğrulatır (`m = 3` → `2.228` vs `m = 8` → `4.083` öğe), buna karşılık paket başına daha fazla bağımsız şablon/bileşen yazdırır (`m = 3` → `149` vs `m = 8` → `103` bileşen/paket, 5 paket). Altın cevabı koddan hesaplanan paketlerde (sayısal) öğe başı doğrulama ucuz olduğundan `m = 8`, elle etiketlenen paketlerde (çıkarım, sınıflandırma) öğe başı doğrulama yükünü sınırlamak için `m = 4` seçilerek bu ödünleşim paket türüne göre dengelenmiştir.
+- **`K3` karma tasarımının karşılığı (Koşu 2, `K2+K6` ağırlıkları):** Sayısal pakette `m = 8`, diğer dört pakette `m = 4` → öğe ağırlıklı ortalama küme boyutu `m̄ = 4,89`.
+
+| ICC | DEFF | Gerekli Test `n` | Toplam Veri | Oracle Çağrı | Bileşen: çıkarım / karşılaştırma / sayısal / sohbet / ajan | Toplam Bileşen |
+| ---: | ---: | ---: | ---: | ---: | :--- | ---: |
+| 0.15 | 1.58 | 941 | 2,353 | 21,177 | 164 / 131 / 66 / 99 / 66 | 526 |
+| 0.25 | 1.97 | 1,172 | 2,930 | 26,370 | 204 / 163 / 82 / 123 / 82 | 654 |
+
+  *Hesap: `DEFF = 1 + (m̄ − 1)·ICC`, `m̄ = Σ (paket ağırlığı × m)`; paket bileşeni `ceil(Toplam Veri × ağırlık / m)`. `K3` kuralı `max(ICC_val, 0,25)` olduğundan planlama satırı `ICC = 0,25`'tir: **~2.930 öğe, ~654 bağımsız şablon/bileşen, ~26.370 oracle çağrısı.** Tüm paketlerde `m = 8` seçilseydi aynı güç `4.083` öğe ve `515` bileşenle sağlanırdı; `K3` karma tasarımı ~1.150 daha az öğe doğrulatıp ~140 daha fazla şablon yazdırır.*
 
 ## 5. Hesaplama Bütçesi Tahmini ve Durdurma Kuralı (Faz 0.15)
-- **Oracle tahmini çağrı sayısı:** `1.100 × 3 katman × 3 tekrar = 9.900` çağrı.
-- **EVREN token ve kredi tahmini (`configs/models.yaml`, 10M token/gün kotası):**
-  - **Düşünme kapalı profili (`134026`, `n = 100`):** `~1.059.300` girdi + `~59.730` çıktı = **`1.119.030` toplam token** (`~2,81 CR` off-peak, `~5,62 CR` hafta içi 09:00–18:00 ×2; günlük `10M` kotanın `%11,2`'si).
-  - **Büyük katman thinking açık profili (`185839`, `n = 81`):** `~1.037.382` girdi + `~590.388` çıktı = **`1.627.770` toplam token** (`~11,60 CR` off-peak, `~23,20 CR` peak ×2; günlük `10M` kotanın `%16,3`'ü).
+- **Oracle tahmini çağrı sayısı:** Oransal taban plan `900 × 3 katman × 3 tekrar = 8.100` çağrı; `K3` planlama satırıyla (`ICC = 0,25`) **`2.930 × 3 × 3 = 26.370`** çağrı. Nihai sayı Faz 1 `ICC_val` ölçümünden sonra §4b kuralıyla sabitlenir.
+- **EVREN token ve kredi tahmini (`configs/models.yaml`, 10M token/gün kotası; öğe başı = 3 katman × 3 tekrar toplamı):**
+  - **Düşünme kapalı profili (`134026`, `n = 100`):** öğe başı `~1.017` token → 900 öğe: **`915.570`** token (`~2,30 CR` off-peak).
+  - **Büyük katman thinking açık profili (`185839`, `n = 81`; birincil, K4):** öğe başı `~1.480` token → 900 öğe: **`1.331.812`** token (`~9,49 CR` off-peak); `K3` planlama boyutu 2.930 öğe: **`~4,34M`** token (`~0,43` gün kota). Pilot yanıtları kısa olduğu için bunlar alt sınırdır.
   - **GPU-saniye karşılığı (Onaylı 4A):** EVREN API GPU-saniye raporlamaz; bu görünüm Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme/doğrulama koşusuyla ölçülüp ayrı raporlanır (`PREREG.md` §1).
 - **Koşu başı bütçe sınırı ve durdurma kuralı:**
   1. Tüm büyük oracle toplama koşuları hafta içi `09:00–18:00` (Europe/Istanbul) **dışında** (off-peak `1×` tarife) çalıştırılır.
-  2. Koşu başı üst sınır (`1,2×` güvenlik payı): thinking açık oracle koşusu için **`1.953.324` toplam token** veya **`13,92 CR`** (düşünme kapalı için `1.342.836` token / `3,37 CR`). Aşımında koşu durdurulur (`daily_budget_usd` / kredi tavanı) ve küme boyutu küçültülür.
+  2. Koşu başı üst sınır (`1,2×` güvenlik payı), koşudaki öğe sayısı `N` ile ölçeklenir: thinking açık oracle koşusu için **`N × 1.776` token** (`N = 2.930` için `~5,20M`); düşünme kapalı için `N × 1.221` token. Kredi sınırı aynı oranla ölçeklenir. Aşımında koşu durdurulur (`daily_budget_usd` / kredi tavanı) ve küme boyutu küçültülür. Aşımında koşu durdurulur (`daily_budget_usd` / kredi tavanı) ve küme boyutu küçültülür.
   3. `routed_model` değişirse (`RevisionDriftError`, Sert Kapı 8) veya ardışık üstel geri çekilme sonrası `503 upstream_overloaded` oranı `%20`'yi aşarsa toplama durdurulup kapasite/alternatif model incelenir.
 
 ## 6. Bağımsız Morfoloji Değerlendirme Protokolü (Faz 0.12 / ADR-009 — Karar 2026-12-03, K5)

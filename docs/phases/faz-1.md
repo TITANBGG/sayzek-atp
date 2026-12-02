@@ -4,13 +4,13 @@
 - **Bağlı SAYZEK teslimi:** 2. Rapor (26 Şub 2027)
 
 ## Amaç
-TR-RouteBench v1'i (~1.100 soru) üretip 2/3 oracle kuralıyla değişmez depoya kaydetmek, tek arayüzlü zorluk yönlendiricilerini (kural, embedding+LR, kNN) ve ADR-004 sonrası cascade mekanizmasını geliştirip online simülatör doğrulamasını (T02) tamamlamaktır. Ocak sonu RQ4 fizibilite kapısı (T09) ve RQ1 Pareto/GA sonuçlarıyla 2. raporu teslim etmektir.
+TR-RouteBench v1'i (oransal taban 900 soru; nihai boyut `PREREG.md` §4b `K3` ile, planlama ~2.930) üretip 2/3 oracle kuralıyla değişmez depoya kaydetmek, tek arayüzlü zorluk yönlendiricilerini (kural, embedding+LR, kNN) ve ADR-004 sonrası cascade mekanizmasını geliştirip online simülatör doğrulamasını (T02) tamamlamaktır. Ocak sonu RQ4 fizibilite kapısı (T09) ve RQ1 Pareto/GA sonuçlarıyla 2. raporu teslim etmektir.
 
 ## Görev Tablosu
 | ID | Görev | Kabul kriteri (DoD + test) | Bağımlılık | Durum |
 | :--- | :--- | :--- | :--- | :--- |
 | 1.1 | Güç analizi → test boyutu (`≥ 400`) ve test öncesi ön kayıt git etiketi | Test boyutu `PREREG.md`'ye işlendi ve git etiketi atıldı | Faz 0 | [ ] |
-| 1.2 | TR-RouteBench v1 (~1.100 soru: 250/200/200/150/100/200) + datasheet + günlük yedek | Taslak modeli katmanlardan farklı; `template_id`/`source_group_id` tam; `κ ≥ 0,80` (veya 200 kör çift) | 1.1 | [ ] |
+| 1.2 | TR-RouteBench v1 (5 paket, oran 250/200/200/150/100; boyut `K3` ile ~2.930, ~654 bağımsız bileşen) + datasheet + günlük yedek | Taslak modeli katmanlardan farklı; `template_id`/`source_group_id` tam; `κ ≥ 0,80` (veya 200 kör çift) | 1.1 | [ ] |
 | 1.3 | Oracle etiketleme (3×/katman, 2/3 kuralı, çözülemez ve monoton olmayanlar işaretli) | Tüm çıktılar değişmez Parquet deposunda; üzerine yazma koruması doğrulanmış | 1.2 | [ ] |
 | 1.4 | Yönlendiriciler (`score(sorgu, bağlam) → katman dağılımı`, yetenek filtresi): kural, embedding+LR, kNN; B0–B4, B6 offline | Yetenek filtresi birim testi; yeni yönlendirici tek sınıf | 1.3 | [ ] |
 | 1.5 | Cascade (ADR-004 kabulünden sonra): log-olasılık/entropi, ECE, `tools` şema doğrulama, max 2 basamak, bütçe tavanı | Geçersiz `tool_calls` istemciye dönmez testi + ADR-007 tamponlu SSE testi | ADR-004, 1.4 | [ ] |
@@ -28,5 +28,4 @@ TR-RouteBench v1'i (~1.100 soru) üretip 2/3 oracle kuralıyla değişmez depoya
 
 ## Faz Sonunda Kesilecekler (Zaman Yetmezse, Sırayla)
 1. İsteğe bağlı ablasyon yönlendiricileri: **BERTurk** ve **LLM-as-router** (yalnızca ablasyondaydı, ilk kesilenler).
-2. **Alan paketi *(eski "Mentor alan paketi", K1)*** (200 soru) ayrı/gizli veya Faz 3 başına ertelenebilir; çekirdek 900 soruyla RQ1 kapanır.
-3. CacheBench taslak üretiminin bir kısmı Faz 2'nin ilk haftasına kaydırılır (ancak bağımsız test negatif hash'i kesinlikle Faz 1'de sabitlenir).
+2. CacheBench taslak üretiminin bir kısmı Faz 2'nin ilk haftasına kaydırılır (ancak bağımsız test negatif hash'i kesinlikle Faz 1'de sabitlenir).

@@ -11,7 +11,6 @@ Bu belge, deneylerde kullanılan puanlama metriklerini, oracle etiketleme kural�
 | Sayısal akıl yürütme | Sayı | Sayısal tolerans `± %1` | İkili `0` / `100` |
 | Basit sohbet / sınıflandırma | Etiket | Tam etiket doğruluğu | İkili `0` / `100` |
 | Çok adımlı ajan görevi (RQ4) | Son durum + araç izi | Durum eşleşmesi | `0–100` ölçeği |
-| Alan paketi *(eski "Mentor alan paketi", K1)* | Alana göre | Alana göre (`docs/scope.md`) | `0–100` ölçeği |
 
 - **Toplam kalite skoru:** Önceden `PREREG.md`'de ilan edilen trafik karışımı ağırlıklarıyla **makro ortalama** + her görev paketi bazında ayrı raporlama.
 - **Sayısal ayrıştırıcı kuralı (`parse_turkish_number` — ilkesel sabit kural):**

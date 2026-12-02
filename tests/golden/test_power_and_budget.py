@@ -252,7 +252,8 @@ def test_build_deff_budget_grid_kosu2_anchors_and_missing_tokens() -> None:
     assert row_m8.required_test_size == 1633
     assert row_m8.total_dataset_size == 4083
     assert row_m8.oracle_calls == 36747
-    assert row_m8.components_per_package == 86
+    # K6 (2026-12-03): domain package removed -> 5 packages by default.
+    assert row_m8.components_per_package == 103
     expected_tokens_m8 = math.ceil(314.0 * 4083 * 3) + math.ceil(180.0 * 4083 * 3)
     assert row_m8.estimated_total_tokens == expected_tokens_m8
     assert row_m8.estimated_days_at_quota == pytest.approx(expected_tokens_m8 / 10_000_000)
@@ -262,7 +263,12 @@ def test_build_deff_budget_grid_kosu2_anchors_and_missing_tokens() -> None:
     assert row_m4.required_test_size == 1039
     assert row_m4.total_dataset_size == 2598
     assert row_m4.oracle_calls == 23382
-    assert row_m4.components_per_package == 109
+    assert row_m4.components_per_package == 130
+
+    grid_six = build_deff_budget_grid(scores_a, scores_b, tier_mean_tokens=tier_means, n_packages=6)
+    by_key_six = {(round(r.icc, 2), r.mean_cluster_size): r for r in grid_six}
+    assert by_key_six[(0.25, 8.0)].components_per_package == 86
+    assert by_key_six[(0.25, 4.0)].components_per_package == 109
 
     grid_no_tokens = build_deff_budget_grid(scores_a, scores_b, tier_mean_tokens=None)
     assert all(row.estimated_total_tokens is None for row in grid_no_tokens)
@@ -327,3 +333,26 @@ def test_power_and_budget_cli_three_tiers_renders_numeric_days(tmp_path: Path) -
     md_text = (out_dir / "power_budget_summary.md").read_text(encoding="utf-8")
     assert "DEFF" in md_text
     assert "TODO(ölçülecek)" not in md_text.split("## 3.")[1]
+    # K6 defaults: 900 items, 5 packages.
+    assert "`900` soru" in md_text
+    assert "5 paket" in md_text
+    assert "6 paket" not in md_text
+
+    out_dir_six = tmp_path / "out_6pkg"
+    rc_six = power_cli_main(
+        [
+            "--pilot-json",
+            str(pilot_json),
+            "--models-config",
+            str(models_yaml),
+            "--out-dir",
+            str(out_dir_six),
+            "--n-packages",
+            "6",
+        ]
+    )
+    assert rc_six == 0
+    md_six = (out_dir_six / "power_budget_summary.md").read_text(encoding="utf-8")
+    assert "6 paket" in md_six
+    parsed_six = json.loads((out_dir_six / "power_budget_summary.json").read_text(encoding="utf-8"))
+    assert parsed_six["analyses"][0]["n_packages"] == 6

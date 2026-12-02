@@ -4,9 +4,9 @@ Plan v3 (s. 24) kapsamındaki açık sorular ile geliştirme ortamına özgü te
 
 ## 1. Proje Kapsamı, Donanım ve Ekip (Plan v3 Açık Sorular)
 
-- [ ] **Konu alanı ve ham veri (K1, `2026-12-03`):** Mentor süreci tamamen proje sahibine devretmiştir (`K1`). Seçilen alan, hazır ham veri olup olmadığı ve 6. alan paketinin (200 soru) kapsamı `docs/scope.md` §1 altında `TODO(proje sahibi)` olarak yanıt beklemektedir.
+- [ ] **Konu alanı ve ham veri (K1, `2026-12-03`):** Mentor süreci tamamen proje sahibine devretmiştir (`K1`). Alan: genel Türkçe; alan paketi `K6` ile kapsamdan çıkarıldı. Hazır ham veri durumu `docs/scope.md` §1 altında `TODO(proje sahibi)` olarak yanıt beklemektedir.
   - *Varsayılan:* Alan hazır verisi yoksa Türkçe açık/sentetik görev paketleriyle ilerlenir (`docs/scope.md`).
-- [ ] **Fikri mülkiyet ve yayın izni (K1, `2026-12-03`):** Kod (depo şu an `private`), `TR-RouteBench`/`TR-CacheBench`, Hugging Face yayın izni ve 6. alan paketi kısıtları `docs/scope.md` §3 altında `TODO(proje sahibi)` olarak yanıt beklemektedir.
+- [ ] **Fikri mülkiyet ve yayın izni (K1, `2026-12-03`):** Kod (depo şu an `private`), `TR-RouteBench`/`TR-CacheBench`, Hugging Face yayın izni kısıtları `docs/scope.md` §3 altında `TODO(proje sahibi)` olarak yanıt beklemektedir.
   - *Varsayılan:* Yazılı karar verilene kadar depo/veri yayını kapalı tutulur.
 - [ ] **Ağ erişimi:** Harici API'lere ve Hugging Face indirmelerine izin var mı, yoksa tamamen kapalı ağ mı?
   - *Varsayılan:* Yerel öncelikli mimari; kapalı ağ şartında yerel model ve wheel aynası esas alınır.
@@ -15,7 +15,7 @@ Plan v3 (s. 24) kapsamındaki açık sorular ile geliştirme ortamına özgü te
   - *Varsayılan:* Doğrulanana kadar `configs/models.yaml` alanları `TODO(ölçülecek)`; ADR-004 `Önerilen` kalır ve cascade kodu yazılmaz.
 - [x] **GPU-saniye görünümü (RQ1 — Onaylı 4A, 2026-12-02):** EVREN API üzerinde birincil RQ1 maliyet görünümü `$/1M` token/`CR` olarak sabitlendi; izole ve amorti GPU-saniye görünümleri Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme koşusuyla ölçülecek (`PREREG.md` §1, ADR-005).
 - [x] **Ekip ve bağımsız değerlendiriciler (K5, `2026-12-03`):** Faz 0.12 ve Faz 1 Görev C için iki bağımsız değerlendirici (`D1`, `D2` anonim kodlarıyla) belirlendi; her biri 60 çift yazıp diğerinin çiftlerini kör etiketleyecek (`PREREG.md` §6). Faz 1–2 ek haftalık saat/kapsam durumu `docs/scope.md` §4 altında `TODO(proje sahibi)` olarak açıktır.
-- [x] **Tipik istek karışımı (K2, `2026-12-03`):** Proje sahibi kararıyla `5B` orantılı görev karışımı (`250 / 200 / 200 / 150 / 100 / 200` = `1.100`) korundu (`PREREG.md` §3).
+- [x] **Tipik istek karışımı (K2, `2026-12-03`):** Proje sahibi kararıyla `5B` orantılı görev karışımı korundu; `K6` ile alan paketi çıkarılıp 5 paket yeniden normalize edildi (`250 / 200 / 200 / 150 / 100` = `900`, `PREREG.md` §3).
 
 ## 1b. Ölçüm ve Puanlama
 

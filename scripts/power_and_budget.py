@@ -22,11 +22,12 @@ def analyze_pilot_report(
     pilot_json_path: Path,
     models_config: Path,
     *,
-    n_items: int = 1100,
+    n_items: int = 900,
     repeats: int = 3,
     margin_points: float = 3.0,
-    planned_test_size: int = 440,
+    planned_test_size: int = 360,
     daily_token_quota: int = 10_000_000,
+    n_packages: int = 5,
 ) -> dict[str, Any]:
     """Analyze one `pilot_oracle.json` file for sample-size power and compute budget."""
     data = json.loads(pilot_json_path.read_text(encoding="utf-8"))
@@ -71,12 +72,16 @@ def analyze_pilot_report(
         margin_points=margin_points,
         n_tiers=3,
         repeats=repeats,
+        n_packages=n_packages,
         tier_mean_tokens=tier_mean_tokens,
         daily_token_quota=daily_token_quota,
     )
 
     return {
         "pilot_json": pilot_json_path.as_posix(),
+        "n_items": n_items,
+        "repeats": repeats,
+        "n_packages": n_packages,
         "tier_mean_tokens_per_call": {
             k: {"in": round(v[0], 2), "out": round(v[1], 2)} for k, v in tier_mean_tokens.items()
         },
@@ -88,13 +93,18 @@ def analyze_pilot_report(
 
 def render_markdown(analyses: list[dict[str, Any]]) -> str:
     """Render Markdown summary tables for power analysis and compute budget."""
+    first = analyses[0] if analyses else {}
+    n_items = int(first.get("n_items", 900))
+    repeats = int(first.get("repeats", 3))
+    n_packages = int(first.get("n_packages", 5))
+    planned = int(first.get("power", {}).get("planned_test_size", 360))
     lines = [
         "# Faz 0.15 · Power & Oracle Compute Budget Summary",
         "",
         "## 1. Paired Non-Inferiority Power Analysis (`δ_max = 3`, `α = 0.05`, `1 - β = 0.80`)",
         "",
         "| Pilot Report | N | Discordance | Paired SD (pt) | Req. Binary | Req. Continuous | "
-        "Recommended N | Mode (`planned=440`) |",
+        f"Recommended N | Mode (`planned={planned}`) |",
         "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
     ]
     for entry in analyses:
@@ -113,7 +123,8 @@ def render_markdown(analyses: list[dict[str, Any]]) -> str:
 
     lines += [
         "",
-        "## 2. Oracle Compute Budget (`1.100` soru × `3` katman × `3` tekrar = `9.900` çağrı)",
+        f"## 2. Oracle Compute Budget (`{n_items:,}` soru × `3` katman × `{repeats}` tekrar = "
+        f"`{n_items * 3 * repeats:,}` çağrı)".replace(",", "."),
         "",
         "| Pilot Report | Est. In Tokens | Est. Out Tokens | Total Tokens | Off-Peak CR | "
         "Peak ×2 CR | Days @ 10M/day | Per-Run Token Cap (1.2×) | Per-Run CR Cap |",
@@ -136,7 +147,8 @@ def render_markdown(analyses: list[dict[str, Any]]) -> str:
     lines += [
         "",
         "## 3. Şablon Kümelenmesi (DEFF) Duyarlılık ve Bütçe Tablosu "
-        "(`DEFF = 1 + (m - 1)·ICC`, Test = `%40`, `3` katman × `3` tekrar, `6` paket)",
+        f"(`DEFF = 1 + (m - 1)·ICC`, Test = `%40`, `3` katman × `{repeats}` tekrar, "
+        f"`{n_packages}` paket)",
     ]
     for entry in analyses:
         label = (
@@ -144,12 +156,15 @@ def render_markdown(analyses: list[dict[str, Any]]) -> str:
             if len(Path(entry["pilot_json"]).parts) >= 3
             else entry["pilot_json"]
         )
+        entry_repeats = int(entry.get("repeats", repeats))
+        entry_packages = int(entry.get("n_packages", n_packages))
         lines += [
             "",
             f"### `{label}`",
             "",
             "| ICC | m | DEFF | Gerekli Test `n` | Toplam Veri (Test %40) | "
-            "Oracle Çağrı (×3×3) | Bileşen / Paket (6 paket) | EVREN Gün (10M/gün) |",
+            f"Oracle Çağrı (×3×{entry_repeats}) | Bileşen / Paket ({entry_packages} paket) | "
+            "EVREN Gün (10M/gün) |",
             "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
         for row in entry.get("deff_budget_grid", []):
@@ -181,10 +196,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--models-config", type=Path, default=Path("configs/models.yaml"))
     parser.add_argument("--out-dir", type=Path, default=Path("runs/power-budget"))
-    parser.add_argument("--n-items", type=int, default=1100)
+    parser.add_argument("--n-items", type=int, default=900)
+    parser.add_argument("--n-packages", type=int, default=5)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--margin-points", type=float, default=3.0)
-    parser.add_argument("--planned-test-size", type=int, default=440)
+    parser.add_argument("--planned-test-size", type=int, default=360)
     parser.add_argument("--daily-token-quota", type=int, default=10_000_000)
     args = parser.parse_args(argv)
 
@@ -197,6 +213,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             margin_points=args.margin_points,
             planned_test_size=args.planned_test_size,
             daily_token_quota=args.daily_token_quota,
+            n_packages=args.n_packages,
         )
         for pilot_path in args.pilot_json
     ]
