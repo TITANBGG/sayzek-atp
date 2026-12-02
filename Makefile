@@ -1,0 +1,35 @@
+.PHONY: setup lint typecheck test test-contract check dev pilot reproduce regenerate clean
+
+setup:
+	uv sync --python 3.12 --all-groups
+
+lint:
+	uv run ruff check src tests scripts
+	uv run ruff format --check src tests scripts
+
+typecheck:
+	uv run mypy src/sayzek
+
+test:
+	uv run pytest -m "not contract"
+
+test-contract:
+	uv run pytest tests/contract
+
+check: lint typecheck test
+
+dev:
+	uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000
+
+pilot:
+	uv run sayzek eval run configs/experiments/pilot-b0-b1.yaml
+
+reproduce:
+	uv run python scripts/reproduce.py
+
+regenerate:
+	@echo "ERROR: L2 GPU regeneration (make regenerate) is scheduled for Phase 4 after frozen datasets and vLLM layers are locked." >&2
+	@exit 1
+
+clean:
+	rm -rf .mypy_cache .pytest_cache .ruff_cache .coverage htmlcov coverage.xml dist build

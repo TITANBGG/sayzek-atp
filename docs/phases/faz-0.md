@@ -10,7 +10,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | ID | Görev | Kabul kriteri (DoD + test) | Bağımlılık | Durum |
 | :--- | :--- | :--- | :--- | :--- |
 | 0.1 | Mentor görüşmesi ve yazılı kapsam notu (`docs/scope.md`) | Alan, kapalı ağ/API izni, ham veri, fikri mülkiyet/yayın izni, ikinci etiketleyici ve istek karışımı yazılı | – | [ ] |
-| 0.2 | Repo iskeleti (`uv`, `ruff`, `mypy`, `pytest`, `pre-commit`, CI; Docker yok) | CI her PR'da yeşil; duman testi geçer | – | [ ] |
+| 0.2 | Repo iskeleti (`uv`, `ruff`, `mypy`, `pytest`, `pre-commit`, CI; Docker yok) | CI her PR'da yeşil; duman testi geçer | – | [x] |
 | 0.3 | GPU envanteri ve ölçüm (3B, 8B, büyük katman adayı, embedding) → ADR-004 | VRAM, throughput, log-olasılık desteği yazılı; büyük katman kilitli | 0.1 | [ ] |
 | 0.4 | ADR taslakları (ADR-001, 005, 006, 007, 008; ölçüm/pilot sonrası 004, 009) | `docs/adr/` altında taslak ve önerilen dosyaları güncel | – | [ ] |
 | 0.5 | Pass-through ağ geçidi (`/v1/chat/completions` SSE+araçlar, `/v1/models`, `/healthz`, auth, maskeleme, disconnect iptali) | Her istek tek JSONL satırı; auth/rate limit/bütçe/iptal testleri yeşil | 0.2 | [ ] |
