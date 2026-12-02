@@ -99,7 +99,6 @@ def _extract_rule_word_features(raw_word: str, sig_state: dict[str, Any]) -> Non
     # Negation suffixes on verb stems (heuristic for common imperatives/inflected verbs).
     if (
         re.search(r"(?:m[ae]|m[iu]yor|m[ae]z|m[ae]d[iu]|m[ae]y[ae]c[ae]k|m[ae]m[iu]s)$", w)
-        and w not in {"sifirlama", "baglanti", "odeme"}
         and len(w) >= 4
     ):
         sig_state["negation"] = True
@@ -147,7 +146,7 @@ class LightweightRuleAnalyzer:
             "persons": set(),
             "tenses": set(),
             "ability": False,
-            "question": "?" in text or bool(_QUESTION_PARTICLE_RE.search(lowered)),
+            "question": bool(_QUESTION_PARTICLE_RE.search(lowered)),
         }
         for word in _WORD_RE.findall(lowered):
             _extract_rule_word_features(word, state)
@@ -166,6 +165,29 @@ _TENSE_TAGS = frozenset(
 )
 
 
+def _select_zeyrek_parse(word_parses: Sequence[Any]) -> Any:
+    """Deterministically select the most informative Zeyrek parse for a token.
+
+    Prefers explicit question-particle parses (`Ques`), then finite/negated/ability
+    `Verb` parses over homographic nominal parses, falling back to `word_parses[0]`.
+    """
+    for parse in word_parses:
+        morphemes = tuple(str(m) for m in getattr(parse, "morphemes", ()))
+        pos = str(getattr(parse, "pos", ""))
+        if pos == "Ques" or "Ques" in morphemes:
+            return parse
+
+    finite_cues = _TENSE_TAGS | (_PERSON_TAGS - {"A3sg"}) | frozenset({"Neg", "Able"})
+    for parse in word_parses:
+        if str(getattr(parse, "pos", "")) != "Verb":
+            continue
+        morphemes = tuple(str(m) for m in getattr(parse, "morphemes", ()))
+        if any(tag in finite_cues for tag in morphemes):
+            return parse
+
+    return word_parses[0]
+
+
 class ZeyrekAnalyzer:
     """Pure-Python Zeyrek morphological analyzer wrapper (ADR-009 candidate)."""
 
@@ -176,19 +198,18 @@ class ZeyrekAnalyzer:
         self._analyzer = zeyrek_mod.MorphAnalyzer()
 
     def signature(self, text: str) -> MorphSignature:
-        """Analyze raw text with Zeyrek and extract morpheme tags from first parses."""
+        """Analyze raw text with Zeyrek and extract morpheme tags across parses."""
         analyses = self._analyzer.analyze(text)
         neg = False
         ability = False
-        question = "?" in text
+        question = False
         persons: set[str] = set()
         tenses: set[str] = set()
 
         for word_parses in analyses:
             if not word_parses:
                 continue
-            # Use first parse to avoid cross-candidate explosion while preserving word tags.
-            parse = word_parses[0]
+            parse = _select_zeyrek_parse(word_parses)
             word_lower = turkish_casefold(str(getattr(parse, "word", "")))
             if word_lower in _NEGATION_WORDS:
                 neg = True
@@ -230,7 +251,7 @@ class ZemberekAnalyzer:
         analysis = self._morphology.analyze_and_disambiguate(text)
         neg = False
         ability = False
-        question = "?" in text
+        question = False
         persons: set[str] = set()
         tenses: set[str] = set()
 
@@ -262,6 +283,20 @@ class ZemberekAnalyzer:
             ability=ability,
             question=question,
         )
+
+
+def wilson_ci(successes: int, total: int, z: float = 1.959963984540054) -> tuple[float, float]:
+    """Return 95% Wilson score confidence interval percentages `(low_pct, high_pct)`."""
+    if total <= 0:
+        return (0.0, 0.0)
+    p = successes / total
+    z2 = z * z
+    denom = 1.0 + z2 / total
+    center = (p + z2 / (2.0 * total)) / denom
+    half_width = (z / denom) * math.sqrt((p * (1.0 - p) + z2 / (4.0 * total)) / total)
+    low = max(0.0, (center - half_width) * 100.0)
+    high = min(100.0, (center + half_width) * 100.0)
+    return (round(low, 1), round(high, 1))
 
 
 def _percentile(values: list[float], pct: float) -> float:
@@ -346,14 +381,20 @@ def benchmark_analyzer(
                 pos_kept += 1
                 cat_correct[pair.category] += 1
 
-    per_category = {
-        cat: {
+    per_category: dict[str, dict[str, Any]] = {}
+    for cat in sorted(cat_total):
+        ci_lo, ci_hi = wilson_ci(cat_correct[cat], cat_total[cat])
+        per_category[cat] = {
             "correct": cat_correct[cat],
             "total": cat_total[cat],
             "rate_pct": round(100.0 * cat_correct[cat] / cat_total[cat], 1),
+            "ci95_low_pct": ci_lo,
+            "ci95_high_pct": ci_hi,
         }
-        for cat in sorted(cat_total)
-    }
+
+    neg_ci_lo, neg_ci_hi = wilson_ci(neg_caught, neg_total)
+    pos_rejected = pos_total - pos_kept
+    pos_ci_lo, pos_ci_hi = wilson_ci(pos_rejected, pos_total)
 
     return {
         "analyzer": name,
@@ -365,11 +406,15 @@ def benchmark_analyzer(
         "hard_negative_caught": neg_caught,
         "hard_negative_total": neg_total,
         "hard_negative_catch_pct": round(100.0 * neg_caught / neg_total, 1) if neg_total else 0.0,
+        "hard_negative_ci95_low_pct": neg_ci_lo,
+        "hard_negative_ci95_high_pct": neg_ci_hi,
         "positive_kept": pos_kept,
         "positive_total": pos_total,
         "positive_false_reject_pct": (
-            round(100.0 * (pos_total - pos_kept) / pos_total, 1) if pos_total else 0.0
+            round(100.0 * pos_rejected / pos_total, 1) if pos_total else 0.0
         ),
+        "positive_false_reject_ci95_low_pct": pos_ci_lo,
+        "positive_false_reject_ci95_high_pct": pos_ci_hi,
         "per_category": per_category,
     }
 
@@ -400,10 +445,17 @@ def render_markdown(results: list[dict[str, Any]]) -> str:
             continue
         neg_cell = (
             f"{r['hard_negative_caught']}/{r['hard_negative_total']} "
-            f"({r['hard_negative_catch_pct']:.1f}%)"
+            f"({r['hard_negative_catch_pct']:.1f}%, "
+            f"%95 GA [{r['hard_negative_ci95_low_pct']:.1f}, "
+            f"{r['hard_negative_ci95_high_pct']:.1f}])"
         )
         pos_rej = r["positive_total"] - r["positive_kept"]
-        pos_cell = f"{pos_rej}/{r['positive_total']} ({r['positive_false_reject_pct']:.1f}%)"
+        pos_cell = (
+            f"{pos_rej}/{r['positive_total']} "
+            f"({r['positive_false_reject_pct']:.1f}%, "
+            f"%95 GA [{r['positive_false_reject_ci95_low_pct']:.1f}, "
+            f"{r['positive_false_reject_ci95_high_pct']:.1f}])"
+        )
         lines.append(
             f"| `{r['analyzer']}` | ok | {r['init_ms']:.2f} | {r['mean_ms']:.4f} | "
             f"{r['p50_ms']:.4f} | {r['p95_ms']:.4f} | {neg_cell} | {pos_cell} |"
@@ -414,7 +466,7 @@ def render_markdown(results: list[dict[str, Any]]) -> str:
         cats = sorted(ok_results[0]["per_category"].keys())
         lines += [
             "",
-            "## Kategori Bazında Doğruluk",
+            "## Kategori Bazında Doğruluk (%95 Wilson Güven Aralığı)",
             "",
             "| Kategori | " + " | ".join(f"`{r['analyzer']}`" for r in ok_results) + " |",
             "| :--- | " + " | ".join("---:" for _ in ok_results) + " |",
@@ -422,7 +474,9 @@ def render_markdown(results: list[dict[str, Any]]) -> str:
         for cat in cats:
             cells = [
                 f"{r['per_category'][cat]['correct']}/{r['per_category'][cat]['total']} "
-                f"({r['per_category'][cat]['rate_pct']:.1f}%)"
+                f"({r['per_category'][cat]['rate_pct']:.1f}%, "
+                f"[{r['per_category'][cat]['ci95_low_pct']:.1f}, "
+                f"{r['per_category'][cat]['ci95_high_pct']:.1f}])"
                 for r in ok_results
             ]
             lines.append(f"| `{cat}` | " + " | ".join(cells) + " |")
