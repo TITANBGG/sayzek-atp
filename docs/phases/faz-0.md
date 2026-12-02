@@ -10,7 +10,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | ID | Görev | Kabul kriteri (DoD + test) | Bağımlılık | Durum |
 | :--- | :--- | :--- | :--- | :--- |
 | 0.1 | Yazılı kapsam notu ve proje sahibi kararları (`docs/scope.md`, K1) | Alan, kapalı ağ/API izni, ham veri, fikri mülkiyet/yayın izni, ikinci etiketleyici ve istek karışımı yazılı *(K1–K5 işlendi; kalan `TODO(proje sahibi)` alanları bekleniyor)* | – | [ ] |
-| 0.2 | Repo iskeleti (`uv`, `ruff`, `mypy`, `pytest`, `pre-commit`, CI; Docker yok) | CI her PR'da yeşil; duman testi geçer *(CI ilk koşu doğrulaması bekleniyor)* | – | [x] |
+| 0.2 | Repo iskeleti (`uv`, `ruff`, `mypy`, `pytest`, `pre-commit`, CI; Docker yok) | CI her PR'da yeşil; duman testi geçer *(GitHub Actions CI yeşil, `2026-12-03`)* | – | [x] |
 | 0.3 | Hesaplama ortamı ve model katmanı seçimi (EVREN birincil, Kaggle 2× T4 yedek) → ADR-004 | EVREN uyumluluğu, `logprobs` desteği, model katalogu/revizyonlar ve kota yazılı; katmanlar `configs/models.yaml`'da kilitli | 0.1 | [ ] |
 | 0.4 | ADR taslakları (ADR-001, 005, 006, 007, 008; ölçüm/pilot sonrası 004, 009) | `docs/adr/` altında taslak ve önerilen dosyaları güncel | – | [ ] |
 | 0.5 | Pass-through ağ geçidi (`/v1/chat/completions` SSE+araçlar, `/v1/models`, `/healthz`, auth, maskeleme, disconnect iptali) | Her istek tek JSONL satırı; auth/rate limit/bütçe/iptal testleri yeşil | 0.2 | [x] |
@@ -21,8 +21,8 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | 0.10 | **T05** Koşu manifesti şeması ve üreticisi | Pydantic + JSON Schema (`data/schema/run_manifest.schema.json`) + unit/drift testleri; kirli ağaç uyarısı aktif | 0.2 | [x] |
 | 0.11 | **T07** Değişmez çıktı deposu v1 (Parquet, içerik hash'li) ve simülatörden B0/B1 | Üzerine yazma hata testi + simülatör birim testi yeşil | 0.9, 0.10 | [x] |
 | 0.12 | RQ2 öncül pilotu ve ADR-009 analizör karşılaştırması (hafif kural / Zeyrek / Zemberek) | Kategori bazında doğruluk ve gecikme tablosu, ADR-009 kararı | 0.7, 0.9 | [ ] |
-| 0.13 | **T06** Literatür matrisi (`docs/literature.md`) | ≥ 15 çalışma, her RQ için "en yakın çalışma ve fark" tek satır, RQ4 metni son hali | – | [ ] |
-| 0.14 | Metrik ve oracle tanımı (`docs/metrics.md`), skorlayıcı ve istatistik altın testleri | Türkçe EM/F1, sayısal tolerans, bootstrap, McNemar, Holm altın testleri CI'da yeşil *(CI ilk koşu doğrulaması bekleniyor)* | 0.2 | [x] |
+| 0.13 | **T06** Literatür matrisi (`docs/literature.md`) | ≥ 15 çalışma, her RQ için "en yakın çalışma ve fark" tek satır, RQ4 metni son hali | – | [x] |
+| 0.14 | Metrik ve oracle tanımı (`docs/metrics.md`), skorlayıcı ve istatistik altın testleri | Türkçe EM/F1, sayısal tolerans, bootstrap, McNemar, Holm altın testleri CI'da yeşil *(GitHub Actions CI yeşil, `2026-12-03`)* | 0.2 | [x] |
 | 0.15 | `PREREG.md` (`δ_max=3`, `%40`, karışım, 2/3 kuralı), güç analizi (%80) ve ~9.900 çağrı bütçe tahmini | Güç analizi + bütçe sınırı/durdurma kuralı yazılı; tarihli git etiketi atıldı | 0.9, 0.14 | [ ] |
 | 0.16 | `make reproduce` (L1) pilot tabloları ve `docs/reports/2026-12-18-rapor-1.md` | L1 komutu B0/B1 tablolarını üretir; 1. rapor teslim hazır | 0.11, 0.12, 0.13, 0.15 | [ ] |
 
