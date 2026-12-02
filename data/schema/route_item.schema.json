@@ -40,6 +40,11 @@
       "type": "string",
       "minLength": 1
     },
+    "difficulty": {
+      "type": "string",
+      "enum": ["easy", "medium", "hard"],
+      "description": "Design-time difficulty tag (not the oracle label); never part of the output store key."
+    },
     "sampling_params": {
       "type": "object",
       "default": {}
