@@ -19,7 +19,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | 0.8 | Aşama bazında gecikme ölçümü (embedding CPU ve GPU ayrı) | Ölçüm betiği hazır; donanım üzerinde ek yük bütçesi sabitlendi | 0.3, 0.7 | [ ] |
 | 0.9 | Veri şeması (`template_id`, `source_group_id` zorunlu) ve 100 soruluk mikro pilot (3 paket) | Şema dosyası ve 100 soruluk pilot kümesi doğrulanmış | 0.1 | [ ] |
 | 0.10 | **T05** Koşu manifesti şeması ve üreticisi | Pydantic + JSON Schema + unit testler; kirli ağaç uyarısı aktif | 0.2 | [x] |
-| 0.11 | **T07** Değişmez çıktı deposu v1 (Parquet, içerik hash'li) ve simülatörden B0/B1 | Üzerine yazma hata testi + simülatör birim testi yeşil | 0.9, 0.10 | [ ] |
+| 0.11 | **T07** Değişmez çıktı deposu v1 (Parquet, içerik hash'li) ve simülatörden B0/B1 | Üzerine yazma hata testi + simülatör birim testi yeşil | 0.9, 0.10 | [x] |
 | 0.12 | RQ2 öncül pilotu ve ADR-009 analizör karşılaştırması (hafif kural / Zeyrek / Zemberek) | Kategori bazında doğruluk ve gecikme tablosu, ADR-009 kararı | 0.7, 0.9 | [ ] |
 | 0.13 | **T06** Literatür matrisi (`docs/literature.md`) | ≥ 15 çalışma, her RQ için "en yakın çalışma ve fark" tek satır, RQ4 metni son hali | – | [ ] |
 | 0.14 | Metrik ve oracle tanımı (`docs/metrics.md`), skorlayıcı ve istatistik altın testleri | Türkçe EM/F1, sayısal tolerans, bootstrap, McNemar, Holm altın testleri CI'da yeşil | 0.2 | [x] |

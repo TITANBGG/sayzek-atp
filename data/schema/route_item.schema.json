@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SAYZEK-ATP RouteItem",
+  "description": "Schema for TR-RouteBench and Phase 0 pilot evaluation items (Hard Gate 4).",
+  "type": "object",
+  "required": [
+    "item_id",
+    "package",
+    "prompt",
+    "gold_answer",
+    "scorer_type",
+    "template_id",
+    "source_group_id"
+  ],
+  "properties": {
+    "item_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "package": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gold_answer": {
+      "type": "string"
+    },
+    "scorer_type": {
+      "type": "string",
+      "enum": ["em_f1", "numeric", "label"]
+    },
+    "template_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_group_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sampling_params": {
+      "type": "object",
+      "default": {}
+    },
+    "repeat_idx": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    }
+  },
+  "additionalProperties": false
+}

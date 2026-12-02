@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from sayzek import __version__
+from sayzek.sim import run_experiment_from_config
 
 logger = logging.getLogger(__name__)
 
@@ -25,15 +26,19 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """CLI entrypoint; experiment execution is implemented in Phase 0 Task C.5."""
+    """CLI entrypoint running offline experiments or displaying help."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     parser = build_parser()
     args = parser.parse_args(argv)
 
     if args.command == "eval" and args.eval_command == "run":
-        logger.info("Experiment runner skeleton invoked with config=%s", args.config)
-        logger.error("`sayzek eval run` execution is not implemented yet (scheduled in Task C.5).")
-        return 2
+        try:
+            run_dir = run_experiment_from_config(args.config)
+        except (FileNotFoundError, KeyError, ValueError) as exc:
+            logger.error("Experiment run failed for %s: %s", args.config, exc)
+            return 1
+        logger.info("Experiment outputs written to %s", run_dir)
+        return 0
 
     parser.print_help()
     return 0

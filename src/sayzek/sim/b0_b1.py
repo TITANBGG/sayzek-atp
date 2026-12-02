@@ -1,0 +1,339 @@
+"""Offline GPU-free B0/B1 baseline simulator over the immutable output store."""
+
+import csv
+import logging
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+from sayzek.config import load_yaml_config
+from sayzek.manifest import (
+    CostSummary,
+    ModelEntry,
+    build_run_id,
+    create_manifest,
+    sha256_file,
+    write_manifest,
+)
+from sayzek.scoring import exact_label_score, numeric_tolerance_score, turkish_token_f1
+from sayzek.store import ImmutableParquetStore, compute_output_key
+from sayzek.telemetry import (
+    CostRecord,
+    JsonlTelemetryWriter,
+    StageTimings,
+    TelemetryRecord,
+    hash_text,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class RouteItem(BaseModel):
+    """Evaluation item schema enforcing template_id and source_group_id (Hard Gate 4)."""
+
+    item_id: str = Field(min_length=1)
+    package: str = Field(min_length=1)
+    prompt: str = Field(min_length=1)
+    gold_answer: str
+    scorer_type: Literal["em_f1", "numeric", "label"]
+    template_id: str = Field(min_length=1)
+    source_group_id: str = Field(min_length=1)
+    sampling_params: dict[str, Any] = Field(default_factory=dict)
+    repeat_idx: int = Field(default=0, ge=0)
+
+
+class TierPricing(BaseModel):
+    """Registered tier metadata and token pricing for offline cost calculation."""
+
+    tier: str
+    name: str
+    revision: str
+    quantization: str = "4-bit"
+    server: str = "vllm"
+    price_per_1m_in_usd: float = Field(default=0.0, ge=0.0)
+    price_per_1m_out_usd: float = Field(default=0.0, ge=0.0)
+
+
+class BaselineSummary(BaseModel):
+    """Aggregate offline quality and two-view cost summary (ADR-005)."""
+
+    baseline: str
+    tier: str
+    n_items: int
+    mean_score: float
+    total_tokens_in: int
+    total_tokens_out: int
+    total_cost_usd: float
+    cost_per_1m_tokens_usd: float
+    gpu_seconds_isolated: float | None
+    gpu_seconds_amortized: float | None
+
+
+def score_item(item: RouteItem, prediction: str) -> float:
+    """Score a prediction against `item.gold_answer` on a 0–100 scale."""
+    if item.scorer_type == "em_f1":
+        return turkish_token_f1(prediction, item.gold_answer)
+    if item.scorer_type == "numeric":
+        return numeric_tolerance_score(prediction, item.gold_answer)
+    return exact_label_score(prediction, item.gold_answer)
+
+
+def load_route_items(data_path: Path) -> list[RouteItem]:
+    """Load and validate JSONL evaluation items from disk."""
+    items: list[RouteItem] = []
+    with data_path.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            stripped = line.strip()
+            if stripped:
+                items.append(RouteItem.model_validate_json(stripped))
+    return items
+
+
+def load_tier_pricing(models_yaml: Path) -> dict[str, TierPricing]:
+    """Load tier metadata and token pricing from `configs/models.yaml`."""
+    raw = load_yaml_config(models_yaml)
+    tiers_raw = raw.get("tiers", {})
+    if not isinstance(tiers_raw, dict):
+        msg = f"Expected `tiers` mapping in {models_yaml}"
+        raise ValueError(msg)
+    tiers: dict[str, TierPricing] = {}
+    for tier_name, spec in tiers_raw.items():
+        if not isinstance(spec, dict):
+            continue
+        tiers[str(tier_name)] = TierPricing(
+            tier=str(tier_name),
+            name=str(spec.get("name", tier_name)),
+            revision=str(spec.get("revision", "TODO(ölçülecek)")),
+            quantization=str(spec.get("quantization", "4-bit")),
+            server=str(spec.get("server", "vllm")),
+            price_per_1m_in_usd=float(spec.get("price_per_1m_in_usd", 0.0)),
+            price_per_1m_out_usd=float(spec.get("price_per_1m_out_usd", 0.0)),
+        )
+    return tiers
+
+
+def simulate_b0_b1(
+    items: list[RouteItem],
+    store: ImmutableParquetStore,
+    tiers: dict[str, TierPricing],
+) -> tuple[list[BaselineSummary], list[TelemetryRecord]]:
+    """Simulate B0 (always-small) and B1 (always-large) offline from the immutable store."""
+    baseline_to_tier = [("B0", "small"), ("B1", "large")]
+    summaries: list[BaselineSummary] = []
+    telemetry_records: list[TelemetryRecord] = []
+
+    for baseline, tier_name in baseline_to_tier:
+        tier_info = tiers.get(tier_name)
+        if tier_info is None:
+            msg = f"Missing required tier {tier_name!r} for baseline {baseline}"
+            raise KeyError(msg)
+
+        scores: list[float] = []
+        total_in = 0
+        total_out = 0
+        total_usd = 0.0
+        iso_values: list[float] = []
+        amo_values: list[float] = []
+
+        for item in items:
+            key = compute_output_key(
+                prompt=item.prompt,
+                model_revision=tier_info.revision,
+                sampling_params=item.sampling_params,
+                repeat_idx=item.repeat_idx,
+            )
+            output = store.get(key)
+            if output is None:
+                msg = (
+                    f"Missing immutable store entry for item={item.item_id!r}, "
+                    f"tier={tier_name!r}, revision={tier_info.revision!r}"
+                )
+                raise KeyError(msg)
+
+            item_score = score_item(item, output.response_text)
+            scores.append(item_score)
+            total_in += output.tokens_in
+            total_out += output.tokens_out
+
+            item_usd = (output.tokens_in / 1_000_000.0) * tier_info.price_per_1m_in_usd + (
+                output.tokens_out / 1_000_000.0
+            ) * tier_info.price_per_1m_out_usd
+            total_usd += item_usd
+            if output.gpu_seconds_isolated is not None:
+                iso_values.append(output.gpu_seconds_isolated)
+            if output.gpu_seconds_amortized is not None:
+                amo_values.append(output.gpu_seconds_amortized)
+
+            telemetry_records.append(
+                TelemetryRecord(
+                    request_id=f"{baseline.lower()}-{item.item_id}",
+                    tenant="offline-sim",
+                    route_decision=baseline,
+                    scores={"score": item_score},
+                    tier=tier_name,
+                    model_revision=tier_info.revision,
+                    tokens_in=output.tokens_in,
+                    tokens_out=output.tokens_out,
+                    stage_ms=StageTimings(upstream=output.latency_ms, total=output.latency_ms),
+                    cost=CostRecord(
+                        usd=item_usd,
+                        gpu_seconds_isolated=output.gpu_seconds_isolated,
+                        gpu_seconds_amortized=output.gpu_seconds_amortized,
+                    ),
+                    redacted=True,
+                    prompt_sha256=hash_text(item.prompt),
+                )
+            )
+
+        total_tokens = total_in + total_out
+        cost_per_1m = (total_usd * 1_000_000.0 / total_tokens) if total_tokens > 0 else 0.0
+        summaries.append(
+            BaselineSummary(
+                baseline=baseline,
+                tier=tier_name,
+                n_items=len(items),
+                mean_score=(sum(scores) / len(scores)) if scores else 0.0,
+                total_tokens_in=total_in,
+                total_tokens_out=total_out,
+                total_cost_usd=total_usd,
+                cost_per_1m_tokens_usd=cost_per_1m,
+                gpu_seconds_isolated=sum(iso_values) if iso_values else None,
+                gpu_seconds_amortized=sum(amo_values) if amo_values else None,
+            )
+        )
+
+    return summaries, telemetry_records
+
+
+def _write_summary_tables(summaries: list[BaselineSummary], tables_dir: Path) -> list[str]:
+    """Write CSV and Markdown B0/B1 summary tables and return relative paths."""
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = tables_dir / "b0_b1_summary.csv"
+    md_path = tables_dir / "b0_b1_summary.md"
+
+    headers = [
+        "baseline",
+        "tier",
+        "n_items",
+        "mean_score",
+        "total_tokens_in",
+        "total_tokens_out",
+        "total_cost_usd",
+        "cost_per_1m_tokens_usd",
+        "gpu_seconds_isolated",
+        "gpu_seconds_amortized",
+    ]
+    with csv_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(headers)
+        for s in summaries:
+            writer.writerow(
+                [
+                    s.baseline,
+                    s.tier,
+                    s.n_items,
+                    f"{s.mean_score:.4f}",
+                    s.total_tokens_in,
+                    s.total_tokens_out,
+                    f"{s.total_cost_usd:.8f}",
+                    f"{s.cost_per_1m_tokens_usd:.4f}",
+                    (
+                        f"{s.gpu_seconds_isolated:.6f}"
+                        if s.gpu_seconds_isolated is not None
+                        else "TODO(ölçülecek)"
+                    ),
+                    (
+                        f"{s.gpu_seconds_amortized:.6f}"
+                        if s.gpu_seconds_amortized is not None
+                        else "TODO(ölçülecek)"
+                    ),
+                ]
+            )
+
+    md_lines = [
+        "| Baseline | Tier | N | Mean Score | $/1M Tokens | GPU-s (Isolated) | GPU-s (Amortized) |",
+        "| :--- | :--- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for s in summaries:
+        iso_str = (
+            f"{s.gpu_seconds_isolated:.4f}"
+            if s.gpu_seconds_isolated is not None
+            else "TODO(ölçülecek)"
+        )
+        amo_str = (
+            f"{s.gpu_seconds_amortized:.4f}"
+            if s.gpu_seconds_amortized is not None
+            else "TODO(ölçülecek)"
+        )
+        md_lines.append(
+            f"| {s.baseline} | {s.tier} | {s.n_items} | {s.mean_score:.2f} | "
+            f"{s.cost_per_1m_tokens_usd:.4f} | {iso_str} | {amo_str} |"
+        )
+    md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    return ["tables/b0_b1_summary.csv", "tables/b0_b1_summary.md"]
+
+
+def run_experiment_from_config(config_path: Path) -> Path:
+    """Execute an offline B0/B1 experiment YAML config and persist run artifacts."""
+    cfg = load_yaml_config(config_path)
+    data_path = Path(str(cfg["data_path"]))
+    models_path = Path(str(cfg["models_config"]))
+    store_dir = Path(str(cfg["output_store_dir"]))
+    runs_dir = Path(str(cfg.get("runs_dir", "runs")))
+    data_version = str(cfg.get("data_version", "pilot-v0"))
+    prompt_version = str(cfg.get("prompt_version", "v0.1"))
+    scorer_version = str(cfg.get("scorer_version", "v0.1"))
+    seed = int(cfg.get("seed", 42))
+
+    items = load_route_items(data_path)
+    tiers = load_tier_pricing(models_path)
+    store = ImmutableParquetStore(store_dir)
+    summaries, telemetry_records = simulate_b0_b1(items, store, tiers)
+
+    model_entries = [
+        ModelEntry(
+            tier=t.tier,
+            name=t.name,
+            revision=t.revision,
+            quantization=t.quantization,
+            server=t.server,
+        )
+        for t in tiers.values()
+    ]
+    total_in = sum(s.total_tokens_in for s in summaries)
+    total_out = sum(s.total_tokens_out for s in summaries)
+    total_usd = sum(s.total_cost_usd for s in summaries)
+    iso_parts = [s.gpu_seconds_isolated for s in summaries if s.gpu_seconds_isolated is not None]
+    amo_parts = [s.gpu_seconds_amortized for s in summaries if s.gpu_seconds_amortized is not None]
+    cost_summary = CostSummary(
+        tokens_in=total_in,
+        tokens_out=total_out,
+        usd=total_usd,
+        gpu_seconds_isolated=sum(iso_parts) if iso_parts else None,
+        gpu_seconds_amortized=sum(amo_parts) if amo_parts else None,
+    )
+
+    prelim_manifest = create_manifest(
+        config_path=config_path,
+        data_version=data_version,
+        data_path=data_path,
+        models=model_entries,
+        prompt_version=prompt_version,
+        scorer_version=scorer_version,
+        seed=seed,
+        cost=cost_summary,
+    )
+    run_id = build_run_id(prelim_manifest.created_at, sha256_file(config_path))
+    run_dir = runs_dir / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    writer = JsonlTelemetryWriter(run_dir / "telemetry.jsonl")
+    for record in telemetry_records:
+        writer.write_sync(record)
+
+    output_files = _write_summary_tables(summaries, run_dir / "tables")
+    final_manifest = prelim_manifest.model_copy(update={"run_id": run_id, "outputs": output_files})
+    write_manifest(final_manifest, run_dir / "manifest.json")
+    logger.info("Completed experiment run_id=%s in %s", run_id, run_dir)
+    return run_dir
