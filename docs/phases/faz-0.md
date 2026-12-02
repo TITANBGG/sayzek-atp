@@ -9,7 +9,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 ## Görev Tablosu
 | ID | Görev | Kabul kriteri (DoD + test) | Bağımlılık | Durum |
 | :--- | :--- | :--- | :--- | :--- |
-| 0.1 | Mentor görüşmesi ve yazılı kapsam notu (`docs/scope.md`) | Alan, kapalı ağ/API izni, ham veri, fikri mülkiyet/yayın izni, ikinci etiketleyici ve istek karışımı yazılı | – | [ ] |
+| 0.1 | Yazılı kapsam notu ve proje sahibi kararları (`docs/scope.md`, K1) | Alan, kapalı ağ/API izni, ham veri, fikri mülkiyet/yayın izni, ikinci etiketleyici ve istek karışımı yazılı *(K1–K5 işlendi; kalan `TODO(proje sahibi)` alanları bekleniyor)* | – | [ ] |
 | 0.2 | Repo iskeleti (`uv`, `ruff`, `mypy`, `pytest`, `pre-commit`, CI; Docker yok) | CI her PR'da yeşil; duman testi geçer *(CI ilk koşu doğrulaması bekleniyor)* | – | [x] |
 | 0.3 | Hesaplama ortamı ve model katmanı seçimi (EVREN birincil, Kaggle 2× T4 yedek) → ADR-004 | EVREN uyumluluğu, `logprobs` desteği, model katalogu/revizyonlar ve kota yazılı; katmanlar `configs/models.yaml`'da kilitli | 0.1 | [ ] |
 | 0.4 | ADR taslakları (ADR-001, 005, 006, 007, 008; ölçüm/pilot sonrası 004, 009) | `docs/adr/` altında taslak ve önerilen dosyaları güncel | – | [ ] |
@@ -17,7 +17,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | 0.6 | OpenAI uyumluluk matrisi (`docs/compat-matrix.md`), `openai` SDK kontrat testleri, LangGraph tool-calling duman testi | SSE, tool-call delta birleştirme ve OpenAI hata biçimi kontrat testleri yeşil *(canlı LangGraph kesim kuralı #1 ile Faz 1.9'a)* | 0.5 | [x] |
 | 0.7 | Türkçe normalleştirici (NFC, İ/I/i/ı casefold, sayı/tarih/para/URL/kod/JSON koruma; deasciifier/kök bulma ablasyon modunda kapalı) | Hypothesis idempotentlik ve koruma testleri yeşil | 0.2 | [x] |
 | 0.8 | Aşama bazında gecikme ölçümü (embedding CPU ve GPU ayrı) | Ölçüm betiği hazır; donanım üzerinde ek yük bütçesi sabitlendi | 0.3, 0.7 | [ ] |
-| 0.9 | Veri şeması (`template_id`, `source_group_id` zorunlu) ve 100 soruluk mikro pilot (3 paket) | Şema dosyası ve 100 soruluk pilot kümesi doğrulanmış *(paket seçimi mentor onayı bekliyor)* | 0.1 | [x] |
+| 0.9 | Veri şeması (`template_id`, `source_group_id` zorunlu) ve 100 soruluk mikro pilot (3 paket) | Şema dosyası ve 100 soruluk pilot kümesi doğrulanmış *(K1: 3 pilot paketi proje sahibi yetkisinde onaylı)* | 0.1 | [x] |
 | 0.10 | **T05** Koşu manifesti şeması ve üreticisi | Pydantic + JSON Schema (`data/schema/run_manifest.schema.json`) + unit/drift testleri; kirli ağaç uyarısı aktif | 0.2 | [x] |
 | 0.11 | **T07** Değişmez çıktı deposu v1 (Parquet, içerik hash'li) ve simülatörden B0/B1 | Üzerine yazma hata testi + simülatör birim testi yeşil | 0.9, 0.10 | [x] |
 | 0.12 | RQ2 öncül pilotu ve ADR-009 analizör karşılaştırması (hafif kural / Zeyrek / Zemberek) | Kategori bazında doğruluk ve gecikme tablosu, ADR-009 kararı | 0.7, 0.9 | [ ] |
@@ -27,7 +27,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | 0.16 | `make reproduce` (L1) pilot tabloları ve `docs/reports/2026-12-18-rapor-1.md` | L1 komutu B0/B1 tablolarını üretir; 1. rapor teslim hazır | 0.11, 0.12, 0.13, 0.15 | [ ] |
 
 ## Kapı (18 Ara 2026)
-- Kapsam (`docs/scope.md`) yazılı ve mentor onaylı.
+- Kapsam (`docs/scope.md`) yazılı ve proje sahibi onaylı (K1).
 - Model katmanları donanıma göre kilitli (`configs/models.yaml`, ADR-004).
 - B0/B1 tablosu `make reproduce` (L1) ile tek komutta üretiliyor.
 - RQ2 öncülü ve ADR-009 analizör karşılaştırması ölçüldü.

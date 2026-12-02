@@ -4,20 +4,18 @@ Plan v3 (s. 24) kapsamındaki açık sorular ile geliştirme ortamına özgü te
 
 ## 1. Proje Kapsamı, Donanım ve Ekip (Plan v3 Açık Sorular)
 
-- [ ] **Konu başlığı ve mentor beklentisi:** Konu başlığının ilan metni ve mentorun beklentisi ne? Alanın hazır ham verisi var mı, yoksa sentetik mi üretilecek?
+- [ ] **Konu alanı ve ham veri (K1, `2026-12-03`):** Mentor süreci tamamen proje sahibine devretmiştir (`K1`). Seçilen alan, hazır ham veri olup olmadığı ve 6. alan paketinin (200 soru) kapsamı `docs/scope.md` §1 altında `TODO(proje sahibi)` olarak yanıt beklemektedir.
   - *Varsayılan:* Alan hazır verisi yoksa Türkçe açık/sentetik görev paketleriyle ilerlenir (`docs/scope.md`).
-- [ ] **Fikri mülkiyet ve yayın izni:** Kod, benchmark, veri, model çıktıları ve Hugging Face yayını için fikri mülkiyet ve yayın izni var mı? Programın ya da mentor kurumunun şartı var mı? *(Cevap yazılı alınmalı.)*
-  - *Varsayılan:* Yazılı izin alınana kadar Hugging Face yayını yapılmaz; kurumsal alan paketi gerekirse ayrı ve gizli tutulur.
+- [ ] **Fikri mülkiyet ve yayın izni (K1, `2026-12-03`):** Kod (depo şu an `private`), `TR-RouteBench`/`TR-CacheBench`, Hugging Face yayın izni ve 6. alan paketi kısıtları `docs/scope.md` §3 altında `TODO(proje sahibi)` olarak yanıt beklemektedir.
+  - *Varsayılan:* Yazılı karar verilene kadar depo/veri yayını kapalı tutulur.
 - [ ] **Ağ erişimi:** Harici API'lere ve Hugging Face indirmelerine izin var mı, yoksa tamamen kapalı ağ mı?
   - *Varsayılan:* Yerel öncelikli mimari; kapalı ağ şartında yerel model ve wheel aynası esas alınır.
 - [x] **Hesaplama ortamı (2026-12-02):** Yerel donanım kullanılmaz. Birincil EVREN API (günlük 10M token), yedek Kaggle 2× T4 (ADR-004).
 - [ ] **EVREN API ayrıntıları:** OpenAI uyumluluğu (SSE, `tools`, `usage`), `logprobs` desteği, model katalogu ve revizyon sabitleme, kota sıfırlama saati ve dakikalık hız limiti.
   - *Varsayılan:* Doğrulanana kadar `configs/models.yaml` alanları `TODO(ölçülecek)`; ADR-004 `Önerilen` kalır ve cascade kodu yazılmaz.
 - [x] **GPU-saniye görünümü (RQ1 — Onaylı 4A, 2026-12-02):** EVREN API üzerinde birincil RQ1 maliyet görünümü `$/1M` token/`CR` olarak sabitlendi; izole ve amorti GPU-saniye görünümleri Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme koşusuyla ölçülecek (`PREREG.md` §1, ADR-005).
-- [ ] **Ekip ve ikinci etiketleyici:** Ekip mi bireysel mi? İkinci etiketleyici kim, haftada kaç saat ayırabilir ve hangi görevleri etiketleyecek?
-  - *Varsayılan:* İkinci etiketleyici bulunamazsa 200 öğelik kör çift etiketleme yapılır ve kısıt tezde raporlanır.
-- [ ] **Tipik istek karışımı:** Mentorun kurumunda tipik istek karışımı ne? (`PREREG.md` görev karışımının ilanı için.)
-  - *Varsayılan:* Mentor verisi gelene kadar `PREREG.md` içindeki karışım ağırlıkları `TODO(ölçülecek)` bırakılır.
+- [x] **Ekip ve bağımsız değerlendiriciler (K5, `2026-12-03`):** Faz 0.12 ve Faz 1 Görev C için iki bağımsız değerlendirici (`D1`, `D2` anonim kodlarıyla) belirlendi; her biri 60 çift yazıp diğerinin çiftlerini kör etiketleyecek (`PREREG.md` §6). Faz 1–2 ek haftalık saat/kapsam durumu `docs/scope.md` §4 altında `TODO(proje sahibi)` olarak açıktır.
+- [x] **Tipik istek karışımı (K2, `2026-12-03`):** Proje sahibi kararıyla `5B` orantılı görev karışımı (`250 / 200 / 200 / 150 / 100 / 200` = `1.100`) korundu (`PREREG.md` §3).
 
 ## 1b. Ölçüm ve Puanlama
 
@@ -27,9 +25,9 @@ Plan v3 (s. 24) kapsamındaki açık sorular ile geliştirme ortamına özgü te
 - [x] **Büyük katmanda düşünme modu (Onaylı 2A, 2026-12-02):** Koşu 1 (`134026`, `n=100`, düşünme kapalı) yeniden hesaplanan son-sayı puanlayıcısıyla `glm-5.3` tekrar-0 **%73,0** (sayısal **%48,5**) ve küçük katmanın (%92,0) altında kaldı (`small=93, large=1, unsolvable=6`); yanıtlarda düşünce sızıntısı ve hesap hataları görüldü. Koşu 2 (`185839`, `n=81` tam / `19` eksik öğe `503`/`429`) `large` katmanda `enable_thinking: true`, `max_tokens: 4096` ile **%93,8** yeterliliğe (sayısalda **%100,0**, `41.234` çıktı tokenı, `P50=11.965 / P95=140.283 ms`, `21` `503`/`429`) ulaştı. Katman başına bu ayar `2A` ile `PREREG.md` §2 ve `ADR-004`'te kilitlendi.
 - [ ] **Çıkarım şablonunda belirsiz soru:** `ext_contract_v1` "teslim edilecek ürün nedir?" sorusunda üç model de "351 adet dizüstü bilgisayar" yazıyor; altın "dizüstü bilgisayar" olduğundan katı eşikte yanlış sayılıyor. Soru ifadesi veya altın kabul kümesi pilot-v1'de düzeltilmeli (test kümesi değil, pilot olduğu için bu düzeltme sonuca göre metrik değiştirme sayılmaz; yine de gerekçesiyle kaydedilir).
 - [ ] **Pilot zorluk dağılımı ve katman hiyerarşisi:** Koşu 1'de öğelerin %93'ü, Koşu 2'de (`n=81`) %93,8'i (`76/81`) küçük (`gemma-4-31b`) katmanla çözüldü; `medium` (`qwen3.8-flash-next`, `%81,5`) `small`'ın altında kaldığı için oracle `medium=0`, `large=3` çıktı (`10` monoton olmayan örnek). RQ1 için ya daha zor sorular eklenmeli ya da küçük/orta/büyük katmanları arasında net kalite farkı olan model seçimi (ADR-004) yapılmalıdır.
-- [ ] **Pilot paket seçimi:** Faz 0.9 "3 paket" için mevcut üç puanlayıcıya karşılık gelen bilgi çıkarma / sayısal / sınıflandırma seçildi (mentor ve ajan paketleri Faz 1'e). Mentor onayı bekliyor.
-- [ ] **ADR-009 bağımsız morfoloji değerlendirmesi (Faz 0.12):** İlk 60 çiftlik pilot (`data/pilot/cache_pilot.jsonl`) ile `lightweight_rule` kuralları aynı ajan tarafından üretildiği için karar geri çekildi ve Faz 0.12 `[ ]` durumuna açıldı. Kural/sarım yazarından bağımsız ikinci bir üretici/etiketleyici tarafından oluşturulacak değerlendirme çiftleri ve güçlendirilmiş örneklem boyutu olmadan ADR-009 kabul edilmeyecek.
-- [ ] **Güç analizinde şablon kümelenmesi (design effect / DEFF, PREREG §4b taslağı):** `paired_bootstrap_ci(..., cluster_ids=...)` bileşen düzeyinde blok bootstrap (`src/sayzek/stats/tests.py`), `design_effect` / `paired_non_inferiority_power(..., icc=..., mean_cluster_size=...)` / `build_deff_budget_grid` (`src/sayzek/stats/power.py`) ve `scripts/power_and_budget.py` içindeki `ICC ∈ {0.05, 0.15, 0.25} × m ∈ {3, 4, 6, 8}` duyarlılık tablosu eklendi. `PREREG.md` §4b taslağındaki `max(ICC_val, 0.25)` önerisi ile hedef `m` ve küme boyutu kilidi proje sahibi + mentor onayı beklemektedir (pilotta Koşu 2 `ICC=0,2567`, `m₀=8,00`, `DEFF=2,80`; Koşu 1 `ICC=0,0553`, `m₀=9,97`, `DEFF=1,50`).
+- [x] **Pilot paket seçimi (K1, `2026-12-03`):** Faz 0.9 "3 paket" için mevcut üç puanlayıcıya karşılık gelen bilgi çıkarma / sayısal / sınıflandırma paketleri proje sahibi yetkisiyle (`K1`) onaylandı (6. alan paketi ve ajan paketleri Faz 1'e).
+- [ ] **ADR-009 bağımsız morfoloji değerlendirmesi (Faz 0.12, K5):** İlk 60 çiftlik pilot (`data/pilot/cache_pilot.jsonl`) ile `lightweight_rule` kuralları aynı ajan tarafından üretildiği için karar geri çekildi ve Faz 0.12 `[ ]` durumuna açıldı. `K5` (`2026-12-03`) uyarınca `D1` ve `D2` bağımsız değerlendiricilerinin 60'ar çifti (Görev A) ve kör çapraz etiketlemesi (Görev B) üzerinde yalnızca uyuşan çiftlerde tek seferlik ölçüm yapılıncaya kadar açık kalacaktır (`PREREG.md` §6).
+- [x] **Güç analizinde şablon kümelenmesi (DEFF, K3 — `2026-12-03`):** `paired_bootstrap_ci(..., cluster_ids=...)` bileşen düzeyinde blok bootstrap (`src/sayzek/stats/tests.py`), `design_effect` / `paired_non_inferiority_power(..., icc=..., mean_cluster_size=...)` / `build_deff_budget_grid` (`src/sayzek/stats/power.py`) ve `scripts/power_and_budget.py` duyarlılık tablosu eklendi. Proje sahibi kararı `K3` ile paket bazında hedef küme boyutu (koddan hesaplanan altın cevaplı sayısal paketlerde **`m = 8`**, elle etiketlenen çıkarım/sınıflandırma paketlerinde **`m = 4`**) ve test boyutu kuralı (**`max(ICC_val, 0.25)`**) `PREREG.md` §4b'de sabitlendi.
 
 ## 2. Çalışma Alanı ve Araç Varsayılanları (Görev A/B)
 

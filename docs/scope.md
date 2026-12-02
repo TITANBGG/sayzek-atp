@@ -1,40 +1,56 @@
-# Kapsam ve Mentor Görüşme Notu
+# Kapsam ve Proje Sahibi Karar Notu
 
-- **Görüşme Tarihi:** `TODO(ölçülecek)`
-- **Mentor / Kurum:** `TODO(ölçülecek)`
-- **Katılımcılar:** `TODO(ölçülecek)`
-- **Durum:** `Taslak — Mentor onayı bekliyor`
+- **Devir Tarihi (K1):** `2026-12-03` *(Mentor süreci tamamen proje sahibine devretmiştir; tüm kapsam, tasarım ve `PREREG.md` kararları proje sahibi yetkisindedir.)*
+- **Karar Merci / Rol:** Proje Sahibi *(önceki "Mentor / Kurum" sütunu K1 ile devredildi)*
+- **Katılımcılar / Roller:** Proje Sahibi; Bağımsız Değerlendiriciler `D1` ve `D2` *(yalnızca kodlarla anılır; dosyalara gerçek isim girmez)*
+- **Durum:** `Taslak — K1–K5 işlendi; 0.1 kapanışı için TODO(proje sahibi) yanıtları bekleniyor`
+
+## Proje Sahibinin Kararları (2026-12-03)
+
+| # | Konu | Karar |
+| :--- | :--- | :--- |
+| **K1** | Yetki Devri | Mentor 2026-12-03 itibarıyla süreci tamamen proje sahibine devretti; tüm kapsam ve `PREREG.md` kararları proje sahibinindir. |
+| **K2** | Görev Karışımı | `5B` orantılı görev karışımı (`250 / 200 / 200 / 150 / 100 / 200` = `1.100`) korunur. |
+| **K3** | Küme Boyutu `m` ve `ICC` | Paket bazında: altın cevabı koddan hesaplanan paketlerde (sayısal) hedef `m = 8`; elle etiketlenen paketlerde (çıkarım, sınıflandırma) hedef `m = 4`. Test boyutu kuralı: `max(ICC_val, 0.25)`. |
+| **K4** | Düşünme Modu | `2A` korunur: `large` (`glm-5.3`) katmanda `enable_thinking: true`, `small`/`medium` kapalı; RQ1 raporunda `B1 (düşünme kapalı)` ikincil duyarlılık olarak sunulur. |
+| **K5** | Bağımsız Değerlendirme | İki bağımsız değerlendirici (`D1`, `D2`): her biri 60 çift yazar, diğerinin çiftlerini kör etiketler. Birincil `0.12` değerlendirmesi yazar–etiketleyici uyuşan çiftlerde yapılır; uyuşmayanlar dışarıda bırakılıp ayrıca raporlanır. |
 
 ## 1. Alan ve Veri Kaynağı
-- **Seçilen alan:** `TODO(ölçülecek)`
-- **Hazır ham veri durumu:** `TODO(ölçülecek)` *(Var / Yok — sentetik + açık kaynak üretilecek)*
-- **Kurumsal veri gizlilik sınıfı:** `TODO(ölçülecek)`
+- **Seçilen alan:** `TODO(proje sahibi)` *(Genel Türkçe kıyaslama mı, yoksa belirli bir kurum/alan odağı mı olacak; eski "Mentor alan paketi" olan 200 soruluk 6. paket hangi alana ayrılacak?)*
+- **Hazır ham veri durumu:** `TODO(proje sahibi)` *(Hazır alan verisi var mı, yoksa tüm paketler sentetik + açık kaynak mı üretilecek?)*
+- **Kurumsal veri gizlilik sınıfı:** `TODO(proje sahibi)`
 
 ## 2. Ağ, Donanım ve Model Politikası
-- **Kapalı ağ / Harici API izni:** `TODO(ölçülecek)`
-- **Hugging Face indirme izni:** `TODO(ölçülecek)`
-- **Hesaplama ortamı (proje sahibi kararı, 2026-12-02):** Yerel donanım deney/model koşusu için kullanılmaz. Birincil: EVREN API (günlük 10M token'a kadar). Yedek: Kaggle 2× T4. Ayrıntı: ADR-004.
-- **EVREN kullanım koşulları (çıktı/benchmark yayını, veri sınıfı):** `TODO(ölçülecek)`
-- **vLLM için Linux/CUDA erişimi:** Kaggle notebook (yedek yol); EVREN GPU kaynakları gerekirse ayrıca değerlendirilir.
+- **Hesaplama ortamı (Proje Sahibi Kararı, 2026-12-02 & 2026-12-03):** Yerel donanım deney/model koşusu için kullanılmaz. Birincil upstream **EVREN API** (`https://evren-llmapi.ssyz.org.tr/v1`, günlük `10M` token kotası); yedek **Kaggle 2× T4** (vLLM). Katman eşlemesi ve düşünme modu K4 uyarınca `2A` olarak korunur (`ADR-004`).
+- **Kapalı ağ / Diğer harici API kısıtı:** `TODO(proje sahibi)` *(EVREN ve GitHub dışında kapalı ağ şartı veya ek harici API kısıtı var mı?)*
+- **Hugging Face indirme izni:** `TODO(proje sahibi)` *(Açık ağırlıklı modeller / `multilingual-e5-small` indirmeleri serbest mi?)*
+- **EVREN kullanım koşulları (çıktı/benchmark yayını, veri sınıfı):** `TODO(proje sahibi)`
+- **vLLM için Linux/CUDA erişimi:** Kaggle 2× T4 notebook (yedek yol / GPU-saniye profilleme koşusu, `4A`).
 
-## 3. Fikri Mülkiyet ve Yayın İzni (Yazılı Onay)
-- **Kod açık kaynak (repo) yayın izni:** `TODO(ölçülecek)`
-- **TR-RouteBench / TR-CacheBench yayın izni:** `TODO(ölçülecek)`
-- **Hugging Face benchmark / model çıktısı yayın izni:** `TODO(ölçülecek)`
-- **Kurumsal alan paketi kısıtı:** `TODO(ölçülecek)` *(Yayın kısıtlıysa ayrı ve gizli tutulur)*
+## 3. Fikri Mülkiyet ve Yayın İzni
+- **Kod açık kaynak (repo) yayın izni:** `TODO(proje sahibi)` *(Depo `TITANBGG/sayzek-atp` şu an `private`; tez/teslimde herkese açık yapılacak mı ve hangi lisansla?)*
+- **TR-RouteBench / TR-CacheBench yayın izni:** `TODO(proje sahibi)`
+- **Hugging Face benchmark / model çıktısı yayın izni:** `TODO(proje sahibi)`
+- **6. Alan paketi yayın kısıtı:** `TODO(proje sahibi)` *(Kurumsal alan paketi gizli mi tutulacak, yoksa açık/sentetik genel Türkçe paketi mi olacak?)*
 
-## 4. İkinci Etiketleyici Planı
-- **İkinci etiketleyici kim:** `TODO(ölçülecek)` *(Yoksa 200 öğelik kör çift etiketleme uygulanır)*
-- **Haftalık ayırabileceği saat:** `TODO(ölçülecek)`
-- **Sorumlu olduğu görevler (%20 örneklem + bağımsız CacheBench negatifleri ≥ %30):** `TODO(ölçülecek)`
+## 4. İkinci Etiketleyici ve Bağımsız Değerlendirici Planı (Karar K5 — 2026-12-03)
+- **Bağımsız değerlendiriciler:** İki bağımsız değerlendirici, tüm dosya ve çıktılarda yalnızca anonim kodlarıyla (**`D1`** ve **`D2`**) anılır; gerçek isim hiçbir dosyaya yazılmaz. Kurallar: yapay zekâ kullanılmaz, repoya bakılmaz, birbirleriyle konuşulmaz.
+- **Faz `0.12` (ADR-009) Görev A & Görev B:**
+  - **Görev A (son gün `10 Aralık`):** `D1` ve `D2` ayrı ayrı `60` çift yazar (`20` `ayni_anlam` + `40` `tuzak`; `diger` kategorisi dahil, soru çiftlerinin yarısı `?` işaretsiz).
+  - **Görev B (son gün `13 Aralık`):** Her biri diğerinin `60` çiftini tür/kategori/not gizlenmiş biçimde kör etiketler (`evet` / `hayir` / `emin_degilim`). Cohen `κ` hesaplanır; birincil `0.12` ölçümü yalnızca yazar–etiketleyici uyuşan çiftler üzerinde yapılır, uyuşmayanlar ayrıca raporlanır (`PREREG.md` §6).
+- **Faz 1 Görev C (`Ocak`):** Altın cevap anahtarı kontrolü (`D1` / `D2` planlı).
+- **Faz 1–2 ek etiketleme kapasitesi (haftalık saat ve `%20` / `≥ %30` CacheBench negatif kapsamı):** `TODO(proje sahibi)` *(`D1`/`D2` Faz 1 Görev C dışında düzenli haftalık saat ayırabiliyor mu, yoksa Faz 1/2'de ek kör etiketleme kapsamı proje sahibince mi tanımlanacak?)*
 
-## 5. Tipik İstek Karışımı (PREREG Görev Ağırlıkları)
-- **Belgeden bilgi çıkarma oranı:** `TODO(ölçülecek)`
-- **Çok kaynaklı karşılaştırma oranı:** `TODO(ölçülecek)`
-- **Sayısal akıl yürütme oranı:** `TODO(ölçülecek)`
-- **Basit sohbet / sınıflandırma oranı:** `TODO(ölçülecek)`
-- **Çok adımlı ajan görevi oranı:** `TODO(ölçülecek)`
-- **Mentor alan paketi oranı:** `TODO(ölçülecek)`
+## 5. Tipik İstek Karışımı (Karar K2 — 2026-12-03, `5B` Sabit)
+*(Proje sahibi kararı `K2` uyarınca `5B` orantılı görev karışımı korunur; `PREREG.md` §3.)*
 
-## İmza / Yazılı Onay Kaydı
-- **Onay tarihi ve referansı (e-posta / tutanak):** `TODO(ölçülecek)`
+- **Belgeden bilgi çıkarma oranı:** **`%22,7`** (`250 / 1.100`)
+- **Çok kaynaklı karşılaştırma oranı:** **`%18,2`** (`200 / 1.100`)
+- **Sayısal akıl yürütme oranı:** **`%18,2`** (`200 / 1.100`)
+- **Basit sohbet / sınıflandırma oranı:** **`%13,6`** (`150 / 1.100`)
+- **Çok adımlı ajan görevi oranı (RQ4):** **`%9,1`** (`100 / 1.100`)
+- **Alan paketi oranı *(eski "Mentor alan paketi")*:** **`%18,2`** (`200 / 1.100` — alan içeriği §1 `TODO(proje sahibi)` yanıtına bağlı)
+
+## 6. İmza / Onay Kaydı
+- **K1–K5 karar tarihi:** `2026-12-03` (Proje Sahibi)
+- **Kalan `TODO(proje sahibi)` maddelerinin onay tarihi:** `TODO(proje sahibi)` *(Tüm alanlar yanıtlanınca `docs/phases/faz-0.md` `0.1` maddesi `[x]` yapılacaktır.)*

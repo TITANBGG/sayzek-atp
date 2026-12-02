@@ -28,5 +28,5 @@ TR-RouteBench v1'i (~1.100 soru) üretip 2/3 oracle kuralıyla değişmez depoya
 
 ## Faz Sonunda Kesilecekler (Zaman Yetmezse, Sırayla)
 1. İsteğe bağlı ablasyon yönlendiricileri: **BERTurk** ve **LLM-as-router** (yalnızca ablasyondaydı, ilk kesilenler).
-2. **Mentor alan paketi** (200 soru) ayrı/gizli veya Faz 3 başına ertelenebilir; çekirdek 900 soruyla RQ1 kapanır.
+2. **Alan paketi *(eski "Mentor alan paketi", K1)*** (200 soru) ayrı/gizli veya Faz 3 başına ertelenebilir; çekirdek 900 soruyla RQ1 kapanır.
 3. CacheBench taslak üretiminin bir kısmı Faz 2'nin ilk haftasına kaydırılır (ancak bağımsız test negatif hash'i kesinlikle Faz 1'de sabitlenir).
