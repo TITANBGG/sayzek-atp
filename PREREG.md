@@ -22,6 +22,10 @@
 - Hiçbir katman yeterli değilse soru **"çözülemez"** işaretlenir (yönlendirici eğitiminden çıkarılır, test raporunda ayrı gösterilir).
 - Küçük katmanın yeterli olup orta katmanın yeterli olmadığı örnekler **"monoton olmayan"** olarak ayrı işaretlenir.
 
+## 2b. Sayısal Puanlama Kuralı (Faz 1 Testi Öncesi Sabit)
+- `parse_turkish_number` (`src/sayzek/scoring/metrics.py`), yanıt içi ara adımlardan değil sonuçtan puanlamak için **son geçerli sayısal belirteci** seçer; bozuk gruplamalı/yapışık sayıları (`103575.395.879,50`, `2.2.4400`) geçersiz sayarak atlar.
+- Türkçe metin varsayımı gereği `[1-9]\d{0,2}(?:\.\d{3})+` kalıbı binlik ayırıcı kabul edilir (`0.xxx` ondalık kalır); bu seçimin ödünleşimi olarak İngilizce üç ondalıklı değerler (`2.125`, `1.500`) binlik olarak ayrıştırılır ve istemlerde virgüllü ondalık (`2,125`) / ayırıcısız çıktı esas alınır. Bu kural test kümesi koşulmadan önce sabitlenmiştir.
+
 ## 3. Görev Karışımı (Trafik Ağırlıkları)
 *(Kaynak: `docs/scope.md` mentor kurumu tipik istek karışımı görüşmesinden sonra Faz 0.15'te kesinleşir; test koşulmadan sabitlenir.)*
 
@@ -39,8 +43,8 @@
 
 - **Hedef güç:** `%80` (tek yönlü tip-I hata `α = 0,05`, `δ_max = 3` puan marjını test etmek için; minimum taban `400` öğe).
 - **Koşu 1 (düşünme kapalı, `collect-20261202-134026-e6be71e6`, `n = 100`):**
-  - B0/B1 ikili uyuşmazlık oranı: `0,220` (`22` yalnız küçük, `0` yalnız büyük) · eşleştirilmiş fark SD: `39,36` puan.
-  - Gereken test boyutu: ikili `1.512` · sürekli `1.064` → `diff_plus_ci` (düşünme kapalı `glm-5.3` bozuk olduğu için referans alınmaz).
+  - B0/B1 ikili uyuşmazlık oranı: `0,230` (`21` yalnız küçük, `2` yalnız büyük) · eşleştirilmiş fark SD: `41,98` puan.
+  - Gereken test boyutu: ikili `1.580` · sürekli `1.211` → `diff_plus_ci` (düşünme kapalı `glm-5.3` bozuk olduğu için referans alınmaz).
 - **Koşu 2 (büyük katman thinking açık, `collect-20261202-185839-b8ebd59f`, `n = 81` tam öğe):**
   - B0/B1 ikili uyuşmazlık oranı: `0,086` (`3` yalnız küçük, `4` yalnız büyük) · eşleştirilmiş fark SD: `22,97` puan.
   - Gereken test boyutu: ikili `594` · sürekli `363` (önerilen taban `594`, planlanan `1.100 × %40 = 440`).

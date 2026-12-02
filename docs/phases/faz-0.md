@@ -12,7 +12,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | 0.1 | Mentor görüşmesi ve yazılı kapsam notu (`docs/scope.md`) | Alan, kapalı ağ/API izni, ham veri, fikri mülkiyet/yayın izni, ikinci etiketleyici ve istek karışımı yazılı | – | [ ] |
 | 0.2 | Repo iskeleti (`uv`, `ruff`, `mypy`, `pytest`, `pre-commit`, CI; Docker yok) | CI her PR'da yeşil; duman testi geçer | – | [x] |
 | 0.3 | Hesaplama ortamı ve model katmanı seçimi (EVREN birincil, Kaggle 2× T4 yedek) → ADR-004 | EVREN uyumluluğu, `logprobs` desteği, model katalogu/revizyonlar ve kota yazılı; katmanlar `configs/models.yaml`'da kilitli | 0.1 | [ ] |
-| 0.4 | ADR taslakları (ADR-001, 005, 006, 007, 008; ölçüm/pilot sonrası 004, 009) | `docs/adr/` altında taslak ve önerilen dosyaları güncel | – | [x] |
+| 0.4 | ADR taslakları (ADR-001, 005, 006, 007, 008; ölçüm/pilot sonrası 004, 009) | `docs/adr/` altında taslak ve önerilen dosyaları güncel | – | [ ] |
 | 0.5 | Pass-through ağ geçidi (`/v1/chat/completions` SSE+araçlar, `/v1/models`, `/healthz`, auth, maskeleme, disconnect iptali) | Her istek tek JSONL satırı; auth/rate limit/bütçe/iptal testleri yeşil | 0.2 | [x] |
 | 0.6 | OpenAI uyumluluk matrisi (`docs/compat-matrix.md`), `openai` SDK kontrat testleri, LangGraph tool-calling duman testi | SSE, tool-call delta birleştirme ve OpenAI hata biçimi kontrat testleri yeşil *(canlı LangGraph kesim kuralı #1 ile Faz 1.9'a)* | 0.5 | [x] |
 | 0.7 | Türkçe normalleştirici (NFC, İ/I/i/ı casefold, sayı/tarih/para/URL/kod/JSON koruma; deasciifier/kök bulma ablasyon modunda kapalı) | Hypothesis idempotentlik ve koruma testleri yeşil | 0.2 | [x] |

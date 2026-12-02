@@ -14,7 +14,10 @@ Bu belge, deneylerde kullanılan puanlama metriklerini, oracle etiketleme kural�
 | Mentor alan paketi | Alana göre | Alana göre (`docs/scope.md`) | `0–100` ölçeği |
 
 - **Toplam kalite skoru:** Önceden `PREREG.md`'de ilan edilen trafik karışımı ağırlıklarıyla **makro ortalama** + her görev paketi bazında ayrı raporlama.
-- **Sayısal ayrıştırıcı kuralı (`parse_turkish_number`):** Çift ayırıcılı (`1.250,50` / `1,250.50`), çoklu noktalı (`1.250.000`) ve `[1-9]\d{0,2}\.\d{3}` biçimli Türkçe binlik ayırıcıları (`1.250` → `1250.0`) destekler; `0.xxx` (`0.005`, `0.125`) ve 1–2 basamaklı noktalı değerler (`3.14`) ondalık olarak korunur.
+- **Sayısal ayrıştırıcı kuralı (`parse_turkish_number` — ilkesel sabit kural):**
+  - Çok adımlı yanıtlarda ara hesaplar ve düzeltilen tahminler başta geçtiğinden, yanıttaki **son geçerli sayısal belirteç** sonuç olarak alınır (tek sayılık yanıtlarda ilk ve son aynıdır).
+  - Bitişik/bozuk ayırıcılı belirteçler (`103575.395.879,50`, `2.2.4400` gibi) 3 basamaklı grup doğrulamasından (`_parse_single_number_token`) geçemediği için atlanır ve yalnızca o sayısal belirteç varsa `None` (`0` puan) döner.
+  - Çift ayırıcılı (`1.250,50` / `1,250.50`), çoklu noktalı (`1.250.000`) ve tek noktalı 3 basamaklı grup (`[1-9]\d{0,2}\.\d{3}`, ör. `1.250`) biçimleri Türkçe binlik ayırıcı sayılır (`0.xxx` ve `3.14` gibi 1–2 basamaklılar ondalık kalır). **Ödünleşim:** Bu kural gereği `2.125 saat` → `2125.0`, `1.500 kg` → `1500.0` okunur; üç ondalık basamaklı Türkçe değerlerde virgül (`2,125`) kullanılmalıdır.
 
 ## 2. Oracle Etiketleme Kuralı (Sabit)
 - Her soru her model katmanına **3 kez** sorulur.
