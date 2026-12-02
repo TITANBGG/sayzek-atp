@@ -96,6 +96,85 @@ def build_mock_transport(state: MockProviderState) -> httpx.MockTransport:
         state.requests.append(body)
         model = str(body.get("model", "mock-small"))
 
+        if state.mode == "agent_loop":
+            messages = body.get("messages", [])
+            last_msg = messages[-1] if messages and isinstance(messages[-1], dict) else {}
+            last_role = str(last_msg.get("role", ""))
+            if last_role == "tool":
+                return httpx.Response(
+                    200,
+                    json={
+                        "id": "chatcmpl-agent-final",
+                        "object": "chat.completion",
+                        "created": 1733140000,
+                        "model": model,
+                        "choices": [
+                            {
+                                "index": 0,
+                                "message": {
+                                    "role": "assistant",
+                                    "content": "Ankara'da hava 14°C ve parçalı bulutludur.",
+                                },
+                                "finish_reason": "stop",
+                            }
+                        ],
+                        "usage": {"prompt_tokens": 32, "completion_tokens": 11, "total_tokens": 43},
+                    },
+                )
+            if body.get("tools"):
+                return httpx.Response(
+                    200,
+                    json={
+                        "id": "chatcmpl-agent-tool",
+                        "object": "chat.completion",
+                        "created": 1733140000,
+                        "model": model,
+                        "choices": [
+                            {
+                                "index": 0,
+                                "message": {
+                                    "role": "assistant",
+                                    "content": None,
+                                    "tool_calls": [
+                                        {
+                                            "id": "call_tr_agent_1",
+                                            "type": "function",
+                                            "function": {
+                                                "name": "get_weather",
+                                                "arguments": '{"city": "Ankara"}',
+                                            },
+                                        }
+                                    ],
+                                },
+                                "finish_reason": "tool_calls",
+                            }
+                        ],
+                        "usage": {"prompt_tokens": 24, "completion_tokens": 9, "total_tokens": 33},
+                    },
+                )
+            return httpx.Response(
+                200,
+                json={
+                    "id": "chatcmpl-agent-plan",
+                    "object": "chat.completion",
+                    "created": 1733140000,
+                    "model": model,
+                    "choices": [
+                        {
+                            "index": 0,
+                            "message": {
+                                "role": "assistant",
+                                "content": (
+                                    "Adım 1: Ankara hava durumunu get_weather aracıyla sorgula."
+                                ),
+                            },
+                            "finish_reason": "stop",
+                        }
+                    ],
+                    "usage": {"prompt_tokens": 18, "completion_tokens": 10, "total_tokens": 28},
+                },
+            )
+
         if state.mode == "tool_stream" or (body.get("stream") and body.get("tools")):
             chunks = [
                 _sse_event(

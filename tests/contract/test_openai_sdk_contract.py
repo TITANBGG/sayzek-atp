@@ -15,6 +15,7 @@ from sayzek.gateway import (
     UpstreamClient,
     create_app,
 )
+from sayzek.telemetry import read_records
 
 pytestmark = pytest.mark.contract
 
@@ -148,3 +149,106 @@ async def test_sdk_error_envelopes_map_to_openai_exceptions(tmp_path: Path) -> N
                 messages=[{"role": "user", "content": "fail"}],
             )
         assert exc_info.value.status_code == 502
+
+
+async def test_sdk_multi_step_agent_tool_calling_loop_and_telemetry(tmp_path: Path) -> None:
+    """OpenAI SDK executes a 3-step plan -> tool_call -> summarize loop through the gateway."""
+    state = MockProviderState(mode="agent_loop")
+    client = _make_sdk_client(tmp_path, state)
+    weather_tool: list[dict[str, object]] = [
+        {
+            "type": "function",
+            "function": {
+                "name": "get_weather",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"city": {"type": "string"}},
+                    "required": ["city"],
+                },
+            },
+        }
+    ]
+    user_msg = {"role": "user", "content": "Ankara hava durumunu öğren ve özetle."}
+
+    async with client:
+        plan_resp = await client.chat.completions.create(
+            model="mock-small",
+            messages=[user_msg],  # type: ignore[list-item]
+            extra_headers={"X-Agent-Step": "plan"},
+        )
+        plan_text = plan_resp.choices[0].message.content or ""
+        assert "get_weather" in plan_text
+
+        tool_resp = await client.chat.completions.create(
+            model="mock-small",
+            messages=[
+                user_msg,
+                {"role": "assistant", "content": plan_text},
+                {"role": "user", "content": "Şimdi aracı çağır."},
+            ],  # type: ignore[list-item]
+            tools=weather_tool,  # type: ignore[arg-type]
+            extra_headers={"X-Agent-Step": "tool_call"},
+        )
+        tool_calls = tool_resp.choices[0].message.tool_calls or []
+        assert len(tool_calls) == 1
+        tc = tool_calls[0]
+        assert tc.id == "call_tr_agent_1"
+        assert tc.function.name == "get_weather"
+        assert json.loads(tc.function.arguments) == {"city": "Ankara"}
+
+        final_resp = await client.chat.completions.create(
+            model="mock-small",
+            messages=[
+                user_msg,
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        {
+                            "id": tc.id,
+                            "type": "function",
+                            "function": {
+                                "name": tc.function.name,
+                                "arguments": tc.function.arguments,
+                            },
+                        }
+                    ],
+                },
+                {
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "content": '{"temp_c": 14, "condition": "parçalı bulutlu"}',
+                },
+            ],  # type: ignore[list-item]
+            tools=weather_tool,  # type: ignore[arg-type]
+            extra_headers={"X-Agent-Step": "summarize"},
+        )
+        assert "14°C" in (final_resp.choices[0].message.content or "")
+
+    records = read_records(tmp_path / "contract-telemetry.jsonl")
+    assert len(records) == 3
+    assert [r.route_decision for r in records] == [
+        "passthrough:plan",
+        "passthrough:tool_call",
+        "passthrough:summarize",
+    ]
+    assert all(r.redacted is True and r.prompt_text is None for r in records)
+
+
+async def test_sdk_bad_request_and_timeout_error_envelopes(tmp_path: Path) -> None:
+    """OpenAI SDK raises BadRequestError (400) and APIStatusError (504) for invalid/slow calls."""
+    state = MockProviderState()
+    client = _make_sdk_client(tmp_path, state)
+    async with client:
+        with pytest.raises(openai.BadRequestError) as bad_exc:
+            await client.chat.completions.create(model="mock-small", messages=[])
+        assert bad_exc.value.status_code == 400
+
+    timeout_client = _make_sdk_client(tmp_path, MockProviderState(mode="timeout"))
+    async with timeout_client:
+        with pytest.raises(openai.APIStatusError) as timeout_exc:
+            await timeout_client.chat.completions.create(
+                model="mock-small",
+                messages=[{"role": "user", "content": "zaman aşımı"}],
+            )
+        assert timeout_exc.value.status_code == 504
