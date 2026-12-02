@@ -15,6 +15,7 @@
 | **K4** | Düşünme Modu | `2A` korunur: `large` (`glm-5.3`) katmanda `enable_thinking: true`, `small`/`medium` kapalı; RQ1 raporunda `B1 (düşünme kapalı)` ikincil duyarlılık olarak sunulur. |
 | **K6** | Alan Paketi | 200 soruluk alan paketi (eski "Mentor alan paketi") kapsamdan çıkarıldı; kalan 5 paketin ağırlıkları yeniden normalize edildi (`PREREG.md` §3). Gerekçe: kurumsal alan verisinin kaynağı devirle ortadan kalktı; güç analizi paket sayısından bağımsızdır. |
 | **K5** | Bağımsız Değerlendirme | İki bağımsız değerlendirici (`D1`, `D2`): her biri 60 çift yazar, diğerinin çiftlerini kör etiketler. Birincil `0.12` değerlendirmesi yazar–etiketleyici uyuşan çiftlerde yapılır; uyuşmayanlar dışarıda bırakılıp ayrıca raporlanır. |
+| **K7** | Görev A Köken İstisnası | Değerlendiriciden gelen `gorev_a_cumle_ciftleri.xlsx` yapay zekâ destekli üretim şüphesine (meta veri: openpyxl + LibreOffice/Linux, `TotalTime = 0`) rağmen proje sahibi kararıyla kullanılır. Dosya `data/cache_eval/incoming/` altında değiştirilmeden saklanır (SHA-256 `PROVENANCE.md`'de). Bu çiftlerle elde edilen `0.12` sonuçları `ai_assisted_suspected` bayrağıyla ayrı raporlanır; "bağımsız insan üretimi" iddiası yapılmaz. |
 
 ## 1. Alan ve Veri Kaynağı
 - **Seçilen alan:** Genel Türkçe kıyaslama; kurum/alan odağı yok (`K6`, 2026-12-03 — alan paketi kapsamdan çıkarıldı).
