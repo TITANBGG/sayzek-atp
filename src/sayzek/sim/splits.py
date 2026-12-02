@@ -1,0 +1,451 @@
+"""Connected-component 50/10/40 group splitting and multi-layer leakage auditing (Faz 1.8 / T03)."""
+
+import math
+import random
+import re
+from collections import Counter, defaultdict
+from collections.abc import Callable, Sequence
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
+
+from sayzek.normalize import normalize_turkish
+from sayzek.sim.b0_b1 import RouteItem
+
+SplitName = Literal["train", "val", "test"]
+SPLIT_NAMES: tuple[SplitName, ...] = ("train", "val", "test")
+SPLIT_PAIRS: tuple[tuple[SplitName, SplitName], ...] = (
+    ("train", "val"),
+    ("train", "test"),
+    ("val", "test"),
+)
+
+_WHITESPACE_RE = re.compile(r"\s+")
+
+
+class SplitRatios(BaseModel):
+    """Target dataset split proportions summing to 1.0 (default 50/10/40)."""
+
+    train: float = Field(default=0.50, gt=0.0)
+    val: float = Field(default=0.10, gt=0.0)
+    test: float = Field(default=0.40, gt=0.0)
+
+    @model_validator(mode="after")
+    def _validate_sum(self) -> "SplitRatios":
+        total = self.train + self.val + self.test
+        if abs(total - 1.0) > 1e-6:
+            msg = f"Split ratios must sum to 1.0, got {total:.6f}"
+            raise ValueError(msg)
+        return self
+
+    def as_dict(self) -> dict[SplitName, float]:
+        """Return ratios keyed by split name."""
+        return {"train": self.train, "val": self.val, "test": self.test}
+
+
+class SplitDataset(BaseModel):
+    """Partitioned evaluation dataset across train, val, and test splits."""
+
+    train: list[RouteItem] = Field(default_factory=list)
+    val: list[RouteItem] = Field(default_factory=list)
+    test: list[RouteItem] = Field(default_factory=list)
+
+    def by_name(self) -> dict[SplitName, list[RouteItem]]:
+        """Return splits keyed by split name."""
+        return {"train": self.train, "val": self.val, "test": self.test}
+
+
+class NearDuplicateMatch(BaseModel):
+    """Cross-split exact or near-duplicate prompt match detected by T03 audit."""
+
+    split_a: SplitName
+    item_id_a: str
+    split_b: SplitName
+    item_id_b: str
+    similarity: float
+    method: Literal["exact_normalized", "char_ngram_cosine", "embedding_cosine"]
+
+
+class LeakageAuditReport(BaseModel):
+    """Structured T03 leakage and split balance report."""
+
+    passed: bool
+    counts: dict[str, int]
+    ratios: dict[str, float]
+    package_counts: dict[str, dict[str, int]]
+    template_id_overlaps: dict[str, list[str]]
+    source_group_id_overlaps: dict[str, list[str]]
+    exact_duplicates: list[NearDuplicateMatch]
+    near_duplicates: list[NearDuplicateMatch]
+    embedding_near_duplicates: list[NearDuplicateMatch]
+    char_ngram_threshold: float
+    embedding_threshold: float | None = None
+    warnings: list[str] = Field(default_factory=list)
+
+
+class _UnionFind:
+    """Disjoint-set structure for atomic `(template_id, source_group_id)` components."""
+
+    def __init__(self, n: int) -> None:
+        self._parent = list(range(n))
+        self._rank = [0] * n
+
+    def find(self, x: int) -> int:
+        root = x
+        while self._parent[root] != root:
+            root = self._parent[root]
+        while self._parent[x] != root:
+            parent = self._parent[x]
+            self._parent[x] = root
+            x = parent
+        return root
+
+    def union(self, a: int, b: int) -> None:
+        ra = self.find(a)
+        rb = self.find(b)
+        if ra == rb:
+            return
+        if self._rank[ra] < self._rank[rb]:
+            ra, rb = rb, ra
+        self._parent[rb] = ra
+        if self._rank[ra] == self._rank[rb]:
+            self._rank[ra] += 1
+
+
+def _normalize_for_dedup(text: str) -> str:
+    """Normalize Turkish text and collapse whitespace for duplicate detection."""
+    return _WHITESPACE_RE.sub(" ", normalize_turkish(text)).strip()
+
+
+def _dominant_package(component: Sequence[RouteItem]) -> str:
+    counts = Counter(item.package for item in component)
+    return min(counts, key=lambda pkg: (-counts[pkg], pkg))
+
+
+def split_route_items(
+    items: Sequence[RouteItem],
+    *,
+    ratios: SplitRatios | None = None,
+    seed: int = 42,
+) -> SplitDataset:
+    """Split items into train/val/test without breaking `template_id` or `source_group_id` links.
+
+    Builds connected components over shared `template_id` and `source_group_id` edges so
+    transitive dependencies always land in the same split, then assigns components per dominant
+    package to match `ratios` (default 50/10/40).
+    """
+    resolved_ratios = ratios or SplitRatios()
+    ratio_map = resolved_ratios.as_dict()
+    if not items:
+        return SplitDataset()
+
+    ordered_items = sorted(items, key=lambda it: it.item_id)
+    n = len(ordered_items)
+    uf = _UnionFind(n)
+
+    template_first: dict[str, int] = {}
+    group_first: dict[str, int] = {}
+    for idx, item in enumerate(ordered_items):
+        if item.template_id in template_first:
+            uf.union(idx, template_first[item.template_id])
+        else:
+            template_first[item.template_id] = idx
+        if item.source_group_id in group_first:
+            uf.union(idx, group_first[item.source_group_id])
+        else:
+            group_first[item.source_group_id] = idx
+
+    comp_map: dict[int, list[RouteItem]] = defaultdict(list)
+    for idx, item in enumerate(ordered_items):
+        comp_map[uf.find(idx)].append(item)
+
+    pkg_components: dict[str, list[list[RouteItem]]] = defaultdict(list)
+    for comp in comp_map.values():
+        pkg_components[_dominant_package(comp)].append(comp)
+
+    rng = random.Random(seed)
+    assigned: dict[SplitName, list[RouteItem]] = {"train": [], "val": [], "test": []}
+
+    for pkg in sorted(pkg_components):
+        comps = pkg_components[pkg]
+        rng.shuffle(comps)
+        # Largest components first so small splits (val) can still be filled smoothly later.
+        indexed_comps = sorted(
+            enumerate(comps),
+            key=lambda pair: (-len(pair[1]), pair[0]),
+        )
+        pkg_total = sum(len(c) for c in comps)
+        targets: dict[SplitName, float] = {s: pkg_total * ratio_map[s] for s in SPLIT_NAMES}
+        current: dict[SplitName, int] = {"train": 0, "val": 0, "test": 0}
+
+        for _, comp in indexed_comps:
+            best_split = max(
+                SPLIT_NAMES,
+                key=lambda s: (
+                    (targets[s] - current[s]) / targets[s] if targets[s] > 0 else float("-inf"),
+                    targets[s],
+                    s,
+                ),
+            )
+            assigned[best_split].extend(comp)
+            current[best_split] += len(comp)
+
+    for split_name in SPLIT_NAMES:
+        assigned[split_name].sort(key=lambda it: it.item_id)
+
+    return SplitDataset(train=assigned["train"], val=assigned["val"], test=assigned["test"])
+
+
+def _char_ngrams(text: str, min_n: int = 3, max_n: int = 5) -> Counter[str]:
+    padded = f" {text} "
+    if len(padded) < min_n:
+        return Counter({padded: 1}) if padded.strip() else Counter()
+    grams: Counter[str] = Counter()
+    for n_gram in range(min_n, max_n + 1):
+        if len(padded) < n_gram:
+            continue
+        for pos in range(len(padded) - n_gram + 1):
+            grams[padded[pos : pos + n_gram]] += 1
+    return grams
+
+
+def _char_ngram_tfidf_vectors(texts: Sequence[str]) -> list[dict[str, float]]:
+    doc_tfs = [_char_ngrams(t) for t in texts]
+    n_docs = len(doc_tfs)
+    df: Counter[str] = Counter()
+    for tf in doc_tfs:
+        df.update(tf.keys())
+
+    vectors: list[dict[str, float]] = []
+    for tf in doc_tfs:
+        weights: dict[str, float] = {}
+        sq_norm = 0.0
+        for gram, count in tf.items():
+            idf = math.log((1.0 + n_docs) / (1.0 + df[gram])) + 1.0
+            val = (1.0 + math.log(count)) * idf
+            weights[gram] = val
+            sq_norm += val * val
+        norm = math.sqrt(sq_norm)
+        if norm > 0.0:
+            vectors.append({g: v / norm for g, v in weights.items()})
+        else:
+            vectors.append({})
+    return vectors
+
+
+def _l2_normalize(vec: Sequence[float]) -> list[float]:
+    sq_norm = sum(float(v) * float(v) for v in vec)
+    norm = math.sqrt(sq_norm)
+    if norm == 0.0:
+        return [0.0 for _ in vec]
+    return [float(v) / norm for v in vec]
+
+
+def _cosine_dense(vec_a: Sequence[float], vec_b: Sequence[float]) -> float:
+    return sum(a * b for a, b in zip(vec_a, vec_b, strict=True))
+
+
+def audit_splits(
+    splits: SplitDataset,
+    *,
+    char_ngram_threshold: float = 0.85,
+    embed_fn: Callable[[Sequence[str]], Sequence[Sequence[float]]] | None = None,
+    embedding_threshold: float = 0.90,
+) -> LeakageAuditReport:
+    """Audit splits for template, source-group, normalized exact, and near-duplicate leakage."""
+    split_map = splits.by_name()
+    counts: dict[str, int] = {str(s): len(split_map[s]) for s in SPLIT_NAMES}
+    total = sum(counts.values())
+    ratios: dict[str, float] = {
+        str(s): round(counts[s] / total, 4) if total else 0.0 for s in SPLIT_NAMES
+    }
+
+    package_counts: dict[str, dict[str, int]] = {}
+    for s in SPLIT_NAMES:
+        pkg_cnt = Counter(item.package for item in split_map[s])
+        package_counts[s] = dict(sorted(pkg_cnt.items()))
+
+    template_sets = {s: {it.template_id for it in split_map[s]} for s in SPLIT_NAMES}
+    group_sets = {s: {it.source_group_id for it in split_map[s]} for s in SPLIT_NAMES}
+
+    template_overlaps: dict[str, list[str]] = {}
+    group_overlaps: dict[str, list[str]] = {}
+    for s_a, s_b in SPLIT_PAIRS:
+        t_inter = sorted(template_sets[s_a] & template_sets[s_b])
+        if t_inter:
+            template_overlaps[f"{s_a}__{s_b}"] = t_inter
+        g_inter = sorted(group_sets[s_a] & group_sets[s_b])
+        if g_inter:
+            group_overlaps[f"{s_a}__{s_b}"] = g_inter
+
+    entries: list[tuple[SplitName, RouteItem, str]] = [
+        (split_name, item, _normalize_for_dedup(item.prompt))
+        for split_name in SPLIT_NAMES
+        for item in split_map[split_name]
+    ]
+
+    exact_dups: list[NearDuplicateMatch] = []
+    exact_pair_keys: set[tuple[int, int]] = set()
+    norm_index: dict[str, list[int]] = defaultdict(list)
+    for idx, (_, _, norm_text) in enumerate(entries):
+        norm_index[norm_text].append(idx)
+
+    for doc_indices in norm_index.values():
+        if len(doc_indices) < 2:
+            continue
+        for pos_i, idx_a in enumerate(doc_indices):
+            for idx_b in doc_indices[pos_i + 1 :]:
+                s_a, it_a, _ = entries[idx_a]
+                s_b, it_b, _ = entries[idx_b]
+                if s_a == s_b:
+                    continue
+                exact_pair_keys.add((idx_a, idx_b))
+                exact_dups.append(
+                    NearDuplicateMatch(
+                        split_a=s_a,
+                        item_id_a=it_a.item_id,
+                        split_b=s_b,
+                        item_id_b=it_b.item_id,
+                        similarity=1.0,
+                        method="exact_normalized",
+                    )
+                )
+
+    tfidf_vectors = _char_ngram_tfidf_vectors([norm_text for _, _, norm_text in entries])
+    postings: dict[str, list[int]] = defaultdict(list)
+    for idx, vec in enumerate(tfidf_vectors):
+        for gram in vec:
+            postings[gram].append(idx)
+
+    near_dups: list[NearDuplicateMatch] = []
+    candidate_pairs: set[tuple[int, int]] = set()
+    for doc_list in postings.values():
+        if len(doc_list) < 2:
+            continue
+        for pos_i, idx_a in enumerate(doc_list):
+            s_a = entries[idx_a][0]
+            for idx_b in doc_list[pos_i + 1 :]:
+                if s_a != entries[idx_b][0]:
+                    candidate_pairs.add((idx_a, idx_b))
+
+    for idx_a, idx_b in sorted(candidate_pairs):
+        if (idx_a, idx_b) in exact_pair_keys:
+            continue
+        vec_a = tfidf_vectors[idx_a]
+        vec_b = tfidf_vectors[idx_b]
+        if len(vec_a) > len(vec_b):
+            vec_a, vec_b = vec_b, vec_a
+        sim = sum(w * vec_b[g] for g, w in vec_a.items() if g in vec_b)
+        if sim >= char_ngram_threshold:
+            near_dups.append(
+                NearDuplicateMatch(
+                    split_a=entries[idx_a][0],
+                    item_id_a=entries[idx_a][1].item_id,
+                    split_b=entries[idx_b][0],
+                    item_id_b=entries[idx_b][1].item_id,
+                    similarity=round(sim, 4),
+                    method="char_ngram_cosine",
+                )
+            )
+
+    embed_dups: list[NearDuplicateMatch] = []
+    used_embed_thresh: float | None = None
+    if embed_fn is not None and entries:
+        used_embed_thresh = embedding_threshold
+        raw_vecs = embed_fn([it.prompt for _, it, _ in entries])
+        if len(raw_vecs) != len(entries):
+            msg = f"embed_fn returned {len(raw_vecs)} vectors for {len(entries)} items"
+            raise ValueError(msg)
+        norm_vecs = [_l2_normalize(v) for v in raw_vecs]
+        for idx_a in range(len(entries)):
+            s_a = entries[idx_a][0]
+            for idx_b in range(idx_a + 1, len(entries)):
+                s_b = entries[idx_b][0]
+                if s_a == s_b:
+                    continue
+                sim = _cosine_dense(norm_vecs[idx_a], norm_vecs[idx_b])
+                if sim >= embedding_threshold:
+                    embed_dups.append(
+                        NearDuplicateMatch(
+                            split_a=s_a,
+                            item_id_a=entries[idx_a][1].item_id,
+                            split_b=s_b,
+                            item_id_b=entries[idx_b][1].item_id,
+                            similarity=round(sim, 4),
+                            method="embedding_cosine",
+                        )
+                    )
+
+    warnings: list[str] = []
+    expected_ratios = SplitRatios().as_dict()
+    for split_name in SPLIT_NAMES:
+        if counts[split_name] == 0:
+            warnings.append(f"Split `{split_name}` is empty.")
+        elif abs(ratios[split_name] - expected_ratios[split_name]) > 0.15:
+            warnings.append(
+                f"Split `{split_name}` ratio {ratios[split_name]:.3f} deviates > 0.15 "
+                f"from target {expected_ratios[split_name]:.2f}."
+            )
+
+    passed = (
+        not template_overlaps
+        and not group_overlaps
+        and not exact_dups
+        and not near_dups
+        and not embed_dups
+    )
+    return LeakageAuditReport(
+        passed=passed,
+        counts=counts,
+        ratios=ratios,
+        package_counts=package_counts,
+        template_id_overlaps=template_overlaps,
+        source_group_id_overlaps=group_overlaps,
+        exact_duplicates=exact_dups,
+        near_duplicates=near_dups,
+        embedding_near_duplicates=embed_dups,
+        char_ngram_threshold=char_ngram_threshold,
+        embedding_threshold=used_embed_thresh,
+        warnings=warnings,
+    )
+
+
+def render_audit_markdown(report: LeakageAuditReport) -> str:
+    """Render a Turkish Markdown summary of the T03 split & leakage audit report."""
+    status_label = "GEÇTİ (0 sızıntı)" if report.passed else "KALDI (sızıntı tespit edildi)"
+    lines = [
+        "# T03 · Bölünme Bütünlüğü ve Veri Sızıntısı Denetim Raporu",
+        "",
+        f"- **Durum:** `{status_label}`",
+        f"- **Karakter n-gram eşiği:** `{report.char_ngram_threshold:.2f}`",
+        "",
+        "## Bölünme Dağılımı (50 / 10 / 40 Hedefi)",
+        "",
+        "| Bölünme | Adet | Oran | Paket Dağılımı |",
+        "| :--- | ---: | ---: | :--- |",
+    ]
+    for s in SPLIT_NAMES:
+        pkg_summary = ", ".join(
+            f"{pkg}={cnt}" for pkg, cnt in sorted(report.package_counts.get(s, {}).items())
+        )
+        lines.append(
+            f"| `{s}` | {report.counts.get(s, 0)} | "
+            f"{100.0 * report.ratios.get(s, 0.0):.1f}% | {pkg_summary or '-'} |"
+        )
+
+    n_tpl_overlap = sum(len(v) for v in report.template_id_overlaps.values())
+    n_grp_overlap = sum(len(v) for v in report.source_group_id_overlaps.values())
+    lines += [
+        "",
+        "## Sızıntı Kontrolleri",
+        "",
+        f"- `template_id` kesişimi: **{n_tpl_overlap}**",
+        f"- `source_group_id` kesişimi: **{n_grp_overlap}**",
+        f"- Normalize birebir kopya: **{len(report.exact_duplicates)}**",
+        f"- Yakın kopya (char 3–5 gram TF-IDF): **{len(report.near_duplicates)}**",
+        f"- Embedding yakın kopya: **{len(report.embedding_near_duplicates)}**",
+    ]
+    if report.warnings:
+        lines += ["", "## Uyarılar", ""]
+        lines.extend(f"- {w}" for w in report.warnings)
+    return "\n".join(lines) + "\n"
