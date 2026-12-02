@@ -1,0 +1,69 @@
+# SAYZEK-ATP — Ajan Talimatları (Tek Gerçek Kaynak)
+
+## Proje Özeti
+SAYZEK-ATP, Türkçe sorgular ve çok adımlı ajan hatları için zorluk temelli yönlendirme ve Türkçe morfolojiye duyarlı anlamsal önbellek sunan, açık kaynaklı, OpenAI uyumlu bir LLM ağ geçidi ve bunu kanıtlayan tekrarlanabilir deney setidir. Bu proje bir **araştırma prototipidir**, platform değildir; altyapı sade başlar, ihtiyaç kanıtlanınca büyür. Tek gerçek plan kaynağı `docs/kaynak/SAYZEK-ATP_Proje_Plani_v3.pdf` ve `docs/PLAN.md` belgeleridir.
+
+## Mimari Akış
+```text
+istek → normalleştirici → [önbellek + guard] → yönlendirici → model katmanı → [cascade] → yanıt
+(telemetri her aşamada tek JSONL satırı olarak kaydedilir)
+```
+
+## Komutlar
+- `make setup`: `uv` ile Python 3.12 sanal ortamını ve geliştirme bağımlılıklarını kurar.
+- `make check`: `lint` + `typecheck` + `test` çalıştırır (Windows'ta `make` yoksa eşdeğeri `uv run ruff check`, `uv run ruff format --check`, `uv run mypy`, `uv run pytest`).
+- `make test`: GPU ve ağ gerektirmeyen tüm birim, özellik, kontrat, altın ve güvenlik testlerini çalıştırır.
+- `make dev`: Ağ geçidini yerel geliştirme (Ollama) profiliyle `localhost` üzerinde başlatır.
+- `make reproduce`: L1 tekrarlanabilirlik — değişmez çıktı deposundan ve JSONL telemetriden tüm tabloları GPU'suz üretir (≤ 15 dk).
+
+## Dizin Haritası ("Her Şey Nereye Gider")
+- `src/sayzek/`: Çekirdek paket (`config.py`, `manifest.py`, `cli.py`, `gateway/`, `normalize/`, `telemetry/`, `store/`, `sim/`, `scoring/`, `stats/`).
+  - **Önemli:** `router/`, `cache/`, `guard/`, `cascade/`, `agent/` klasörleri Faz 0'da oluşturulmaz; yalnızca ilgili faz ve ön kapı (ADR) kabul edildikten sonra açılır.
+- `configs/`: Model katmanı kaydı (`models.yaml`), ağ geçidi (`gateway.yaml`) ve deney YAML'ları (`experiments/`).
+- `tests/`: `unit/`, `property/`, `contract/`, `golden/`, `security/`, `fixtures/`.
+- `scripts/`: Yalnızca analiz ve L1/L2 yeniden üretim betikleri (`reproduce.py`).
+- `data/`: Sürümlü veri kümeleri, şema (`schema/`), pilot (`pilot/`). `data/**/test/` **salt okunurdur**.
+- `runs/`: Deney çıktıları (`manifest.json`, `telemetry.jsonl`, `tables/`) — git'e girmez.
+- `docs/`: `PLAN.md`, `phases/`, `adr/`, `kaynak/`, `reports/`, `scope.md`, `metrics.md`, `literature.md`, `compat-matrix.md`, `OPEN_QUESTIONS.md`.
+
+## Sabit Teknik Kararlar ve Anti-Hedefler
+- **Yerel öncelikli & sunucular:** Deney ve log-olasılık için vLLM, dizüstü geliştirme/duman testi için Ollama (ADR-004); yalnızca `localhost` üzerinde dinler.
+- **Ağ geçidi:** OpenAI uyumlu `/v1/chat/completions` (SSE dahil), `/v1/models`, `/healthz`. İstemciler yalnızca `base_url` değiştirir; `X-Agent-Step` ipucudur.
+- **Embedding & Normalleştirme:** Varsayılan `multilingual-e5-small` (int8/ONNX; ADR-003). Kök bulma ve deasciifier varsayılan kapalıdır; guard ham metin üzerinde çalışır (ADR-009).
+- **Önbellek & Cascade:** Önbellek yalnızca tek kullanıcı mesajlı, `tools` tanımsız, `tool` rolü olmayan isteklerde devrede ve kiracı+kullanıcı/rol kapsamlıdır (ADR-006, Faz 2). Cascade açıkken yanıt tamponlanır (ADR-007, Faz 1).
+- **Maliyet & Telemetri:** Token bazında (`$/1M`) ve GPU-saniye (izole / amorti ayrı) raporlanır (ADR-005). İstek başına tek JSONL satırı, analiz DuckDB ile yapılır; `redact_payloads` varsayılan açıktır.
+- **Fail-open & İptal:** Önbellek/embedding/indeks/guard hatası isteği durdurmaz; istemci koparsa upstream iptal edilir ve yarım yanıt yazılmaz.
+- **Güvenlik:** API anahtarı → kiracı eşlemesi, anahtar başına rate limit + günlük bütçe, OpenAI hata gövdeleri (400/401/429/502/504).
+- **Hedef dışı:** Docker/Hydra/MLflow/Langfuse/OTel/MkDocs/Redis/DB sunucusu ekleme; LLM ince ayarı yapma.
+- **Anti-hedefler:** Sessiz yanlış önbellek isabeti, yarım/hatalı yanıt yazımı, kullanıcılar arası sızıntı, şemaya uymayan `tool_calls`, aynı modelle üretip puanlama, tek koşulu gecikme raporu, test sonucuna göre metrik/`δ_max`/karışım değiştirme, dev–test şablon/kaynak sızıntısı.
+
+## Sert Kapılar (Kritik Bağımlılıklar)
+1. ADR-004 (model sunucusu) kabul edilmeden cascade kodu yazılmaz.
+2. ADR-006 (önbellek anahtarı, uygunluk, yazma politikası, yaşam döngüsü) kabul edilmeden önbellek kodu yazılmaz.
+3. Faz 0 güç analizi olmadan test kümesi boyutu kesinleşmez.
+4. Veri şemasında şablon ve kaynak grubu alanı olmadan veri üretimi başlamaz.
+5. Değişmez çıktı deposu olmadan B2–B6 koşulmaz.
+6. Bağımsız test negatiflerinin hash'i sabitlenmeden guard kuralları yazılmaz.
+7. Test kümesi her yapılandırma için bir kez koşulur; eşikler dev'de seçilir.
+8. Model revizyonu değişirse yeni deney açılır, eskisinin üzerine yazılmaz.
+
+## Kodlama Kuralları
+- Python **3.12+**, tüm fonksiyonlarda tip ipuçları zorunludur.
+- Çekirdek modüllerde (`gateway`, `normalize`, `telemetry`, `store`, `stats`, `scoring`, `manifest`) `mypy --strict` hatasız geçmelidir.
+- Ağ ve I/O işlemlerinde `async`/`await` kullanılır.
+- `print()` yasaktır; stdlib `logging` üzerinden yapısal log kullanılır.
+- Saf fonksiyonlar tercih edilir; yeni bir bağımlılık eklemeden önce neden gerektiği tek cümleyle yazılır.
+- **Regresyon kuralı:** Her yanlış önbellek isabeti veya yönlendirme hatası bir regresyon testine dönüştürülür.
+
+## Dil Kuralları
+- Kod tanımlayıcıları, docstring'ler ve commit mesajları (Conventional Commits) **İngilizce** yazılır.
+- `docs/`, raporlar, ADR'ler, kurallar ve `PREREG.md` **Türkçe** yazılır.
+
+## Veri ve Gizlilik Kuralları
+- `data/**/test/` ve dondurulmuş dosyalar asla değiştirilmez; değişmez çıktı deposunda var olan kaydın üzerine yazılmaz.
+- `PREREG.md`'deki sabitlenmiş hedefler (`δ_max = 3`, `%40`) yalnızca Plan v3'teki tek kurala göre (oracle B6 hedefin altında kalırsa, val sonuçlarıyla) ve **test koşulmadan önce** güncellenir.
+- Gerçek kullanıcı verisi, ham gizli metin ve API sırları repoya girmez. Ölçüm/κ/GPU/literatür verisi asla uydurulmaz; bilinmeyenler `TODO(ölçülecek)` bırakılır.
+
+## Bitti Tanımı (DoD) ve Kapsam Kayması
+- Bir görev ancak şu koşullarla biter: `make check` yeşil, ilgili testler (önce test) eklendi, ilgili ADR/plan dosyası güncellendi, `docs/phases/faz-*.md` içindeki `[ ]` işaretlendi.
+- Yeni fikirler veya kapsam dışı öneriler koda değil `IDEAS.md` dosyasına yazılır.
