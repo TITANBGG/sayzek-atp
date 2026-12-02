@@ -16,7 +16,7 @@
 | **K6** | Alan Paketi | 200 soruluk alan paketi (eski "Mentor alan paketi") kapsamdan çıkarıldı; kalan 5 paketin ağırlıkları yeniden normalize edildi (`PREREG.md` §3). Gerekçe: kurumsal alan verisinin kaynağı devirle ortadan kalktı; güç analizi paket sayısından bağımsızdır. |
 | **K5** | Bağımsız Değerlendirme | İki bağımsız değerlendirici (`D1`, `D2`): her biri 60 çift yazar, diğerinin çiftlerini kör etiketler. Birincil `0.12` değerlendirmesi yazar–etiketleyici uyuşan çiftlerde yapılır; uyuşmayanlar dışarıda bırakılıp ayrıca raporlanır. |
 | **K7** | Görev A Köken Kaydı | `D1`'in `gorev_a_cumle_ciftleri.xlsx` dosyası kullanılır. Proje sahibi aracılığıyla alınan `D1` beyanı (`2026-12-03`): çiftlerin tamamını kendisi yazdı, yapay zekâ yalnızca dosyayı düzenleme/biçimlendirme için kullanıldı. Dosyanın meta verisindeki openpyxl/LibreOffice izleri bu biçimlendirmeden kaynaklanır. Proje sahibi kararıyla yapay zekâ şüphesi bayrağı kaldırıldı; köken `data/cache_eval/incoming/PROVENANCE.md`'de SHA-256 ile kayıtlıdır. |
-| **K8** | Yayın ve EVREN İzni | EVREN platformunda çıktı/benchmark yayını dahil tam kullanım izni vardır. Depo (`TITANBGG/sayzek-atp`), `TR-RouteBench` / `TR-CacheBench` veri kümeleri ve model çıktıları tamamen açık kaynak olarak yayımlanacaktır (Hugging Face dahil). Lisans seçimi açık (`§3`). |
+| **K8** | Yayın ve EVREN İzni | EVREN platformunda çıktı/benchmark yayını dahil tam kullanım izni vardır. Depo (`TITANBGG/sayzek-atp`), `TR-RouteBench` / `TR-CacheBench` veri kümeleri ve model çıktıları tamamen açık kaynak olarak yayımlanacaktır (Hugging Face dahil). Lisans: kod `Apache-2.0`, veri `CC BY 4.0` (`§3`). |
 
 ## 1. Alan ve Veri Kaynağı
 - **Seçilen alan:** Genel Türkçe kıyaslama; kurum/alan odağı yok (`K6`, 2026-12-03 — alan paketi kapsamdan çıkarıldı).
@@ -32,7 +32,7 @@
 
 ## 3. Fikri Mülkiyet ve Yayın İzni
 - **Kod açık kaynak (repo) yayın izni:** Açık kaynak yayımlanacak (`K8`, `2026-12-03`). Depo şu an `private`; herkese açık yapma zamanı proje sahibine aittir.
-- **Lisans:** `TODO(proje sahibi)` *(Öneri: kod için `Apache-2.0`, veri kümeleri için `CC BY 4.0`.)*
+- **Lisans (`K8`, `2026-12-03`):** Kod `Apache-2.0` (`LICENSE`); `data/` altındaki veri kümeleri `CC BY 4.0` (`data/LICENSE`). Üçüncü taraf kaynaklardan türetilen veriler kendi lisanslarını korur.
 - **Değerlendirici onayı:** `D1`/`D2` cümle çiftleri açık veri kümesine girecekse değerlendiricilerden yayın onayı alınır (yalnız anonim kodla, gerçek ad yazılmaz). `TODO(proje sahibi)`
 - **TR-RouteBench / TR-CacheBench yayın izni:** Açık yayın (`K8`, `2026-12-03`).
 - **Hugging Face benchmark / model çıktısı yayın izni:** Açık yayın (`K8`, `2026-12-03`).

@@ -7,6 +7,8 @@ name = "sayzek-atp"
 version = "0.0.1"
 description = "Difficulty-aware LLM gateway and Turkish morphology-sensitive semantic cache prototype."
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "data/LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
   # Serve OpenAI-compatible HTTP and SSE gateway endpoints.

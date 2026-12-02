@@ -17,3 +17,6 @@ Bu klasör TR-RouteBench, TR-CacheBench ve Faz 0 mikro pilot verileri ile veri �
 ## Lisans ve Yayın İzni Notu
 - Her veri kümesi sürümü için kaynak, lisans, bilinen yanlar ve bölünme yöntemini içeren bir **datasheet** tutulur.
 - Hugging Face veya dış açık yayınlar **yalnızca** `docs/scope.md` içinde yazılı fikri mülkiyet ve yayın izni alındıktan sonra (Faz 3) yapılır; kapalı ağ veya kurumsal kısıt varsa yerel/gizli kopya esas alınır.
+
+## Lisans
+`data/` altındaki veri kümeleri [CC BY 4.0](LICENSE) ile lisanslanır; kod `Apache-2.0` ile lisanslıdır (kök dizindeki `LICENSE`). Üçüncü taraf kaynaklardan türetilen veriler kendi lisanslarını korur.

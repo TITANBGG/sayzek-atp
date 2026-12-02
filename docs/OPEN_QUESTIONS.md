@@ -6,7 +6,7 @@ Plan v3 (s. 24) kapsamındaki açık sorular ile geliştirme ortamına özgü te
 
 - [ ] **Konu alanı ve ham veri (K1, `2026-12-03`):** Mentor süreci tamamen proje sahibine devretmiştir (`K1`). Alan: genel Türkçe; alan paketi `K6` ile kapsamdan çıkarıldı. Hazır ham veri durumu `docs/scope.md` §1 altında `TODO(proje sahibi)` olarak yanıt beklemektedir.
   - *Varsayılan:* Alan hazır verisi yoksa Türkçe açık/sentetik görev paketleriyle ilerlenir (`docs/scope.md`).
-- [x] **Fikri mülkiyet ve yayın izni (K8, `2026-12-03`):** Depo, `TR-RouteBench`/`TR-CacheBench` ve model çıktıları tamamen açık kaynak yayımlanacak; EVREN'de tam kullanım izni var. Lisans seçimi ve değerlendirici yayın onayı `docs/scope.md` §3 altında `TODO(proje sahibi)`.
+- [x] **Fikri mülkiyet ve yayın izni (K8, `2026-12-03`):** Depo, `TR-RouteBench`/`TR-CacheBench` ve model çıktıları tamamen açık kaynak yayımlanacak; EVREN'de tam kullanım izni var. Lisans: kod `Apache-2.0`, veri `CC BY 4.0`. Değerlendirici yayın onayı `docs/scope.md` §3 altında `TODO(proje sahibi)`.
   - *Varsayılan:* Yazılı karar verilene kadar depo/veri yayını kapalı tutulur.
 - [ ] **Ağ erişimi:** Harici API'lere ve Hugging Face indirmelerine izin var mı, yoksa tamamen kapalı ağ mı?
   - *Varsayılan:* Yerel öncelikli mimari; kapalı ağ şartında yerel model ve wheel aynası esas alınır.
