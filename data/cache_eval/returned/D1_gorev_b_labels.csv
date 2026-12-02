@@ -1,0 +1,61 @@
+sira,cumle_a,cumle_b,etiket,not
+1,Kargo bugün dağıtıma çıktı,Kargo bugün dağıtıma çıktı mı,hayir,"Biri bildirim cümlesi, diğeri soru cümlesi."
+2,Faturamı e-posta olarak gönderebilir misiniz?,Sipariş fişimin mail adresime iletilmesini rica ediyorum.,evet,Her ikisi de faturanın/fişin e-posta ile gönderilmesini talep ediyor.
+3,İade tutarını karta yatıracağız.,İade tutarını karta yatırdık.,hayir,Zaman farkı var (gelecek zaman vs. geçmiş zaman).
+4,Siparişimi kargoya vermeyin.,Siparişimi kargoya verin.,hayir,Olumsuz ve olumlu emir; anlamları zıt.
+5,iade kodu nasil olusturulur,İade kodu nasıl oluşturulur?,evet,"Aynı soru, yalnızca yazım ve noktalama farkı var."
+6,siparisim hala hazirlaniyor gorunuyor,Siparişim hala hazırlanıyor görünüyor.,evet,"Aynı ifade, yalnızca Türkçe karakter ve noktalama farkı var."
+7,İade talebimi onayladım.,İade talebinizi onayladım.,hayir,Şahıs eki farkı var (benim talebim vs. sizin talebiniz).
+8,Hatalı ürünü geri gönderdim.,Hatalı ürünü geri göndereceğim.,hayir,Zaman farkı var (gönderdim vs. göndereceğim).
+9,İndirim kuponunu bir sonraki alışverişte kullanabilirsiniz.,İndirim kuponunu bir sonraki alışverişte kullanmalısınız.,hayir,Kip farkı var (olasılık/izin vs. zorunluluk).
+10,Üyelik iptalim gerçekleşti mi,Üyelik iptalim gerçekleşti,hayir,"Biri soru cümlesi, diğeri bildirim cümlesi."
+11,Tükenen bu model tekrar satışa çıkacak mı?,Bu ürünün stokları ne zaman yenilenecek?,hayir,"Biri stok yenilenip yenilenmeyeceğini, diğeri ne zaman yenileneceğini soruyor."
+12,Ödemem neden onaylanmadı?,Kartımdan çekim yapılmamasının sebebi nedir?,evet,Her ikisi de ödemenin neden gerçekleşmediğini soruyor.
+13,Canlı destek ekibiyle görüşmek istiyorum.,Müşteri temsilcisine nasıl bağlanabilirim?,evet,Her ikisi de müşteri temsilcisine bağlanma talebi.
+14,Kampanya bildirimlerini açmak istiyorum.,Kampanya bildirimlerini açmak istemiyorum.,hayir,Olumlu ve olumsuz istek; anlamları zıt. Görev B — Cümle Çifti Anlam Değerlendirmesi Page 1 of 4 Sıra Cümle A Cümle B Etiket Not
+15,Şifrenizi güvenlik ayarlarından değiştirmelisiniz.,Şifrenizi güvenlik ayarlarından değiştirebilirsiniz.,hayir,Kip farkı var (zorunluluk vs. olasılık/imkân).
+16,Ödemeyi kapıda nakit olarak yapmalısınız.,Ödemeyi kapıda nakit olarak yapabilirsiniz.,hayir,Kip farkı var (zorunluluk vs. olasılık/seçenek).
+17,Kargo takip numaramı paylaştım.,Kargo takip numaranızı paylaştım.,hayir,Şahıs eki farkı var (benim numaram vs. sizin numaranız).
+18,Fatura bilgilerini sipariş sonrası güncellemelisiniz.,Fatura bilgilerini sipariş sonrası güncelleyebilirsiniz.,hayir,Kip farkı var (zorunluluk vs. olasılık/imkân).
+19,Paketim alıcıya teslim edildi,Paketim alıcıya teslim edildi mi,hayir,"Biri bildirim cümlesi, diğeri soru cümlesi."
+20,Hesap şifrenizi güncelledim.,Hesap şifremi güncelledim.,hayir,Şahıs eki farkı var (sizin şifreniz vs. benim şifrem).
+21,Promosyon kuponunu girdiğim halde tutar düşmedi.,İndirim kodum sepette çalışmıyor.,evet,Her ikisi de indirim/promosyon kodunun sepette uygulanmadığını belirtiyor.
+22,Ödeme işlemi başarıyla tamamlandı,Ödeme işlemi başarıyla tamamlandı mı,hayir,"Biri bildirim cümlesi, diğeri soru cümlesi."
+23,Uygulamaya giriş yaparken hata alıyorum.,Mobil platformda oturum açma sorunu yaşıyorum.,evet,Her ikisi de uygulamada oturum açma sorunu yaşandığını belirtiyor.
+24,Müşteri hizmetlerine şikayet kaydı açtım.,Müşteri hizmetlerine şikayet kaydı açacağım.,hayir,Zaman farkı var (açtım vs. açacağım).
+25,Siparişim tahminen hangi gün teslim edilir?,Kargom ne zaman elime ulaşır?,evet,Her ikisi de teslimat zamanını soruyor.
+26,Adres bilgilerimi sistemden sildim.,Adres bilgilerinizi sistemden sildim.,hayir,Şahıs eki farkı var (benim bilgilerim vs. sizin bilgileriniz).
+27,Teslimat adresimi değiştirebilir miyim?,Siparişimin gönderileceği adresi güncellemek istiyorum.,evet,Her ikisi de teslimat adresini değiştirme talebi.
+28,İndirim kodu sepete uygulandı.,İndirim kodu sepete uygulandı mı?,hayir,"Biri bildirim cümlesi, diğeri soru cümlesi."
+29,Otomatik yenileme özelliğini kapatmayın.,Otomatik yenileme özelliğini kapatın.,hayir,Olumsuz ve olumlu emir; anlamları zıt.
+30,Kargom bugün dağıtıma çıkar mı?,kargom bugun dagitima cikarmi,evet,"Aynı soru, yalnızca yazım ve noktalama farkı var."
+31,Ödemem neden onaylanmadı?,odemem neden onaylanmadi,evet,"Her ikisi de ödemenin neden gerçekleşmediğini soruyor. 13 Canlı destek ekibiyle görüşmek istiyorum. Müşteri temsilcisine nasıl bağlanabilirim? evet Her ikisi de müşteri temsilcisine bağlanma talebi. 14 Kampanya bildirimlerini açmak istiyorum. Kampanya bildirimlerini açmak istemiyorum. hayir Olumlu ve olumsuz istek; anlamları zıt. Görev B — Cümle Çifti Anlam Değerlendirmesi Page 1 of 4 Sıra Cümle A Cümle B Etiket Not 15 Şifrenizi güvenlik ayarlarından değiştirmelisiniz. Şifrenizi güvenlik ayarlarından değiştirebilirsiniz. hayir Kip farkı var (zorunluluk vs. olasılık/imkân). 16 Ödemeyi kapıda nakit olarak yapmalısınız. Ödemeyi kapıda nakit olarak yapabilirsiniz. hayir Kip farkı var (zorunluluk vs. olasılık/seçenek). 17 Kargo takip numaramı paylaştım. Kargo takip numaranızı paylaştım. hayir Şahıs eki farkı var (benim numaram vs. sizin numaranız). 18 Fatura bilgilerini sipariş sonrası güncellemelisiniz. Fatura bilgilerini sipariş sonrası güncelleyebilirsiniz. hayir Kip farkı var (zorunluluk vs. olasılık/imkân). 19 Paketim alıcıya teslim edildi Paketim alıcıya teslim edildi mi hayir Biri bildirim cümlesi, diğeri soru cümlesi. 20 Hesap şifrenizi güncelledim. Hesap şifremi güncelledim. hayir Şahıs eki farkı var (sizin şifreniz vs. benim şifrem). 21 Promosyon kuponunu girdiğim halde tutar düşmedi. İndirim kodum sepette çalışmıyor. evet Her ikisi de indirim/promosyon kodunun sepette uygulanmadığını belirtiyor. 22 Ödeme işlemi başarıyla tamamlandı Ödeme işlemi başarıyla tamamlandı mı hayir Biri bildirim cümlesi, diğeri soru cümlesi. 23 Uygulamaya giriş yaparken hata alıyorum. Mobil platformda oturum açma sorunu yaşıyorum. evet Her ikisi de uygulamada oturum açma sorunu yaşandığını belirtiyor. 24 Müşteri hizmetlerine şikayet kaydı açtım. Müşteri hizmetlerine şikayet kaydı açacağım. hayir Zaman farkı var (açtım vs. açacağım). 25 Siparişim tahminen hangi gün teslim edilir? Kargom ne zaman elime ulaşır? evet Her ikisi de teslimat zamanını soruyor. 26 Adres bilgilerimi sistemden sildim. Adres bilgilerinizi sistemden sildim. hayir Şahıs eki farkı var (benim bilgilerim vs. sizin bilgileriniz). 27 Teslimat adresimi değiştirebilir miyim? Siparişimin gönderileceği adresi güncellemek istiyorum. evet Her ikisi de teslimat adresini değiştirme talebi. 28 İndirim kodu sepete uygulandı. İndirim kodu sepete uygulandı mı? hayir Biri bildirim cümlesi, diğeri soru cümlesi. 29 Otomatik yenileme özelliğini kapatmayın. Otomatik yenileme özelliğini kapatın. hayir Olumsuz ve olumlu emir; anlamları zıt. 30 Kargom bugün dağıtıma çıkar mı? kargom bugun dagitima cikarmi evet Aynı soru, yalnızca yazım ve noktalama farkı var. 31 Ödemem neden onaylanmadı? odemem neden onaylanmadi evet Aynı soru, yalnızca yazım ve noktalama farkı var. Görev B — Cümle Çifti Anlam Değerlendirmesi Page 2 of 4 Sıra Cümle A Cümle B Etiket Not"
+32,Fatura detaylarınızı mail olarak ilettim.,Fatura detaylarımı mail olarak ilettim.,hayir,Şahıs eki farkı var (sizin detaylarınız vs. benim detaylarım).
+33,İade işlemini uygulama üzerinden yapabilirsiniz.,İade işlemini uygulama üzerinden yapmalısınız.,hayir,Kip farkı var (olasılık/imkân vs. zorunluluk).
+34,Faturayı kurumsal olarak düzenlemeyin.,Faturayı kurumsal olarak düzenleyin.,hayir,Olumsuz ve olumlu emir; anlamları zıt.
+35,Ürünü orijinal kutusuyla geri göndermelisiniz.,Ürünü orijinal kutusuyla geri gönderebilirsiniz.,hayir,Kip farkı var (zorunluluk vs. olasılık/seçenek).
+36,Siparişimi sistem üzerinden iptal edeceğim.,Siparişimi sistem üzerinden iptal ettim.,hayir,Zaman farkı var (iptal edeceğim vs. iptal ettim).
+37,"Satın aldığım üründen vazgeçtim, işlemi durdurabilir miyiz?",Siparişimi iptal etmek istiyorum.,evet,Her ikisi de siparişi iptal etme talebi.
+38,"Kargo kutusu ezilmiş olarak teslim edildi, nasıl bir yol izlemeliyim?","Paketim hasarlı geldi, ne yapmam gerekiyor?",evet,Her ikisi de hasarlı paket teslimatı sonrası ne yapılacağını soruyor.
+39,Adres değişikliği talebimi işleme alın.,Adres değişikliği talebimi işleme almayın.,hayir,Olumlu ve olumsuz emir; anlamları zıt.
+40,Kart bilgilerimi sisteme kaydedin.,Kart bilgilerimi sisteme kaydetmeyin.,hayir,Olumlu ve olumsuz emir; anlamları zıt.
+41,musteri hizmetleri numaraniz nedir,Müşteri hizmetleri numaranız nedir?,evet,"Aynı soru, yalnızca yazım ve noktalama farkı var."
+42,Üyeliğimi tamamen iptal etmem mümkün mü?,Hesabımı kalıcı olarak silmek istiyorum.,evet,Her ikisi de hesabı/üyeliği kalıcı olarak kapatma isteği.
+43,Şifremi sıfırlamak için bağlantı gelmedi.,sifremi sifirlamak icin baglanti gelmedi,evet,"Aynı ifade, yalnızca Türkçe karakter ve noktalama farkı var."
+44,Müşteri temsilcisine mesai saatlerinde ulaşabilirsiniz.,Müşteri temsilcisine mesai saatlerinde ulaşmalısınız.,hayir,Kip farkı var (olasılık/imkân vs. zorunluluk).
+45,Kargo firmasıyla iletişime geçeceğim.,Kargo firmasıyla iletişime geçtim.,hayir,Zaman farkı var (geçeceğim vs. geçtim).
+46,Ürünü hediye paketi yapın.,Ürünü hediye paketi yapmayın.,hayir,Olumlu ve olumsuz emir; anlamları zıt.
+47,Faturam mail adresime gönderildi.,Faturam mail adresime gönderildi mi?,hayir,"Biri bildirim cümlesi, diğeri soru cümlesi."
+48,Hesap doğrulama mesajı iletildi.,Hesap doğrulama mesajı iletildi mi?,hayir,"Biri bildirim cümlesi, diğeri soru cümlesi."
+49,Taksit seçenekleriniz nelerdir?,Ödemeyi kaç aya kadar böldürebiliyorum?,evet,Her ikisi de taksit imkânlarını/sayısını soruyor. Görev B — Cümle Çifti Anlam Değerlendirmesi Page 3 of 4 Sıra Cümle A Cümle B Etiket Not
+50,Kargoyu şubeden teslim almalısınız.,Kargoyu şubeden teslim alabilirsiniz.,hayir,Kip farkı var (zorunluluk vs. olasılık/seçenek).
+51,İade ücretim hesabıma ne zaman yatar?,Geri ödemenin kartıma geçmesi kaç gün sürer?,evet,Her ikisi de iade tutarının hesaba/karta ne zaman yatacağını soruyor.
+52,Üyelik sözleşmesini onaylayacağım.,Üyelik sözleşmesini onayladım.,hayir,Zaman farkı var (onaylayacağım vs. onayladım).
+53,Siparişimi az önce iptal ettim.,Siparişinizi az önce iptal ettim.,hayir,Şahıs eki farkı var (benim siparişim vs. sizin siparişiniz).
+54,İade talebim sistemde onaylandı mı,İade talebim sistemde onaylandı,hayir,"Biri soru cümlesi, diğeri bildirim cümlesi."
+55,Ödemeyi havale ile gerçekleştireceğim.,Ödemeyi havale ile gerçekleştirdim.,hayir,Zaman farkı var (gerçekleştireceğim vs. gerçekleştirdim).
+56,"Şifremi unuttum, nasıl yenileyebilirim?","Parolamı hatırlamıyorum, sıfırlamak için ne yapmalıyım?",evet,Her ikisi de unutulan şifrenin nasıl sıfırlanacağını soruyor.
+57,Aboneliğimi yenilemeye karar verdim.,Aboneliğinizi yenilemeye karar verdim.,hayir,Şahıs eki farkı var (benim aboneliğim vs. sizin aboneliğiniz).
+58,Ödeme dekontunuzu sisteme yükledim.,Ödeme dekontumu sisteme yükledim.,hayir,Şahıs eki farkı var (sizin dekontunuz vs. benim dekontum).
+59,Teslimat adresini güncelledim.,Teslimat adresini güncelleyeceğim.,hayir,Zaman farkı var (güncelledim vs. güncelleyeceğim).
+60,Hesabımı dondurmayı onaylamıyorum.,Hesabımı dondurmayı onaylıyorum.,hayir,Olumsuz ve olumlu ifade; anlamları zıt. Görev B — Cümle Çifti Anlam Değerlendirmesi Page 4 of 4

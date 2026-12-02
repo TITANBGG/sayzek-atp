@@ -31,9 +31,9 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 - [x] Görev A setleri alındı ve köken kaydı tutuldu (`D1`, `D2`; `data/cache_eval/incoming/PROVENANCE.md`, K7).
 - [x] İçe aktarma ve doğrulama (`scripts/cache_eval.py import` → `data/cache_eval/pairs_v1.jsonl`; iki sette de hata/uyarı yok).
 - [x] Görev B kör etiketleme sayfaları ve gizli anahtar (`data/cache_eval/blind/`).
-- [ ] Görev B etiketleri alındı (teslim `2026-12-13`) ve içe aktarıldı (`ingest-labels`).
-- [ ] Cohen κ / uyum raporu (`agreement`).
-- [ ] Dev/test bölünmesi ve test özetinin `PREREG.md` §6'ya sabitlenmesi (`split --update-prereg PREREG.md`).
+- [x] Görev B etiketleri alındı (`2026-12-03`, PDF; köken `data/cache_eval/returned/PROVENANCE.md`) ve içe aktarıldı (`ingest-labels`).
+- [x] Cohen κ / uyum raporu (`agreement`): `κ = 0,923`, ham uyum `116/120`; `ornek_ortusmesi` hariç `κ = 0,920` (`111/115`). Uyuşmayan 4 çiftin tamamı `yeniden_ifade` (`data/cache_eval/reports/agreement_v1.json`).
+- [x] Dev/test bölünmesi ve test özetinin `PREREG.md` §6'ya sabitlenmesi: `dev = 31`, `test = 85` (dondurulmuş), dışlanan `4`.
 - [ ] Analizörlerin `dev`'de ayarlanması ve `test`'te tek seferlik ölçüm; ADR-009 kararı.
 
 ## Kapı (18 Ara 2026)

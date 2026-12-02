@@ -117,5 +117,7 @@
   - **Örnek örtüşmesi duyarlılığı:** Rehber/mesaj örnekleriyle örtüşen çiftler (`ornek_ortusmesi`, `D2`: `15, 21, 29, 37, 53`) veri kümesinde kalır; uyum ve `0.12` sonuçları bu çiftler **dahil** (birincil) ve **hariç** (duyarlılık) olarak iki kez raporlanır.
   - **Dondurulmuş özetler** (bölünme koşulunca araç tarafından doldurulur):
 <!-- cache-eval-hashes:start -->
-- `TODO(Aşama 4)`: Görev B etiketleri gelince doldurulacak.
+- `dev/pairs.jsonl`: `49ffd2bdf1b24a16e21266df2596ce398cfeee8fdfed7fca4b466c0a9e962bd8`
+- `excluded.jsonl`: `09a5076b304e40fd9780af35a2465267ec2eac974dd1f12112dbbe1efedd05c9`
+- `test/pairs.jsonl`: `c55f24bb76b372959e53eb4038396b5911f4dcf292610049022a5689a11f97dd`
 <!-- cache-eval-hashes:end -->

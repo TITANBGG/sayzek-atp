@@ -1,5 +1,7 @@
 # 1 — Görev B: Kör Etiketleme Dosyalarını Gönder
 
+> **Tamamlandı (`2026-12-03`).** İki PDF alındı, cümleler kör sayfalarla birebir doğrulandı ve etiketler içe aktarıldı: `κ = 0,923`, 120 çiftin 116'sında uyum. Senden bu dosyada başka bir şey beklemiyorum.
+
 ## Önce bir netleştirme
 2 Aralık'ta bana verdiğin dosyalar **Görev A** idi: D1 ve D2'nin kendi yazdığı 60'ar cümle çifti. Onlar tamam ve depoda.
 

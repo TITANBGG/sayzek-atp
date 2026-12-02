@@ -42,7 +42,7 @@
 - **Bağımsız değerlendiriciler:** İki bağımsız değerlendirici, tüm dosya ve çıktılarda yalnızca anonim kodlarıyla (**`D1`** ve **`D2`**) anılır; gerçek isim hiçbir dosyaya yazılmaz. Kurallar: yapay zekâ kullanılmaz, repoya bakılmaz, birbirleriyle konuşulmaz.
 - **Faz `0.12` (ADR-009) Görev A & Görev B:**
   - **Görev A (son gün `10 Aralık`):** `D1` ve `D2` ayrı ayrı `60` çift yazar (`20` `ayni_anlam` + `40` `tuzak`; `diger` kategorisi dahil, soru çiftlerinin yarısı `?` işaretsiz).
-  - **Görev B (son gün `13 Aralık`):** Her biri diğerinin `60` çiftini tür/kategori/not gizlenmiş biçimde kör etiketler (`evet` / `hayir` / `emin_degilim`). Cohen `κ` hesaplanır; birincil `0.12` ölçümü yalnızca yazar–etiketleyici uyuşan çiftler üzerinde yapılır, uyuşmayanlar ayrıca raporlanır (`PREREG.md` §6).
+  - **Görev B (tamamlandı `2026-12-03`, `κ = 0,923`):** Her biri diğerinin `60` çiftini tür/kategori/not gizlenmiş biçimde kör etiketler (`evet` / `hayir` / `emin_degilim`). Cohen `κ` hesaplanır; birincil `0.12` ölçümü yalnızca yazar–etiketleyici uyuşan çiftler üzerinde yapılır, uyuşmayanlar ayrıca raporlanır (`PREREG.md` §6).
 - **Faz 1 Görev C (`Ocak`):** Altın cevap anahtarı kontrolü (`D1` / `D2` planlı).
 - **Faz 1–2 ek etiketleme kapasitesi (haftalık saat ve `%20` / `≥ %30` CacheBench negatif kapsamı):** `TODO(proje sahibi)` *(`D1`/`D2` Faz 1 Görev C dışında düzenli haftalık saat ayırabiliyor mu, yoksa Faz 1/2'de ek kör etiketleme kapsamı proje sahibince mi tanımlanacak?)*
 
