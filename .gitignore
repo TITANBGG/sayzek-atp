@@ -1,0 +1,29 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Tooling & test caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Experiment outputs & local source docs
+runs/
+docs/kaynak/*.pdf
+
+# OS / Editor
+.DS_Store
+Thumbs.db

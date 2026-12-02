@@ -1,0 +1,51 @@
+# Placeholder model tier registry until Phase 0.3 hardware inventory locks exact revisions.
+schema_version: 1
+
+tiers:
+  small:
+    name: "TODO(ölçülecek)-small-3b"
+    revision: "TODO(ölçülecek)"
+    quantization: "4-bit"
+    server: "ollama"
+    base_url: "http://127.0.0.1:11434/v1"
+    context_window: 8192
+    supports_tools: true
+    supports_logprobs: false
+    supports_structured_output: true
+    price_per_1m_in_usd: 0.0
+    price_per_1m_out_usd: 0.0
+    gpu_sec_profile:
+      isolated_per_req: "TODO(ölçülecek)"
+      amortized_per_req: "TODO(ölçülecek)"
+
+  medium:
+    name: "TODO(ölçülecek)-medium-8b"
+    revision: "TODO(ölçülecek)"
+    quantization: "4-bit"
+    server: "ollama"
+    base_url: "http://127.0.0.1:11434/v1"
+    context_window: 8192
+    supports_tools: true
+    supports_logprobs: false
+    supports_structured_output: true
+    price_per_1m_in_usd: 0.0
+    price_per_1m_out_usd: 0.0
+    gpu_sec_profile:
+      isolated_per_req: "TODO(ölçülecek)"
+      amortized_per_req: "TODO(ölçülecek)"
+
+  large:
+    name: "TODO(ölçülecek)-large-14b-or-32b"
+    revision: "TODO(ölçülecek)"
+    quantization: "4-bit"
+    server: "vllm"
+    base_url: "http://127.0.0.1:8001/v1"
+    context_window: 16384
+    supports_tools: true
+    supports_logprobs: true
+    supports_structured_output: true
+    price_per_1m_in_usd: 0.0
+    price_per_1m_out_usd: 0.0
+    gpu_sec_profile:
+      isolated_per_req: "TODO(ölçülecek)"
+      amortized_per_req: "TODO(ölçülecek)"

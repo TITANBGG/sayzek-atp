@@ -1,0 +1,15 @@
+# Phase 0 micro-pilot B0/B1 offline simulation configuration skeleton.
+schema_version: 1
+
+experiment_id: "pilot-b0-b1"
+seed: 42
+data_version: "pilot-v0"
+data_path: "data/pilot/route_pilot.jsonl"
+models_config: "configs/models.yaml"
+output_store_dir: "runs/store"
+runs_dir: "runs"
+baselines:
+  - "B0"
+  - "B1"
+prompt_version: "v0.1"
+scorer_version: "v0.1"

@@ -1,0 +1,93 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sayzek-atp"
+version = "0.0.1"
+description = "Difficulty-aware LLM gateway and Turkish morphology-sensitive semantic cache prototype."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  # Serve OpenAI-compatible HTTP and SSE gateway endpoints.
+  "fastapi>=0.115",
+  # Run the FastAPI gateway asynchronously on localhost.
+  "uvicorn[standard]>=0.32",
+  # Forward async HTTP/SSE requests to upstream servers and cancel on client disconnect.
+  "httpx>=0.28",
+  # Validate gateway, telemetry JSONL, and T05 manifest schemas.
+  "pydantic>=2.10",
+  # Load typed configuration from YAML files and environment variables.
+  "pydantic-settings>=2.6",
+  # Parse model registry, gateway, and experiment YAML configurations.
+  "pyyaml>=6.0",
+  # Query JSONL telemetry and Parquet outputs for reproducible L1 tables.
+  "duckdb>=1.1",
+  # Read and write the immutable content-hashed Parquet output store.
+  "pyarrow>=18.0",
+]
+
+[project.scripts]
+sayzek = "sayzek.cli:main"
+
+[project.optional-dependencies]
+# Placeholder for Phase 0 embedding/ONNX pilot packages added only when measured.
+pilot = []
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "pytest-cov>=6.0",
+  "hypothesis>=6.115",
+  "respx>=0.22",
+  "openai>=1.55",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "pre-commit>=4.0",
+  "types-PyYAML>=6.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sayzek"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "T20"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_unused_configs = true
+warn_return_any = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = [
+  "sayzek.gateway.*",
+  "sayzek.normalize.*",
+  "sayzek.telemetry.*",
+  "sayzek.store.*",
+  "sayzek.stats.*",
+  "sayzek.scoring.*",
+  "sayzek.manifest",
+  "sayzek.config",
+  "sayzek.cli",
+]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["duckdb.*", "pyarrow.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--cov=sayzek --cov-report=term-missing"
+markers = [
+  "contract: OpenAI SDK contract tests",
+]

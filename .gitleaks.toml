@@ -1,0 +1,11 @@
+title = "SAYZEK-ATP Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow placeholder env template and synthetic test fixtures"
+paths = [
+  '''^\.env\.example$''',
+  '''^tests/fixtures/''',
+]

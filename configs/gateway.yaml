@@ -1,0 +1,15 @@
+# Gateway configuration (localhost-only defaults, payload redaction enabled by default).
+schema_version: 1
+
+host: "127.0.0.1"
+port: 8000
+redact_payloads: true
+retention_days: 30
+upstream_timeout_s: 60.0
+telemetry_path: "runs/gateway-telemetry.jsonl"
+
+api_keys:
+  - key_env: "SAYZEK_DEMO_API_KEY"
+    tenant: "dev-tenant"
+    rpm_limit: 60
+    daily_budget_usd: 5.0
