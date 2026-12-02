@@ -1,50 +1,75 @@
-# ADR-009: Türkçe Morfolojik Analizör Seçimi
+# ADR-009: Türkçe Morfolojik Analizör Seçimi (Guard / Önbellek Ön İncelemesi)
+
+- **Durum:** Önerilen (Pilot Yetersiz — Önceki `lightweight_rule` Önerisi Geri Çekildi)
+- **Tarih:** 2026-12-02 (Revize edildi)
+- **Faz / Görev:** Faz 0.12 (`RQ2` öncül pilotu)
+- **İlgili Belgeler:** [docs/phases/faz-0.md](../phases/faz-0.md), [docs/OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md), [scripts/bench_morph_analyzers.py](../../scripts/bench_morph_analyzers.py), [data/pilot/cache_pilot.jsonl](../../data/pilot/cache_pilot.jsonl)
+
+---
 
 ## Bağlam
-Türkçe eklemeli bir dil olduğu için embedding benzerliği yüksek olan sorgular olumsuzluk (`sil` / `silme`), kişi eki (`gönderdim` / `gönderdin`), zaman/kip (`geldi` / `gelecek`), soru veya yeterlilik/izin (`açar mısın` / `açabilir miyim`) ekleriyle tamamen zıt niyet taşıyabilir. Morfoloji guard'ın bu farkları yakalaması için ham metin (kök bulma kapalı) üzerinde çalışan hızlı ve doğru bir Türkçe morfolojik analizöre ihtiyaç vardır.
 
-## Karar
-**Faz 0.12 pilotu ölçüldü (proje sahibi onayıyla `Kabul Edildi` durumuna geçecek öneri):**
-1. **Birincil guard analizörü:** **`lightweight_rule`** (sıfır dış bağımlılık, `P95 = 0,0573 ms`, `40/40 (%100,0)` sert negatif yakalama ve ASCII Türkçe dahil `%10,0` pozitif yanlış red).
-2. **İkincil / ablasyon referansı:** **`zemberek`** (`zemberek-python`, `40/40 (%100,0)` sert negatif yakalama, ancak `P95 = 77,16 ms` gecikme ve `setuptools<81` (`pkg_resources`) bağımlılığı nedeniyle çevrimiçi varsayılan yolda kullanılmaz).
-3. **Not:** Pilot ölçümü 60 çiftlik kontrollü küme (`data/pilot/cache_pilot.jsonl`) üzerinde yapılmıştır; kapsamlı genelleme Faz 2 `TR-CacheBench v1` (1.000 çift ve ikinci kişinin ürettiği bağımsız negatifler) üzerinde sınanacaktır.
+SAYZEK-ATP, Türkçe sorgularda anlamsal önbelleğin (Faz 2) benzer görünen ancak morfolojik olarak zıt niyet taşıyan sorguları (ör. *"sil"* vs. *"silme"*, *"gönderdim"* vs. *"gönderdin"*, *"açabilir miyim"* vs. *"açar mısın"*, *"çıktı"* vs. *"çıktı mı"*) birbirine çarpıştırmamasını hedefler. `AGENTS.md` ve Faz 0.12 uyarınca `guard/` ve `cache/` modülleri yazılmadan önce üç aday morfolojik analizörün incelenmesi gerekmektedir:
 
-## Faz 0.12 Pilot Ölçüm Sonuçları (`2026-12-02`)
-Araç: `scripts/bench_morph_analyzers.py` · Veri: `data/pilot/cache_pilot.jsonl` (`60` çift: `20` pozitif, `40` sert negatif; `warmup=1`, `repeats=3`).
+1. `lightweight_rule`: Sıfır ek bağımlılıklı kural ve ek tarayıcı taban çizgisi.
+2. `zeyrek`: Saf Python morfolojik çözümleyici (`zeyrek==0.2.0`).
+3. `zemberek`: Bağlamsal belirsizlik çözücülü analizör (`zemberek-python==0.2.3`).
 
-| Analizör | Init (ms) | Ort (ms/çift) | P50 (ms) | P95 (ms) | Sert Negatif Yakalama | Pozitif Yanlış Red |
+---
+
+## Önceki Önerinin Geri Çekilmesi ve Pilot Yetersizliği
+
+ADR-009'un ilk taslağında, 60 çiftlik `data/pilot/cache_pilot.jsonl` kümesi üzerindeki sonuçlara (`lightweight_rule` 40/40, `zeyrek` 38/40, `zemberek` 40/40) dayanılarak `lightweight_rule` birincil aday olarak önerilmiş ve Faz 0.12 erken biçimde kapatılmıştı. Yapılan bağımsız denetimde bu kararın metodolojik olarak dayanaksız olduğu saptanmıştır:
+
+1. **Döngüsel Üretim ve Ezberleme (Circularity & Overfitting):** `lightweight_rule` kuralları ile 60 çiftlik pilot küme aynı ajan tarafından birlikte yazılmıştır. Ayrıca kural kodunda pilot kümeden gelen `"sifirlama"`, `"baglanti"` ve `"odeme"` sözcükleri doğrudan istisna olarak sabitlenmişti.
+2. **Görünmeyen (Out-of-Pilot) Çiftlerde Çöküş:** Denetçi tarafından pilot küme dışından yazılan 22 yeni çift (12 pozitif, 10 sert negatif) üzerinde raporlanan sonuçlarda sıralama tersine dönmüştür:
+   - `lightweight_rule`: **3/10** sert negatif yakalama, 9/12 pozitif koruma (`değiştirmedim`, `yapmadık`, `gitmiyorum`, `almadım`, `yazmamalıyım` gibi kişi eki almış çekimli olumsuzlukları kaçırmıştır; çünkü kural sözcük sonu varsayımı yapıyordu).
+   - `zeyrek`: **10/10** sert negatif yakalama, 8/12 pozitif koruma.
+   - `zemberek`: **9/10** sert negatif yakalama, 9/12 pozitif koruma.
+   - Bu durum `AGENTS.md`'deki *"test sonucuna göre kural/metrik uydurmama"* ve 6. sert kapının (*bağımsız test negatifleri sabitlenmeden guard kuralı yazılmaz*) ruhuyla çelişmektedir.
+3. **Soru (`question`) Kategorisinde Noktalama Sızıntısı:** Önceki betikte her üç analizör de `"?" in text` kontrolü yaptığı için `question` kategorisi morfoloji yerine noktalama ölçümüne dönüşmüş ve analizörleri ayırt etmemişti.
+4. **Zeyrek Sarmalayıcı Dezavantajı:** Önceki `ZeyrekAnalyzer` yalnızca `word_parses[0]` çözümlemesine baktığı için isim-fiil eşseslilerinde yapay olarak dezavantajlı ölçülmüştü.
+5. **Küçük Kategori Örneklemi:** Kategoriler `n = 5..8` çift içerdiğinden güven aralığı verilmeden yapılan yüzdesel kıyaslamalar aşırı belirsizdir (`8/8` için %95 Wilson GA `[%67.6, %100.0]`).
+
+---
+
+## Ölçüm Metodolojisi Düzeltmeleri Sonrası Ön Ölçüm (Karar Dayanağı Değildir)
+
+Metodoloji hatalarını gidermek amacıyla `scripts/bench_morph_analyzers.py` güncellenmiştir:
+- `"?" in text` noktalama sızıntısı üç analizörden de kaldırıldı (yalnızca morfolojik soru eki/edatı `mI` / `Ques` tespiti bırakıldı).
+- Pilot kümeden ezberlenmiş `{"sifirlama", "baglanti", "odeme"}` istisna listesi `lightweight_rule` içinden çıkarıldı; buna karşılık yeni çekimli olumsuzlukları geçecek biçimde kural ezberletmesi **yapılmadı**.
+- `ZeyrekAnalyzer` (`_select_zeyrek_parse`) deterministik biçimde `Ques` ve çekimli `Verb` çözümlemelerini (`_TENSE_TAGS`, kişi, `Neg`, `Able`) eşsesli ad çözümlemelerine tercih edecek biçimde güncellendi.
+- Tüm oranlara %95 Wilson skor güven aralıkları (`wilson_ci`) eklendi.
+
+Düzeltilmiş betiğin aynı (döngüsel) 60 çiftlik pilot üzerindeki çıktısı (`runs/morph-pilot/morph_benchmark.json`) yalnızca referans amaçlı **ön ölçüm**dür:
+
+| Analizör | Init (ms) | Ort (ms/çift) | P50 (ms) | P95 (ms) | Sert Negatif Yakalama (%95 GA) | Pozitif Yanlış Red (%95 GA) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `lightweight_rule` | `0,00` | `0,0418` | `0,0381` | `0,0573` | **`40/40 (%100,0)`** | **`2/20 (%10,0)`** |
-| `zeyrek` (`0.2.0`) | `1.263,60` | `3,6572` | `3,4832` | `5,8010` | `38/40 (%95,0)` | `8/20 (%40,0)` |
-| `zemberek` (`0.2.3`) | `5.820,31` | `28,9041` | `22,5828` | `77,1626` | `40/40 (%100,0)` | `6/20 (%30,0)` |
+| `lightweight_rule` | 0.00 | 0.0396 | 0.0360 | 0.0560 | 40/40 (%100.0, [%91.2, %100.0]) | 2/20 (%10.0, [%2.8, %30.1]) |
+| `zeyrek` | 1213.86 | 3.3950 | 3.2331 | 5.4786 | 40/40 (%100.0, [%91.2, %100.0]) | 7/20 (%35.0, [%18.1, %56.7]) |
+| `zemberek` | 5955.55 | 29.3514 | 22.6230 | 68.9815 | 40/40 (%100.0, [%91.2, %100.0]) | 6/20 (%30.0, [%14.5, %51.9]) |
 
-### Kategori Bazında Doğruluk
-| Kategori | `lightweight_rule` | `zeyrek` | `zemberek` |
+| Kategori (`n`) | `lightweight_rule` | `zeyrek` | `zemberek` |
 | :--- | ---: | ---: | ---: |
-| `negation` (sert negatif) | `8/8 (%100,0)` | `8/8 (%100,0)` | `8/8 (%100,0)` |
-| `person` (sert negatif) | `8/8 (%100,0)` | `8/8 (%100,0)` | `8/8 (%100,0)` |
-| `tense_mood` (sert negatif) | `8/8 (%100,0)` | `6/8 (%75,0)` | `8/8 (%100,0)` |
-| `ability_permission` (sert negatif) | `8/8 (%100,0)` | `8/8 (%100,0)` | `8/8 (%100,0)` |
-| `question` (sert negatif) | `8/8 (%100,0)` | `8/8 (%100,0)` | `8/8 (%100,0)` |
-| `ascii_mixed` (pozitif koruma) | `5/5 (%100,0)` | `2/5 (%40,0)` | `3/5 (%60,0)` |
-| `paraphrase` (pozitif koruma) | `13/15 (%86,7)` | `10/15 (%66,7)` | `11/15 (%73,3)` |
+| `ability_permission` (8) | 8/8 (%100.0, [67.6, 100.0]) | 8/8 (%100.0, [67.6, 100.0]) | 8/8 (%100.0, [67.6, 100.0]) |
+| `ascii_mixed` (5) | 5/5 (%100.0, [56.6, 100.0]) | 2/5 (%40.0, [11.8, 76.9]) | 3/5 (%60.0, [23.1, 88.2]) |
+| `negation` (8) | 8/8 (%100.0, [67.6, 100.0]) | 8/8 (%100.0, [67.6, 100.0]) | 8/8 (%100.0, [67.6, 100.0]) |
+| `paraphrase` (15) | 13/15 (%86.7, [62.1, 96.3]) | 11/15 (%73.3, [48.0, 89.1]) | 11/15 (%73.3, [48.0, 89.1]) |
+| `person` (8) | 8/8 (%100.0, [67.6, 100.0]) | 8/8 (%100.0, [67.6, 100.0]) | 8/8 (%100.0, [67.6, 100.0]) |
+| `question` (8) | 8/8 (%100.0, [67.6, 100.0]) | 8/8 (%100.0, [67.6, 100.0]) | 8/8 (%100.0, [67.6, 100.0]) |
+| `tense_mood` (8) | 8/8 (%100.0, [67.6, 100.0]) | 8/8 (%100.0, [67.6, 100.0]) | 8/8 (%100.0, [67.6, 100.0]) |
 
-## Alternatifler
-- **Hafif kural / ek sözlüğü (`lightweight_rule`):** Sıfır dış bağımlılık, mikrosaniye düzeyinde gecikme ve ASCII Türkçe desteği; çekim/isim-fiil ayrımı istisnaları Faz 2'de regresyon testleriyle büyütülebilir.
-- **Zeyrek (saf Python):** Belirsizlik çözümü (disambiguation) olmadığı için `tense_mood` ve ASCII çiftlerinde hata oranı yüksek (`%40` pozitif yanlış red).
-- **Zemberek (`zemberek-python`):** Tam `40/40` negatif yakalama sağlar, ancak çift başına `~29 ms` (`P95 77,16 ms`), `~5,8 sn` başlatma süresi ve Python 3.12'de `setuptools<81` (`pkg_resources`) gereksinimi nedeniyle birincil çevrimiçi guard için ağırdır.
+**Önemli gözlemler:**
+- `ZeyrekAnalyzer` (`_select_zeyrek_parse` düzeltmesiyle) bu kümede 40/40 yakalama oranına ulaşmış ve pozitif yanlış reddi 8/20'den 7/20'ye inmiştir; `P95 = 5.4786 ms/çift` gecikmesi `zemberek` (`68.9815 ms/çift`) ile karşılaştırıldığında ağ geçidi guard bütçesi açısından anlamlı biçimde daha uygundur.
+- Buna rağmen 60 çiftlik küme `lightweight_rule` ile aynı taraftan üretildiği için karar verdirici kanıt değildir; bu nedenle **analizör seçimi henüz yapılmamıştır**.
 
-## Sonuçlar
-- Faz 2'de (`guard/`, Görev 2.4) `lightweight_rule` ile başlanır; ek yük bütçesini (`< 0,1 ms`) korur.
-- Opsiyonel `pilot` grubundaki `zeyrek` ve `zemberek-python` ablasyon karşılaştırmaları için korunur; çekirdek bağımlılıklara eklenmez.
+---
 
-## Durum
-Önerilen *(Faz 0.12 ölçümü tamamlandı; onay bekliyor)*
+## Kabul Koşulları (Faz 0.12'nin Kapatılması İçin Zorunlu)
 
-## Tarih
-2026-12-02
+ADR-009'un `Kabul Edildi` durumuna geçebilmesi ve `guard/` kodunun yazılabilmesi (Sert Kapı 6) için şu koşullar sağlanmalıdır:
 
-## Bağlantılar
-- [docs/phases/faz-0.md](../phases/faz-0.md) (Görev 0.12)
-- [docs/phases/faz-2.md](../phases/faz-2.md) (Görev 2.4)
-- `scripts/bench_morph_analyzers.py`, `data/pilot/cache_pilot.jsonl`
+1. **Bağımsız Değerlendirme Kümesi (Dev / Test Ayrımı):** Kural veya analizör sarmalayıcılarını yazan taraftan bağımsız ikinci bir kişi/üretici tarafından hazırlanmış, en azından soru işaretsiz `question`, çekimli kişi+olumsuzluk (`-mAdIm`, `-mIyorum`, `-mAmAlIyIm` vb.), `ascii_mixed` ve eşsesli eylem/ad tuzaklarını kapsayan bağımsız doğrulama ve test çiftleri oluşturulmalıdır.
+2. **Yeterli Kategori Gücü:** Her kategoride %95 Wilson güven aralığını karar verebilir düzeyde daraltacak örneklem boyutu kullanılmalıdır.
+3. **Bağımsız Yeniden Ölçüm:** `lightweight_rule`, `zeyrek` ve `zemberek` (ve gerekirse mevcut `deasciifier` aç/kapat kolu) bu bağımsız küme üzerinde yeniden koşulup gecikme + doğruluk ödünleşimiyle karar bağlanmalıdır.
+4. **Regresyon Kapsamı:** Görünmeyen çekimli olumsuzluk kontrast çiftleri (`Değiştirdim`/`Değiştirmedim`, `Yaptık`/`Yapmadık`, `Gidiyorum`/`Gitmiyorum`, `Aldım`/`Almadım`, `Yazmalıyım`/`Yazmamalıyım`) ve noktalama bağımsız soru tespiti `tests/unit/test_cache_pilot_and_morph.py` içine regresyon testi olarak eklenmiştir.
