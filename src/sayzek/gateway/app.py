@@ -25,6 +25,7 @@ from sayzek.telemetry import (
     JsonlTelemetryWriter,
     StageTimer,
     TelemetryRecord,
+    extract_cached_input_tokens,
     hash_text,
 )
 
@@ -158,8 +159,8 @@ def _compute_token_cost(
     return in_cost + out_cost
 
 
-def _extract_sse_usage(chunk_bytes: bytes) -> tuple[int, int] | None:
-    """Inspect SSE data lines for an optional `usage` object."""
+def _extract_sse_usage(chunk_bytes: bytes) -> tuple[int, int, int] | None:
+    """Inspect SSE data lines for an optional `usage` object (in, out, cached_in)."""
     text = chunk_bytes.decode("utf-8", errors="ignore")
     for line in text.splitlines():
         if not line.startswith("data: "):
@@ -173,7 +174,11 @@ def _extract_sse_usage(chunk_bytes: bytes) -> tuple[int, int] | None:
             continue
         usage = parsed.get("usage") if isinstance(parsed, dict) else None
         if isinstance(usage, dict):
-            return int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0))
+            return (
+                int(usage.get("prompt_tokens", 0)),
+                int(usage.get("completion_tokens", 0)),
+                extract_cached_input_tokens(usage),
+            )
     return None
 
 
@@ -303,6 +308,7 @@ def create_app(
 
         tokens_in = 0
         tokens_out = 0
+        cached_tokens_in = 0
         error_label: str | None = None
         try:
             with timer.stage("upstream"):
@@ -311,6 +317,7 @@ def create_app(
             if isinstance(usage, dict):
                 tokens_in = int(usage.get("prompt_tokens", 0))
                 tokens_out = int(usage.get("completion_tokens", 0))
+                cached_tokens_in = extract_cached_input_tokens(usage)
             cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
             guard.record_spend(policy, cost_usd)
             return JSONResponse(status_code=200, content=upstream_json)
@@ -330,6 +337,7 @@ def create_app(
                 model_revision=model_info.revision if model_info else None,
                 tokens_in=tokens_in,
                 tokens_out=tokens_out,
+                cached_tokens_in=cached_tokens_in,
                 stage_ms=timings,
                 cost=CostRecord(usd=cost_usd),
                 error=error_label,
@@ -364,6 +372,7 @@ async def _handle_streaming_completion(
     async def event_stream() -> AsyncIterator[bytes]:
         tokens_in = 0
         tokens_out = 0
+        cached_tokens_in = 0
         error_label: str | None = None
         completed = False
         stream_iter = upstream.stream_chat_completion(payload)
@@ -376,7 +385,7 @@ async def _handle_streaming_completion(
                         raise asyncio.CancelledError
                     usage = _extract_sse_usage(chunk)
                     if usage is not None:
-                        tokens_in, tokens_out = usage
+                        tokens_in, tokens_out, cached_tokens_in = usage
                     yield chunk
             completed = True
         except asyncio.CancelledError:
@@ -415,6 +424,7 @@ async def _handle_streaming_completion(
                 model_revision=model_info.revision if model_info else None,
                 tokens_in=tokens_in,
                 tokens_out=tokens_out,
+                cached_tokens_in=cached_tokens_in,
                 stage_ms=timings,
                 cost=CostRecord(usd=cost_usd),
                 error=error_label,

@@ -2,6 +2,7 @@
 
 import hashlib
 from datetime import UTC, datetime
+from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -11,6 +12,27 @@ TELEMETRY_SCHEMA_VERSION = "1.0"
 def hash_text(text: str) -> str:
     """Return a deterministic SHA-256 hex digest for UTF-8 text."""
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def extract_cached_input_tokens(usage: dict[str, Any] | None) -> int:
+    """Extract cached input token count from OpenAI, Anthropic, or EVREN usage dicts."""
+    if not isinstance(usage, dict):
+        return 0
+    raw: Any = None
+    details = usage.get("prompt_tokens_details")
+    if isinstance(details, dict) and details.get("cached_tokens") is not None:
+        raw = details.get("cached_tokens")
+    elif usage.get("cache_read_input_tokens") is not None:
+        raw = usage.get("cache_read_input_tokens")
+    elif isinstance(usage.get("evren"), dict):
+        evren_usage = usage["evren"]
+        raw = evren_usage.get("cached_prompt_tokens")
+        if raw is None:
+            raw = evren_usage.get("cached_tokens")
+    try:
+        return max(0, int(raw)) if raw is not None else 0
+    except (TypeError, ValueError):
+        return 0
 
 
 class StageTimings(BaseModel):
@@ -47,6 +69,9 @@ class TelemetryRecord(BaseModel):
     model_revision: str | None = None
     tokens_in: int = Field(default=0, ge=0)
     tokens_out: int = Field(default=0, ge=0)
+    cached_tokens_in: int = Field(default=0, ge=0)
+    retry_count: int = Field(default=0, ge=0)
+    retry_wait_ms: float = Field(default=0.0, ge=0.0)
     stage_ms: StageTimings = Field(default_factory=StageTimings)
     cost: CostRecord = Field(default_factory=CostRecord)
     cache_decision: str | None = None

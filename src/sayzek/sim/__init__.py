@@ -15,8 +15,12 @@ from sayzek.sim.b0_b1 import (
 from sayzek.sim.collect import (
     CollectError,
     CollectResult,
+    QuotaPolicy,
+    RetryPolicy,
     RevisionDriftError,
     collect_outputs,
+    compute_quota_weighted_tokens,
+    next_evren_quota_reset,
 )
 from sayzek.sim.splits import (
     AuditMode,
@@ -33,8 +37,12 @@ __all__ = [
     "BaselineSummary",
     "CollectError",
     "CollectResult",
+    "QuotaPolicy",
+    "RetryPolicy",
     "RevisionDriftError",
     "collect_outputs",
+    "compute_quota_weighted_tokens",
+    "next_evren_quota_reset",
     "AuditMode",
     "LeakageAuditReport",
     "NearDuplicateMatch",

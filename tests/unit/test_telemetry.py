@@ -14,6 +14,7 @@ from sayzek.telemetry import (
     StageTimer,
     StageTimings,
     TelemetryRecord,
+    extract_cached_input_tokens,
     hash_text,
     read_records,
 )
@@ -31,8 +32,25 @@ def test_telemetry_record_defaults() -> None:
     assert record.cache_reason is None
     assert record.tokens_in == 0
     assert record.tokens_out == 0
+    assert record.cached_tokens_in == 0
+    assert record.retry_count == 0
+    assert record.retry_wait_ms == 0.0
     assert isinstance(record.stage_ms, StageTimings)
     assert isinstance(record.cost, CostRecord)
+
+    with pytest.raises(ValidationError):
+        TelemetryRecord(request_id="req-bad", tenant="dev-tenant", cached_tokens_in=-1)
+    with pytest.raises(ValidationError):
+        TelemetryRecord(request_id="req-bad", tenant="dev-tenant", retry_count=-1)
+
+
+def test_extract_cached_input_tokens_variants() -> None:
+    """Cached input tokens are extracted from OpenAI, Anthropic, and EVREN usage shapes."""
+    assert extract_cached_input_tokens({"prompt_tokens": 100}) == 0
+    assert extract_cached_input_tokens({"prompt_tokens_details": {"cached_tokens": 42}}) == 42
+    assert extract_cached_input_tokens({"cache_read_input_tokens": 25}) == 25
+    assert extract_cached_input_tokens({"evren": {"cached_prompt_tokens": 17}}) == 17
+    assert extract_cached_input_tokens({"prompt_tokens_details": {"cached_tokens": -5}}) == 0
 
 
 def test_telemetry_record_rejects_raw_prompt_when_redacted() -> None:

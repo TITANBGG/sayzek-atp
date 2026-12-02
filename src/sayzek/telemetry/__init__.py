@@ -5,6 +5,7 @@ from sayzek.telemetry.schema import (
     CostRecord,
     StageTimings,
     TelemetryRecord,
+    extract_cached_input_tokens,
     hash_text,
 )
 from sayzek.telemetry.timer import VALID_STAGES, StageTimer
@@ -18,6 +19,7 @@ __all__ = [
     "StageTimer",
     "StageTimings",
     "TelemetryRecord",
+    "extract_cached_input_tokens",
     "hash_text",
     "read_records",
 ]

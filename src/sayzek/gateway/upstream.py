@@ -10,7 +10,29 @@ import httpx
 from sayzek.gateway.errors import GatewayError
 
 
-def _raise_for_upstream_status(status_code: int) -> None:
+def _extract_retry_hints(response: httpx.Response) -> tuple[str | None, str | None]:
+    """Extract optional `Retry-After` header and `resets_at` JSON field on 429/503."""
+    retry_after = response.headers.get("retry-after")
+    resets_at: str | None = None
+    try:
+        parsed: Any = response.json()
+    except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
+        parsed = None
+    if isinstance(parsed, dict):
+        raw = parsed.get("resets_at")
+        if raw is None and isinstance(parsed.get("error"), dict):
+            raw = parsed["error"].get("resets_at")
+        if raw is not None:
+            resets_at = str(raw)
+    return retry_after, resets_at
+
+
+def _raise_for_upstream_status(
+    status_code: int,
+    *,
+    retry_after: str | None = None,
+    resets_at: str | None = None,
+) -> None:
     """Map an upstream HTTP error status to an OpenAI-shaped GatewayError."""
     if status_code < 400:
         return
@@ -20,6 +42,8 @@ def _raise_for_upstream_status(status_code: int) -> None:
             message="Upstream model is at capacity; retry after a short delay.",
             error_type="service_unavailable_error",
             code="upstream_overloaded",
+            retry_after=retry_after,
+            resets_at=resets_at,
         )
     if status_code >= 500:
         raise GatewayError(
@@ -34,6 +58,8 @@ def _raise_for_upstream_status(status_code: int) -> None:
             message="Upstream provider rate limit or token quota exceeded.",
             error_type="rate_limit_error",
             code="upstream_rate_limited",
+            retry_after=retry_after,
+            resets_at=resets_at,
         )
     if status_code in (401, 403):
         raise GatewayError(
@@ -97,6 +123,11 @@ class UpstreamClient:
                 code="upstream_connection_error",
             ) from exc
 
+        if response.status_code in (429, 503):
+            retry_after, resets_at = _extract_retry_hints(response)
+            _raise_for_upstream_status(
+                response.status_code, retry_after=retry_after, resets_at=resets_at
+            )
         _raise_for_upstream_status(response.status_code)
 
         try:
@@ -122,6 +153,12 @@ class UpstreamClient:
         """Stream raw SSE byte chunks from upstream and close immediately on cancel."""
         try:
             async with self._client.stream("POST", "/chat/completions", json=payload) as response:
+                if response.status_code in (429, 503):
+                    await response.aread()
+                    retry_after, resets_at = _extract_retry_hints(response)
+                    _raise_for_upstream_status(
+                        response.status_code, retry_after=retry_after, resets_at=resets_at
+                    )
                 _raise_for_upstream_status(response.status_code)
                 async for chunk in response.aiter_bytes():
                     yield chunk

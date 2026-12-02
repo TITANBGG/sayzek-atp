@@ -173,3 +173,110 @@ async def test_gateway_forwards_default_body_upstream(tmp_path: Path) -> None:
         assert seen[0]["chat_template_kwargs"] == {"enable_thinking": False}
     finally:
         await upstream.aclose()
+
+
+async def test_upstream_and_gateway_preserve_resets_at_and_retry_after() -> None:
+    """503/429 retry hints (`resets_at` JSON field and `Retry-After` header) survive gateway."""
+    from httpx import ASGITransport, AsyncClient
+
+    from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, create_app
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        body_in = await request.aread()
+        if b'"429"' in body_in:
+            return httpx.Response(
+                429,
+                headers={"Retry-After": "9"},
+                json={"error": {"message": "rate limited"}},
+            )
+        return httpx.Response(
+            503,
+            headers={"Retry-After": "12"},
+            json={"error": {"message": "busy"}, "resets_at": "2026-12-03T00:10:00Z"},
+        )
+
+    config = GatewayRuntimeConfig(
+        api_keys=[ApiKeyPolicy(key="k", tenant="t", rpm_limit=100, daily_budget_usd=10.0)],
+    )
+    upstream = UpstreamClient(base_url="https://remote/v1", transport=httpx.MockTransport(handler))
+    app = create_app(config=config, upstream_client=upstream)
+    try:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://gw") as client:
+            r503 = await client.post(
+                "/v1/chat/completions",
+                headers={"Authorization": "Bearer k"},
+                json={"model": "m", "messages": [{"role": "user", "content": "503"}]},
+            )
+            assert r503.status_code == 503
+            assert r503.headers.get("retry-after") == "12"
+            assert r503.json()["error"]["resets_at"] == "2026-12-03T00:10:00Z"
+
+            r429 = await client.post(
+                "/v1/chat/completions",
+                headers={"Authorization": "Bearer k"},
+                json={"model": "429", "messages": [{"role": "user", "content": "429"}]},
+            )
+            assert r429.status_code == 429
+            assert r429.headers.get("retry-after") == "9"
+    finally:
+        await upstream.aclose()
+
+
+async def test_gateway_records_cached_tokens_in_non_streaming_and_sse(tmp_path: Path) -> None:
+    """Gateway extracts prompt_tokens_details.cached_tokens into TelemetryRecord."""
+    from httpx import ASGITransport, AsyncClient
+
+    from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, create_app
+    from sayzek.telemetry import read_records
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        if b'"stream":true' in request.content or b'"stream": true' in request.content:
+            sse = (
+                'data: {"choices":[{"delta":{"content":"ok"}}]}\n\n'
+                'data: {"choices":[],"usage":{"prompt_tokens":100,"completion_tokens":5,'
+                '"prompt_tokens_details":{"cached_tokens":60}}}\n\n'
+                "data: [DONE]\n\n"
+            )
+            return httpx.Response(
+                200, content=sse.encode(), headers={"content-type": "text/event-stream"}
+            )
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"role": "assistant", "content": "ok"}}],
+                "usage": {
+                    "prompt_tokens": 100,
+                    "completion_tokens": 5,
+                    "prompt_tokens_details": {"cached_tokens": 40},
+                },
+            },
+        )
+
+    telemetry_path = tmp_path / "gateway-telemetry.jsonl"
+    config = GatewayRuntimeConfig(
+        telemetry_path=telemetry_path,
+        api_keys=[ApiKeyPolicy(key="k", tenant="t", rpm_limit=100, daily_budget_usd=10.0)],
+    )
+    upstream = UpstreamClient(base_url="https://remote/v1", transport=httpx.MockTransport(handler))
+    app = create_app(config=config, upstream_client=upstream)
+    try:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://gw") as client:
+            r1 = await client.post(
+                "/v1/chat/completions",
+                headers={"Authorization": "Bearer k"},
+                json=PAYLOAD,
+            )
+            assert r1.status_code == 200
+            r2 = await client.post(
+                "/v1/chat/completions",
+                headers={"Authorization": "Bearer k"},
+                json={**PAYLOAD, "stream": True},
+            )
+            assert r2.status_code == 200
+    finally:
+        await upstream.aclose()
+
+    records = read_records(telemetry_path)
+    assert len(records) == 2
+    assert records[0].cached_tokens_in == 40
+    assert records[1].cached_tokens_in == 60
