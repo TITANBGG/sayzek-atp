@@ -35,12 +35,24 @@
 | Mentor alan paketi | 200 | `TODO(ölçülecek)` |
 
 ## 4. Güç Analizi (Faz 0.15)
-- **Hedef güç:** `%80` (tip-I hata `α = 0,05`, `δ_max = 3` puan marjını test etmek için).
-- **Pilot uyuşmazlık oranı (`σ` / çift uyumsuzluğu):** `TODO(ölçülecek)` *(100 soruluk mikro pilottan hesaplanacak)*.
-- **Gereken test kümesi boyutu:** `TODO(ölçülecek)` *(minimum `400` öğe)*.
-- **Yedek kural:** Mevcut küme yetmezse test kümesi büyütülür; bu da mümkün değilse RQ1 non-inferiority yerine `fark + GA` olarak raporlanır ve iddia daraltılır (`δ_max` asla güç analizine göre genişletilmez).
+*(Ölçüm aracı: `scripts/power_and_budget.py`, `src/sayzek/stats/power.py` · sonuç: `runs/power-budget/power_budget_summary.json`)*
+
+- **Hedef güç:** `%80` (tek yönlü tip-I hata `α = 0,05`, `δ_max = 3` puan marjını test etmek için; minimum taban `400` öğe).
+- **Koşu 1 (düşünme kapalı, `collect-20261202-134026-e6be71e6`, `n = 100`):**
+  - B0/B1 ikili uyuşmazlık oranı: `0,220` (`22` yalnız küçük, `0` yalnız büyük) · eşleştirilmiş fark SD: `39,36` puan.
+  - Gereken test boyutu: ikili `1.512` · sürekli `1.064` → `diff_plus_ci` (düşünme kapalı `glm-5.3` bozuk olduğu için referans alınmaz).
+- **Koşu 2 (büyük katman thinking açık, `collect-20261202-185839-b8ebd59f`, `n = 81` tam öğe):**
+  - B0/B1 ikili uyuşmazlık oranı: `0,086` (`3` yalnız küçük, `4` yalnız büyük) · eşleştirilmiş fark SD: `22,97` puan.
+  - Gereken test boyutu: ikili `594` · sürekli `363` (önerilen taban `594`, planlanan `1.100 × %40 = 440`).
+- **Yedek kural:** Test kümesi `594` öğeye büyütülemezse (planlanan `440` kalırsa) veya EVREN katman seçimi değişirse RQ1 non-inferiority yerine `fark + GA` olarak raporlanır ve iddia daraltılır (`δ_max` asla güç analizine göre genişletilmez).
 
 ## 5. Hesaplama Bütçesi Tahmini ve Durdurma Kuralı (Faz 0.15)
-- **Oracle tahmini çağrı sayısı:** `~1.100 × 3 katman × 3 tekrar = ~9.900` çağrı.
-- **Tahmini token ve GPU-saat karşılığı:** `TODO(ölçülecek)` *(Faz 0.3 GPU throughput ölçümü sonrası hesaplanacak)*.
-- **Koşu ve deney başı bütçe sınırı / durdurma kuralı:** `TODO(ölçülecek)`.
+- **Oracle tahmini çağrı sayısı:** `1.100 × 3 katman × 3 tekrar = 9.900` çağrı.
+- **EVREN token ve kredi tahmini (`configs/models.yaml`, 10M token/gün kotası):**
+  - **Düşünme kapalı profili (`134026`, `n = 100`):** `~1.059.300` girdi + `~59.730` çıktı = **`1.119.030` toplam token** (`~2,81 CR` off-peak, `~5,62 CR` hafta içi 09:00–18:00 ×2; günlük `10M` kotanın `%11,2`'si).
+  - **Büyük katman thinking açık profili (`185839`, `n = 81`):** `~1.037.382` girdi + `~590.388` çıktı = **`1.627.770` toplam token** (`~11,60 CR` off-peak, `~23,20 CR` peak ×2; günlük `10M` kotanın `%16,3`'ü).
+  - **GPU-saniye karşılığı:** `TODO(ölçülecek)` *(EVREN API GPU-saniye raporlamaz; Kaggle 2× T4 ölçümü veya PREREG güncellemesi `docs/OPEN_QUESTIONS.md`'de karar bekliyor)*.
+- **Koşu başı bütçe sınırı ve durdurma kuralı:**
+  1. Tüm büyük oracle toplama koşuları hafta içi `09:00–18:00` (Europe/Istanbul) **dışında** (off-peak `1×` tarife) çalıştırılır.
+  2. Koşu başı üst sınır (`1,2×` güvenlik payı): thinking açık oracle koşusu için **`1.953.324` toplam token** veya **`13,92 CR`** (düşünme kapalı için `1.342.836` token / `3,37 CR`). Aşımında koşu durdurulur (`daily_budget_usd` / kredi tavanı) ve küme boyutu küçültülür.
+  3. `routed_model` değişirse (`RevisionDriftError`, Sert Kapı 8) veya ardışık üstel geri çekilme sonrası `503 upstream_overloaded` oranı `%20`'yi aşarsa toplama durdurulup kapasite/alternatif model incelenir.
