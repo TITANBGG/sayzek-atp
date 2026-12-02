@@ -1,6 +1,7 @@
 """FastAPI OpenAI-compatible pass-through gateway application (Phase 0)."""
 
 import asyncio
+import copy
 import json
 import logging
 import os
@@ -13,7 +14,7 @@ from typing import Any
 
 from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 
 from sayzek.config import GatewaySettings, load_yaml_config
 from sayzek.gateway.auth import ApiKeyPolicy, AuthAndQuotaGuard
@@ -48,10 +49,12 @@ class GatewayRuntimeConfig(BaseModel):
     port: int = 8000
     redact_payloads: bool = True
     upstream_base_url: str = "http://127.0.0.1:11434/v1"
+    upstream_api_key: SecretStr | None = None
     upstream_timeout_s: float = 60.0
     telemetry_path: Path = Path("runs/gateway-telemetry.jsonl")
     api_keys: list[ApiKeyPolicy] = Field(default_factory=list)
     models: list[ModelInfo] = Field(default_factory=list)
+    default_body: dict[str, Any] = Field(default_factory=dict)
 
 
 def load_runtime_config(
@@ -62,6 +65,7 @@ def load_runtime_config(
     settings = GatewaySettings()
     api_keys: list[ApiKeyPolicy] = []
     models: list[ModelInfo] = []
+    default_body: dict[str, Any] = {}
     telemetry_path = Path("runs/gateway-telemetry.jsonl")
     redact_payloads = settings.redact_payloads
 
@@ -88,6 +92,10 @@ def load_runtime_config(
 
     if models_yaml.exists():
         models_cfg = load_yaml_config(models_yaml)
+        defaults = models_cfg.get("defaults", {})
+        extra_body = defaults.get("extra_body", {}) if isinstance(defaults, dict) else {}
+        if isinstance(extra_body, dict):
+            default_body = {str(k): v for k, v in extra_body.items()}
         tiers = models_cfg.get("tiers", {})
         if isinstance(tiers, dict):
             for tier_name, spec in tiers.items():
@@ -108,11 +116,22 @@ def load_runtime_config(
         port=settings.gateway_port,
         redact_payloads=redact_payloads,
         upstream_base_url=settings.upstream_base_url,
+        upstream_api_key=settings.upstream_api_key,
         upstream_timeout_s=settings.upstream_timeout_s,
         telemetry_path=telemetry_path,
         api_keys=api_keys,
         models=models,
+        default_body=default_body,
     )
+
+
+def apply_default_body(payload: dict[str, Any], defaults: dict[str, Any]) -> dict[str, Any]:
+    """Return a copy of `payload` with registry defaults added for keys the client omitted."""
+    merged = dict(payload)
+    for key, value in defaults.items():
+        if key not in merged:
+            merged[key] = copy.deepcopy(value)
+    return merged
 
 
 def _extract_prompt_summary(messages: list[Any]) -> str:
@@ -169,6 +188,11 @@ def create_app(
     owns_upstream = upstream_client is None
     upstream = upstream_client or UpstreamClient(
         base_url=runtime.upstream_base_url,
+        api_key=(
+            runtime.upstream_api_key.get_secret_value()
+            if runtime.upstream_api_key is not None
+            else None
+        ),
         timeout_s=runtime.upstream_timeout_s,
     )
     model_map: dict[str, ModelInfo] = {m.id: m for m in runtime.models}
@@ -250,6 +274,7 @@ def create_app(
                 code="invalid_request",
             )
 
+        raw_body = apply_default_body(raw_body, runtime.default_body)
         model_info = model_map.get(model_id)
         prompt_summary = _extract_prompt_summary(messages)
         prompt_sha = hash_text(prompt_summary)

@@ -31,6 +31,7 @@ class OutputRecord(BaseModel):
     latency_ms: float = Field(ge=0.0)
     gpu_seconds_isolated: float | None = Field(default=None, ge=0.0)
     gpu_seconds_amortized: float | None = Field(default=None, ge=0.0)
+    upstream_fingerprint: str | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
@@ -49,6 +50,7 @@ _PARQUET_SCHEMA = pa.schema(
         ("latency_ms", pa.float64()),
         ("gpu_seconds_isolated", pa.float64()),
         ("gpu_seconds_amortized", pa.float64()),
+        ("upstream_fingerprint", pa.string()),
         ("created_at", pa.string()),
     ]
 )
@@ -118,6 +120,7 @@ class ImmutableParquetStore:
             "latency_ms": record.latency_ms,
             "gpu_seconds_isolated": record.gpu_seconds_isolated,
             "gpu_seconds_amortized": record.gpu_seconds_amortized,
+            "upstream_fingerprint": record.upstream_fingerprint,
             "created_at": record.created_at.astimezone(UTC).isoformat(),
         }
         table = pa.Table.from_pylist([row], schema=_PARQUET_SCHEMA)

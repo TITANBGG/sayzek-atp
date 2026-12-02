@@ -10,6 +10,46 @@ import httpx
 from sayzek.gateway.errors import GatewayError
 
 
+def _raise_for_upstream_status(status_code: int) -> None:
+    """Map an upstream HTTP error status to an OpenAI-shaped GatewayError."""
+    if status_code < 400:
+        return
+    if status_code == 503:
+        raise GatewayError(
+            status_code=503,
+            message="Upstream model is at capacity; retry after a short delay.",
+            error_type="service_unavailable_error",
+            code="upstream_overloaded",
+        )
+    if status_code >= 500:
+        raise GatewayError(
+            status_code=502,
+            message=f"Upstream server returned HTTP {status_code}.",
+            error_type="bad_gateway_error",
+            code="upstream_error",
+        )
+    if status_code == 429:
+        raise GatewayError(
+            status_code=429,
+            message="Upstream provider rate limit or token quota exceeded.",
+            error_type="rate_limit_error",
+            code="upstream_rate_limited",
+        )
+    if status_code in (401, 403):
+        raise GatewayError(
+            status_code=502,
+            message="Gateway is not authorized by the upstream provider.",
+            error_type="bad_gateway_error",
+            code="upstream_auth_error",
+        )
+    raise GatewayError(
+        status_code=400,
+        message=f"Upstream rejected request with HTTP {status_code}.",
+        error_type="invalid_request_error",
+        code="upstream_bad_request",
+    )
+
+
 class UpstreamClient:
     """Forward non-streaming and SSE chat completion requests to an upstream server."""
 
@@ -17,13 +57,19 @@ class UpstreamClient:
         self,
         *,
         base_url: str,
+        api_key: str | None = None,
         timeout_s: float = 60.0,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        """Configure the async httpx client pointing at the upstream base URL."""
+        """Configure the async httpx client pointing at the upstream base URL.
+
+        `api_key` is sent as a Bearer token for remote providers (e.g. EVREN, ADR-004).
+        """
         normalized = base_url.rstrip("/")
+        headers = {"Authorization": f"Bearer {api_key}"} if api_key else None
         self._client = httpx.AsyncClient(
             base_url=normalized,
+            headers=headers,
             timeout=httpx.Timeout(timeout_s),
             transport=transport,
         )
@@ -51,20 +97,7 @@ class UpstreamClient:
                 code="upstream_connection_error",
             ) from exc
 
-        if response.status_code >= 500:
-            raise GatewayError(
-                status_code=502,
-                message=f"Upstream server returned HTTP {response.status_code}.",
-                error_type="bad_gateway_error",
-                code="upstream_error",
-            )
-        if response.status_code >= 400:
-            raise GatewayError(
-                status_code=400,
-                message=f"Upstream rejected request with HTTP {response.status_code}.",
-                error_type="invalid_request_error",
-                code="upstream_bad_request",
-            )
+        _raise_for_upstream_status(response.status_code)
 
         try:
             parsed: Any = response.json()
@@ -89,20 +122,7 @@ class UpstreamClient:
         """Stream raw SSE byte chunks from upstream and close immediately on cancel."""
         try:
             async with self._client.stream("POST", "/chat/completions", json=payload) as response:
-                if response.status_code >= 500:
-                    raise GatewayError(
-                        status_code=502,
-                        message=f"Upstream server returned HTTP {response.status_code}.",
-                        error_type="bad_gateway_error",
-                        code="upstream_error",
-                    )
-                if response.status_code >= 400:
-                    raise GatewayError(
-                        status_code=400,
-                        message=f"Upstream rejected request with HTTP {response.status_code}.",
-                        error_type="invalid_request_error",
-                        code="upstream_bad_request",
-                    )
+                _raise_for_upstream_status(response.status_code)
                 async for chunk in response.aiter_bytes():
                     yield chunk
         except asyncio.CancelledError:

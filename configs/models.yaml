@@ -1,51 +1,54 @@
-# Placeholder model tier registry until Phase 0.3 hardware inventory locks exact revisions.
+# Model tier registry. Primary provider: EVREN API (ADR-004, measured 2026-12-02); fallback: vLLM on Kaggle 2x T4.
+# Prices are EVREN credits (CR) per 1M tokens, stored in the *_usd fields until ADR-005 adds a currency field.
+# Off-peak prices; weekdays 09:00-18:00 Europe/Istanbul apply a x2 multiplier.
+# Revisions are not pinnable on EVREN: record system_fingerprint + routed_model per run (Hard Gate 8).
+# Tier mapping is a proposal awaiting owner approval (ADR-004).
 schema_version: 1
+
+defaults:
+  extra_body:
+    chat_template_kwargs:
+      enable_thinking: false
 
 tiers:
   small:
-    name: "TODO(ölçülecek)-small-3b"
-    revision: "TODO(ölçülecek)"
-    quantization: "4-bit"
-    server: "ollama"
-    base_url: "http://127.0.0.1:11434/v1"
-    context_window: 8192
-    supports_tools: true
-    supports_logprobs: false
-    supports_structured_output: true
-    price_per_1m_in_usd: 0.0
-    price_per_1m_out_usd: 0.0
-    gpu_sec_profile:
-      isolated_per_req: "TODO(ölçülecek)"
-      amortized_per_req: "TODO(ölçülecek)"
-
-  medium:
-    name: "TODO(ölçülecek)-medium-8b"
-    revision: "TODO(ölçülecek)"
-    quantization: "4-bit"
-    server: "ollama"
-    base_url: "http://127.0.0.1:11434/v1"
-    context_window: 8192
-    supports_tools: true
-    supports_logprobs: false
-    supports_structured_output: true
-    price_per_1m_in_usd: 0.0
-    price_per_1m_out_usd: 0.0
-    gpu_sec_profile:
-      isolated_per_req: "TODO(ölçülecek)"
-      amortized_per_req: "TODO(ölçülecek)"
-
-  large:
-    name: "TODO(ölçülecek)-large-14b-or-32b"
-    revision: "TODO(ölçülecek)"
-    quantization: "4-bit"
-    server: "vllm"
-    base_url: "http://127.0.0.1:8001/v1"
-    context_window: 16384
+    name: "gemma-4-31b"
+    source_model: "google/gemma-4-31b"
+    revision: "TODO(ölçülecek): per-run system_fingerprint"
+    quantization: "provider-managed"
+    server: "evren"
+    base_url: "https://evren-llmapi.ssyz.org.tr/v1"
+    context_window: 262144
     supports_tools: true
     supports_logprobs: true
     supports_structured_output: true
-    price_per_1m_in_usd: 0.0
-    price_per_1m_out_usd: 0.0
-    gpu_sec_profile:
-      isolated_per_req: "TODO(ölçülecek)"
-      amortized_per_req: "TODO(ölçülecek)"
+    price_per_1m_in_usd: 0.378
+    price_per_1m_out_usd: 1.285
+
+  medium:
+    name: "qwen3.8-flash-next"
+    source_model: "qwen/qwen3.8-flash-next"
+    revision: "TODO(ölçülecek): per-run system_fingerprint"
+    quantization: "provider-managed"
+    server: "evren"
+    base_url: "https://evren-llmapi.ssyz.org.tr/v1"
+    context_window: 262144
+    supports_tools: true
+    supports_logprobs: true
+    supports_structured_output: true
+    price_per_1m_in_usd: 0.567
+    price_per_1m_out_usd: 1.776
+
+  large:
+    name: "glm-5.3"
+    source_model: "zai/glm-5.3-fp8"
+    revision: "TODO(ölçülecek): per-run system_fingerprint"
+    quantization: "FP8"
+    server: "evren"
+    base_url: "https://evren-llmapi.ssyz.org.tr/v1"
+    context_window: 524288
+    supports_tools: true
+    supports_logprobs: true
+    supports_structured_output: true
+    price_per_1m_in_usd: 5.293
+    price_per_1m_out_usd: 16.635
