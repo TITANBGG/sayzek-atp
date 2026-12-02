@@ -19,6 +19,7 @@ from sayzek.sim.collect import (
     collect_outputs,
 )
 from sayzek.sim.splits import (
+    AuditMode,
     LeakageAuditReport,
     NearDuplicateMatch,
     SplitDataset,
@@ -34,6 +35,7 @@ __all__ = [
     "CollectResult",
     "RevisionDriftError",
     "collect_outputs",
+    "AuditMode",
     "LeakageAuditReport",
     "NearDuplicateMatch",
     "RouteItem",

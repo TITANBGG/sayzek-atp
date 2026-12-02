@@ -47,30 +47,63 @@ def test_split_ratios_validation_rejects_bad_sum() -> None:
         SplitRatios(train=0.0, val=0.5, test=0.5)
 
 
-def test_split_route_items_exact_50_10_40_and_zero_leakage() -> None:
-    """Group splitter achieves 50/10/40 counts deterministically with zero leakage."""
-    items: list[RouteItem] = []
-    prompts_by_idx = [
-        ("Kargo gecikme cezası hangi tarihte uygulanır", "Günlük ceza tutarı kaç TL"),
-        ("Donanım garanti kapsamı kaç ay geçerlidir", "Toplam bakım bedeli nedir"),
-        ("Yazılım lisans yenileme yetkisi kime aittir", "Yıllık lisans ücreti kaç dolardır"),
-        ("Fatura itiraz dilekçesi nereye gönderilir", "Net indirim yüzdesi kaçtır"),
-        ("Kurulum randevusu nasıl iptal edilir", "Servis ekibi saat kaçta gelir"),
-        ("Depo sayım mutabakatını kim imzalar", "Kalan stok adedi kaçtır"),
-        ("Enerji tüketim raporunu hangi birim hazırlar", "Aylık elektrik gideri kaç kWh"),
-        ("Personel nöbet çizelgesi ne zaman yayımlanır", "Haftalık fazla mesai kaç saattir"),
-        ("Tedarikçi sözleşme fesih ihbarı kaç gün öncedir", "Peşinat kesintisi yüzde kaç"),
-        ("Kalite kontrol denetim tutanağı nerede saklanır", "Hatalı parça oranı kaçtır"),
+def _distinct_topics() -> list[str]:
+    subjects = [
+        "kargo gecikme",
+        "donanım garanti",
+        "yazılım lisans",
+        "fatura itiraz",
+        "kurulum randevu",
+        "depo sayım",
+        "enerji tüketim",
+        "personel nöbet",
+        "tedarik sözleşme",
+        "kalite denetim",
+        "gümrük beyanname",
+        "bakım onarım",
+        "sigorta poliçe",
+        "eğitim sertifika",
+        "bütçe revizyon",
+        "arşiv devir",
+        "sunucu yedekleme",
+        "network güvenlik",
+        "satın alma",
+        "muhasebe mahsup",
+        "lojistik rota",
+        "vergi dilimi",
+        "ihale şartname",
+        "personel izin",
+        "laboratuvar analiz",
+        "patent başvuru",
+        "tesis kiralama",
+        "filo yakıt",
+        "çağrı merkezi",
+        "çevre atık",
     ]
+    verbs = [
+        "belgesi hangi birimce onaylanır",
+        "kaydı nasıl kapatılır",
+        "dosyası ne zaman teslim edilir",
+        "özetinde hangi tarih yazar",
+        "raporu kime iletilir",
+        "metninde geçen tutar nedir",
+    ]
+    return [f"{subj} süreci {verbs[i % len(verbs)]}" for i, subj in enumerate(subjects)]
+
+
+def test_split_route_items_exact_50_10_40_and_zero_leakage() -> None:
+    """Group splitter achieves 50/10/40 counts with >=25 components and <=8% max share."""
+    items: list[RouteItem] = []
+    prompts = _distinct_topics()
     for pkg in ("extraction", "numeric"):
-        for g_idx in range(10):
-            base_q = prompts_by_idx[g_idx][0 if pkg == "extraction" else 1]
-            for k in range(3):
+        lead = "Belge sorusu:" if pkg == "extraction" else "Sayısal hesap:"
+        for g_idx in range(30):
+            for k in range(2):
                 items.append(
                     _make_item(
                         f"{pkg[:3]}-{g_idx:02d}-{k}",
                         package=pkg,
-                        prompt=f"{base_q}? Örnek varyant numarası {k + 1} açıklaması.",
+                        prompt=f"{lead} {prompts[g_idx]} ({pkg}-{g_idx}-{k})",
                         template_id=f"{pkg}-tpl-{g_idx}",
                         source_group_id=f"{pkg}-grp-{g_idx}",
                     )
@@ -79,12 +112,18 @@ def test_split_route_items_exact_50_10_40_and_zero_leakage() -> None:
     ds_a = split_route_items(items, seed=42)
     ds_b = split_route_items(items, seed=42)
     assert ds_a == ds_b
-    assert len(ds_a.train) == 30
-    assert len(ds_a.val) == 6
-    assert len(ds_a.test) == 24
+    assert len(ds_a.train) == 60
+    assert len(ds_a.val) == 12
+    assert len(ds_a.test) == 48
 
-    report = audit_splits(ds_a)
+    report = audit_splits(ds_a, mode="strict")
     assert report.passed is True
+    assert report.mode == "strict"
+    assert report.package_component_counts == {"extraction": 30, "numeric": 30}
+    assert report.package_max_component_share["extraction"] <= 0.08
+    assert report.package_max_component_share["numeric"] <= 0.08
+    assert report.balance_violations == []
+    assert report.warnings == []
     assert report.template_id_overlaps == {}
     assert report.source_group_id_overlaps == {}
     assert report.exact_duplicates == []
@@ -130,7 +169,7 @@ def test_split_route_items_keeps_transitive_template_and_source_group_together()
         if it.item_id in {"c1", "c2", "c3"}
     }
     assert len(split_for_chain) == 1
-    assert audit_splits(ds).passed is True
+    assert audit_splits(ds, mode="pilot").passed is True
 
 
 def test_audit_splits_catches_all_five_leakage_types() -> None:
@@ -196,7 +235,11 @@ def test_audit_splits_catches_all_five_leakage_types() -> None:
         return vecs
 
     report = audit_splits(
-        base, char_ngram_threshold=0.85, embed_fn=_mock_embed_fn, embedding_threshold=0.90
+        base,
+        mode="pilot",
+        char_ngram_threshold=0.85,
+        embed_fn=_mock_embed_fn,
+        embedding_threshold=0.90,
     )
     assert report.passed is False
     assert report.template_id_overlaps == {"train__test": ["tpl-leak"]}
@@ -216,21 +259,112 @@ def test_audit_splits_catches_all_five_leakage_types() -> None:
     assert "KALDI" in render_audit_markdown(report)
 
 
+def test_audit_splits_strict_vs_pilot_structural_rules() -> None:
+    """Component count (<25), share (>8%), and ratio (>±3pp) fail in strict and warn in pilot."""
+    prompts = _distinct_topics()
+
+    # Case A: 20 independent components (<25)
+    items_20 = [
+        _make_item(
+            f"a-{i:02d}-{k}",
+            prompt=f"{prompts[i]} alt{k}",
+            template_id=f"ta-{i}",
+            source_group_id=f"ga-{i}",
+        )
+        for i in range(20)
+        for k in range(2)
+    ]
+    ds_20 = split_route_items(items_20, seed=1)
+    rep_strict_a = audit_splits(ds_20, mode="strict")
+    rep_pilot_a = audit_splits(ds_20, mode="pilot")
+    assert rep_strict_a.passed is False
+    assert any("independent components" in msg for msg in rep_strict_a.balance_violations)
+    assert rep_pilot_a.passed is True
+    assert rep_pilot_a.balance_violations == []
+    assert any("independent components" in msg for msg in rep_pilot_a.warnings)
+
+    # Case B: 25 components, one component has 6 of 54 items (11.1% > 8%)
+    items_skew: list[RouteItem] = [
+        _make_item(
+            f"big-{k}",
+            prompt=f"{prompts[0]} büyük{k}",
+            template_id="tskew-0",
+            source_group_id="gskew-0",
+        )
+        for k in range(6)
+    ]
+    for i in range(1, 25):
+        for k in range(2):
+            items_skew.append(
+                _make_item(
+                    f"sk-{i:02d}-{k}",
+                    prompt=f"{prompts[i]} normal{k}",
+                    template_id=f"tskew-{i}",
+                    source_group_id=f"gskew-{i}",
+                )
+            )
+    ds_skew = split_route_items(items_skew, seed=2)
+    rep_strict_b = audit_splits(ds_skew, mode="strict")
+    rep_pilot_b = audit_splits(ds_skew, mode="pilot")
+    assert rep_strict_b.passed is False
+    assert any("largest component share" in msg for msg in rep_strict_b.balance_violations)
+    assert rep_pilot_b.passed is True
+    assert any("largest component share" in msg for msg in rep_pilot_b.warnings)
+
+    # Case C: 30 clean components manually skewed 55/10/35 (deviation ±5 pp > ±3 pp)
+    items_30 = [
+        _make_item(
+            f"r-{i:02d}-{k}",
+            prompt=f"{prompts[i]} oran{k}",
+            template_id=f"tr-{i}",
+            source_group_id=f"gr-{i}",
+        )
+        for i in range(30)
+        for k in range(2)
+    ]
+    # 17 components = 34 items (56.7%), 3 = 6 items (10.0%), 10 = 20 items (33.3%).
+    ds_ratio = SplitDataset(train=items_30[:34], val=items_30[34:40], test=items_30[40:])
+    rep_strict_c = audit_splits(ds_ratio, mode="strict")
+    rep_pilot_c = audit_splits(ds_ratio, mode="pilot")
+    assert rep_strict_c.passed is False
+    assert any("deviates by" in msg for msg in rep_strict_c.balance_violations)
+    assert rep_pilot_c.passed is True
+    assert any("deviates by" in msg for msg in rep_pilot_c.warnings)
+
+
 def test_pilot_dataset_splits_and_audits_cleanly_via_cli(tmp_path: Path) -> None:
-    """Real 100-item pilot splits cleanly via CLI with 0 leakage, and injected leak fails CI."""
+    """Pilot passes `--mode pilot` with warnings, fails `--mode strict`, and fails on leaks."""
     pilot_path = REPO_ROOT / "data" / "pilot" / "route_pilot.jsonl"
     out_dir = tmp_path / "pilot_splits"
-    rc = audit_cli_main(
-        ["--split-input", str(pilot_path), "--out-dir", str(out_dir), "--seed", "42"]
+    rc_pilot = audit_cli_main(
+        [
+            "--split-input",
+            str(pilot_path),
+            "--out-dir",
+            str(out_dir),
+            "--seed",
+            "42",
+            "--mode",
+            "pilot",
+        ]
     )
-    assert rc == 0
+    assert rc_pilot == 0
 
-    report_json = json.loads((out_dir / "split_audit_report.json").read_text(encoding="utf-8"))
-    assert report_json["passed"] is True
-    assert sum(report_json["counts"].values()) == 100
+    pilot_report = json.loads((out_dir / "split_audit_report.json").read_text(encoding="utf-8"))
+    assert pilot_report["passed"] is True
+    assert pilot_report["mode"] == "pilot"
+    assert sum(pilot_report["counts"].values()) == 100
+    assert len(pilot_report["warnings"]) > 0
     assert (out_dir / "split_audit_report.md").exists()
 
-    # Inject a template_id leak into test.jsonl and confirm --audit-dir returns exit code 1.
+    # Same pilot split must fail in default strict mode due to <25 components and >8% share.
+    rc_strict = audit_cli_main(["--audit-dir", str(out_dir), "--mode", "strict"])
+    assert rc_strict == 1
+    strict_report = json.loads((out_dir / "split_audit_report.json").read_text(encoding="utf-8"))
+    assert strict_report["passed"] is False
+    assert len(strict_report["balance_violations"]) > 0
+
+    # Inject a template_id leak into test.jsonl: even --mode pilot must return exit code 1.
     train_first_line = (out_dir / "train.jsonl").read_text(encoding="utf-8").splitlines()[0]
     train_item = RouteItem.model_validate_json(train_first_line)
     leaked_item = _make_item(
@@ -245,7 +379,7 @@ def test_pilot_dataset_splits_and_audits_cleanly_via_cli(tmp_path: Path) -> None
         encoding="utf-8",
     )
 
-    rc_fail = audit_cli_main(["--audit-dir", str(out_dir)])
+    rc_fail = audit_cli_main(["--audit-dir", str(out_dir), "--mode", "pilot"])
     assert rc_fail == 1
     failed_report = json.loads((out_dir / "split_audit_report.json").read_text(encoding="utf-8"))
     assert failed_report["passed"] is False

@@ -13,6 +13,7 @@ from sayzek.normalize import normalize_turkish
 from sayzek.sim.b0_b1 import RouteItem
 
 SplitName = Literal["train", "val", "test"]
+AuditMode = Literal["strict", "pilot"]
 SPLIT_NAMES: tuple[SplitName, ...] = ("train", "val", "test")
 SPLIT_PAIRS: tuple[tuple[SplitName, SplitName], ...] = (
     ("train", "val"),
@@ -70,9 +71,12 @@ class LeakageAuditReport(BaseModel):
     """Structured T03 leakage and split balance report."""
 
     passed: bool
+    mode: AuditMode = "strict"
     counts: dict[str, int]
     ratios: dict[str, float]
     package_counts: dict[str, dict[str, int]]
+    package_component_counts: dict[str, int] = Field(default_factory=dict)
+    package_max_component_share: dict[str, float] = Field(default_factory=dict)
     template_id_overlaps: dict[str, list[str]]
     source_group_id_overlaps: dict[str, list[str]]
     exact_duplicates: list[NearDuplicateMatch]
@@ -80,6 +84,7 @@ class LeakageAuditReport(BaseModel):
     embedding_near_duplicates: list[NearDuplicateMatch]
     char_ngram_threshold: float
     embedding_threshold: float | None = None
+    balance_violations: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
 
 
@@ -122,27 +127,14 @@ def _dominant_package(component: Sequence[RouteItem]) -> str:
     return min(counts, key=lambda pkg: (-counts[pkg], pkg))
 
 
-def split_route_items(
+def _connected_components_by_package(
     items: Sequence[RouteItem],
-    *,
-    ratios: SplitRatios | None = None,
-    seed: int = 42,
-) -> SplitDataset:
-    """Split items into train/val/test without breaking `template_id` or `source_group_id` links.
-
-    Builds connected components over shared `template_id` and `source_group_id` edges so
-    transitive dependencies always land in the same split, then assigns components per dominant
-    package to match `ratios` (default 50/10/40).
-    """
-    resolved_ratios = ratios or SplitRatios()
-    ratio_map = resolved_ratios.as_dict()
+) -> dict[str, list[list[RouteItem]]]:
+    """Group items into atomic `(template_id, source_group_id)` connected components per package."""
     if not items:
-        return SplitDataset()
-
+        return {}
     ordered_items = sorted(items, key=lambda it: it.item_id)
-    n = len(ordered_items)
-    uf = _UnionFind(n)
-
+    uf = _UnionFind(len(ordered_items))
     template_first: dict[str, int] = {}
     group_first: dict[str, int] = {}
     for idx, item in enumerate(ordered_items):
@@ -162,6 +154,27 @@ def split_route_items(
     pkg_components: dict[str, list[list[RouteItem]]] = defaultdict(list)
     for comp in comp_map.values():
         pkg_components[_dominant_package(comp)].append(comp)
+    return pkg_components
+
+
+def split_route_items(
+    items: Sequence[RouteItem],
+    *,
+    ratios: SplitRatios | None = None,
+    seed: int = 42,
+) -> SplitDataset:
+    """Split items into train/val/test without breaking `template_id` or `source_group_id` links.
+
+    Builds connected components over shared `template_id` and `source_group_id` edges so
+    transitive dependencies always land in the same split, then assigns components per dominant
+    package to match `ratios` (default 50/10/40).
+    """
+    resolved_ratios = ratios or SplitRatios()
+    ratio_map = resolved_ratios.as_dict()
+    if not items:
+        return SplitDataset()
+
+    pkg_components = _connected_components_by_package(items)
 
     rng = random.Random(seed)
     assigned: dict[SplitName, list[RouteItem]] = {"train": [], "val": [], "test": []}
@@ -248,11 +261,16 @@ def _cosine_dense(vec_a: Sequence[float], vec_b: Sequence[float]) -> float:
 def audit_splits(
     splits: SplitDataset,
     *,
+    mode: AuditMode = "strict",
+    target_ratios: SplitRatios | None = None,
+    min_components_per_package: int = 25,
+    max_component_share: float = 0.08,
+    max_ratio_deviation: float = 0.03,
     char_ngram_threshold: float = 0.85,
     embed_fn: Callable[[Sequence[str]], Sequence[Sequence[float]]] | None = None,
     embedding_threshold: float = 0.90,
 ) -> LeakageAuditReport:
-    """Audit splits for template, source-group, normalized exact, and near-duplicate leakage."""
+    """Audit splits for leakage plus component-count, max-share, and split-ratio constraints."""
     split_map = splits.by_name()
     counts: dict[str, int] = {str(s): len(split_map[s]) for s in SPLIT_NAMES}
     total = sum(counts.values())
@@ -376,16 +394,46 @@ def audit_splits(
                         )
                     )
 
-    warnings: list[str] = []
-    expected_ratios = SplitRatios().as_dict()
-    for split_name in SPLIT_NAMES:
-        if counts[split_name] == 0:
-            warnings.append(f"Split `{split_name}` is empty.")
-        elif abs(ratios[split_name] - expected_ratios[split_name]) > 0.15:
-            warnings.append(
-                f"Split `{split_name}` ratio {ratios[split_name]:.3f} deviates > 0.15 "
-                f"from target {expected_ratios[split_name]:.2f}."
+    all_items = [item for _, item, _ in entries]
+    pkg_components = _connected_components_by_package(all_items)
+    package_component_counts: dict[str, int] = {}
+    package_max_component_share: dict[str, float] = {}
+    structural_issues: list[str] = []
+
+    for pkg in sorted(pkg_components):
+        comps = pkg_components[pkg]
+        comp_count = len(comps)
+        pkg_total = sum(len(c) for c in comps)
+        max_share = max(len(c) for c in comps) / pkg_total if pkg_total else 0.0
+        package_component_counts[pkg] = comp_count
+        package_max_component_share[pkg] = round(max_share, 4)
+        if comp_count < min_components_per_package:
+            structural_issues.append(
+                f"Package `{pkg}` has {comp_count} independent components "
+                f"(< {min_components_per_package}; target 30)."
             )
+        if max_share > max_component_share + 1e-12:
+            structural_issues.append(
+                f"Package `{pkg}` largest component share is {100.0 * max_share:.1f}% "
+                f"(> {100.0 * max_component_share:.1f}%)."
+            )
+
+    expected_ratios = (target_ratios or SplitRatios()).as_dict()
+    for split_name in SPLIT_NAMES:
+        actual_ratio = counts[split_name] / total if total else 0.0
+        target_ratio = expected_ratios[split_name]
+        if counts[split_name] == 0:
+            structural_issues.append(f"Split `{split_name}` is empty.")
+        elif abs(actual_ratio - target_ratio) > max_ratio_deviation + 1e-12:
+            dev_pp = 100.0 * abs(actual_ratio - target_ratio)
+            structural_issues.append(
+                f"Split `{split_name}` ratio {100.0 * actual_ratio:.1f}% deviates by "
+                f"{dev_pp:.1f} pp from target {100.0 * target_ratio:.1f}% "
+                f"(> ±{100.0 * max_ratio_deviation:.1f} pp)."
+            )
+
+    balance_violations = structural_issues if mode == "strict" else []
+    warnings = structural_issues if mode == "pilot" else []
 
     passed = (
         not template_overlaps
@@ -393,12 +441,16 @@ def audit_splits(
         and not exact_dups
         and not near_dups
         and not embed_dups
+        and not balance_violations
     )
     return LeakageAuditReport(
         passed=passed,
+        mode=mode,
         counts=counts,
         ratios=ratios,
         package_counts=package_counts,
+        package_component_counts=package_component_counts,
+        package_max_component_share=package_max_component_share,
         template_id_overlaps=template_overlaps,
         source_group_id_overlaps=group_overlaps,
         exact_duplicates=exact_dups,
@@ -406,17 +458,19 @@ def audit_splits(
         embedding_near_duplicates=embed_dups,
         char_ngram_threshold=char_ngram_threshold,
         embedding_threshold=used_embed_thresh,
+        balance_violations=balance_violations,
         warnings=warnings,
     )
 
 
 def render_audit_markdown(report: LeakageAuditReport) -> str:
     """Render a Turkish Markdown summary of the T03 split & leakage audit report."""
-    status_label = "GEÇTİ (0 sızıntı)" if report.passed else "KALDI (sızıntı tespit edildi)"
+    status_label = "GEÇTİ (0 sızıntı)" if report.passed else "KALDI"
     lines = [
         "# T03 · Bölünme Bütünlüğü ve Veri Sızıntısı Denetim Raporu",
         "",
         f"- **Durum:** `{status_label}`",
+        f"- **Denetim modu:** `{report.mode}`",
         f"- **Karakter n-gram eşiği:** `{report.char_ngram_threshold:.2f}`",
         "",
         "## Bölünme Dağılımı (50 / 10 / 40 Hedefi)",
@@ -433,6 +487,19 @@ def render_audit_markdown(report: LeakageAuditReport) -> str:
             f"{100.0 * report.ratios.get(s, 0.0):.1f}% | {pkg_summary or '-'} |"
         )
 
+    if report.package_component_counts:
+        lines += [
+            "",
+            "## Paket Bağımsız Bileşenleri ve En Büyük Pay (Hedef ≥ 25 bileşen, pay ≤ %8)",
+            "",
+            "| Paket | Bağımsız Bileşen | En Büyük Bileşen Payı |",
+            "| :--- | ---: | ---: |",
+        ]
+        for pkg in sorted(report.package_component_counts):
+            comp_cnt = report.package_component_counts[pkg]
+            share_pct = 100.0 * report.package_max_component_share.get(pkg, 0.0)
+            lines.append(f"| `{pkg}` | {comp_cnt} | %{share_pct:.1f} |")
+
     n_tpl_overlap = sum(len(v) for v in report.template_id_overlaps.values())
     n_grp_overlap = sum(len(v) for v in report.source_group_id_overlaps.values())
     lines += [
@@ -445,6 +512,9 @@ def render_audit_markdown(report: LeakageAuditReport) -> str:
         f"- Yakın kopya (char 3–5 gram TF-IDF): **{len(report.near_duplicates)}**",
         f"- Embedding yakın kopya: **{len(report.embedding_near_duplicates)}**",
     ]
+    if report.balance_violations:
+        lines += ["", "## Yapısal ve Oran İhlalleri", ""]
+        lines.extend(f"- {v}" for v in report.balance_violations)
     if report.warnings:
         lines += ["", "## Uyarılar", ""]
         lines.extend(f"- {w}" for w in report.warnings)

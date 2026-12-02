@@ -51,6 +51,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--char-threshold", type=float, default=0.85)
+    parser.add_argument("--mode", choices=["strict", "pilot"], default="strict")
+    parser.add_argument("--min-components", type=int, default=25)
+    parser.add_argument("--max-component-share", type=float, default=0.08)
+    parser.add_argument("--max-ratio-deviation", type=float, default=0.03)
     args = parser.parse_args(argv)
 
     if args.split_input is not None:
@@ -71,16 +75,26 @@ def main(argv: Sequence[str] | None = None) -> int:
             test=_load_split_if_exists(audit_dir / "test.jsonl"),
         )
 
-    report = audit_splits(splits, char_ngram_threshold=args.char_threshold)
+    report = audit_splits(
+        splits,
+        mode=args.mode,
+        min_components_per_package=args.min_components,
+        max_component_share=args.max_component_share,
+        max_ratio_deviation=args.max_ratio_deviation,
+        char_ngram_threshold=args.char_threshold,
+    )
     (out_dir / "split_audit_report.json").write_text(
         report.model_dump_json(indent=2) + "\n", encoding="utf-8"
     )
     (out_dir / "split_audit_report.md").write_text(render_audit_markdown(report), encoding="utf-8")
 
     logger.info(
-        "T03 split audit passed=%s counts=%s",
+        "T03 split audit mode=%s passed=%s counts=%s violations=%d warnings=%d",
+        report.mode,
         report.passed,
         report.counts,
+        len(report.balance_violations),
+        len(report.warnings),
     )
     return 0 if report.passed else 1
 
