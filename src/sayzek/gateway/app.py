@@ -1,0 +1,410 @@
+"""FastAPI OpenAI-compatible pass-through gateway application (Phase 0)."""
+
+import asyncio
+import json
+import logging
+import os
+import time
+import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, Header, Request
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, Field
+
+from sayzek.config import GatewaySettings, load_yaml_config
+from sayzek.gateway.auth import ApiKeyPolicy, AuthAndQuotaGuard
+from sayzek.gateway.errors import GatewayError, gateway_error_to_response
+from sayzek.gateway.upstream import UpstreamClient
+from sayzek.telemetry import (
+    CostRecord,
+    JsonlTelemetryWriter,
+    StageTimer,
+    TelemetryRecord,
+    hash_text,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class ModelInfo(BaseModel):
+    """Registered model metadata exposed via `/v1/models` and used for cost accounting."""
+
+    id: str
+    tier: str = "small"
+    revision: str = "TODO(ölçülecek)"
+    owned_by: str = "sayzek-atp"
+    price_per_1m_in_usd: float = Field(default=0.0, ge=0.0)
+    price_per_1m_out_usd: float = Field(default=0.0, ge=0.0)
+
+
+class GatewayRuntimeConfig(BaseModel):
+    """Runtime configuration for the pass-through gateway."""
+
+    host: str = "127.0.0.1"
+    port: int = 8000
+    redact_payloads: bool = True
+    upstream_base_url: str = "http://127.0.0.1:11434/v1"
+    upstream_timeout_s: float = 60.0
+    telemetry_path: Path = Path("runs/gateway-telemetry.jsonl")
+    api_keys: list[ApiKeyPolicy] = Field(default_factory=list)
+    models: list[ModelInfo] = Field(default_factory=list)
+
+
+def load_runtime_config(
+    gateway_yaml: Path = Path("configs/gateway.yaml"),
+    models_yaml: Path = Path("configs/models.yaml"),
+) -> GatewayRuntimeConfig:
+    """Build GatewayRuntimeConfig from GatewaySettings and repository YAML configs."""
+    settings = GatewaySettings()
+    api_keys: list[ApiKeyPolicy] = []
+    models: list[ModelInfo] = []
+    telemetry_path = Path("runs/gateway-telemetry.jsonl")
+    redact_payloads = settings.redact_payloads
+
+    if gateway_yaml.exists():
+        gw_cfg = load_yaml_config(gateway_yaml)
+        redact_payloads = bool(gw_cfg.get("redact_payloads", redact_payloads))
+        telemetry_path = Path(str(gw_cfg.get("telemetry_path", telemetry_path)))
+        for entry in gw_cfg.get("api_keys", []):
+            if not isinstance(entry, dict):
+                continue
+            key_env = str(entry.get("key_env", ""))
+            resolved_key = os.environ.get(key_env, "") if key_env else ""
+            if not resolved_key and key_env == "SAYZEK_DEMO_API_KEY":
+                resolved_key = "sk-sayzek-dev-placeholder"
+            if resolved_key:
+                api_keys.append(
+                    ApiKeyPolicy(
+                        key=resolved_key,
+                        tenant=str(entry.get("tenant", "default")),
+                        rpm_limit=int(entry.get("rpm_limit", 60)),
+                        daily_budget_usd=float(entry.get("daily_budget_usd", 5.0)),
+                    )
+                )
+
+    if models_yaml.exists():
+        models_cfg = load_yaml_config(models_yaml)
+        tiers = models_cfg.get("tiers", {})
+        if isinstance(tiers, dict):
+            for tier_name, spec in tiers.items():
+                if not isinstance(spec, dict):
+                    continue
+                models.append(
+                    ModelInfo(
+                        id=str(spec.get("name", tier_name)),
+                        tier=str(tier_name),
+                        revision=str(spec.get("revision", "TODO(ölçülecek)")),
+                        price_per_1m_in_usd=float(spec.get("price_per_1m_in_usd", 0.0)),
+                        price_per_1m_out_usd=float(spec.get("price_per_1m_out_usd", 0.0)),
+                    )
+                )
+
+    return GatewayRuntimeConfig(
+        host=settings.gateway_host,
+        port=settings.gateway_port,
+        redact_payloads=redact_payloads,
+        upstream_base_url=settings.upstream_base_url,
+        upstream_timeout_s=settings.upstream_timeout_s,
+        telemetry_path=telemetry_path,
+        api_keys=api_keys,
+        models=models,
+    )
+
+
+def _extract_prompt_summary(messages: list[Any]) -> str:
+    """Serialize message contents deterministically for hashing or unredacted debug logs."""
+    parts: list[str] = []
+    for msg in messages:
+        if isinstance(msg, dict):
+            role = str(msg.get("role", ""))
+            content = msg.get("content", "")
+            parts.append(f"{role}:{content}")
+    return "\n".join(parts)
+
+
+def _compute_token_cost(
+    model_info: ModelInfo | None,
+    tokens_in: int,
+    tokens_out: int,
+) -> float:
+    """Compute USD token cost from model registry pricing."""
+    if model_info is None:
+        return 0.0
+    in_cost = (tokens_in / 1_000_000.0) * model_info.price_per_1m_in_usd
+    out_cost = (tokens_out / 1_000_000.0) * model_info.price_per_1m_out_usd
+    return in_cost + out_cost
+
+
+def _extract_sse_usage(chunk_bytes: bytes) -> tuple[int, int] | None:
+    """Inspect SSE data lines for an optional `usage` object."""
+    text = chunk_bytes.decode("utf-8", errors="ignore")
+    for line in text.splitlines():
+        if not line.startswith("data: "):
+            continue
+        payload_str = line[6:].strip()
+        if not payload_str or payload_str == "[DONE]":
+            continue
+        try:
+            parsed = json.loads(payload_str)
+        except json.JSONDecodeError:
+            continue
+        usage = parsed.get("usage") if isinstance(parsed, dict) else None
+        if isinstance(usage, dict):
+            return int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0))
+    return None
+
+
+def create_app(
+    config: GatewayRuntimeConfig | None = None,
+    upstream_client: UpstreamClient | None = None,
+) -> FastAPI:
+    """Create the OpenAI-compatible pass-through FastAPI application."""
+    runtime = config or load_runtime_config()
+    guard = AuthAndQuotaGuard(runtime.api_keys)
+    writer = JsonlTelemetryWriter(runtime.telemetry_path)
+    owns_upstream = upstream_client is None
+    upstream = upstream_client or UpstreamClient(
+        base_url=runtime.upstream_base_url,
+        timeout_s=runtime.upstream_timeout_s,
+    )
+    model_map: dict[str, ModelInfo] = {m.id: m for m in runtime.models}
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        try:
+            yield
+        finally:
+            if owns_upstream:
+                await upstream.aclose()
+
+    fastapi_app = FastAPI(title="SAYZEK-ATP Gateway", version="0.0.1", lifespan=lifespan)
+
+    @fastapi_app.exception_handler(GatewayError)
+    async def _handle_gateway_error(_request: Request, exc: GatewayError) -> JSONResponse:
+        return gateway_error_to_response(exc)
+
+    @fastapi_app.get("/healthz")
+    async def healthz() -> dict[str, Any]:
+        return {
+            "status": "ok",
+            "redact_payloads": runtime.redact_payloads,
+            "models_registered": len(runtime.models),
+        }
+
+    @fastapi_app.get("/v1/models")
+    async def list_models(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+        guard.authenticate(authorization)
+        return {
+            "object": "list",
+            "data": [
+                {
+                    "id": model.id,
+                    "object": "model",
+                    "owned_by": model.owned_by,
+                }
+                for model in runtime.models
+            ],
+        }
+
+    @fastapi_app.post("/v1/chat/completions", response_model=None)
+    async def chat_completions(
+        request: Request,
+        authorization: str | None = Header(default=None),
+        x_agent_step: str | None = Header(default=None),
+    ) -> JSONResponse | StreamingResponse:
+        request_id = f"req-{uuid.uuid4().hex[:12]}"
+        req_start = time.perf_counter()
+        policy = guard.authenticate(authorization)
+        guard.check_and_consume_quota(policy)
+
+        try:
+            raw_body: Any = await request.json()
+        except json.JSONDecodeError as exc:
+            raise GatewayError(
+                status_code=400,
+                message="Request body must be valid JSON.",
+                error_type="invalid_request_error",
+                code="invalid_json",
+            ) from exc
+
+        if not isinstance(raw_body, dict):
+            raise GatewayError(
+                status_code=400,
+                message="Request body must be a JSON object.",
+                error_type="invalid_request_error",
+                code="invalid_request",
+            )
+
+        messages = raw_body.get("messages")
+        model_id = raw_body.get("model")
+        if not isinstance(messages, list) or not messages or not isinstance(model_id, str):
+            raise GatewayError(
+                status_code=400,
+                message="`model` (string) and non-empty `messages` (list) are required.",
+                error_type="invalid_request_error",
+                param="messages",
+                code="invalid_request",
+            )
+
+        model_info = model_map.get(model_id)
+        prompt_summary = _extract_prompt_summary(messages)
+        prompt_sha = hash_text(prompt_summary)
+        prompt_text = None if runtime.redact_payloads else prompt_summary
+        is_stream = bool(raw_body.get("stream", False))
+        route_hint = f"passthrough:{x_agent_step}" if x_agent_step else "passthrough"
+        timer = StageTimer()
+
+        if is_stream:
+            return await _handle_streaming_completion(
+                request=request,
+                request_id=request_id,
+                req_start=req_start,
+                policy=policy,
+                payload=raw_body,
+                model_info=model_info,
+                prompt_sha=prompt_sha,
+                prompt_text=prompt_text,
+                route_hint=route_hint,
+                timer=timer,
+                upstream=upstream,
+                guard=guard,
+                writer=writer,
+                redact_payloads=runtime.redact_payloads,
+            )
+
+        tokens_in = 0
+        tokens_out = 0
+        error_label: str | None = None
+        try:
+            with timer.stage("upstream"):
+                upstream_json = await upstream.chat_completion(raw_body)
+            usage = upstream_json.get("usage")
+            if isinstance(usage, dict):
+                tokens_in = int(usage.get("prompt_tokens", 0))
+                tokens_out = int(usage.get("completion_tokens", 0))
+            cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
+            guard.record_spend(policy, cost_usd)
+            return JSONResponse(status_code=200, content=upstream_json)
+        except GatewayError as exc:
+            error_label = exc.code or exc.error_type
+            raise
+        finally:
+            timings = timer.to_stage_timings()
+            timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
+            cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
+            record = TelemetryRecord(
+                request_id=request_id,
+                tenant=policy.tenant,
+                user_hash=hash_text(policy.key),
+                route_decision=route_hint,
+                tier=model_info.tier if model_info else None,
+                model_revision=model_info.revision if model_info else None,
+                tokens_in=tokens_in,
+                tokens_out=tokens_out,
+                stage_ms=timings,
+                cost=CostRecord(usd=cost_usd),
+                error=error_label,
+                redacted=runtime.redact_payloads,
+                prompt_sha256=prompt_sha,
+                prompt_text=prompt_text,
+            )
+            await writer.write(record)
+
+    return fastapi_app
+
+
+async def _handle_streaming_completion(
+    *,
+    request: Request,
+    request_id: str,
+    req_start: float,
+    policy: ApiKeyPolicy,
+    payload: dict[str, Any],
+    model_info: ModelInfo | None,
+    prompt_sha: str,
+    prompt_text: str | None,
+    route_hint: str,
+    timer: StageTimer,
+    upstream: UpstreamClient,
+    guard: AuthAndQuotaGuard,
+    writer: JsonlTelemetryWriter,
+    redact_payloads: bool,
+) -> StreamingResponse:
+    """Return an SSE StreamingResponse that cancels upstream and avoids partial caching."""
+
+    async def event_stream() -> AsyncIterator[bytes]:
+        tokens_in = 0
+        tokens_out = 0
+        error_label: str | None = None
+        completed = False
+        stream_iter = upstream.stream_chat_completion(payload)
+        try:
+            with timer.stage("upstream"):
+                async for chunk in stream_iter:
+                    if await request.is_disconnected():
+                        error_label = "client_disconnected"
+                        await stream_iter.aclose()
+                        raise asyncio.CancelledError
+                    usage = _extract_sse_usage(chunk)
+                    if usage is not None:
+                        tokens_in, tokens_out = usage
+                    yield chunk
+            completed = True
+        except asyncio.CancelledError:
+            error_label = error_label or "client_disconnected"
+            logger.info("Client disconnected mid-stream request_id=%s", request_id)
+            raise
+        except GeneratorExit:
+            error_label = error_label or "client_disconnected"
+            logger.info("Client stream closed early request_id=%s", request_id)
+            raise
+        except GatewayError as exc:
+            error_label = exc.code or exc.error_type
+            err_payload = {
+                "error": {
+                    "message": exc.message,
+                    "type": exc.error_type,
+                    "param": exc.param,
+                    "code": exc.code,
+                }
+            }
+            yield f"data: {json.dumps(err_payload)}\n\n".encode()
+        finally:
+            if not completed and error_label is None:
+                error_label = "client_disconnected"
+            timings = timer.to_stage_timings()
+            timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
+            cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
+            if completed:
+                guard.record_spend(policy, cost_usd)
+            record = TelemetryRecord(
+                request_id=request_id,
+                tenant=policy.tenant,
+                user_hash=hash_text(policy.key),
+                route_decision=route_hint,
+                tier=model_info.tier if model_info else None,
+                model_revision=model_info.revision if model_info else None,
+                tokens_in=tokens_in,
+                tokens_out=tokens_out,
+                stage_ms=timings,
+                cost=CostRecord(usd=cost_usd),
+                error=error_label,
+                redacted=redact_payloads,
+                prompt_sha256=prompt_sha,
+                prompt_text=prompt_text,
+            )
+            # Use synchronous append in finally so cancelled/GeneratorExit paths never await.
+            writer.write_sync(record)
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+app = create_app()
