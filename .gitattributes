@@ -1,0 +1,2 @@
+# Evaluator data is hashed byte-for-byte (PROVENANCE.md, PREREG §6): never convert line endings.
+data/cache_eval/** -text
