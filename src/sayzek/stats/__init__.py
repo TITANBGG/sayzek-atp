@@ -1,8 +1,11 @@
 """Statistical hypothesis testing and power analysis utilities."""
 
 from sayzek.stats.power import (
+    DeffBudgetRow,
     OracleBudgetEstimate,
     PowerAnalysisResult,
+    build_deff_budget_grid,
+    design_effect,
     estimate_oracle_budget,
     paired_non_inferiority_power,
 )
@@ -16,9 +19,12 @@ from sayzek.stats.tests import (
 
 __all__ = [
     "BootstrapResult",
+    "DeffBudgetRow",
     "McNemarResult",
     "OracleBudgetEstimate",
     "PowerAnalysisResult",
+    "build_deff_budget_grid",
+    "design_effect",
     "estimate_oracle_budget",
     "holm_correction",
     "mcnemar_test",

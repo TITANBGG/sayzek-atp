@@ -54,6 +54,30 @@
   - Gereken test boyutu: ikili `594` · sürekli `363` (önerilen taban `594`, planlanan `1.100 × %40 = 440`).
 - **Yedek kural:** Test kümesi `594` öğeye büyütülemezse (planlanan `440` kalırsa) veya EVREN katman seçimi değişirse RQ1 non-inferiority yerine `fark + GA` olarak raporlanır ve iddia daraltılır (`δ_max` asla güç analizine göre genişletilmez).
 
+## 4b. Şablon Kümelenmesi (DEFF) Örneklem Boyutu ve Bütçe Duyarlılığı (Taslak — Kilitlenmedi)
+*(Bu bölüm proje sahibi ve mentor onayı bekleyen **taslak öneridir**; henüz kilitlenmemiştir ve yeni git etiketi atılmamıştır.)*
+
+- **Önerilen kural:** *Test boyutu, Faz 1 `val` kümesinde yeniden ölçülen `ICC` ile, `max(ICC_val, 0.25)` kullanılarak hesaplanır* (`DEFF = 1 + (m - 1)·ICC`, burada `m` bağlı bileşen başına ortalama öğe sayısıdır).
+- **Değerlendirme uyumu:** Nihai RQ1 karşılaştırmalarında bağlı bileşen düzeyinde blok bootstrap (`paired_bootstrap_ci(..., cluster_ids=...)`, `src/sayzek/stats/tests.py`) kullanılır.
+- **Koşu 2 (`collect-20261202-185839-b8ebd59f`, `n = 81`, thinking açık) tabanlı duyarlılık tablosu (`scripts/power_and_budget.py`):**
+
+| ICC | `m` | DEFF | Gerekli Test `n` | Toplam Veri (`Test %40`) | Oracle Çağrı (`×3×3`) | Bileşen / Paket (`6` paket) | EVREN Gün (`10M/gün`) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.05 | 3 | 1.10 | 654 | 1,635 | 14,715 | 91 | 0.242 |
+| 0.05 | 4 | 1.15 | 683 | 1,708 | 15,372 | 72 | 0.253 |
+| 0.05 | 6 | 1.25 | 743 | 1,858 | 16,722 | 52 | 0.275 |
+| 0.05 | 8 | 1.35 | 802 | 2,005 | 18,045 | 42 | 0.297 |
+| 0.15 | 3 | 1.30 | 772 | 1,930 | 17,370 | 108 | 0.286 |
+| 0.15 | 4 | 1.45 | 861 | 2,153 | 19,377 | 90 | 0.319 |
+| 0.15 | 6 | 1.75 | 1,039 | 2,598 | 23,382 | 73 | 0.384 |
+| 0.15 | 8 | 2.05 | 1,218 | 3,045 | 27,405 | 64 | 0.451 |
+| 0.25 | 3 | 1.50 | 891 | 2,228 | 20,052 | 124 | 0.330 |
+| 0.25 | 4 | 1.75 | 1,039 | 2,598 | 23,382 | 109 | 0.384 |
+| 0.25 | 6 | 2.25 | 1,336 | 3,340 | 30,060 | 93 | 0.494 |
+| 0.25 | 8 | 2.75 | 1,633 | 4,083 | 36,747 | 86 | 0.604 |
+
+*\*Not: Toplam veri `ceil(Gerekli Test n / 0.40)`, oracle çağrı sayısı `Toplam Veri × 3 katman × 3 tekrar`, paket başına bağımsız bileşen sayısı `ceil(Toplam Veri / (6 paket × m))` eşitliğiyle; EVREN gün sayısı ise Koşu 2 pilotta ölçülen katman başına ortalama tokenlarla (`small: 100.26/4.55`, `medium: 104.22/4.67`, `large: 109.88/169.69` girdi/çıktı token) günlük `10M` token kotasına oranlanarak hesaplanmıştır.*
+
 ## 5. Hesaplama Bütçesi Tahmini ve Durdurma Kuralı (Faz 0.15)
 - **Oracle tahmini çağrı sayısı:** `1.100 × 3 katman × 3 tekrar = 9.900` çağrı.
 - **EVREN token ve kredi tahmini (`configs/models.yaml`, 10M token/gün kotası):**

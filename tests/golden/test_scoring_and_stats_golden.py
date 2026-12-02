@@ -181,6 +181,89 @@ def test_golden_paired_bootstrap_ci() -> None:
         paired_bootstrap_ci([1.0], [1.0, 2.0])
 
 
+def test_golden_paired_bootstrap_ci_cluster_ids() -> None:
+    """Cluster block bootstrap preserves i.i.d. singletons and widens CIs under clustering."""
+    a = [100.0, 100.0, 0.0, 100.0, 80.0, 90.0, 70.0, 100.0, 85.0, 95.0]
+    b = [100.0, 90.0, 0.0, 95.0, 80.0, 85.0, 60.0, 100.0, 80.0, 90.0]
+
+    iid_default = paired_bootstrap_ci(a, b, n_resamples=2000, confidence=0.95, seed=42)
+    iid_explicit = paired_bootstrap_ci(
+        a, b, n_resamples=2000, confidence=0.95, seed=42, cluster_ids=None
+    )
+    assert iid_default.n_clusters is None
+    assert iid_explicit == iid_default
+
+    singletons = [f"c{i}" for i in range(len(a))]
+    singleton_res = paired_bootstrap_ci(
+        a, b, n_resamples=2000, confidence=0.95, seed=42, cluster_ids=singletons
+    )
+    assert singleton_res.n_clusters == len(a)
+    assert singleton_res.mean_diff == pytest.approx(iid_default.mean_diff)
+    assert singleton_res.ci_low == pytest.approx(iid_default.ci_low)
+    assert singleton_res.ci_high == pytest.approx(iid_default.ci_high)
+
+    # Strong intra-cluster correlation: 6 clusters of size 4, identical diffs per cluster.
+    corr_a = [100.0] * 4 + [80.0] * 4 + [100.0] * 4 + [80.0] * 4 + [100.0] * 4 + [80.0] * 4
+    corr_b = [90.0] * 24
+    corr_clusters = [c for cid in ("c1", "c2", "c3", "c4", "c5", "c6") for c in (cid,) * 4]
+    corr_iid = paired_bootstrap_ci(corr_a, corr_b, n_resamples=2000, confidence=0.95, seed=42)
+    corr_blk = paired_bootstrap_ci(
+        corr_a, corr_b, n_resamples=2000, confidence=0.95, seed=42, cluster_ids=corr_clusters
+    )
+    assert corr_blk.n_clusters == 6
+    assert corr_blk.mean_diff == pytest.approx(corr_iid.mean_diff)
+    assert (corr_blk.ci_high - corr_blk.ci_low) > (corr_iid.ci_high - corr_iid.ci_low)
+
+    corr_blk_repeat = paired_bootstrap_ci(
+        corr_a, corr_b, n_resamples=2000, confidence=0.95, seed=42, cluster_ids=corr_clusters
+    )
+    assert corr_blk == corr_blk_repeat
+
+    corr_upper = paired_bootstrap_ci(
+        corr_a,
+        corr_b,
+        n_resamples=2000,
+        confidence=0.95,
+        seed=42,
+        one_sided_upper=True,
+        cluster_ids=corr_clusters,
+    )
+    corr_iid_upper = paired_bootstrap_ci(
+        corr_a, corr_b, n_resamples=2000, confidence=0.95, seed=42, one_sided_upper=True
+    )
+    assert corr_upper.ci_low == -math.inf
+    assert corr_upper.ci_high > corr_iid_upper.ci_high
+
+    # Unequal cluster sizes: ratio estimator sum(c_sum) / sum(c_len).
+    unequal_a = [100.0, 90.0, 70.0, 70.0, 70.0, 70.0, 70.0, 100.0, 80.0, 80.0, 80.0]
+    unequal_b = [80.0] * len(unequal_a)
+    unequal_clusters = ["t1", "t1", "t2", "t2", "t2", "t2", "t2", "t3", "t4", "t4", "t4"]
+    unequal_res = paired_bootstrap_ci(
+        unequal_a, unequal_b, n_resamples=1000, seed=7, cluster_ids=unequal_clusters
+    )
+    assert unequal_res.n_clusters == 4
+    expected_mean = sum(x - y for x, y in zip(unequal_a, unequal_b, strict=True)) / len(unequal_a)
+    assert unequal_res.mean_diff == pytest.approx(expected_mean)
+    assert unequal_res.ci_low <= unequal_res.mean_diff <= unequal_res.ci_high
+
+    # Single-cluster edge case produces degenerate CI at mean_diff.
+    single_res = paired_bootstrap_ci(
+        [100.0, 80.0, 90.0, 70.0],
+        [90.0, 80.0, 80.0, 70.0],
+        n_resamples=200,
+        seed=42,
+        cluster_ids=["only", "only", "only", "only"],
+    )
+    assert single_res.n_clusters == 1
+    assert single_res.ci_low == pytest.approx(single_res.mean_diff)
+    assert single_res.ci_high == pytest.approx(single_res.mean_diff)
+
+    with pytest.raises(ValueError, match="cluster_ids"):
+        paired_bootstrap_ci([1.0, 2.0], [1.0, 2.0], cluster_ids=["c1"])
+    with pytest.raises(ValueError, match="cluster_ids"):
+        paired_bootstrap_ci([1.0, 2.0], [1.0, 2.0], cluster_ids=["c1", ""])
+
+
 def test_golden_mcnemar_test() -> None:
     """McNemar exact binomial and continuity-corrected chi-square match analytical golden values."""
     # b=10, c=2 -> n=12 < 25 -> exact binomial p = 158 / 4096 = 0.03857421875

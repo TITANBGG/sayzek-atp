@@ -16,6 +16,7 @@ class BootstrapResult:
     confidence: float
     n_resamples: int
     one_sided_upper: bool
+    n_clusters: int | None = None
 
 
 @dataclass(frozen=True)
@@ -49,8 +50,14 @@ def paired_bootstrap_ci(
     confidence: float = 0.95,
     seed: int = 42,
     one_sided_upper: bool = False,
+    cluster_ids: Sequence[str] | None = None,
 ) -> BootstrapResult:
-    """Compute a paired bootstrap confidence interval for `mean(scores_a - scores_b)`."""
+    """Compute a paired bootstrap confidence interval for `mean(scores_a - scores_b)`.
+
+    When `cluster_ids` is provided, performs cluster-level block bootstrap (sampling
+    connected components / clusters with replacement and computing the ratio mean
+    over sampled items). When omitted, uses standard item-level i.i.d. resampling.
+    """
     if not scores_a or len(scores_a) != len(scores_b):
         msg = "scores_a and scores_b must be non-empty and of equal length"
         raise ValueError(msg)
@@ -67,11 +74,32 @@ def paired_bootstrap_ci(
 
     rng = random.Random(seed)
     boot_means: list[float] = []
-    for _ in range(n_resamples):
-        sample_sum = 0.0
-        for _idx in range(n):
-            sample_sum += diffs[rng.randrange(n)]
-        boot_means.append(sample_sum / n)
+    n_clusters: int | None = None
+
+    if cluster_ids is None:
+        for _ in range(n_resamples):
+            sample_sum = 0.0
+            for _idx in range(n):
+                sample_sum += diffs[rng.randrange(n)]
+            boot_means.append(sample_sum / n)
+    else:
+        if len(cluster_ids) != n or any(not cid for cid in cluster_ids):
+            msg = "cluster_ids must match scores length and contain non-empty cluster IDs"
+            raise ValueError(msg)
+        clusters_by_id: dict[str, list[float]] = {}
+        for diff, cid in zip(diffs, cluster_ids, strict=True):
+            clusters_by_id.setdefault(cid, []).append(diff)
+        cluster_stats = [(sum(vals), len(vals)) for vals in clusters_by_id.values()]
+        n_clusters = len(cluster_stats)
+        for _ in range(n_resamples):
+            sample_sum = 0.0
+            sample_count = 0
+            for _idx in range(n_clusters):
+                c_sum, c_len = cluster_stats[rng.randrange(n_clusters)]
+                sample_sum += c_sum
+                sample_count += c_len
+            boot_means.append(sample_sum / sample_count)
+
     boot_means.sort()
 
     if one_sided_upper:
@@ -89,6 +117,7 @@ def paired_bootstrap_ci(
         confidence=confidence,
         n_resamples=n_resamples,
         one_sided_upper=one_sided_upper,
+        n_clusters=n_clusters,
     )
 
 

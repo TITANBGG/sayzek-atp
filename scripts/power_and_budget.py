@@ -9,7 +9,11 @@ from pathlib import Path
 from typing import Any
 
 from sayzek.sim import load_tier_pricing
-from sayzek.stats import estimate_oracle_budget, paired_non_inferiority_power
+from sayzek.stats import (
+    build_deff_budget_grid,
+    estimate_oracle_budget,
+    paired_non_inferiority_power,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +65,15 @@ def analyze_pilot_report(
         repeats=repeats,
         daily_token_quota=daily_token_quota,
     )
+    deff_grid = build_deff_budget_grid(
+        small_scores,
+        large_scores,
+        margin_points=margin_points,
+        n_tiers=3,
+        repeats=repeats,
+        tier_mean_tokens=tier_mean_tokens,
+        daily_token_quota=daily_token_quota,
+    )
 
     return {
         "pilot_json": pilot_json_path.as_posix(),
@@ -69,6 +82,7 @@ def analyze_pilot_report(
         },
         "power": asdict(power_res),
         "budget": asdict(budget_res),
+        "deff_budget_grid": [asdict(row) for row in deff_grid],
     }
 
 
@@ -118,6 +132,38 @@ def render_markdown(analyses: list[dict[str, Any]]) -> str:
             f"{b['estimated_credits_peak_x2']:.2f} | {b['estimated_days_at_quota']:.3f} | "
             f"{b['per_run_token_cap']:,} | {b['per_run_credit_cap']:.2f} |"
         )
+
+    lines += [
+        "",
+        "## 3. Şablon Kümelenmesi (DEFF) Duyarlılık ve Bütçe Tablosu "
+        "(`DEFF = 1 + (m - 1)·ICC`, Test = `%40`, `3` katman × `3` tekrar, `6` paket)",
+    ]
+    for entry in analyses:
+        label = (
+            Path(entry["pilot_json"]).parts[-3]
+            if len(Path(entry["pilot_json"]).parts) >= 3
+            else entry["pilot_json"]
+        )
+        lines += [
+            "",
+            f"### `{label}`",
+            "",
+            "| ICC | m | DEFF | Gerekli Test `n` | Toplam Veri (Test %40) | "
+            "Oracle Çağrı (×3×3) | Bileşen / Paket (6 paket) | EVREN Gün (10M/gün) |",
+            "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+        for row in entry.get("deff_budget_grid", []):
+            days_str = (
+                f"{row['estimated_days_at_quota']:.3f}"
+                if row["estimated_days_at_quota"] is not None
+                else "TODO(ölçülecek)"
+            )
+            lines.append(
+                f"| {row['icc']:.2f} | {int(row['mean_cluster_size'])} | "
+                f"{row['design_effect']:.2f} | {row['required_test_size']:,} | "
+                f"{row['total_dataset_size']:,} | {row['oracle_calls']:,} | "
+                f"{row['components_per_package']} | {days_str} |"
+            )
 
     return "\n".join(lines) + "\n"
 
