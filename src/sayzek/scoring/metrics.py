@@ -8,6 +8,7 @@ from sayzek.normalize import normalize_turkish
 _PUNCT_STRIP_RE = re.compile(r"[^\w\s]", flags=re.UNICODE)
 _WHITESPACE_RE = re.compile(r"\s+")
 _NUMBER_TOKEN_RE = re.compile(r"[+-]?\d+(?:[.,]\d+)*")
+_TR_SINGLE_DOT_THOUSANDS_RE = re.compile(r"^[1-9]\d{0,2}\.\d{3}$")
 
 
 def _clean_for_em_f1(text: str) -> str:
@@ -45,7 +46,11 @@ def turkish_token_f1(prediction: str, reference: str) -> float:
 
 
 def parse_turkish_number(text: str) -> float | None:
-    """Extract and parse a Turkish or English formatted number from text."""
+    """Extract and parse a Turkish or English formatted number from text.
+
+    Single-dot tokens matching `[1-9]\\d{0,2}\\.\\d{3}` (e.g. `1.250`) are treated as Turkish
+    thousands separators while preserving `0.xxx` and non-grouped dot decimals (`3.14`).
+    """
     match = _NUMBER_TOKEN_RE.search(text.strip())
     if match is None:
         return None
@@ -64,7 +69,10 @@ def parse_turkish_number(text: str) -> float | None:
     elif "," in raw:
         canonical = raw.replace(",", "") if raw.count(",") > 1 else raw.replace(",", ".")
     elif "." in raw:
-        canonical = raw.replace(".", "") if raw.count(".") > 1 else raw
+        if raw.count(".") > 1 or _TR_SINGLE_DOT_THOUSANDS_RE.fullmatch(raw) is not None:
+            canonical = raw.replace(".", "")
+        else:
+            canonical = raw
     else:
         canonical = raw
 

@@ -57,6 +57,21 @@ def test_golden_parse_turkish_number_and_tolerance() -> None:
     assert numeric_tolerance_score("yok", "10") == 0.0
 
 
+def test_parse_turkish_number_thousands_separator_regression() -> None:
+    """Single-dot Turkish thousands separators parse cleanly without breaking 0.xxx decimals."""
+    assert parse_turkish_number("1.250") == pytest.approx(1250.0)
+    assert parse_turkish_number("12.500 TL") == pytest.approx(12500.0)
+    assert parse_turkish_number("-1.250") == pytest.approx(-1250.0)
+    assert parse_turkish_number("1.250.000") == pytest.approx(1250000.0)
+    assert parse_turkish_number("0.005") == pytest.approx(0.005)
+    assert parse_turkish_number("0.125") == pytest.approx(0.125)
+    assert parse_turkish_number("3.14") == pytest.approx(3.14)
+    assert parse_turkish_number("1000.125") == pytest.approx(1000.125)
+    assert numeric_tolerance_score("1.250 TL", "1250") == 100.0
+    assert numeric_tolerance_score("5.061", "5061") == 100.0
+    assert numeric_tolerance_score("0.005", "0") == 100.0
+
+
 def test_golden_macro_weighted_score() -> None:
     """Macro weighted score computes exact normalized weighted average and validates inputs."""
     scores = {"extract": 80.0, "numeric": 100.0, "chat": 60.0}

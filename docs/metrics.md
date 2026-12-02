@@ -14,6 +14,7 @@ Bu belge, deneylerde kullanılan puanlama metriklerini, oracle etiketleme kural�
 | Mentor alan paketi | Alana göre | Alana göre (`docs/scope.md`) | `0–100` ölçeği |
 
 - **Toplam kalite skoru:** Önceden `PREREG.md`'de ilan edilen trafik karışımı ağırlıklarıyla **makro ortalama** + her görev paketi bazında ayrı raporlama.
+- **Sayısal ayrıştırıcı kuralı (`parse_turkish_number`):** Çift ayırıcılı (`1.250,50` / `1,250.50`), çoklu noktalı (`1.250.000`) ve `[1-9]\d{0,2}\.\d{3}` biçimli Türkçe binlik ayırıcıları (`1.250` → `1250.0`) destekler; `0.xxx` (`0.005`, `0.125`) ve 1–2 basamaklı noktalı değerler (`3.14`) ondalık olarak korunur.
 
 ## 2. Oracle Etiketleme Kuralı (Sabit)
 - Her soru her model katmanına **3 kez** sorulur.
