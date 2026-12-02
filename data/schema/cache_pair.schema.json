@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SAYZEK-ATP CachePair",
+  "description": "Schema for TR-CacheBench and Phase 0 RQ2 morphology pilot pairs (Hard Gate 4).",
+  "type": "object",
+  "required": [
+    "pair_id",
+    "category",
+    "label",
+    "query_a",
+    "query_b",
+    "template_id",
+    "source_group_id"
+  ],
+  "properties": {
+    "pair_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "paraphrase",
+        "ascii_mixed",
+        "negation",
+        "person",
+        "tense_mood",
+        "ability_permission",
+        "question"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "enum": ["positive", "hard_negative"]
+    },
+    "query_a": {
+      "type": "string",
+      "minLength": 1
+    },
+    "query_b": {
+      "type": "string",
+      "minLength": 1
+    },
+    "template_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_group_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

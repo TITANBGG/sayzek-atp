@@ -31,8 +31,14 @@ dependencies = [
 sayzek = "sayzek.cli:main"
 
 [project.optional-dependencies]
-# Placeholder for Phase 0 embedding/ONNX pilot packages added only when measured.
-pilot = []
+pilot = [
+  # Compare pure-Python Turkish morphological analysis in Faz 0.12 (ADR-009).
+  "zeyrek>=0.2",
+  # Compare Python port of Zemberek morphological analysis and disambiguation in Faz 0.12 (ADR-009).
+  "zemberek-python>=0.2",
+  # Provide pkg_resources required by zemberek-python on Python 3.12.
+  "setuptools>=68,<81",
+]
 
 [dependency-groups]
 dev = [
