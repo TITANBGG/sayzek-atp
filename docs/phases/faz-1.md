@@ -16,7 +16,7 @@ TR-RouteBench v1'i (~1.100 soru) üretip 2/3 oracle kuralıyla değişmez depoya
 | 1.5 | Cascade (ADR-004 kabulünden sonra): log-olasılık/entropi, ECE, `tools` şema doğrulama, max 2 basamak, bütçe tavanı | Geçersiz `tool_calls` istemciye dönmez testi + ADR-007 tamponlu SSE testi | ADR-004, 1.4 | [ ] |
 | 1.6 | Maliyet modeli v1, trafik karışımı ve fiyat oranı duyarlılık eğrisi | `$/1M token` ve iki `GPU-saniye` görünümü ayrı üretiliyor | 1.3, 1.4 | [ ] |
 | 1.7 | **T02** Simülatör doğrulaması (seçili 3 yapılandırmada offline vs online) | Kalite farkı GA içinde raporu | 1.4, 1.5 | [ ] |
-| 1.8 | **T03** Veri sızıntısı denetimi (RouteBench): 50/10/40 grup bölünmesi + yakın kopya taraması | Bölünme bütünlük raporu (`0` sızıntı) ve CI'da otomatik sızıntı testi yeşil | 1.2 | [ ] |
+| 1.8 | **T03** Veri sızıntısı denetimi (RouteBench): 50/10/40 (±3 puan) grup bölünmesi, paket başına ≥ 25 (hedef 30) bağımsız bileşen, bileşen payı ≤ %8 + yakın kopya taraması | Bölünme bütünlük raporu (`0` sızıntı; gerçek kümede `strict` modda bileşen/pay/oran ihlali hata, pilotta uyarı) ve CI'da otomatik sızıntı testi yeşil | 1.2 | [ ] |
 | 1.9 | **T09** RQ4 fizibilite kapısı (Ocak sonu): 20 görevlik pilot | Geçerli `tool_calls` + adım çıkarım doğruluğu eşiğe göre yazılı devam/keşifsel kararı (ADR-008) | 1.2, 1.5 | [ ] |
 | 1.10 | **T01 (tanım)** Önbellek yaşam döngüsü kuralları ADR-006'ya yazılır; CacheBench kılavuzu ve bağımsız negatifler (`≥ %30`) hash'i | Bağımsız negatif hash'i guard ilk commit'inden önce sabitlendi | Faz 0 | [ ] |
 | 1.11 | RouteBench test dondurma (SHA-256 `README.md`'de) ve RQ1 tek koşu (Pareto, AUC, GA, paket bazında, AUROC `≥ 0,80`) | Test kümesi tek kez koşuldu; 2. rapor tabloları `make reproduce` ile üretiliyor | 1.7, 1.8 | [ ] |
