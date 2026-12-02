@@ -67,3 +67,9 @@ istek → normalleştirici → [önbellek + guard] → yönlendirici → model k
 ## Bitti Tanımı (DoD) ve Kapsam Kayması
 - Bir görev ancak şu koşullarla biter: `make check` yeşil, ilgili testler (önce test) eklendi, ilgili ADR/plan dosyası güncellendi, `docs/phases/faz-*.md` içindeki `[ ]` işaretlendi.
 - Yeni fikirler veya kapsam dışı öneriler koda değil `IDEAS.md` dosyasına yazılır.
+
+## Raporlama Kuralı
+- Her görev özetinin sonunda aşağıdaki üç alt başlık **zorunludur**; ilgili madde yoksa açıkça `yok` yazılır:
+  1. **Uyarılar:** Araçların ürettiği uyarılar ve hedeften sapmalar.
+  2. **Doğrulayamadıklarım:** Kontrol edilmeyen iddialar ve erişilemeyen kaynaklar.
+  3. **Test edilmeyen varsayımlar.**
