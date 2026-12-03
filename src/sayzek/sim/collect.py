@@ -466,11 +466,16 @@ async def _post_with_retry(
             detail = str(exc)
         latency_ms = (time.perf_counter() - started) * 1000.0
         if status == 200 and response is not None:
-            parsed: Any = response.json()
-            if not isinstance(parsed, dict):
-                msg = "Upstream returned non-object JSON."
-                raise CollectError(msg, retries=call_retries, wait_s=call_wait_s)
-            return parsed, latency_ms, call_retries, call_wait_s
+            try:
+                parsed: Any = response.json()
+            except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
+                status = 0
+                detail = f"Malformed JSON in HTTP 200 response: {exc}"
+            else:
+                if isinstance(parsed, dict):
+                    return parsed, latency_ms, call_retries, call_wait_s
+                status = 0
+                detail = "Upstream returned non-object JSON."
         if status != 0 and response is not None:
             detail = response.text[:200]
         server_wait, resume_at_iso = (
