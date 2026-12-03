@@ -9,13 +9,14 @@ from sayzek.telemetry.schema import (
     hash_text,
 )
 from sayzek.telemetry.timer import VALID_STAGES, StageTimer
-from sayzek.telemetry.writer import JsonlTelemetryWriter, read_records
+from sayzek.telemetry.writer import JsonlTelemetryWriter, SingleWorkerLock, read_records
 
 __all__ = [
     "TELEMETRY_SCHEMA_VERSION",
     "VALID_STAGES",
     "CostRecord",
     "JsonlTelemetryWriter",
+    "SingleWorkerLock",
     "StageTimer",
     "StageTimings",
     "TelemetryRecord",

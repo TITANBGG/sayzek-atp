@@ -23,6 +23,7 @@ from sayzek.gateway.upstream import UpstreamClient
 from sayzek.telemetry import (
     CostRecord,
     JsonlTelemetryWriter,
+    SingleWorkerLock,
     StageTimer,
     TelemetryRecord,
     extract_cached_input_tokens,
@@ -198,6 +199,7 @@ def create_app(
     runtime = config or load_runtime_config()
     guard = AuthAndQuotaGuard(runtime.api_keys)
     writer = JsonlTelemetryWriter(runtime.telemetry_path)
+    worker_lock = SingleWorkerLock(runtime.telemetry_path)
     owns_upstream = upstream_client is None
     upstream = upstream_client or UpstreamClient(
         base_url=runtime.upstream_base_url,
@@ -212,9 +214,11 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        worker_lock.acquire()
         try:
             yield
         finally:
+            worker_lock.release()
             if owns_upstream:
                 await upstream.aclose()
 
