@@ -11,6 +11,8 @@
 4. **Yazma politikası:** Yalnızca `finish_reason: stop` ile biten, `tool_calls` içermeyen, uygunluk kuralından geçmiş ve **(cascade kabulü VEYA orta/büyük katman)** koşulunu sağlayan yanıtlar yazılır. Cascade kapalıyken küçük katmanın yanıtı yazılmaz; istemci kopmasında tamamlanmamış yanıt yazılmaz.
 5. **Yaşam döngüsü (T01) ve kaynak izi:** Her kayıt kaynak `request_id`, model, revizyon, zaman, `policy_version`/`schema_version` ve doğrulama durumu taşır. Kategori bazlı TTL, model revizyonu değişiminde geçersiz kılma, rol değişiminde kullanıcının kayıtlarının silinmesi, LRU tahliye, yanlış isabet tespiti durumunda ilgili kaydın ve aynı kaynaktan gelen kayıtların silinmesi, `schema_version` ile toplu geçersiz kılma uygulanır. Eşzamanlı özdeş istekler single-flight ile birleşir; tüm önbellek hataları fail-open'dır.
 
+6. **Morfoloji guard (ADR-009, `2026-12-03`):** Embedding araması bir aday bulduğunda `lightweight_rule` (imza v2), ham metin üzerinde iki sorgunun imzalarını karşılaştırır. Uyuşmazlıkta isabet reddedilir, yani istek önbelleği atlar. Guard hatası da fail-open'dır ve isteği önbelleği atlayarak sürdürür. **Açık risk:** Bağımsız test kümesinde guard, yeniden ifade edilen çiftlerin 17/17'sini reddetti. Guard'ın hangi özellik farklarında veto vereceği, Faz 2'de embedding benzerliğiyle birlikte dev kümesinde belirlenecek.
+
 ## Alternatifler
 - **Yalnızca son mesaj metniyle küresel önbellek:** Kiracı/rol sızıntısına, sistem promptu/parametre uyumsuzluğuna ve çok turlu bağlam hatalarına yol açar.
 - **Tüm istekleri önbelleğe yazma:** Yarım veya kalitesiz küçük model yanıtlarıyla önbelleği zehirler.
@@ -28,3 +30,4 @@ Taslak
 ## Bağlantılar
 - [docs/phases/faz-1.md](../phases/faz-1.md) (Görev 1.10)
 - [docs/phases/faz-2.md](../phases/faz-2.md) (Görev 2.2, 2.3, 2.8)
+- [ADR-009](0009-morphological-analyzer.md)

@@ -4,7 +4,7 @@
 TR-RouteBench'teki "çok kaynaklı karşılaştırma" (200 soru) görev paketi madde listesi formatında çıktı üretir ve kısa metin EM/F1 ile doğrudan puanlanamaz. Bu görev paketi için rubrik temelli bir LLM yargıç kullanılması planlanmaktadır; ancak değerlendirilen modellerle aynı aileden/aynı modelle üretip puanlamak anti-hedeftir ve LLM yargıçlar uzun yanıtları kayırma (verbosity bias) eğilimi taşır.
 
 ## Karar
-Faz 0 kapsam/model kilidi ve Faz 1 kalibrasyonunu bekliyor. *(Sabit kurallar: Yargıç modeli değerlendirilen model katmanlarından bağımsız seçilir; toplam en az **100 öğelik** insan puanlı kalibrasyon seti üzerinde yargıç–insan uyumu ve uzunluk–skor korelasyonu raporlanır; rubrik yanıt uzunluğunu ödüllendirmeyecek şekilde yazılır.)*
+Faz 1 kalibrasyonunu bekliyor. Model katmanları kilitlendi (ADR-004, `2026-12-03`): `gemma-4-31b`, `qwen3.8-flash-next` ve `glm-5.3`. Yargıç bu üç modelden ve aynı model ailelerinden (Google, Qwen, ZAI) seçilemez. EVREN katalogundaki `deepseek-v4.1-flash` bu kurala uyan tek sohbet adayıdır. Seçim Faz 1 kalibrasyon sonucuna bağlıdır. *(Sabit kurallar: Yargıç modeli değerlendirilen model katmanlarından bağımsız seçilir; toplam en az **100 öğelik** insan puanlı kalibrasyon seti üzerinde yargıç–insan uyumu ve uzunluk–skor korelasyonu raporlanır; rubrik yanıt uzunluğunu ödüllendirmeyecek şekilde yazılır.)*
 
 ## Alternatifler
 - **Değerlendirilen büyük katmanı yargıç yapma:** Kendi çıktılarını kayırma riski taşır (anti-hedef).

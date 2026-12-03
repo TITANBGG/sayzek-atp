@@ -13,6 +13,7 @@ Ağ geçidi OpenAI uyumlu SSE streaming sunmak zorundadır. Ancak cascade açık
 - **Streaming'i tamamen devre dışı bırakma:** `stream=true` isteyen LangGraph ve OpenAI istemcileriyle uyumluluğu bozar.
 
 ## Sonuçlar
+- **Güven sinyali kaynağı (`2026-12-03`):** EVREN'deki üç katman modeli de `logprobs` / `top_logprobs` döndürüyor (ADR-004 doğrulaması). Tek geçişli güven sinyali bu yüzden uygulanabilir. ADR-004 kabul edildiği için bu ADR Faz 1.5'te eşiklerle birlikte kabule getirilecek.
 - `openai` SDK streaming kontratı korunurken cascade bütünlüğü sağlanır.
 - Gecikme tablolarında yükseltilen ve yükseltilmeyen istekler ile cascade açık/kapalı TTFT farkı ayrı raporlanır.
 

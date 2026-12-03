@@ -6,7 +6,7 @@ Bu dosya senin değil benim yapacaklarım; ilerlemeyi buradan izleyebilirsin. Fa
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | 0.1 Kapsam | Cevaplarını `docs/scope.md`'ye işle, 0.1'i kapat | Dosya 2 | [ ] |
 | 2 | 0.8 Gecikme | Seçilen yolla ölç, ek yük bütçesini ADR-003 kuralıyla sabitle | Dosya 3 | [ ] |
-| 3 | 0.3 / 0.4 ADR'ler | Model revizyon sabitlemesini yaz; ADR-004'ü "Kabul"e hazırla; diğer ADR taslaklarını kontrol et | — (hemen) | [ ] |
+| 3 | 0.3 / 0.4 ADR'ler | Model revizyon sabitlemesini yaz; ADR-004'ü "Kabul"e hazırla; diğer ADR taslaklarını kontrol et | — (hemen) | [x] |
 | 4 | 0.12 RQ2 / ADR-009 | Görev B etiketlerini içe aktar → κ → dev/test bölünmesi ve dondurma → analizörleri yalnız dev'de ayarla → test'te tek ölçüm → ADR-009 kararı *(tamam: `κ = 0,923`; ADR-009 → `lightweight_rule`)* | — | [x] |
 | 5 | 0.15 Ön kayıt | Nihai `prereg-v0-<tarih>` etiketi | 2, 4'ün kuralları | [ ] |
 | 6 | 0.16 Rapor-1 | Ölçüm sonuçlarını rapora işle, son hali | Hepsi | [ ] |

@@ -11,7 +11,7 @@ Plan v3 (s. 24) kapsamındaki açık sorular ile geliştirme ortamına özgü te
 - [ ] **Ağ erişimi:** Harici API'lere ve Hugging Face indirmelerine izin var mı, yoksa tamamen kapalı ağ mı?
   - *Varsayılan:* Yerel öncelikli mimari; kapalı ağ şartında yerel model ve wheel aynası esas alınır.
 - [x] **Hesaplama ortamı (2026-12-02):** Yerel donanım kullanılmaz. Birincil EVREN API (günlük 10M token), yedek Kaggle 2× T4 (ADR-004).
-- [ ] **EVREN API ayrıntıları:** OpenAI uyumluluğu (SSE, `tools`, `usage`), `logprobs` desteği, model katalogu ve revizyon sabitleme, kota sıfırlama saati ve dakikalık hız limiti.
+- [x] **EVREN API ayrıntıları (`2026-12-03`, ADR-004 kabul edildi):** OpenAI uyumluluğu (SSE, `tools`, `usage`), `logprobs` desteği, model katalogu ve revizyon sabitleme, kota sıfırlama saati ve dakikalık hız limiti.
   - *Varsayılan:* Doğrulanana kadar `configs/models.yaml` alanları `TODO(ölçülecek)`; ADR-004 `Önerilen` kalır ve cascade kodu yazılmaz.
 - [x] **GPU-saniye görünümü (RQ1 — Onaylı 4A, 2026-12-02):** EVREN API üzerinde birincil RQ1 maliyet görünümü `$/1M` token/`CR` olarak sabitlendi; izole ve amorti GPU-saniye görünümleri Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme koşusuyla ölçülecek (`PREREG.md` §1, ADR-005).
 - [x] **Ekip ve bağımsız değerlendiriciler (K5, `2026-12-03`):** Faz 0.12 ve Faz 1 Görev C için iki bağımsız değerlendirici (`D1`, `D2` anonim kodlarıyla) belirlendi; her biri 60 çift yazıp diğerinin çiftlerini kör etiketleyecek (`PREREG.md` §6). Faz 1–2 ek haftalık saat/kapsam durumu `docs/scope.md` §4 altında `TODO(proje sahibi)` olarak açıktır.
