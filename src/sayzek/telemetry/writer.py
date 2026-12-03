@@ -3,6 +3,7 @@
 import asyncio
 import os
 import sys
+import threading
 from io import BufferedRandom
 from pathlib import Path
 
@@ -92,6 +93,9 @@ class JsonlTelemetryWriter:
         """Bind writer to a target JSONL file path."""
         self._path = path
         self._lock = asyncio.Lock()
+        # Guards the append itself: `write_sync` runs on the event loop thread while `write`
+        # runs it in a worker thread, and Windows O_APPEND is not atomic (Stage 6 Y4).
+        self._file_lock = threading.Lock()
 
     @property
     def path(self) -> Path:
@@ -102,7 +106,7 @@ class JsonlTelemetryWriter:
         """Synchronously append a single JSONL record, creating parent directories."""
         self._path.parent.mkdir(parents=True, exist_ok=True)
         line = record.model_dump_json() + "\n"
-        with self._path.open("a", encoding="utf-8", newline="\n") as handle:
+        with self._file_lock, self._path.open("a", encoding="utf-8", newline="\n") as handle:
             handle.write(line)
             handle.flush()
 

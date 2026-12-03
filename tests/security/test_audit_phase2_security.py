@@ -652,9 +652,10 @@ async def test_s8_telemetry_writer_single_process_safe_and_multiworker_rejected(
     telemetry_path = tmp_path / "s8-telemetry.jsonl"
     writer = JsonlTelemetryWriter(telemetry_path)
 
-    # Confirm locking relies on in-process asyncio.Lock and write_sync bypasses _lock
+    # In-process asyncio.Lock serializes write(); since Stage 6 (Y4) write_sync also appends
+    # under a threading lock, so loop-thread and worker-thread appends never overlap.
     assert isinstance(writer._lock, asyncio.Lock)
-    assert "_lock" not in inspect.getsource(writer.write_sync)
+    assert "self._file_lock" in inspect.getsource(writer.write_sync)
 
     records_to_write = [
         TelemetryRecord(
