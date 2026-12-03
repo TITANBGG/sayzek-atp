@@ -1,7 +1,10 @@
 """Immutable content-hashed Parquet output store (T07)."""
 
+import errno
 import hashlib
 import json
+import os
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -13,6 +16,10 @@ from pydantic import BaseModel, Field
 
 class ImmutableWriteError(RuntimeError):
     """Raised when attempting to overwrite an existing record in the immutable store."""
+
+
+class StoreIntegrityError(ValueError):
+    """Raised when a stored Parquet record fails hash or integrity checksum validation."""
 
 
 class OutputRecord(BaseModel):
@@ -33,6 +40,7 @@ class OutputRecord(BaseModel):
     gpu_seconds_amortized: float | None = Field(default=None, ge=0.0)
     upstream_fingerprint: str | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    record_sha256: str | None = None
 
 
 _PARQUET_SCHEMA = pa.schema(
@@ -52,8 +60,54 @@ _PARQUET_SCHEMA = pa.schema(
         ("gpu_seconds_amortized", pa.float64()),
         ("upstream_fingerprint", pa.string()),
         ("created_at", pa.string()),
+        ("record_sha256", pa.string()),
     ]
 )
+
+
+def compute_record_sha256(record: OutputRecord) -> str:
+    """Compute a deterministic SHA-256 checksum over an OutputRecord's payload fields."""
+    canonical = json.dumps(
+        {
+            "content_hash": record.content_hash,
+            "item_id": record.item_id,
+            "tier": record.tier,
+            "model_name": record.model_name,
+            "model_revision": record.model_revision,
+            "sampling_params_json": record.sampling_params_json,
+            "repeat_idx": record.repeat_idx,
+            "response_text": record.response_text,
+            "tokens_in": record.tokens_in,
+            "tokens_out": record.tokens_out,
+            "latency_ms": record.latency_ms,
+            "gpu_seconds_isolated": record.gpu_seconds_isolated,
+            "gpu_seconds_amortized": record.gpu_seconds_amortized,
+            "upstream_fingerprint": record.upstream_fingerprint,
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _validate_loaded_record(record: OutputRecord, expected_hash: str) -> OutputRecord:
+    """Verify shard content_hash and optional record_sha256 integrity checksum."""
+    if record.content_hash != expected_hash:
+        msg = (
+            "Store record content_hash mismatch: "
+            f"expected {expected_hash}, got {record.content_hash}"
+        )
+        raise StoreIntegrityError(msg)
+    if record.record_sha256 is not None:
+        actual = compute_record_sha256(record)
+        if record.record_sha256 != actual:
+            msg = (
+                "Store record integrity checksum mismatch for "
+                f"{expected_hash}: expected {record.record_sha256}, got {actual}"
+            )
+            raise StoreIntegrityError(msg)
+    return record
 
 
 def compute_output_key(
@@ -106,6 +160,7 @@ class ImmutableParquetStore:
             raise ImmutableWriteError(msg)
 
         target.parent.mkdir(parents=True, exist_ok=True)
+        digest = compute_record_sha256(record)
         row = {
             "content_hash": record.content_hash,
             "item_id": record.item_id,
@@ -122,9 +177,29 @@ class ImmutableParquetStore:
             "gpu_seconds_amortized": record.gpu_seconds_amortized,
             "upstream_fingerprint": record.upstream_fingerprint,
             "created_at": record.created_at.astimezone(UTC).isoformat(),
+            "record_sha256": digest,
         }
         table = pa.Table.from_pylist([row], schema=_PARQUET_SCHEMA)
-        pq.write_table(table, target)
+        tmp_path = target.with_name(f".{target.name}.{uuid.uuid4().hex}.tmp")
+        try:
+            pq.write_table(table, tmp_path)
+            try:
+                os.link(tmp_path, target)
+            except FileExistsError as exc:
+                msg = f"Refusing to overwrite immutable store entry: {record.content_hash}"
+                raise ImmutableWriteError(msg) from exc
+            except OSError as exc:
+                if exc.errno not in (errno.EPERM, errno.EXDEV, errno.ENOTSUP, errno.EACCES):
+                    raise
+                if target.exists():
+                    msg = f"Refusing to overwrite immutable store entry: {record.content_hash}"
+                    raise ImmutableWriteError(msg) from exc
+                os.replace(tmp_path, target)
+            else:
+                tmp_path.unlink(missing_ok=True)
+        except BaseException:
+            tmp_path.unlink(missing_ok=True)
+            raise
         return target
 
     def get(self, content_hash: str) -> OutputRecord | None:
@@ -136,7 +211,8 @@ class ImmutableParquetStore:
         rows = table.to_pylist()
         if not rows:
             return None
-        return OutputRecord.model_validate(rows[0])
+        loaded = OutputRecord.model_validate(rows[0])
+        return _validate_loaded_record(loaded, content_hash)
 
     def iter_all(self) -> list[OutputRecord]:
         """Return all stored OutputRecord entries sorted deterministically by content_hash."""
@@ -144,8 +220,10 @@ class ImmutableParquetStore:
             return []
         records: list[OutputRecord] = []
         for parquet_path in sorted(self._root_dir.glob("*/*.parquet")):
+            expected_hash = parquet_path.stem
             table = pq.read_table(parquet_path)
             for row in table.to_pylist():
-                records.append(OutputRecord.model_validate(row))
+                loaded = OutputRecord.model_validate(row)
+                records.append(_validate_loaded_record(loaded, expected_hash))
         records.sort(key=lambda rec: rec.content_hash)
         return records
