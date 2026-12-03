@@ -12,4 +12,6 @@ api_keys:
   - key_env: "SAYZEK_DEMO_API_KEY"
     tenant: "dev-tenant"
     rpm_limit: 60
+    # 0.0 means unlimited ("sınırsız"). Budget is checked pre-request and recorded post-response
+    # (low-concurrency prototype; concurrent slow calls can slightly overrun until Phase 1/2 reservation).
     daily_budget_usd: 5.0

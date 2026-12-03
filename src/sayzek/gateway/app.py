@@ -1,28 +1,30 @@
 """FastAPI OpenAI-compatible pass-through gateway application (Phase 0)."""
 
 import asyncio
+import codecs
 import copy
 import json
 import logging
 import os
 import time
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, Field, SecretStr, field_validator
 
-from sayzek.config import GatewaySettings, load_yaml_config
+from sayzek.config import GatewaySettings, load_yaml_config, validate_loopback_host
 from sayzek.gateway.auth import ApiKeyPolicy, AuthAndQuotaGuard
 from sayzek.gateway.errors import GatewayError, gateway_error_to_response
 from sayzek.gateway.upstream import UpstreamClient
 from sayzek.telemetry import (
     CostRecord,
     JsonlTelemetryWriter,
+    SingleWorkerLock,
     StageTimer,
     TelemetryRecord,
     extract_cached_input_tokens,
@@ -57,6 +59,11 @@ class GatewayRuntimeConfig(BaseModel):
     models: list[ModelInfo] = Field(default_factory=list)
     default_body: dict[str, Any] = Field(default_factory=dict)
 
+    @field_validator("host")
+    @classmethod
+    def _validate_host(cls, value: str) -> str:
+        return validate_loopback_host(value)
+
 
 def load_runtime_config(
     gateway_yaml: Path = Path("configs/gateway.yaml"),
@@ -64,6 +71,7 @@ def load_runtime_config(
 ) -> GatewayRuntimeConfig:
     """Build GatewayRuntimeConfig from GatewaySettings and repository YAML configs."""
     settings = GatewaySettings()
+    host = settings.gateway_host
     api_keys: list[ApiKeyPolicy] = []
     models: list[ModelInfo] = []
     default_body: dict[str, Any] = {}
@@ -72,6 +80,10 @@ def load_runtime_config(
 
     if gateway_yaml.exists():
         gw_cfg = load_yaml_config(gateway_yaml)
+        if "host" in gw_cfg:
+            yaml_host = validate_loopback_host(str(gw_cfg["host"]))
+            if "SAYZEK_GATEWAY_HOST" not in os.environ:
+                host = yaml_host
         redact_payloads = bool(gw_cfg.get("redact_payloads", redact_payloads))
         telemetry_path = Path(str(gw_cfg.get("telemetry_path", telemetry_path)))
         for entry in gw_cfg.get("api_keys", []):
@@ -79,8 +91,6 @@ def load_runtime_config(
                 continue
             key_env = str(entry.get("key_env", ""))
             resolved_key = os.environ.get(key_env, "") if key_env else ""
-            if not resolved_key and key_env == "SAYZEK_DEMO_API_KEY":
-                resolved_key = "sk-sayzek-dev-placeholder"
             if resolved_key:
                 api_keys.append(
                     ApiKeyPolicy(
@@ -113,7 +123,7 @@ def load_runtime_config(
                 )
 
     return GatewayRuntimeConfig(
-        host=settings.gateway_host,
+        host=host,
         port=settings.gateway_port,
         redact_payloads=redact_payloads,
         upstream_base_url=settings.upstream_base_url,
@@ -159,13 +169,32 @@ def _compute_token_cost(
     return in_cost + out_cost
 
 
-def _extract_sse_usage(chunk_bytes: bytes) -> tuple[int, int, int] | None:
-    """Inspect SSE data lines for an optional `usage` object (in, out, cached_in)."""
-    text = chunk_bytes.decode("utf-8", errors="ignore")
-    for line in text.splitlines():
-        if not line.startswith("data: "):
+def _line_is_done(line: str) -> bool:
+    """Return True if an SSE line represents the `[DONE]` terminator."""
+    stripped = line.strip()
+    return stripped in ("data: [DONE]", "data:[DONE]")
+
+
+async def _wait_for_disconnect(request: Request) -> None:
+    """Suspend until ASGI delivers an `http.disconnect` event."""
+    while True:
+        message = await request.receive()
+        if message.get("type") == "http.disconnect":
+            return
+
+
+def _extract_sse_usage(lines: Iterable[str]) -> tuple[int, int, int] | None:
+    """Return the last `usage` object (in, out, cached_in) found in complete SSE data lines.
+
+    Lines must be whole SSE lines: a `usage` event split across upstream byte chunks is only
+    visible once the caller has reassembled it on line boundaries (Stage 6 finding Y3).
+    """
+    found: tuple[int, int, int] | None = None
+    for line in lines:
+        stripped = line.strip()
+        if not stripped.startswith("data:"):
             continue
-        payload_str = line[6:].strip()
+        payload_str = stripped[5:].strip()
         if not payload_str or payload_str == "[DONE]":
             continue
         try:
@@ -174,12 +203,12 @@ def _extract_sse_usage(chunk_bytes: bytes) -> tuple[int, int, int] | None:
             continue
         usage = parsed.get("usage") if isinstance(parsed, dict) else None
         if isinstance(usage, dict):
-            return (
+            found = (
                 int(usage.get("prompt_tokens", 0)),
                 int(usage.get("completion_tokens", 0)),
                 extract_cached_input_tokens(usage),
             )
-    return None
+    return found
 
 
 def create_app(
@@ -190,6 +219,7 @@ def create_app(
     runtime = config or load_runtime_config()
     guard = AuthAndQuotaGuard(runtime.api_keys)
     writer = JsonlTelemetryWriter(runtime.telemetry_path)
+    worker_lock = SingleWorkerLock(runtime.telemetry_path)
     owns_upstream = upstream_client is None
     upstream = upstream_client or UpstreamClient(
         base_url=runtime.upstream_base_url,
@@ -204,9 +234,11 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        worker_lock.acquire()
         try:
             yield
         finally:
+            worker_lock.release()
             if owns_upstream:
                 await upstream.aclose()
 
@@ -281,6 +313,14 @@ def create_app(
 
         raw_body = apply_default_body(raw_body, runtime.default_body)
         model_info = model_map.get(model_id)
+        if model_info is None:
+            raise GatewayError(
+                status_code=400,
+                message=f"Model '{model_id}' is not registered in gateway configuration.",
+                error_type="invalid_request_error",
+                param="model",
+                code="model_not_found",
+            )
         prompt_summary = _extract_prompt_summary(messages)
         prompt_sha = hash_text(prompt_summary)
         prompt_text = None if runtime.redact_payloads else prompt_summary
@@ -310,9 +350,36 @@ def create_app(
         tokens_out = 0
         cached_tokens_in = 0
         error_label: str | None = None
+        client_cancelled = False
+        upstream_task: asyncio.Task[dict[str, Any]] | None = None
+        disconnect_task: asyncio.Task[None] | None = None
         try:
             with timer.stage("upstream"):
-                upstream_json = await upstream.chat_completion(raw_body)
+                upstream_task = asyncio.create_task(upstream.chat_completion(raw_body))
+                disconnect_task = asyncio.create_task(_wait_for_disconnect(request))
+                done, pending = await asyncio.wait(
+                    {upstream_task, disconnect_task},
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+                for pending_task in pending:
+                    pending_task.cancel()
+                if pending:
+                    await asyncio.gather(*pending, return_exceptions=True)
+                if disconnect_task in done and upstream_task not in done:
+                    client_cancelled = True
+                    error_label = "client_disconnected"
+                    return JSONResponse(
+                        status_code=499,
+                        content={
+                            "error": {
+                                "message": "Client disconnected before completion.",
+                                "type": "client_closed_request",
+                                "param": None,
+                                "code": "client_disconnected",
+                            }
+                        },
+                    )
+                upstream_json = await upstream_task
             usage = upstream_json.get("usage")
             if isinstance(usage, dict):
                 tokens_in = int(usage.get("prompt_tokens", 0))
@@ -321,6 +388,14 @@ def create_app(
             cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
             guard.record_spend(policy, cost_usd)
             return JSONResponse(status_code=200, content=upstream_json)
+        except asyncio.CancelledError:
+            client_cancelled = True
+            error_label = "client_disconnected"
+            for task in (upstream_task, disconnect_task):
+                if task is not None and not task.done():
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
+            raise
         except GatewayError as exc:
             error_label = exc.code or exc.error_type
             raise
@@ -345,7 +420,10 @@ def create_app(
                 prompt_sha256=prompt_sha,
                 prompt_text=prompt_text,
             )
-            await writer.write(record)
+            if client_cancelled:
+                writer.write_sync(record)
+            else:
+                await writer.write(record)
 
     return fastapi_app
 
@@ -375,6 +453,9 @@ async def _handle_streaming_completion(
         cached_tokens_in = 0
         error_label: str | None = None
         completed = False
+        saw_done = False
+        sse_tail = ""
+        decoder = codecs.getincrementaldecoder("utf-8")(errors="ignore")
         stream_iter = upstream.stream_chat_completion(payload)
         try:
             with timer.stage("upstream"):
@@ -383,11 +464,37 @@ async def _handle_streaming_completion(
                         error_label = "client_disconnected"
                         await stream_iter.aclose()
                         raise asyncio.CancelledError
-                    usage = _extract_sse_usage(chunk)
+                    text = sse_tail + decoder.decode(chunk)
+                    lines = text.splitlines(keepends=True)
+                    sse_tail = ""
+                    if lines and not lines[-1].endswith(("\n", "\r")):
+                        sse_tail = lines.pop()
+                    usage = _extract_sse_usage(lines)
                     if usage is not None:
                         tokens_in, tokens_out, cached_tokens_in = usage
+                    if any(_line_is_done(line) for line in lines):
+                        saw_done = True
                     yield chunk
-            completed = True
+                sse_tail += decoder.decode(b"", final=True)
+                if sse_tail:
+                    usage = _extract_sse_usage([sse_tail])
+                    if usage is not None:
+                        tokens_in, tokens_out, cached_tokens_in = usage
+                    if _line_is_done(sse_tail):
+                        saw_done = True
+            if saw_done:
+                completed = True
+            else:
+                error_label = "upstream_stream_truncated"
+                trunc_payload = {
+                    "error": {
+                        "message": "Upstream stream closed before [DONE].",
+                        "type": "bad_gateway_error",
+                        "param": None,
+                        "code": "upstream_stream_truncated",
+                    }
+                }
+                yield f"data: {json.dumps(trunc_payload)}\n\n".encode()
         except asyncio.CancelledError:
             error_label = error_label or "client_disconnected"
             logger.info("Client disconnected mid-stream request_id=%s", request_id)

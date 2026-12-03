@@ -27,8 +27,9 @@ def test_load_yaml_config_edge_cases(tmp_path: Path) -> None:
         load_yaml_config(tmp_path / "does-not-exist.yaml")
 
 
-def test_load_runtime_config_reads_repo_yamls() -> None:
+def test_load_runtime_config_reads_repo_yamls(monkeypatch: pytest.MonkeyPatch) -> None:
     """load_runtime_config builds a localhost-safe config from repo YAML files."""
+    monkeypatch.setenv("SAYZEK_DEMO_API_KEY", "sk-test-demo")
     runtime = load_runtime_config(
         gateway_yaml=REPO_ROOT / "configs" / "gateway.yaml",
         models_yaml=REPO_ROOT / "configs" / "models.yaml",
