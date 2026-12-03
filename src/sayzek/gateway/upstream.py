@@ -2,12 +2,15 @@
 
 import asyncio
 import json
+import logging
 from collections.abc import AsyncGenerator
 from typing import Any
 
 import httpx
 
 from sayzek.gateway.errors import GatewayError
+
+logger = logging.getLogger(__name__)
 
 
 def _extract_retry_hints(response: httpx.Response) -> tuple[str | None, str | None]:
@@ -116,9 +119,10 @@ class UpstreamClient:
                 code="upstream_timeout",
             ) from exc
         except httpx.HTTPError as exc:
+            logger.warning("Upstream connection error: %s", type(exc).__name__)
             raise GatewayError(
                 status_code=502,
-                message=f"Upstream connection error: {exc}",
+                message="Upstream connection error.",
                 error_type="bad_gateway_error",
                 code="upstream_connection_error",
             ) from exc
@@ -172,9 +176,10 @@ class UpstreamClient:
                 code="upstream_timeout",
             ) from exc
         except httpx.HTTPError as exc:
+            logger.warning("Upstream streaming connection error: %s", type(exc).__name__)
             raise GatewayError(
                 status_code=502,
-                message=f"Upstream streaming connection error: {exc}",
+                message="Upstream streaming connection error.",
                 error_type="bad_gateway_error",
                 code="upstream_connection_error",
             ) from exc
