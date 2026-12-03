@@ -3,11 +3,15 @@
 All tests are event-driven and use `httpx.MockTransport`; none asserts wall-clock thresholds.
 """
 
+import asyncio
 import json
+import threading
 from collections.abc import AsyncIterator
 from pathlib import Path
+from typing import Any
 
 import httpx
+import pytest
 
 from sayzek.gateway import (
     ApiKeyPolicy,
@@ -16,7 +20,8 @@ from sayzek.gateway import (
     UpstreamClient,
     create_app,
 )
-from sayzek.telemetry import read_records
+from sayzek.telemetry import JsonlTelemetryWriter, read_records
+from sayzek.telemetry.schema import CostRecord, StageTimings, TelemetryRecord
 
 VALID_KEY = "sk-y-performance"
 AUTH = {"Authorization": f"Bearer {VALID_KEY}"}
@@ -125,3 +130,136 @@ async def test_y3_split_sse_usage_event_is_counted_for_cost_and_budget(tmp_path:
     assert second.status_code == 429
     assert second.json()["error"]["code"] == "daily_budget_exceeded"
     await upstream.aclose()
+
+
+def _nonstream_ok() -> httpx.Response:
+    return httpx.Response(
+        200,
+        json={
+            "id": "c-y2",
+            "object": "chat.completion",
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": "ok"}}],
+            "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+        },
+    )
+
+
+async def test_y2_concurrent_requests_reach_upstream_in_parallel(tmp_path: Path) -> None:
+    """Y2: N concurrent requests (stream + non-stream) are all in flight upstream at once."""
+    n_requests = 16
+    in_flight = 0
+    peak = 0
+    all_arrived = asyncio.Event()
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal in_flight, peak
+        in_flight += 1
+        peak = max(peak, in_flight)
+        if in_flight == n_requests:
+            all_arrived.set()
+        try:
+            # Released only when every request is concurrently in flight; a serialized
+            # gateway would never reach n_requests and the hang guard below fails the test.
+            await all_arrived.wait()
+        finally:
+            in_flight -= 1
+        if json.loads(request.content).get("stream"):
+            return httpx.Response(
+                200,
+                headers={"content-type": "text/event-stream"},
+                stream=_ChunkStream([b'data: {"choices": []}\n\n', b"data: [DONE]\n\n"]),
+            )
+        return _nonstream_ok()
+
+    telemetry_path = tmp_path / "y2-telemetry.jsonl"
+    upstream = UpstreamClient(
+        base_url="http://mock-upstream/v1", transport=httpx.MockTransport(handler)
+    )
+    app = create_app(config=_make_config(telemetry_path), upstream_client=upstream)
+    bodies = [
+        {
+            "model": "mock-small",
+            "stream": i % 2 == 0,
+            "messages": [{"role": "user", "content": f"istek {i}"}],
+        }
+        for i in range(n_requests)
+    ]
+
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://gateway") as client:
+        responses = await asyncio.wait_for(
+            asyncio.gather(
+                *(client.post("/v1/chat/completions", json=b, headers=AUTH) for b in bodies)
+            ),
+            timeout=10.0,
+        )
+
+    assert peak == n_requests
+    assert all(r.status_code == 200 for r in responses)
+    records = read_records(telemetry_path)
+    assert len(records) == n_requests
+    assert len({r.request_id for r in records}) == n_requests
+    assert all(r.error is None for r in records)
+    await upstream.aclose()
+
+
+async def test_y4_sync_and_async_telemetry_writes_are_mutually_exclusive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Y4: `write_sync` (stream/disconnect path) must not append while `write()` appends."""
+    telemetry_path = tmp_path / "y4-telemetry.jsonl"
+    writer = JsonlTelemetryWriter(telemetry_path)
+    state_lock = threading.Lock()
+    inside = 0
+    peak = 0
+    thread_entered = threading.Event()
+    second_entered = threading.Event()
+    real_open = Path.open
+
+    def tracking_open(self: Path, *args: Any, **kwargs: Any) -> Any:
+        nonlocal inside, peak
+        if self != telemetry_path:
+            return real_open(self, *args, **kwargs)
+        with state_lock:
+            inside += 1
+            peak = max(peak, inside)
+            if inside > 1:
+                second_entered.set()
+        handle = real_open(self, *args, **kwargs)
+        if threading.current_thread() is not threading.main_thread():
+            thread_entered.set()
+            # Hold the append open until the loop-side writer enters or a short grace passes.
+            second_entered.wait(timeout=1.0)
+        original_close = handle.close
+
+        def tracking_close() -> None:
+            nonlocal inside
+            with state_lock:
+                inside -= 1
+            original_close()
+
+        handle.close = tracking_close
+        return handle
+
+    monkeypatch.setattr(Path, "open", tracking_open)
+
+    def record(request_id: str) -> TelemetryRecord:
+        return TelemetryRecord(
+            request_id=request_id,
+            tenant="perf-tenant",
+            user_hash="u" * 64,
+            route_decision="passthrough",
+            stage_ms=StageTimings(total=1.0),
+            cost=CostRecord(usd=0.0),
+            prompt_sha256="p" * 64,
+        )
+
+    async_write = asyncio.create_task(writer.write(record("req-async")))
+    while not thread_entered.is_set():
+        await asyncio.sleep(0)
+    writer.write_sync(record("req-sync"))
+    await async_write
+
+    monkeypatch.undo()
+    assert peak == 1
+    assert {r.request_id for r in read_records(telemetry_path)} == {"req-async", "req-sync"}
