@@ -7,6 +7,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from pydantic import ValidationError
 from tests.fixtures.mock_provider import MockProviderState, build_mock_transport
 
 from sayzek.config import GatewaySettings, load_yaml_config
@@ -589,7 +590,7 @@ async def test_s6_redaction_default_and_no_prompt_response_or_auth_leak(
 def test_s7_localhost_default_and_upstream_key_env_only(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """S7: Default bind host is 127.0.0.1, upstream key comes from env only; notes host gap."""
+    """S7: Only loopback bind hosts are allowed; upstream key comes from env only."""
     monkeypatch.delenv("SAYZEK_GATEWAY_HOST", raising=False)
     monkeypatch.delenv("SAYZEK_UPSTREAM_API_KEY", raising=False)
 
@@ -597,26 +598,43 @@ def test_s7_localhost_default_and_upstream_key_env_only(
     repo_gw = load_yaml_config(REPO_ROOT / "configs" / "gateway.yaml")
     assert repo_gw["host"] == "127.0.0.1"
 
-    fake_gw = tmp_path / "gateway.yaml"
-    fake_gw.write_text(
-        'host: "0.0.0.0"\nupstream_api_key: "sk-yaml-should-be-ignored"\napi_keys: []\n',
+    safe_gw = tmp_path / "gateway-safe.yaml"
+    safe_gw.write_text(
+        'host: "127.0.0.1"\nupstream_api_key: "sk-yaml-should-be-ignored"\napi_keys: []\n',
         encoding="utf-8",
     )
     monkeypatch.setenv("SAYZEK_UPSTREAM_API_KEY", "sk-env-upstream-secret")
     runtime = load_runtime_config(
-        gateway_yaml=fake_gw,
+        gateway_yaml=safe_gw,
         models_yaml=REPO_ROOT / "configs" / "models.yaml",
     )
     assert runtime.upstream_api_key is not None
     assert runtime.upstream_api_key.get_secret_value() == "sk-env-upstream-secret"
     assert "sk-yaml-should-be-ignored" not in repr(runtime)
     assert "sk-env-upstream-secret" not in repr(runtime)
-    # gateway.yaml host field is ignored; GatewaySettings default remains 127.0.0.1
     assert runtime.host == "127.0.0.1"
 
-    # P2 evidence: SAYZEK_GATEWAY_HOST=0.0.0.0 is accepted without validation error
+    # Valid loopback hosts must be accepted
+    for valid_host in ("127.0.0.1", "::1", "localhost"):
+        monkeypatch.setenv("SAYZEK_GATEWAY_HOST", valid_host)
+        assert GatewaySettings().gateway_host == valid_host
+        assert GatewayRuntimeConfig(host=valid_host).host == valid_host
+
+    # Non-loopback bind hosts must be rejected at config/runtime validation time
     monkeypatch.setenv("SAYZEK_GATEWAY_HOST", "0.0.0.0")
-    assert GatewaySettings().gateway_host == "0.0.0.0"
+    with pytest.raises(ValidationError):
+        GatewaySettings()
+    with pytest.raises(ValidationError):
+        GatewayRuntimeConfig(host="0.0.0.0")
+
+    monkeypatch.delenv("SAYZEK_GATEWAY_HOST", raising=False)
+    bad_gw = tmp_path / "gateway-bad-host.yaml"
+    bad_gw.write_text('host: "0.0.0.0"\napi_keys: []\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="loopback"):
+        load_runtime_config(
+            gateway_yaml=bad_gw,
+            models_yaml=REPO_ROOT / "configs" / "models.yaml",
+        )
 
 
 async def test_s8_telemetry_writer_single_process_safe_and_multiworker_gap_p2(
