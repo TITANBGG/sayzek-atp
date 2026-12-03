@@ -9,7 +9,7 @@ Bu dosya senin değil benim yapacaklarım; ilerlemeyi buradan izleyebilirsin. Fa
 | 3 | 0.3 / 0.4 ADR'ler | Model revizyon sabitlemesini yaz; ADR-004'ü "Kabul"e hazırla; diğer ADR taslaklarını kontrol et | — (hemen) | [x] |
 | 4 | 0.12 RQ2 / ADR-009 | Görev B etiketlerini içe aktar → κ → dev/test bölünmesi ve dondurma → analizörleri yalnız dev'de ayarla → test'te tek ölçüm → ADR-009 kararı *(tamam: `κ = 0,923`; ADR-009 → `lightweight_rule`)* | — | [x] |
 | 5 | 0.15 Ön kayıt | Nihai `prereg-v0-<tarih>` etiketi *(tamam: `prereg-v0-2026-12-03`)* | 2, 4'ün kuralları | [x] |
-| 6 | 0.16 Rapor-1 | Ölçüm sonuçlarını rapora işle, son hali | Hepsi | [ ] |
+| 6 | 0.16 Rapor-1 | Ölçüm sonuçlarını rapora işle, son hali *(tamam: L1 `reproduce.py` doğrulandı ve `Rapor-1` son haline getirildi)* | 5 | [x] |
 
 ## Faz 0 sonrası: Denetim
 Faz 0 kapandıktan sonra `audit/faz0-gateway` branch'inde gateway ve veri hattı denetimine devam edilecek (Aşama 1 baseline tamam; Aşama 2 güvenlikten başlanacak). Plana Faz 1'in ilk görevi (`1.0`) olarak eklendi (`docs/phases/faz-1.md`).

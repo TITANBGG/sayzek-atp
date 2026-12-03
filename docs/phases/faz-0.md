@@ -24,7 +24,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | 0.13 | **T06** Literatür matrisi (`docs/literature.md`) | ≥ 15 çalışma, her RQ için "en yakın çalışma ve fark" tek satır, RQ4 metni son hali | – | [x] |
 | 0.14 | Metrik ve oracle tanımı (`docs/metrics.md`), skorlayıcı ve istatistik altın testleri | Türkçe EM/F1, sayısal tolerans, bootstrap, McNemar, Holm altın testleri CI'da yeşil *(GitHub Actions CI yeşil, `2026-12-03`)* | 0.2 | [x] |
 | 0.15 | `PREREG.md` (`δ_max=3`, `%40`, karışım, 2/3 kuralı), güç analizi (%80) ve ~9.900 çağrı bütçe tahmini | Güç analizi + bütçe sınırı/durdurma kuralı yazılı; tarihli git etiketi atıldı *(`2026-12-03`: `prereg-v0-2026-12-03` yerel depoda kilitlendi)* | 0.9, 0.14 | [x] |
-| 0.16 | `make reproduce` (L1) pilot tabloları ve `docs/reports/2026-12-18-rapor-1.md` | L1 komutu B0/B1 tablolarını üretir; 1. rapor teslim hazır | 0.11, 0.12, 0.13, 0.15 | [ ] |
+| 0.16 | `make reproduce` (L1) pilot tabloları ve `docs/reports/2026-12-18-rapor-1.md` | L1 komutu B0/B1 tablolarını üretir; 1. rapor teslim hazır *(`2026-12-03`: L1 doğrulandı ve Rapor-1 son haline getirildi; yalnızca `0.1` alt maddeleri 2.5–2.6 açık)* | 0.11, 0.12, 0.13, 0.15 | [x] |
 
 ## 0.12 Alt Adımları (K5, `PREREG.md` §6)
 - [x] Görev A şablonları ve değerlendirici rehberi (`data/cache_eval/templates/`).
