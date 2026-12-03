@@ -2,8 +2,9 @@
 
 import pytest
 
+from sayzek.sim.sizing import final_test_size_from_val
 from sayzek.sim.splits import RouteItem, connected_component_ids
-from sayzek.stats import anova_icc, final_test_size_from_val
+from sayzek.stats import anova_icc
 
 
 def test_anova_icc_balanced_golden() -> None:
