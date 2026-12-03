@@ -23,7 +23,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | 0.12 | RQ2 öncül pilotu ve ADR-009 analizör karşılaştırması (hafif kural / Zeyrek / Zemberek) | Kategori bazında doğruluk ve gecikme tablosu, ADR-009 kararı *(`2026-12-03`: `lightweight_rule`, test 60/60 tuzak)* | 0.7, 0.9 | [x] |
 | 0.13 | **T06** Literatür matrisi (`docs/literature.md`) | ≥ 15 çalışma, her RQ için "en yakın çalışma ve fark" tek satır, RQ4 metni son hali | – | [x] |
 | 0.14 | Metrik ve oracle tanımı (`docs/metrics.md`), skorlayıcı ve istatistik altın testleri | Türkçe EM/F1, sayısal tolerans, bootstrap, McNemar, Holm altın testleri CI'da yeşil *(GitHub Actions CI yeşil, `2026-12-03`)* | 0.2 | [x] |
-| 0.15 | `PREREG.md` (`δ_max=3`, `%40`, karışım, 2/3 kuralı), güç analizi (%80) ve ~9.900 çağrı bütçe tahmini | Güç analizi + bütçe sınırı/durdurma kuralı yazılı; tarihli git etiketi atıldı | 0.9, 0.14 | [ ] |
+| 0.15 | `PREREG.md` (`δ_max=3`, `%40`, karışım, 2/3 kuralı), güç analizi (%80) ve ~9.900 çağrı bütçe tahmini | Güç analizi + bütçe sınırı/durdurma kuralı yazılı; tarihli git etiketi atıldı *(`2026-12-03`: `prereg-v0-2026-12-03` yerel depoda kilitlendi)* | 0.9, 0.14 | [x] |
 | 0.16 | `make reproduce` (L1) pilot tabloları ve `docs/reports/2026-12-18-rapor-1.md` | L1 komutu B0/B1 tablolarını üretir; 1. rapor teslim hazır | 0.11, 0.12, 0.13, 0.15 | [ ] |
 
 ## 0.12 Alt Adımları (K5, `PREREG.md` §6)
@@ -42,7 +42,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 - Model katmanları donanıma göre kilitli (`configs/models.yaml`, ADR-004).
 - B0/B1 tablosu `make reproduce` (L1) ile tek komutta üretiliyor.
 - RQ2 öncülü ve ADR-009 analizör karşılaştırması ölçüldü.
-- `PREREG.md` taslağı tarihli git etiketiyle kilitli.
+- `PREREG.md` tarihli git etiketiyle kilitli (`prereg-v0-2026-12-03`).
 
 ## Faz Sonunda Kesilecekler (Zaman Yetmezse, Sırayla)
 1. LangGraph gerçek ajan duman testi yerine yalnızca sahte SDK kontrat testiyle kapıyı geçip ajanı Faz 1.9 pilotuna bırakmak.

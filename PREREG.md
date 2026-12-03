@@ -13,7 +13,8 @@
   - Gerçek parafraz isabeti: `≥ %60`.
   - Çok turlu / araçlı isteklerde isabet: `%0` (bypass).
   - Kullanıcı A → B izolasyon ihlali: `%0`.
-- **Onay etiketi (Karar K1 & K2, 2026-12-03):** Geçici yerel taslak etiketi `prereg-v0-draft-2026-12-02` durmaktadır; K1–K5 kararları proje sahibi tarafından işlenmiştir. Nihai ön kayıt kilidi (`prereg-v0-<YYYY-MM-DD>`) tüm Faz 0 ölçümleri tamamlandıktan sonra Aşama 6'da atılacaktır.
+- **Önbellek ek yük bütçesi (`0.8` / `ADR-003`, Kabul Edildi `2026-12-03`):** EVREN `qwen3-embedding-8b` üzerinde (`ağ dahil`, `500` ölçüm) `pipeline` (normalleştirme + embedding) `P95 = 486,2 ms × 1,5` kuralıyla **`730 ms`** ek yük bütçesi sabitlenmiştir (aşımında regresyon sayılır).
+- **Onay etiketi (`Karar K1–K9`, `2026-12-03`):** Nihai Faz 0 ön kayıt kilidi **`prereg-v0-2026-12-03`** (`K1–K9`, `ADR-003` `730 ms` bütçesi, `ADR-004` kabul, `ADR-009` `lightweight_rule` kararlarıyla; eski `prereg-v0-draft-2026-12-02` taslak etiketi tarihsel kayıt olarak durur).
 
 ## 2. Oracle Etiketleme Kuralı ve Örnekleme Ayarı (Sabit — Onaylı 2A & 3A)
 - TR-RouteBench'teki her soru, değerlendirilen her model katmanına (küçük, orta, büyük) **3 kez** sorulur.
@@ -56,7 +57,7 @@
 - **Yedek kural:** Test kümesi `594` öğeye (ve `K3` DEFF düzeltmesiyle gereken boyuta) büyütülemezse veya EVREN katman seçimi değişirse RQ1 non-inferiority yerine `fark + GA` olarak raporlanır ve iddia daraltılır (`δ_max` asla güç analizine göre genişletilmez).
 
 ## 4b. Şablon Kümelenmesi (DEFF) Örneklem Boyutu ve Bütçe Kararı (Karar 2026-12-03 — K3)
-*(Proje sahibi kararı `K3`, 2026-12-03. Nihai ön kayıt git etiketi `prereg-v0-<YYYY-MM-DD>` Aşama 6'da atılacaktır.)*
+*(Proje sahibi kararı `K3`, 2026-12-03; nihai kilit: `prereg-v0-2026-12-03`.)*
 
 - **Kararlı kural (K3):**
   1. **Test boyutu ölçekleme kuralı:** Nihai test boyutu, Faz 1 `val` kümesinde yeniden ölçülen `ICC` ile `max(ICC_val, 0.25)` kullanılarak hesaplanır (`DEFF = 1 + (m - 1)·ICC`, burada `m` bağlı bileşen başına ortalama öğe sayısıdır).
@@ -134,3 +135,4 @@
     3. **Seçim:** Adaylar arasında ucuz olan seçilir. Daha pahalı bir aday, yalnızca `ayni_anlam` çiftlerinde anlamlı derecede daha az yanlış veto verirse (Holm McNemar) onun yerine geçer.
     4. **Yeterlilik:** Seçilen analizörün tuzak yakalama oranının Wilson alt sınırı `< %80` ise ADR-009, "guard tek başına yetersiz" notuyla kabul edilir.
   - Kural, test sonucuna göre değiştirilmez.
+- **Tamamlanan tek seferlik test ölçümü (`2026-12-03`, `scripts/morph_eval.py --split test`, `data/cache_eval/reports/morph_test_v1.{json,md}`):** Önceden kayıtlı kural gereğince **`lightweight_rule` (imza `v2`)** seçildi (`60/60` tuzak yakalama `[%94,0; %100,0]`, `yazim_farki` yanlış veto `0/8`, `yeniden_ifade` yanlış veto `17/17`, `P95 = 0,18 ms`; `ADR-009` `Kabul Edildi`).
