@@ -4,8 +4,19 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ALLOWED_LOOPBACK_HOSTS: frozenset[str] = frozenset({"127.0.0.1", "::1", "localhost"})
+
+
+def validate_loopback_host(value: str) -> str:
+    """Validate that a gateway bind address stays strictly on loopback."""
+    normalized = value.strip()
+    if normalized.lower() not in ALLOWED_LOOPBACK_HOSTS:
+        msg = f"Gateway host must be a loopback address (127.0.0.1, ::1, localhost); got {value!r}."
+        raise ValueError(msg)
+    return normalized.lower() if normalized.lower() == "localhost" else normalized
 
 
 class GatewaySettings(BaseSettings):
@@ -21,6 +32,11 @@ class GatewaySettings(BaseSettings):
     redact_payloads: bool = True
     retention_days: int = Field(default=30, ge=1)
     upstream_timeout_s: float = Field(default=60.0, gt=0.0)
+
+    @field_validator("gateway_host")
+    @classmethod
+    def _validate_gateway_host(cls, value: str) -> str:
+        return validate_loopback_host(value)
 
 
 def load_env_file(path: Path) -> dict[str, str]:

@@ -14,9 +14,9 @@ from typing import Any
 
 from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, Field, SecretStr, field_validator
 
-from sayzek.config import GatewaySettings, load_yaml_config
+from sayzek.config import GatewaySettings, load_yaml_config, validate_loopback_host
 from sayzek.gateway.auth import ApiKeyPolicy, AuthAndQuotaGuard
 from sayzek.gateway.errors import GatewayError, gateway_error_to_response
 from sayzek.gateway.upstream import UpstreamClient
@@ -57,6 +57,11 @@ class GatewayRuntimeConfig(BaseModel):
     models: list[ModelInfo] = Field(default_factory=list)
     default_body: dict[str, Any] = Field(default_factory=dict)
 
+    @field_validator("host")
+    @classmethod
+    def _validate_host(cls, value: str) -> str:
+        return validate_loopback_host(value)
+
 
 def load_runtime_config(
     gateway_yaml: Path = Path("configs/gateway.yaml"),
@@ -64,6 +69,7 @@ def load_runtime_config(
 ) -> GatewayRuntimeConfig:
     """Build GatewayRuntimeConfig from GatewaySettings and repository YAML configs."""
     settings = GatewaySettings()
+    host = settings.gateway_host
     api_keys: list[ApiKeyPolicy] = []
     models: list[ModelInfo] = []
     default_body: dict[str, Any] = {}
@@ -72,6 +78,10 @@ def load_runtime_config(
 
     if gateway_yaml.exists():
         gw_cfg = load_yaml_config(gateway_yaml)
+        if "host" in gw_cfg:
+            yaml_host = validate_loopback_host(str(gw_cfg["host"]))
+            if "SAYZEK_GATEWAY_HOST" not in os.environ:
+                host = yaml_host
         redact_payloads = bool(gw_cfg.get("redact_payloads", redact_payloads))
         telemetry_path = Path(str(gw_cfg.get("telemetry_path", telemetry_path)))
         for entry in gw_cfg.get("api_keys", []):
@@ -111,7 +121,7 @@ def load_runtime_config(
                 )
 
     return GatewayRuntimeConfig(
-        host=settings.gateway_host,
+        host=host,
         port=settings.gateway_port,
         redact_payloads=redact_payloads,
         upstream_base_url=settings.upstream_base_url,
