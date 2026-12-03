@@ -30,7 +30,7 @@
     },
     "scorer_type": {
       "type": "string",
-      "enum": ["em_f1", "numeric", "label"]
+      "enum": ["em_f1", "numeric", "label", "rubric", "state_match"]
     },
     "template_id": {
       "type": "string",
@@ -53,6 +53,61 @@
       "type": "integer",
       "minimum": 0,
       "default": 0
+    },
+    "rubric": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Atomic evaluation rubric criteria for comparison (ADR-010); never part of output store key."
+    },
+    "agent_spec": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Structured tool/state specification for agent package (ADR-008); never part of output store key."
+    },
+    "generator_model": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Draft generator model/revision identifier; never part of output store key."
+    },
+    "review_status": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": ["draft", "verified", "rejected"]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Human gold-answer verification status; never part of output store key."
     }
   },
   "additionalProperties": false

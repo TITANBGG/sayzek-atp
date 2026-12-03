@@ -4,7 +4,7 @@ import math
 import random
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
@@ -262,6 +262,69 @@ def _char_ngram_tfidf_vectors(texts: Sequence[str]) -> list[dict[str, float]]:
     return vectors
 
 
+def find_sparse_cosine_pairs(
+    vectors: Sequence[Mapping[str, float]],
+    *,
+    group_keys: Sequence[str],
+    threshold: float,
+    skip_pairs: set[tuple[int, int]] | None = None,
+) -> list[tuple[int, int, float]]:
+    """Find all cross-group vector pairs with cosine similarity >= threshold.
+
+    Uses exact Cauchy-Schwarz suffix pruning over high-frequency postings lists so
+    high-df n-grams whose cumulative L2 norm stays below `threshold` cannot reach
+    the threshold alone and can be omitted from candidate generation with zero
+    approximation.
+    """
+    if len(vectors) != len(group_keys):
+        msg = f"vectors ({len(vectors)}) and group_keys ({len(group_keys)}) must match"
+        raise ValueError(msg)
+    if not vectors:
+        return []
+
+    postings: dict[str, list[int]] = defaultdict(list)
+    for idx, vec in enumerate(vectors):
+        for gram in vec:
+            postings[gram].append(idx)
+
+    skip = skip_pairs or set()
+    limit_sq = max(0.0, (threshold - 1e-6) ** 2) if threshold > 0.0 else 0.0
+    matches: list[tuple[int, int, float]] = []
+
+    for idx_a, vec_a in enumerate(vectors):
+        if not vec_a:
+            continue
+        key_a = group_keys[idx_a]
+        ordered = sorted(
+            vec_a.items(),
+            key=lambda item: ((item[1] * item[1]) / len(postings[item[0]]), item[0]),
+        )
+        excluded_sq = 0.0
+        probe_start = 0
+        for pos, (_, weight) in enumerate(ordered):
+            next_sq = excluded_sq + weight * weight
+            if next_sq < limit_sq:
+                excluded_sq = next_sq
+                probe_start = pos + 1
+            else:
+                break
+
+        candidates: set[int] = set()
+        for gram, _ in ordered[probe_start:]:
+            for idx_b in postings[gram]:
+                if idx_b > idx_a and group_keys[idx_b] != key_a and (idx_a, idx_b) not in skip:
+                    candidates.add(idx_b)
+
+        for idx_b in sorted(candidates):
+            vec_b = vectors[idx_b]
+            smaller, larger = (vec_a, vec_b) if len(vec_a) <= len(vec_b) else (vec_b, vec_a)
+            sim = sum(w * larger[g] for g, w in smaller.items() if g in larger)
+            if sim >= threshold:
+                matches.append((idx_a, idx_b, round(sim, 4)))
+
+    return matches
+
+
 def _l2_normalize(vec: Sequence[float]) -> list[float]:
     sq_norm = sum(float(v) * float(v) for v in vec)
     norm = math.sqrt(sq_norm)
@@ -346,41 +409,23 @@ def audit_splits(
                 )
 
     tfidf_vectors = _char_ngram_tfidf_vectors([norm_text for _, _, norm_text in entries])
-    postings: dict[str, list[int]] = defaultdict(list)
-    for idx, vec in enumerate(tfidf_vectors):
-        for gram in vec:
-            postings[gram].append(idx)
-
-    near_dups: list[NearDuplicateMatch] = []
-    candidate_pairs: set[tuple[int, int]] = set()
-    for doc_list in postings.values():
-        if len(doc_list) < 2:
-            continue
-        for pos_i, idx_a in enumerate(doc_list):
-            s_a = entries[idx_a][0]
-            for idx_b in doc_list[pos_i + 1 :]:
-                if s_a != entries[idx_b][0]:
-                    candidate_pairs.add((idx_a, idx_b))
-
-    for idx_a, idx_b in sorted(candidate_pairs):
-        if (idx_a, idx_b) in exact_pair_keys:
-            continue
-        vec_a = tfidf_vectors[idx_a]
-        vec_b = tfidf_vectors[idx_b]
-        if len(vec_a) > len(vec_b):
-            vec_a, vec_b = vec_b, vec_a
-        sim = sum(w * vec_b[g] for g, w in vec_a.items() if g in vec_b)
-        if sim >= char_ngram_threshold:
-            near_dups.append(
-                NearDuplicateMatch(
-                    split_a=entries[idx_a][0],
-                    item_id_a=entries[idx_a][1].item_id,
-                    split_b=entries[idx_b][0],
-                    item_id_b=entries[idx_b][1].item_id,
-                    similarity=round(sim, 4),
-                    method="char_ngram_cosine",
-                )
-            )
+    split_keys = [split_name for split_name, _, _ in entries]
+    near_dups: list[NearDuplicateMatch] = [
+        NearDuplicateMatch(
+            split_a=entries[idx_a][0],
+            item_id_a=entries[idx_a][1].item_id,
+            split_b=entries[idx_b][0],
+            item_id_b=entries[idx_b][1].item_id,
+            similarity=sim,
+            method="char_ngram_cosine",
+        )
+        for idx_a, idx_b, sim in find_sparse_cosine_pairs(
+            tfidf_vectors,
+            group_keys=split_keys,
+            threshold=char_ngram_threshold,
+            skip_pairs=exact_pair_keys,
+        )
+    ]
 
     embed_dups: list[NearDuplicateMatch] = []
     used_embed_thresh: float | None = None

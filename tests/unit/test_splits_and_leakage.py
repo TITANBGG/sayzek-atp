@@ -16,6 +16,11 @@ from sayzek.sim import (
     render_audit_markdown,
     split_route_items,
 )
+from sayzek.sim.splits import (
+    _char_ngram_tfidf_vectors,
+    _normalize_for_dedup,
+    find_sparse_cosine_pairs,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -388,3 +393,33 @@ def test_pilot_dataset_splits_and_audits_cleanly_via_cli(tmp_path: Path) -> None
     failed_report = json.loads((out_dir / "split_audit_report.json").read_text(encoding="utf-8"))
     assert failed_report["passed"] is False
     assert train_item.template_id in failed_report["template_id_overlaps"]["train__test"]
+
+
+def test_find_sparse_cosine_pairs_matches_brute_force_exactly() -> None:
+    """Pruned inverted-index cosine join must match brute-force all-pairs cosine identically."""
+    texts = [
+        "Belediye sokak lambaları haftalardır arızalı ve çok karanlık.",
+        "Belediye sokak lambaları haftalardır arızalı ve kapkaranlık.",
+        "Belediye sokak lambaları aylar önce onarıldı ama şimdi yine arızalı.",
+        "Tarım kooperatifinde elma hasadı eylül ayında tamamlanacak.",
+        "Tarım kooperatifinde armut hasadı eylül ayında tamamlanacak.",
+        "Tamamen alakasız başka bir konuda farklı kelimelerle yazılmış metin.",
+    ]
+    groups = ["g1", "g2", "g1", "g3", "g4", "g5"]
+    vecs = _char_ngram_tfidf_vectors([_normalize_for_dedup(t) for t in texts])
+    skip = {(3, 4)}
+
+    for threshold in (0.45, 0.70, 0.80, 0.85, 0.95):
+        expected: list[tuple[int, int, float]] = []
+        for idx_a in range(len(vecs)):
+            for idx_b in range(idx_a + 1, len(vecs)):
+                if groups[idx_a] == groups[idx_b] or (idx_a, idx_b) in skip:
+                    continue
+                sim = sum(w * vecs[idx_b][g] for g, w in vecs[idx_a].items() if g in vecs[idx_b])
+                if sim >= threshold:
+                    expected.append((idx_a, idx_b, round(sim, 4)))
+
+        actual = find_sparse_cosine_pairs(
+            vecs, group_keys=groups, threshold=threshold, skip_pairs=skip
+        )
+        assert actual == expected, f"Mismatch at threshold={threshold}"
