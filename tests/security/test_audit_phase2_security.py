@@ -2,7 +2,6 @@
 
 import asyncio
 import inspect
-import json
 import subprocess
 import sys
 from pathlib import Path
@@ -259,16 +258,14 @@ async def test_s5_error_envelopes_openai_format_and_no_secret_or_internal_leak(
             r502 = await client.post("/v1/chat/completions", headers=headers, json=valid_payload)
             assert_openai_error_safe(r502, 502)
 
-        # Streaming connect_error SSE payload
+        # Streaming connect_error before the first SSE byte: a real 502 since Y7
         mode["value"] = "connect_error"
         r502_stream = await client.post(
             "/v1/chat/completions",
             headers=headers,
             json={**valid_payload, "stream": True},
         )
-        assert r502_stream.status_code == 200
-        err_obj = json.loads(r502_stream.text.strip().removeprefix("data: "))
-        assert {"message", "type", "param", "code"}.issubset(err_obj["error"].keys())
+        assert_openai_error_safe(r502_stream, 502)
         assert "10.0.0.9" not in r502_stream.text
         assert "/internal/secret-path" not in r502_stream.text
 

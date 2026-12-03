@@ -17,7 +17,8 @@ Bu belge, SAYZEK-ATP ağ geçidinin (`src/sayzek/gateway/`) OpenAI uyumlu uç no
 | Parametre / Başlık | Durum | Davranış / Not |
 | :--- | :--- | :--- |
 | `model` (str), `messages` (boş olmayan list) | **Desteklenir (zorunlu)** | Eksik veya geçersiz tipte ise `400 invalid_request_error` döner |
-| `stream` | **Desteklenir** | `true` ise `text/event-stream` (`data: ...\n\n` + `data: [DONE]\n\n`); istemci kopmasında upstream iptal edilir |
+| `stream` | **Desteklenir** | `true` ise `text/event-stream` (`data: ...\n\n` + `data: [DONE]\n\n`); istemci kopmasında upstream iptal edilir. Upstream ilk byte'tan **önce** hata verirse istemci SSE yerine aşağıdaki tablodaki HTTP hata kodunu (ve varsa `Retry-After`) alır; ilk byte'tan sonraki hatalar `data: {"error": ...}` olayı olarak gelir |
+| `stream_options` | **Gateway tarafından zorlanır** | Akışlı isteklerde `include_usage` her zaman `true` yapılır (istemci `false` gönderse bile), çünkü maliyet ve bütçe `usage` olmadan hesaplanamaz. İstemci, sonda `choices: []` ve `usage` içeren bir chunk alır |
 | `tools`, `tool_choice` | **Desteklenir (pass-through)** | Upstream'e aynen iletilir; SSE `tool_calls` delta parçaları `openai` SDK tarafından eksiksiz birleştirilir |
 | `temperature`, `top_p`, `max_tokens`, `stop`, `seed` | **Desteklenir (pass-through)** | Upstream model sunucusuna iletilir |
 | `chat_template_kwargs` | **Varsayılan eklenir** | İstemci göndermezse `configs/models.yaml` → `defaults.extra_body` değeri eklenir (EVREN için `enable_thinking: false`); istemcinin değeri asla ezilmez |

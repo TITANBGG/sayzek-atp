@@ -1,6 +1,5 @@
 """Edge-case tests for AuthAndQuotaGuard, UpstreamClient, and gateway error paths."""
 
-import json
 from datetime import date
 from pathlib import Path
 
@@ -185,9 +184,9 @@ async def test_gateway_bad_json_unredacted_and_streaming_upstream_500(tmp_path: 
                 "messages": [{"role": "user", "content": "stream fail"}],
             },
         )
-        assert sse_err.status_code == 200
-        err_line = sse_err.text.strip().removeprefix("data: ")
-        assert json.loads(err_line)["error"]["type"] == "bad_gateway_error"
+        # Since Y7 an upstream error before the first SSE byte is a real HTTP error.
+        assert sse_err.status_code == 502
+        assert sse_err.json()["error"]["type"] == "bad_gateway_error"
 
     records = read_records(telemetry_path)
     assert len(records) == 2

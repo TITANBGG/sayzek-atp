@@ -167,7 +167,13 @@ async def test_y2_concurrent_requests_reach_upstream_in_parallel(tmp_path: Path)
             return httpx.Response(
                 200,
                 headers={"content-type": "text/event-stream"},
-                stream=_ChunkStream([b'data: {"choices": []}\n\n', b"data: [DONE]\n\n"]),
+                stream=_ChunkStream(
+                    [
+                        b'data: {"choices": [], "usage": '
+                        b'{"prompt_tokens": 1, "completion_tokens": 1}}\n\n',
+                        b"data: [DONE]\n\n",
+                    ]
+                ),
             )
         return _nonstream_ok()
 
