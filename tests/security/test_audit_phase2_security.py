@@ -1,5 +1,7 @@
 """Phase 1 Task 1.0 Stage 2 (Security Audit) offline verification and regression tests."""
 
+import asyncio
+import inspect
 import json
 from pathlib import Path
 
@@ -7,6 +9,7 @@ import httpx
 import pytest
 from tests.fixtures.mock_provider import MockProviderState, build_mock_transport
 
+from sayzek.config import GatewaySettings, load_yaml_config
 from sayzek.gateway import (
     ApiKeyPolicy,
     GatewayRuntimeConfig,
@@ -15,6 +18,7 @@ from sayzek.gateway import (
     create_app,
     load_runtime_config,
 )
+from sayzek.telemetry import JsonlTelemetryWriter, TelemetryRecord, hash_text, read_records
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -270,3 +274,389 @@ async def test_s5_error_envelopes_openai_format_and_no_secret_or_internal_leak(
         assert r_ok.status_code == 200
         r429 = await client.post("/v1/chat/completions", headers=headers, json=valid_payload)
         assert_openai_error_safe(r429, 429)
+
+
+async def test_s3_tenant_isolation_rpm_budget_and_telemetry(tmp_path: Path) -> None:
+    """S3: Key A cannot exhaust Key B's RPM or budget, and telemetry records distinct tenants."""
+    key_a_rpm = "sk-tenant-a-rpm"
+    key_a_budget = "sk-tenant-a-budget"
+    key_b = "sk-tenant-b"
+    telemetry_path = tmp_path / "s3-telemetry.jsonl"
+    config = GatewayRuntimeConfig(
+        telemetry_path=telemetry_path,
+        redact_payloads=True,
+        api_keys=[
+            ApiKeyPolicy(key=key_a_rpm, tenant="tenant-a", rpm_limit=2, daily_budget_usd=10.0),
+            ApiKeyPolicy(
+                key=key_a_budget, tenant="tenant-a-low", rpm_limit=10, daily_budget_usd=0.02
+            ),
+            ApiKeyPolicy(key=key_b, tenant="tenant-b", rpm_limit=5, daily_budget_usd=10.0),
+        ],
+        models=[
+            ModelInfo(
+                id="mock-small",
+                tier="small",
+                revision="rev-s3",
+                price_per_1m_in_usd=1000.0,
+                price_per_1m_out_usd=1000.0,
+            )
+        ],
+    )
+    upstream = UpstreamClient(
+        base_url="http://mock-upstream/v1",
+        transport=build_mock_transport(MockProviderState()),
+    )
+    app = create_app(config=config, upstream_client=upstream)
+    payload = {"model": "mock-small", "messages": [{"role": "user", "content": "izolasyon"}]}
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        # Exhaust key_a_rpm (rpm_limit=2)
+        assert (
+            await client.post(
+                "/v1/chat/completions",
+                headers={"Authorization": f"Bearer {key_a_rpm}"},
+                json=payload,
+            )
+        ).status_code == 200
+        assert (
+            await client.post(
+                "/v1/chat/completions",
+                headers={"Authorization": f"Bearer {key_a_rpm}"},
+                json=payload,
+            )
+        ).status_code == 200
+        blocked_rpm = await client.post(
+            "/v1/chat/completions", headers={"Authorization": f"Bearer {key_a_rpm}"}, json=payload
+        )
+        assert blocked_rpm.status_code == 429
+        assert blocked_rpm.json()["error"]["code"] == "rate_limit_exceeded"
+
+        # Exhaust key_a_budget (23 tokens * $1000/1M = $0.023 > $0.02)
+        assert (
+            await client.post(
+                "/v1/chat/completions",
+                headers={"Authorization": f"Bearer {key_a_budget}"},
+                json=payload,
+            )
+        ).status_code == 200
+        blocked_budget = await client.post(
+            "/v1/chat/completions",
+            headers={"Authorization": f"Bearer {key_a_budget}"},
+            json=payload,
+        )
+        assert blocked_budget.status_code == 429
+        assert blocked_budget.json()["error"]["code"] == "daily_budget_exceeded"
+
+        # Tenant B remains unaffected
+        b_resp = await client.post(
+            "/v1/chat/completions", headers={"Authorization": f"Bearer {key_b}"}, json=payload
+        )
+        assert b_resp.status_code == 200
+
+    records = read_records(telemetry_path)
+    assert len(records) == 4
+    by_tenant = {(r.tenant, r.user_hash) for r in records}
+    assert by_tenant == {
+        ("tenant-a", hash_text(key_a_rpm)),
+        ("tenant-a-low", hash_text(key_a_budget)),
+        ("tenant-b", hash_text(key_b)),
+    }
+
+
+async def test_s4_rate_limit_exact_boundary_and_concurrent_requests(tmp_path: Path) -> None:
+    """S4: Exact RPM limit, limit+1, and concurrent gather requests enforce 429 strictly."""
+    seq_key = "sk-s4-seq"
+    conc_key = "sk-s4-conc"
+    config = GatewayRuntimeConfig(
+        telemetry_path=tmp_path / "s4-rpm.jsonl",
+        api_keys=[
+            ApiKeyPolicy(key=seq_key, tenant="s4-seq", rpm_limit=3, daily_budget_usd=10.0),
+            ApiKeyPolicy(key=conc_key, tenant="s4-conc", rpm_limit=3, daily_budget_usd=10.0),
+        ],
+        models=[ModelInfo(id="mock-small", tier="small", revision="rev-s4")],
+    )
+    upstream = UpstreamClient(
+        base_url="http://mock-upstream/v1",
+        transport=build_mock_transport(MockProviderState()),
+    )
+    app = create_app(config=config, upstream_client=upstream)
+    payload = {"model": "mock-small", "messages": [{"role": "user", "content": "sınır"}]}
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        seq_statuses = [
+            (
+                await client.post(
+                    "/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {seq_key}"},
+                    json=payload,
+                )
+            ).status_code
+            for _ in range(4)
+        ]
+        assert seq_statuses == [200, 200, 200, 429]
+
+        conc_resps = await asyncio.gather(
+            *[
+                client.post(
+                    "/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {conc_key}"},
+                    json=payload,
+                )
+                for _ in range(6)
+            ]
+        )
+        conc_statuses = sorted(r.status_code for r in conc_resps)
+        assert conc_statuses == [200, 200, 200, 429, 429, 429]
+
+
+async def test_s4_daily_budget_boundary_concurrent_overdraft_and_zero_budget_p2(
+    tmp_path: Path,
+) -> None:
+    """S4: Verify exact budget boundary, plus document P2 concurrent overdraft and 0.0=unlimited."""
+
+    async def slow_handler(_request: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(0.04)
+        return httpx.Response(
+            200,
+            json={
+                "id": "chatcmpl-s4",
+                "object": "chat.completion",
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": "tamam"}}],
+                "usage": {"prompt_tokens": 15, "completion_tokens": 8},
+            },
+        )
+
+    exact_key = "sk-s4-exact"
+    race_key = "sk-s4-race"
+    zero_key = "sk-s4-zero"
+    config = GatewayRuntimeConfig(
+        telemetry_path=tmp_path / "s4-budget.jsonl",
+        api_keys=[
+            # 23 tokens * $1000/1M = $0.023 exact
+            ApiKeyPolicy(key=exact_key, tenant="exact", rpm_limit=20, daily_budget_usd=0.023),
+            ApiKeyPolicy(key=race_key, tenant="race", rpm_limit=20, daily_budget_usd=0.02),
+            ApiKeyPolicy(key=zero_key, tenant="zero", rpm_limit=20, daily_budget_usd=0.0),
+        ],
+        models=[
+            ModelInfo(
+                id="mock-small",
+                tier="small",
+                revision="rev-s4",
+                price_per_1m_in_usd=1000.0,
+                price_per_1m_out_usd=1000.0,
+            )
+        ],
+    )
+    upstream = UpstreamClient(
+        base_url="http://mock-upstream/v1",
+        transport=httpx.MockTransport(slow_handler),
+    )
+    app = create_app(config=config, upstream_client=upstream)
+    payload = {"model": "mock-small", "messages": [{"role": "user", "content": "bütçe"}]}
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        # Exact boundary: 1st hits $0.023 == daily_budget_usd, 2nd returns 429
+        first = await client.post(
+            "/v1/chat/completions", headers={"Authorization": f"Bearer {exact_key}"}, json=payload
+        )
+        second = await client.post(
+            "/v1/chat/completions", headers={"Authorization": f"Bearer {exact_key}"}, json=payload
+        )
+        assert first.status_code == 200
+        assert second.status_code == 429
+        assert second.json()["error"]["code"] == "daily_budget_exceeded"
+
+        # P2 evidence 1: Concurrent requests pass pre-check before spend is recorded
+        race_resps = await asyncio.gather(
+            *[
+                client.post(
+                    "/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {race_key}"},
+                    json=payload,
+                )
+                for _ in range(3)
+            ]
+        )
+        assert [r.status_code for r in race_resps] == [200, 200, 200]
+        after_race = await client.post(
+            "/v1/chat/completions", headers={"Authorization": f"Bearer {race_key}"}, json=payload
+        )
+        assert after_race.status_code == 429
+
+        # P2 evidence 2: daily_budget_usd=0.0 is treated as unlimited
+        z1 = await client.post(
+            "/v1/chat/completions", headers={"Authorization": f"Bearer {zero_key}"}, json=payload
+        )
+        z2 = await client.post(
+            "/v1/chat/completions", headers={"Authorization": f"Bearer {zero_key}"}, json=payload
+        )
+        assert z1.status_code == 200
+        assert z2.status_code == 200
+
+
+async def test_s6_redaction_default_and_no_prompt_response_or_auth_leak(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """S6: redact_payloads defaults to True and hides prompts, responses, and auth headers."""
+    monkeypatch.setenv("SAYZEK_DEMO_API_KEY", "sk-s6-secret-client-key")
+    assert GatewaySettings().redact_payloads is True
+    assert GatewayRuntimeConfig().redact_payloads is True
+
+    runtime = load_runtime_config(
+        gateway_yaml=REPO_ROOT / "configs" / "gateway.yaml",
+        models_yaml=REPO_ROOT / "configs" / "models.yaml",
+    )
+    assert runtime.redact_payloads is True
+
+    secret_prompt = "TCKN 12345678901 Anne kizlik soyadi OZTURK"
+    secret_response = "Gizli yanit: TCKN 98765432100 onaylandi"
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        if b'"stream":true' in request.content or b'"stream": true' in request.content:
+            sse = (
+                f'data: {{"choices":[{{"delta":{{"content":"{secret_response}"}}}}]}}\n\n'
+                'data: {"choices":[],"usage":{"prompt_tokens":10,"completion_tokens":5}}\n\n'
+                "data: [DONE]\n\n"
+            )
+            return httpx.Response(
+                200, content=sse.encode("utf-8"), headers={"content-type": "text/event-stream"}
+            )
+        return httpx.Response(
+            200,
+            json={
+                "id": "chatcmpl-s6",
+                "object": "chat.completion",
+                "choices": [
+                    {"index": 0, "message": {"role": "assistant", "content": secret_response}}
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            },
+        )
+
+    telemetry_path = tmp_path / "s6-telemetry.jsonl"
+    runtime = runtime.model_copy(update={"telemetry_path": telemetry_path})
+    upstream = UpstreamClient(
+        base_url="http://mock-upstream/v1",
+        transport=httpx.MockTransport(handler),
+    )
+    app = create_app(config=runtime, upstream_client=upstream)
+    model_id = runtime.models[0].id
+    headers = {"Authorization": "Bearer sk-s6-secret-client-key"}
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        r1 = await client.post(
+            "/v1/chat/completions",
+            headers=headers,
+            json={"model": model_id, "messages": [{"role": "user", "content": secret_prompt}]},
+        )
+        r2 = await client.post(
+            "/v1/chat/completions",
+            headers=headers,
+            json={
+                "model": model_id,
+                "stream": True,
+                "messages": [{"role": "user", "content": secret_prompt}],
+            },
+        )
+        assert r1.status_code == 200
+        assert r2.status_code == 200
+
+    raw = telemetry_path.read_text(encoding="utf-8")
+    for forbidden in (
+        secret_prompt,
+        secret_response,
+        "12345678901",
+        "98765432100",
+        "sk-s6-secret-client-key",
+        "Authorization",
+        "Bearer",
+    ):
+        assert forbidden not in raw
+
+    records = read_records(telemetry_path)
+    assert len(records) == 2
+    assert all(rec.redacted is True and rec.prompt_text is None for rec in records)
+
+
+def test_s7_localhost_default_and_upstream_key_env_only(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """S7: Default bind host is 127.0.0.1, upstream key comes from env only; notes host gap."""
+    monkeypatch.delenv("SAYZEK_GATEWAY_HOST", raising=False)
+    monkeypatch.delenv("SAYZEK_UPSTREAM_API_KEY", raising=False)
+
+    assert GatewaySettings().gateway_host == "127.0.0.1"
+    repo_gw = load_yaml_config(REPO_ROOT / "configs" / "gateway.yaml")
+    assert repo_gw["host"] == "127.0.0.1"
+
+    fake_gw = tmp_path / "gateway.yaml"
+    fake_gw.write_text(
+        'host: "0.0.0.0"\nupstream_api_key: "sk-yaml-should-be-ignored"\napi_keys: []\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("SAYZEK_UPSTREAM_API_KEY", "sk-env-upstream-secret")
+    runtime = load_runtime_config(
+        gateway_yaml=fake_gw,
+        models_yaml=REPO_ROOT / "configs" / "models.yaml",
+    )
+    assert runtime.upstream_api_key is not None
+    assert runtime.upstream_api_key.get_secret_value() == "sk-env-upstream-secret"
+    assert "sk-yaml-should-be-ignored" not in repr(runtime)
+    assert "sk-env-upstream-secret" not in repr(runtime)
+    # gateway.yaml host field is ignored; GatewaySettings default remains 127.0.0.1
+    assert runtime.host == "127.0.0.1"
+
+    # P2 evidence: SAYZEK_GATEWAY_HOST=0.0.0.0 is accepted without validation error
+    monkeypatch.setenv("SAYZEK_GATEWAY_HOST", "0.0.0.0")
+    assert GatewaySettings().gateway_host == "0.0.0.0"
+
+
+async def test_s8_telemetry_writer_single_process_safe_and_multiworker_gap_p2(
+    tmp_path: Path,
+) -> None:
+    """S8: Single-process asyncio.Lock writes cleanly; no OS file lock or multi-worker guard."""
+    telemetry_path = tmp_path / "s8-telemetry.jsonl"
+    writer = JsonlTelemetryWriter(telemetry_path)
+
+    # Confirm locking relies solely on in-process asyncio.Lock and write_sync bypasses _lock
+    assert isinstance(writer._lock, asyncio.Lock)
+    assert "_lock" not in inspect.getsource(writer.write_sync)
+
+    records_to_write = [
+        TelemetryRecord(
+            request_id=f"req-s8-{idx}",
+            tenant="tenant-s8",
+            user_hash="abc123",
+            route_decision="passthrough",
+            redacted=True,
+            prompt_sha256="deadbeef" * 8,
+            prompt_text=None,
+        )
+        for idx in range(25)
+    ]
+    await asyncio.gather(*(writer.write(rec) for rec in records_to_write))
+    writer.write_sync(
+        TelemetryRecord(
+            request_id="req-s8-sync",
+            tenant="tenant-s8",
+            user_hash="abc123",
+            route_decision="passthrough",
+            redacted=True,
+            prompt_sha256="deadbeef" * 8,
+            prompt_text=None,
+        )
+    )
+
+    loaded = read_records(telemetry_path)
+    assert len(loaded) == 26
+    assert {r.request_id for r in loaded} == {f"req-s8-{idx}" for idx in range(25)} | {
+        "req-s8-sync"
+    }
