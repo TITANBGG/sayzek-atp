@@ -79,8 +79,6 @@ def load_runtime_config(
                 continue
             key_env = str(entry.get("key_env", ""))
             resolved_key = os.environ.get(key_env, "") if key_env else ""
-            if not resolved_key and key_env == "SAYZEK_DEMO_API_KEY":
-                resolved_key = "sk-sayzek-dev-placeholder"
             if resolved_key:
                 api_keys.append(
                     ApiKeyPolicy(
