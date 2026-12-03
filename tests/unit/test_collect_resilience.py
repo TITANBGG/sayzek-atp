@@ -118,7 +118,7 @@ async def test_r1_http_200_malformed_and_non_object_json_retry_and_fail_cleanly(
     async with httpx.AsyncClient(
         transport=httpx.MockTransport(handler_bad_probe), base_url="http://gw/v1"
     ) as client:
-        with pytest.raises(CollectError, match="Malformed JSON"):
+        with pytest.raises(CollectError, match="Malformed JSON") as exc_b:
             await collect_outputs(
                 _single_item(),
                 _single_tier(),
@@ -131,6 +131,9 @@ async def test_r1_http_200_malformed_and_non_object_json_retry_and_fail_cleanly(
                 sleep=_no_sleep,
                 now=lambda: fixed_now,
             )
+    assert exc_b.value.status_code == 200
+    assert "HTTP 200" in str(exc_b.value)
+    assert "HTTP 0" not in str(exc_b.value)
     assert calls_b == 3  # 1 initial + 2 retries
     assert store_b.iter_all() == []
     tel_b_records = read_records(tel_b)
@@ -168,6 +171,8 @@ async def test_r1_http_200_malformed_and_non_object_json_retry_and_fail_cleanly(
     assert res_c.written == 0
     assert res_c.failed == 1
     assert res_c.retries == 2
+    assert "HTTP 200" in res_c.failures[0]
+    assert "HTTP 0" not in res_c.failures[0]
     assert store_c.iter_all() == []
     tel_c_records = read_records(tel_c)
     assert len(tel_c_records) == 2
