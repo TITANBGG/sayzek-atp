@@ -13,7 +13,8 @@
   - Gerçek parafraz isabeti: `≥ %60`.
   - Çok turlu / araçlı isteklerde isabet: `%0` (bypass).
   - Kullanıcı A → B izolasyon ihlali: `%0`.
-- **Onay etiketi (Karar K1 & K2, 2026-12-03):** Geçici yerel taslak etiketi `prereg-v0-draft-2026-12-02` durmaktadır; K1–K5 kararları proje sahibi tarafından işlenmiştir. Nihai ön kayıt kilidi (`prereg-v0-<YYYY-MM-DD>`) tüm Faz 0 ölçümleri tamamlandıktan sonra Aşama 6'da atılacaktır.
+- **Önbellek ek yük bütçesi (`0.8` / `ADR-003`, Kabul Edildi `2026-12-03`):** EVREN `qwen3-embedding-8b` üzerinde (`ağ dahil`, `500` ölçüm) `pipeline` (normalleştirme + embedding) `P95 = 486,2 ms × 1,5` kuralıyla **`730 ms`** ek yük bütçesi sabitlenmiştir (aşımında regresyon sayılır).
+- **Onay etiketi (`Karar K1–K9`, `2026-12-03`):** Nihai Faz 0 ön kayıt kilidi **`prereg-v0-2026-12-03`** (`K1–K9`, `ADR-003` `730 ms` bütçesi, `ADR-004` kabul, `ADR-009` `lightweight_rule` kararlarıyla; eski `prereg-v0-draft-2026-12-02` taslak etiketi tarihsel kayıt olarak durur).
 
 ## 2. Oracle Etiketleme Kuralı ve Örnekleme Ayarı (Sabit — Onaylı 2A & 3A)
 - TR-RouteBench'teki her soru, değerlendirilen her model katmanına (küçük, orta, büyük) **3 kez** sorulur.
@@ -56,7 +57,7 @@
 - **Yedek kural:** Test kümesi `594` öğeye (ve `K3` DEFF düzeltmesiyle gereken boyuta) büyütülemezse veya EVREN katman seçimi değişirse RQ1 non-inferiority yerine `fark + GA` olarak raporlanır ve iddia daraltılır (`δ_max` asla güç analizine göre genişletilmez).
 
 ## 4b. Şablon Kümelenmesi (DEFF) Örneklem Boyutu ve Bütçe Kararı (Karar 2026-12-03 — K3)
-*(Proje sahibi kararı `K3`, 2026-12-03. Nihai ön kayıt git etiketi `prereg-v0-<YYYY-MM-DD>` Aşama 6'da atılacaktır.)*
+*(Proje sahibi kararı `K3`, 2026-12-03; nihai kilit: `prereg-v0-2026-12-03`.)*
 
 - **Kararlı kural (K3):**
   1. **Test boyutu ölçekleme kuralı:** Nihai test boyutu, Faz 1 `val` kümesinde yeniden ölçülen `ICC` ile `max(ICC_val, 0.25)` kullanılarak hesaplanır (`DEFF = 1 + (m - 1)·ICC`, burada `m` bağlı bileşen başına ortalama öğe sayısıdır).
@@ -117,5 +118,21 @@
   - **Örnek örtüşmesi duyarlılığı:** Rehber/mesaj örnekleriyle örtüşen çiftler (`ornek_ortusmesi`, `D2`: `15, 21, 29, 37, 53`) veri kümesinde kalır; uyum ve `0.12` sonuçları bu çiftler **dahil** (birincil) ve **hariç** (duyarlılık) olarak iki kez raporlanır.
   - **Dondurulmuş özetler** (bölünme koşulunca araç tarafından doldurulur):
 <!-- cache-eval-hashes:start -->
-- `TODO(Aşama 4)`: Görev B etiketleri gelince doldurulacak.
+- `dev/pairs.jsonl`: `49ffd2bdf1b24a16e21266df2596ce398cfeee8fdfed7fca4b466c0a9e962bd8`
+- `excluded.jsonl`: `09a5076b304e40fd9780af35a2465267ec2eac974dd1f12112dbbe1efedd05c9`
+- `test/pairs.jsonl`: `c55f24bb76b372959e53eb4038396b5911f4dcf292610049022a5689a11f97dd`
 <!-- cache-eval-hashes:end -->
+- **Aşama 4 — Analizör ölçümü ve karar kuralı (teste dokunulmadan sabitlendi, `2026-12-03`):**
+  - **Araç:** `scripts/morph_eval.py`; imza sürümü `v2` (`scripts/bench_morph_analyzers.py`). Dev ayarı yalnızca `dev/pairs.jsonl` (`31` çift) üzerinde yapıldı ve şu genel özellikleri ekledi: iyelik eki, zamir kişisi ve hâli, `-sIz` yokluk eki, olumsuzluk sayısı, kişi ekli olumsuz çekim ve olumsuz emir, bitişik yazılmış soru eki. Dev kayıtları `data/cache_eval/reports/morph_dev_v1.{json,md}` dosyalarında.
+  - **Yapılandırmalar:** `lightweight_rule`, `zeyrek` (`0.2.0`) ve `zemberek-python` (`0.2.3`); her biri test kümesinde **bir kez** koşulur. Araç, test dosyasının özeti yukarıdaki kayıtla tutmazsa ya da test raporu zaten varsa çalışmayı reddeder. Deasciifier kolu kapsam dışıdır: projede bir uygulaması yok ve yeni bağımlılık gerektirir (`IDEAS.md`).
+  - **Uç noktalar:**
+    - **Birincil:** `tuzak` çiftlerinde yakalama (veto) oranı.
+    - **İkincil:** `ayni_anlam` çiftlerinde yanlış veto oranı (`yazim_farki` ve `yeniden_ifade` ayrı). Ayrıca çift başına P50/P95 gecikme; bu yerel CPU ölçümü bilgi amaçlıdır, bütçe 0.8 ile sabitlenir.
+    - Hepsi %95 Wilson GA ile, kategori ve yazar bazında raporlanır. `ornek_ortusmesi` hariç tutulduğunda duyarlılık ayrıca verilir.
+  - **Karar kuralı:**
+    1. **Lider:** En çok tuzak yakalayan analizör. Eşitlikte maliyet sırasına göre ucuz olan seçilir: `lightweight_rule` < `zeyrek` < `zemberek`.
+    2. **Adaylar:** Lidere göre tuzak yakalamada anlamlı fark göstermeyen analizörler. Fark, tuzak çiftlerinde eşli McNemar testi ve Holm düzeltmesi (`α = 0,05`) ile ölçülür.
+    3. **Seçim:** Adaylar arasında ucuz olan seçilir. Daha pahalı bir aday, yalnızca `ayni_anlam` çiftlerinde anlamlı derecede daha az yanlış veto verirse (Holm McNemar) onun yerine geçer.
+    4. **Yeterlilik:** Seçilen analizörün tuzak yakalama oranının Wilson alt sınırı `< %80` ise ADR-009, "guard tek başına yetersiz" notuyla kabul edilir.
+  - Kural, test sonucuna göre değiştirilmez.
+- **Tamamlanan tek seferlik test ölçümü (`2026-12-03`, `scripts/morph_eval.py --split test`, `data/cache_eval/reports/morph_test_v1.{json,md}`):** Önceden kayıtlı kural gereğince **`lightweight_rule` (imza `v2`)** seçildi (`60/60` tuzak yakalama `[%94,0; %100,0]`, `yazim_farki` yanlış veto `0/8`, `yeniden_ifade` yanlış veto `17/17`, `P95 = 0,18 ms`; `ADR-009` `Kabul Edildi`).

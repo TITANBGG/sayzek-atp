@@ -10,7 +10,7 @@ Model katmanları (küçük / orta / büyük) bir sunucu üzerinden servis edilm
 - **Yerel makine:** Yalnızca GPU'suz işler: birim/özellik/kontrat/altın/güvenlik testleri (sahte sağlayıcı ile) ve `make reproduce` (L1).
 
 ## Karar
-Önerilen yapı (EVREN API ayrıntıları doğrulanınca `Kabul Edildi` olacak):
+Kabul edilen yapı (`2026-12-03`; EVREN API ayrıntıları doğrulandı, kullanım izni `K8` ile netleşti):
 
 1. **Birincil upstream: EVREN API.** Ağ geçidi yine yalnızca `127.0.0.1` üzerinde dinler; upstream uzak bir HTTPS uç noktasıdır. Upstream anahtarı yalnızca `SAYZEK_UPSTREAM_API_KEY` ortam değişkeninden okunur (`SecretStr`, repoya girmez); `SAYZEK_UPSTREAM_BASE_URL` EVREN uç noktasını gösterir.
 2. **Kota davranışı:** Upstream 429 (hız limiti / günlük token kotası) istemciye `429 rate_limit_error` (`upstream_rate_limited`) olarak, upstream 401/403 ise ağ geçidi yapılandırma hatası olarak `502` (`upstream_auth_error`) döner.
@@ -42,12 +42,22 @@ Taban URL: `https://evren-llmapi.ssyz.org.tr/v1` (anahtarsız istek OpenAI biçi
   - **Kota koruması, ölçekli tavan ve devam etme:** Koşu tavanı YAML'daki `per_item_token_cap × koşudaki öğe sayısı N` olarak hesaplanır (ayrıca sabit `per_run_token_cap` verilirse ikisinden küçüğü geçerlidir; thinking profili `1.776`, kapalı profil `1.221`). Koşunun kendi tüketimi `run_used ≥ koşu tavanı` olduğunda veya kalan günlük EVREN kotası uçuş içi güvenlik rezervinin (`concurrency × (max_tokens + ortalama girdi tokenı) × 1,2`) altına düştüğünde yeni çağrı başlatılmadan durulur (`stopped_for_quota = true`); **TSİ 03:00** sıfırlamasından sonra aynı depo ve `evren-quota.json` durum dosyası üzerinden tamamlanmış öğeler atlanarak devam edilir. Koşudan önce EVREN panelinden o gün kullanılan toplam token değerini okuyup `sayzek eval collect <config> --quota-used-today <token>` ile girmek gerekir (`max(CLI, yerel durum)` uygulanır).
   - **Oracle sonuçlarına etki:** Geçici `503`/`429` yoğunlaşmalarında eksik öğe oranı azalır; devre kesici veya kalıcı hata durumunda eksik öğeler başka sağlayıcıdan doldurulmaz (Sert Kapı 8), `collect_result.json` içinde başarısız/atlanan olarak açıkça raporlanır.
 - [x] **Günlük 10M token kotasının sıfırlanma saati ve ağırlık (`2026-12-03` EVREN paneli):** `10M token/gün`, tüm API anahtarlarının toplamıdır ve her gün **TSİ 03:00**'te (`00:00 UTC`) sıfırlanır. Önbellekten okunan girdi tokenı (`cached_tokens_in`) kotaya **`%3`** ağırlıkla yansır.
-- [ ] **Kullanım koşulları (yayın izni):** `TODO(proje sahibi)` (`docs/scope.md` §3).
+- [x] **Kullanım koşulları (yayın izni):** Tam kullanım izni; çıktı ve benchmark yayını serbest (`K8`, `2026-12-03`; `docs/scope.md` §3).
+- [x] **Model katalogu (`2026-12-03`, `GET /v1/models`):** 15 model. Sohbet: `gemma-4-31b`, `qwen3.8-flash-next`, `deepseek-v4.1-flash`, `glm-5.3`, `laya`, `clef`, `qwen3-vl-30b`, `auto`. Embedding/yardımcı: `qwen3-embedding-8b`, `qwen3-reranker-8b`, `qwen3-guard-4b`, `qwen3-asr-1.7b`, `voxcpm2`, `dots-ocr`, `deepseek-ocr-2`. Deneylerde yalnızca `configs/models.yaml`'daki üç katman kullanılır; `auto` yönlendirici modeli hiçbir deneyde kullanılmaz (sağlayıcı tarafında gizli yönlendirme, Sert Kapı 8).
 
 ### Katman eşlemesi ve düşünme ayarı (Proje sahibi onaylı `2A` [2026-12-02] ve `K4` [2026-12-03])
 - **Katmanlar:** `small` = `gemma-4-31b`, `medium` = `qwen3.8-flash-next`, `large` = `glm-5.3` (büyük/küçük çıktı fiyatı oranı ≈ 13×). EVREN'de 3B/8B sınıfı küçük model yoktur; "küçük" katman burada "en ucuz" anlamındadır ve bu sapma raporda açıkça belirtilir.
 - **Düşünme modu:** `small` ve `medium` katmanlarında `enable_thinking: false` (`max_tokens: 256`), `large` katmanında `enable_thinking: true` (`max_tokens: 4096`) sabitlenir (`PREREG.md` §2). Pilot bulgularında `gemma-4-31b` soruların %93+'ünü çözdüğünden `TR-RouteBench v1` üretiminde katman ayrımını büyütecek daha yüksek zorluklu sorular eklenecektir. Düşünme modunun yalnız `large` katmanda açık olması B1 çıktı tokenını (~37×) ve gecikmesini (`P95 = 140.283 ms`) yükselttiği için RQ1 raporlamasında ikincil B1 (düşünme kapalı) duyarlılık karşılaştırması ve yukarıdaki `503`/`429` kayıp takibi birlikte tutulur.
-- *(Not: ADR-004 durumu EVREN kullanım koşulları (`docs/scope.md` §3) netleşene kadar `Önerilen` kalır.)*
+
+### Revizyon sabitleme kuralı (`2026-12-03`, Faz 0.3)
+- **Beklenen revizyonlar `configs/models.yaml`'da yazılı.** Bu değerler 2 Aralık pilot koşularının hepsinde gözlendi:
+  - `small`: `gemma-4-31b@google/gemma-4-31b`
+  - `medium`: `qwen3.8-flash-next@qwen/qwen3.8-flash-next`
+  - `large`: `glm-5.3@zai/glm-5.3-fp8`
+- **Koşu başlamadan:** Toplayıcı (`src/sayzek/sim/collect.py`) her katman için tek bir deneme çağrısı yapar. Dönen `<model>@<routed_model>` kayıttakiyle tutmazsa hiçbir iş çağrısı başlatılmaz (`RevisionDriftError`).
+- **Koşu sırasında:** Revizyon değişirse koşu durur. Her iki durumda da yeni deney açılır (Sert Kapı 8). Testler: `tests/unit/test_collect.py`.
+- **Kopya imzaları:** `system_fingerprint` değerleri sabitlenmez; her çıktıyla birlikte depoya yazılır ve dağılımları raporlanır.
+- **Model değişikliği:** Katman modeli değiştirilirse (ör. `TR-RouteBench` zorluk dağılımı nedeniyle, `docs/OPEN_QUESTIONS.md`) bu, yeni revizyon ve yeni deney demektir. Eski çıktıların üzerine yazılmaz.
 
 ## Alternatifler
 - **Yerel vLLM / Ollama (ilk taslak):** Proje sahibi yerel donanımın deneylerde kullanılmasını istemiyor.
@@ -61,10 +71,10 @@ Taban URL: `https://evren-llmapi.ssyz.org.tr/v1` (anahtarsız istek OpenAI biçi
 - **Tekrarlanabilirlik:** Koşu manifesti upstream sağlayıcıyı (`evren` / `kaggle-vllm`), model adını ve bilinen revizyonu kaydeder; revizyon değişirse yeni deney açılır (Sert Kapı 8).
 
 ## Durum
-Önerilen
+Kabul Edildi — **Sert Kapı 1 açıldı:** Faz 1 cascade kodu yazılabilir.
 
 ## Tarih
-2026-12-02 (ilk taslak); 2026-12-02 (EVREN birincil olarak revize edildi)
+2026-12-02 (ilk taslak); 2026-12-02 (EVREN birincil olarak revize edildi); 2026-12-03 (kabul: K8 + revizyon sabitleme)
 
 ## Bağlantılar
 - [docs/phases/faz-0.md](../phases/faz-0.md) (Görev 0.3, 0.8)

@@ -670,6 +670,12 @@ async def collect_outputs(
             )
             raise
         result.revisions[tier_name] = _pinned_revision(tier.name, body)
+        if "@" in tier.revision and result.revisions[tier_name] != tier.revision:
+            msg = (
+                f"Probe revision for {tier_name} is {result.revisions[tier_name]}, registered "
+                f"{tier.revision} (configs/models.yaml); open a new experiment (Hard Gate 8)."
+            )
+            raise RevisionDriftError(msg)
         result.fingerprints[tier_name] = {}
         t_in, t_out, c_in, _w, credits = _record_usage(body)
         await _emit_call_telemetry(

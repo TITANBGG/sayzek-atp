@@ -2,8 +2,10 @@
 # Kaggle 2x T4 is ONLY for 4A GPU-second profiling & 0.8 GPU embedding (NEVER an EVREN large-tier fallback; Hard Gate 8).
 # Prices are EVREN credits (CR) per 1M tokens, stored in the *_usd fields until ADR-005 adds a currency field.
 # Off-peak prices; weekdays 09:00-18:00 Europe/Istanbul apply a x2 multiplier.
-# Revisions are not pinnable on EVREN: record system_fingerprint + routed_model per run (Hard Gate 8).
-# Tier mapping is a proposal awaiting owner approval (ADR-004).
+# Revision = <model>@<usage.evren.routed_model>, observed in all pilot runs (2026-12-02). The collector
+# refuses to start if a probe reports another value, and aborts on mid-run drift (Hard Gate 8).
+# Replica fingerprints (system_fingerprint) vary per request; they are recorded per output, not pinned.
+# Tier mapping approved by the owner (2A 2026-12-02, K4 2026-12-03; ADR-004 accepted 2026-12-03).
 schema_version: 1
 
 defaults:
@@ -15,7 +17,7 @@ tiers:
   small:
     name: "gemma-4-31b"
     source_model: "google/gemma-4-31b"
-    revision: "TODO(ölçülecek): per-run system_fingerprint"
+    revision: "gemma-4-31b@google/gemma-4-31b"
     quantization: "provider-managed"
     server: "evren"
     base_url: "https://evren-llmapi.ssyz.org.tr/v1"
@@ -29,7 +31,7 @@ tiers:
   medium:
     name: "qwen3.8-flash-next"
     source_model: "qwen/qwen3.8-flash-next"
-    revision: "TODO(ölçülecek): per-run system_fingerprint"
+    revision: "qwen3.8-flash-next@qwen/qwen3.8-flash-next"
     quantization: "provider-managed"
     server: "evren"
     base_url: "https://evren-llmapi.ssyz.org.tr/v1"
@@ -43,7 +45,7 @@ tiers:
   large:
     name: "glm-5.3"
     source_model: "zai/glm-5.3-fp8"
-    revision: "TODO(ölçülecek): per-run system_fingerprint"
+    revision: "glm-5.3@zai/glm-5.3-fp8"
     quantization: "FP8"
     server: "evren"
     base_url: "https://evren-llmapi.ssyz.org.tr/v1"

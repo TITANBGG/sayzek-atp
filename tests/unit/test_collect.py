@@ -210,6 +210,58 @@ async def test_collect_aborts_on_revision_drift(tmp_path: Path) -> None:
         await _collect(fake, ImmutableParquetStore(tmp_path / "store"), concurrency=1)
 
 
+async def test_collect_refuses_when_probe_differs_from_registered_revision(
+    tmp_path: Path,
+) -> None:
+    """A registry revision `<model>@<source>` must match the probe before any work call."""
+    fake = FakeUpstream()
+    tiers = _tiers()
+    tiers["large"] = tiers["large"].model_copy(update={"revision": "m-large@vendor/other"})
+    store = ImmutableParquetStore(tmp_path / "store")
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(fake.handler), base_url="http://gw/v1"
+    ) as client:
+        with pytest.raises(RevisionDriftError, match="registered"):
+            await collect_outputs(
+                _items(),
+                tiers,
+                store,
+                client=client,
+                sampling_params=SAMPLING,
+                repeats=1,
+                base_seed=42,
+                sleep=_no_sleep,
+            )
+    assert store.iter_all() == []
+    assert all(b.get("max_tokens") == 1 for b in fake.bodies)
+
+
+async def test_collect_accepts_matching_registered_revision(tmp_path: Path) -> None:
+    fake = FakeUpstream()
+    tiers = {
+        name: tier.model_copy(update={"revision": f"{tier.name}@vendor/{tier.name}"})
+        for name, tier in _tiers().items()
+    }
+    store = ImmutableParquetStore(tmp_path / "store")
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(fake.handler), base_url="http://gw/v1"
+    ) as client:
+        result = await collect_outputs(
+            _items(),
+            tiers,
+            store,
+            client=client,
+            sampling_params=SAMPLING,
+            repeats=1,
+            base_seed=42,
+            sleep=_no_sleep,
+        )
+    assert result.revisions == {
+        "small": "m-small@vendor/m-small",
+        "large": "m-large@vendor/m-large",
+    }
+
+
 def test_load_env_file_parses_and_keeps_existing(tmp_path: Path) -> None:
     """`.env` lines become a mapping; comments, blanks and quotes are handled."""
     env = tmp_path / ".env"

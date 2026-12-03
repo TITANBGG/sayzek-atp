@@ -6,7 +6,7 @@ v2 denetiminde maliyetin istek bazında tanımlanmasının çıktı uzunluğu fa
 ## Karar
 Maliyet modeli token bazında ve **iki ayrı görünümle** raporlanır; bu iki görünüm zorla tek bir sayıya birleştirilmez:
 1. **Token bazlı maliyet (`$/1M` girdi + çıktı token):** Referans fiyat tarifesi üzerinden tüm model katmanları ile embedding, guard, yönlendirici ve (ablasyonda) self-consistency maliyetlerini içerir.
-2. **Yerel GPU-saniye görünümü (iki ayrı tanım):**
+2. **GPU-saniye görünümü (iki ayrı tanım; yerel donanımda değil, Kaggle 2× T4 profilleme koşusunda ölçülür, ADR-004):**
    - **İzole tek istek GPU-saniyesi:** Tek bir isteğin model yürütmesinde tükettiği GPU süresi.
    - **Amorti throughput GPU-saniyesi:** Hedef eşzamanlılıkta ölçülen throughput üzerinden istek başına düşen amorti GPU süresi.
 - Referans bulut GPU fiyatıyla yapılan TL/USD dönüşümleri yalnızca duyarlılık analizi olarak verilir; dönüşüm katsayısına bağlı hiçbir ana iddia kurulmaz.
@@ -16,7 +16,7 @@ Maliyet modeli token bazında ve **iki ayrı görünümle** raporlanır; bu iki 
 - **Tek bir birleşik karma maliyet skoru:** Referans GPU fiyat varsayımına göre sıralamayı değiştirebilir.
 
 ## Sonuçlar
-- `configs/models.yaml` her katman için hem token fiyatını hem de `gpu_sec_profile` alanlarını taşır.
+- `configs/models.yaml` şu an yalnızca token fiyatını taşır. Fiyatlar EVREN kredisi (`CR`/1M) cinsinden, geçici olarak `*_usd` alanlarında tutuluyor. Para birimi alanı ve `gpu_sec_profile` alanları Faz 1.6 profilleme koşusunda eklenecek. `TODO(ölçülecek)`
 - Pareto eğrileri her iki maliyet görünümü için ayrı çizilir.
 - **EVREN / Kaggle ayrımı (Onaylı 4A):** EVREN API GPU-saniye raporlamadığından birincil RQ1 maliyet görünümü `$/1M` token / `CR` olarak ölçülür; izole ve amorti GPU-saniye görünümleri Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme koşusuyla elde edilip raporlanır.
 

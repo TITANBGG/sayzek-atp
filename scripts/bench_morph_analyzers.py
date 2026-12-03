@@ -2,6 +2,9 @@
 
 Compares `lightweight_rule`, `zeyrek`, and `zemberek` on raw Turkish text (no stemming)
 across hard-negative catch rate, positive preservation rate, init time, and per-pair latency.
+
+Signature v2 (Faz 0.12 dev tuning, 2026-12-03) adds possessor, pronoun-case, privative
+(-sIz) and negation-count features. Third person singular is ignored everywhere, as before.
 """
 
 from __future__ import annotations
@@ -33,6 +36,62 @@ _QUESTION_PARTICLE_RE = re.compile(
 )
 _NEGATION_WORDS = frozenset({"değil", "degil", "yok", "hayır", "hayir", "sakın", "sakin"})
 
+SIGNATURE_VERSION = "v2"
+
+# Closed-class personal pronouns (ASCII-folded) -> (role, person); 3sg is omitted on purpose.
+_PRONOUNS: dict[str, tuple[str, str]] = {}
+for _stem, _person in (("ben", "1sg"), ("sen", "2sg"), ("biz", "1pl"), ("siz", "2pl")):
+    _PRONOUNS[_stem] = ("nom", _person)
+for _word, _person in (
+    ("bana", "1sg"),
+    ("beni", "1sg"),
+    ("bende", "1sg"),
+    ("benden", "1sg"),
+    ("sana", "2sg"),
+    ("seni", "2sg"),
+    ("sende", "2sg"),
+    ("senden", "2sg"),
+    ("bize", "1pl"),
+    ("bizi", "1pl"),
+    ("bizde", "1pl"),
+    ("bizden", "1pl"),
+    ("size", "2pl"),
+    ("sizi", "2pl"),
+    ("sizde", "2pl"),
+    ("sizden", "2pl"),
+    ("onlara", "3pl"),
+    ("onlari", "3pl"),
+    ("onlarda", "3pl"),
+    ("onlardan", "3pl"),
+):
+    _PRONOUNS[_word] = ("obj", _person)
+_PRONOUNS.update({"senin": ("gen", "2sg"), "sizin": ("gen", "2pl"), "bizim": ("gen", "1pl")})
+_PRONOUNS.update({"benim": ("gen", "1sg"), "onlar": ("nom", "3pl"), "onlarin": ("gen", "3pl")})
+
+_CASE_TAIL = r"(?:[iu]|[iu]n|[ae]|y[ae]|d[ae]|t[ae]|d[ae]n|t[ae]n)?"
+_POSS_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("2pl", re.compile(rf"n[iu]z{_CASE_TAIL}$")),
+    ("1pl", re.compile(rf"m[iu]z{_CASE_TAIL}$")),
+    ("1sg", re.compile(rf"[aeiou]m{_CASE_TAIL}$")),
+)
+_NEG_IMPERATIVE_RE = re.compile(r"m[ae](?:y[iu]n(?:[iu]z)?|y[ae]l[iu]m|s[iu]n|s[iu]nl[ae]r)$")
+_PRIVATIVE_RE = re.compile(r"s[iu]z(?:l[ae]r)?$")
+_Q_PARTICLE_RE = re.compile(r"m[iu](?:y[iu]m|s[iu]n(?:[iu]z)?|y[iu]z|l[ae]r)?")
+_Q_PARTICLE_PERSON = {"yim": "1sg", "sin": "2sg", "yiz": "1pl", "siniz": "2pl"}
+_ATTACHED_Q_RE = re.compile(
+    r"(.+?(?:[aeiou]r|[iu]yor|[ae]c[ae]k|d[iu]))(m[iu](?:y[iu]m|s[iu]n(?:[iu]z)?|y[iu]z)?)"
+)
+# Negative -mA followed by tense/mood and a person suffix (e.g. yapmadım, gitmiyoruz).
+_NEG_INFLECTED_RE = re.compile(
+    r"m(?:[ae]d[iu](?:m|n|k|n[iu]z|l[ae]r)"
+    r"|[iu]yor(?:[iu]m|s[iu]n|[iu]z|s[iu]n[iu]z|l[ae]r)"
+    r"|[ae]z(?:s[iu]n|l[ae]r|s[iu]n[iu]z)"
+    r"|[ae]y[iu]z"
+    r"|[ae]y[ae]c[ae](?:g[iu]m|ks[iu]n|g[iu]z|ks[iu]n[iu]z|kl[ae]r)"
+    r"|[ae]m[iu]s(?:[iu]m|s[iu]n|[iu]z|s[iu]n[iu]z|l[ae]r)"
+    r"|[ae]m[ae]l[iu](?:y[iu]m|s[iu]n|y[iu]z|s[iu]n[iu]z|l[ae]r)?)$"
+)
+
 # Ascii/diacritic folding map for matching suffixes in mixed ASCII/Turkish pilot pairs.
 _FOLD_TR = str.maketrans("çğıöşü", "cgiosu")
 
@@ -46,6 +105,10 @@ class MorphSignature:
     tenses: frozenset[str]
     ability: bool
     question: bool
+    negations: int = 0
+    possessors: frozenset[str] = frozenset()
+    objects: frozenset[str] = frozenset()
+    privatives: int = 0
 
 
 class MorphAnalyzerProtocol(Protocol):
@@ -68,6 +131,10 @@ def signatures_compatible(sig_a: MorphSignature, sig_b: MorphSignature) -> bool:
         return False
     if sig_a.persons != sig_b.persons:
         return False
+    if sig_a.negations != sig_b.negations or sig_a.privatives != sig_b.privatives:
+        return False
+    if sig_a.possessors != sig_b.possessors or sig_a.objects != sig_b.objects:
+        return False
     return not (sig_a.tenses and sig_b.tenses and sig_a.tenses != sig_b.tenses)
 
 
@@ -80,17 +147,29 @@ def _extract_rule_word_features(raw_word: str, sig_state: dict[str, Any]) -> Non
     w = _fold_ascii(raw_word)
     if raw_word in _NEGATION_WORDS or w in _NEGATION_WORDS:
         sig_state["negation"] = True
+        sig_state["negations"] += 1
         return
 
-    # Question particles (attached or standalone).
-    if re.fullmatch(r"m[iu](?:y[iu]m|s[iu]n(?:[iu]z)?|y[iu]z|l[ae]r)?", w):
+    pronoun = _PRONOUNS.get(w)
+    if pronoun is not None:
+        role, person = pronoun
+        target = {"nom": "persons", "gen": "possessors", "obj": "objects"}[role]
+        sig_state[target].add(person)
+        return
+
+    # Question particles (standalone).
+    if _Q_PARTICLE_RE.fullmatch(w):
         sig_state["question"] = True
-        if w in {"miyim", "miyum"} or w.startswith(("miy", "muy")):
-            sig_state["persons"].add("1sg")
-        elif w.startswith(("mis", "mus")):
-            sig_state["persons"].add("2sg")
-        elif w.startswith(("miyiz", "muyuz")):
-            sig_state["persons"].add("1pl")
+        q_person = _Q_PARTICLE_PERSON.get(w[2:].replace("u", "i"))
+        if q_person is not None:
+            sig_state["persons"].add(q_person)
+        return
+
+    # Question particle written attached to a finite verb (e.g. "yaparmisiniz").
+    attached = _ATTACHED_Q_RE.fullmatch(w)
+    if attached is not None and len(attached.group(1)) >= 5:
+        _extract_rule_word_features(attached.group(1), sig_state)
+        _extract_rule_word_features(attached.group(2), sig_state)
         return
 
     # Ability / possibility -(y)Abil
@@ -101,8 +180,14 @@ def _extract_rule_word_features(raw_word: str, sig_state: dict[str, Any]) -> Non
     if (
         re.search(r"(?:m[ae]|m[iu]yor|m[ae]z|m[ae]d[iu]|m[ae]y[ae]c[ae]k|m[ae]m[iu]s)$", w)
         and len(w) >= 4
-    ):
+    ) or ((_NEG_IMPERATIVE_RE.search(w) or _NEG_INFLECTED_RE.search(w)) and len(w) >= 5):
         sig_state["negation"] = True
+        sig_state["negations"] += 1
+
+    if _PRIVATIVE_RE.search(w) and len(w) >= 5:
+        sig_state["privatives"] += 1
+
+    tenses_before = len(sig_state["tenses"])
 
     # Tense / mood markers (check multi-char markers before single-letter aorist).
     if re.search(r"(?:[ae]c[ae][kg]|[ae]c[ae]g[iu]m|[ae]c[ae]ks[iu]n)", w):
@@ -132,6 +217,12 @@ def _extract_rule_word_features(raw_word: str, sig_state: dict[str, Any]) -> Non
         sig_state["persons"].add("1pl")
     elif re.search(r"(?:d[iu]n[iu]z|t[iu]n[iu]z|s[iu]n[iu]z|[iu]yorsunuz)$", w):
         sig_state["persons"].add("2pl")
+    elif len(sig_state["tenses"]) == tenses_before and len(w) >= 4:
+        # Nominal possessive suffixes, only on tokens without a finite-verb marker.
+        for person, pattern in _POSS_RULES:
+            if pattern.search(w):
+                sig_state["possessors"].add(person)
+                break
 
 
 class LightweightRuleAnalyzer:
@@ -144,7 +235,11 @@ class LightweightRuleAnalyzer:
         lowered = turkish_casefold(text)
         state: dict[str, Any] = {
             "negation": False,
+            "negations": 0,
             "persons": set(),
+            "possessors": set(),
+            "objects": set(),
+            "privatives": 0,
             "tenses": set(),
             "ability": False,
             "question": bool(_QUESTION_PARTICLE_RE.search(lowered)),
@@ -157,6 +252,10 @@ class LightweightRuleAnalyzer:
             tenses=frozenset(state["tenses"]),
             ability=bool(state["ability"]),
             question=bool(state["question"]),
+            negations=int(state["negations"]),
+            possessors=frozenset(state["possessors"]),
+            objects=frozenset(state["objects"]),
+            privatives=int(state["privatives"]),
         )
 
 
@@ -164,6 +263,67 @@ _PERSON_TAGS = frozenset({"A1sg", "A2sg", "A3sg", "A1pl", "A2pl", "A3pl"})
 _TENSE_TAGS = frozenset(
     {"Past", "Narr", "Fut", "Prog1", "Prog2", "Aor", "Neces", "Opt", "Cond", "Imp"}
 )
+_POSS_TAGS = frozenset({"P1sg", "P2sg", "P1pl", "P2pl", "P3pl"})
+_OBLIQUE_CASES = frozenset({"Acc", "Dat", "Loc", "Abl", "Ins", "Equ"})
+
+
+def _pronoun_role(tags: Sequence[str]) -> str:
+    """Map a pronoun's case tags to `nom` / `gen` / `obj`."""
+    if "Gen" in tags:
+        return "gen"
+    if any(tag in _OBLIQUE_CASES for tag in tags):
+        return "obj"
+    return "nom"
+
+
+class _TagAccumulator:
+    """Collect signature v2 features from per-token morpheme tag lists."""
+
+    def __init__(self) -> None:
+        self.negations = 0
+        self.privatives = 0
+        self.ability = False
+        self.question = False
+        self.persons: set[str] = set()
+        self.tenses: set[str] = set()
+        self.possessors: set[str] = set()
+        self.objects: set[str] = set()
+
+    def add(self, pos: str, tags: Sequence[str], surface: str) -> None:
+        if surface in _NEGATION_WORDS or "Neg" in tags:
+            self.negations += 1
+        if pos == "Ques" or "Ques" in tags:
+            self.question = True
+        if "Able" in tags:
+            self.ability = True
+        if "Without" in tags:
+            self.privatives += 1
+        self.possessors.update(tag for tag in tags if tag in _POSS_TAGS)
+        if pos == "Pron":
+            persons = [t for t in tags if t in _PERSON_TAGS and t != "A3sg"]
+            role = _pronoun_role(tags)
+            target = {"nom": self.persons, "gen": self.possessors, "obj": self.objects}[role]
+            target.update(f"pron:{p}" if role == "nom" else p for p in persons)
+        if pos == "Verb" or "Verb" in tags:
+            for tag in tags:
+                if tag in _PERSON_TAGS and tag != "A3sg":
+                    self.persons.add(tag)
+                if tag in _TENSE_TAGS:
+                    self.tenses.add(tag)
+
+    def signature(self) -> MorphSignature:
+        persons = {p.removeprefix("pron:") for p in self.persons}
+        return MorphSignature(
+            negation=self.negations > 0,
+            persons=frozenset(persons),
+            tenses=frozenset(self.tenses),
+            ability=self.ability,
+            question=self.question,
+            negations=self.negations,
+            possessors=frozenset(self.possessors),
+            objects=frozenset(self.objects),
+            privatives=self.privatives,
+        )
 
 
 def _select_zeyrek_parse(word_parses: Sequence[Any]) -> Any:
@@ -176,6 +336,10 @@ def _select_zeyrek_parse(word_parses: Sequence[Any]) -> Any:
         morphemes = tuple(str(m) for m in getattr(parse, "morphemes", ()))
         pos = str(getattr(parse, "pos", ""))
         if pos == "Ques" or "Ques" in morphemes:
+            return parse
+
+    for parse in word_parses:
+        if str(getattr(parse, "pos", "")) == "Pron":
             return parse
 
     finite_cues = _TENSE_TAGS | (_PERSON_TAGS - {"A3sg"}) | frozenset({"Neg", "Able"})
@@ -200,42 +364,20 @@ class ZeyrekAnalyzer:
 
     def signature(self, text: str) -> MorphSignature:
         """Analyze raw text with Zeyrek and extract morpheme tags across parses."""
-        analyses = self._analyzer.analyze(text)
-        neg = False
-        ability = False
-        question = False
-        persons: set[str] = set()
-        tenses: set[str] = set()
-
-        for word_parses in analyses:
+        acc = _TagAccumulator()
+        for word_parses in self._analyzer.analyze(text):
             if not word_parses:
                 continue
             parse = _select_zeyrek_parse(word_parses)
-            word_lower = turkish_casefold(str(getattr(parse, "word", "")))
-            if word_lower in _NEGATION_WORDS:
-                neg = True
             morphemes = tuple(str(m) for m in getattr(parse, "morphemes", ()))
             pos = str(getattr(parse, "pos", ""))
-            if pos == "Ques" or "Ques" in morphemes:
-                question = True
-            if "Neg" in morphemes:
-                neg = True
-            if "Able" in morphemes:
-                ability = True
-            if pos == "Verb":
-                for tag in morphemes:
-                    if tag in _PERSON_TAGS and tag != "A3sg":
-                        persons.add(tag)
-                    if tag in _TENSE_TAGS:
-                        tenses.add(tag)
+            # Zeyrek lists derivational morphemes too; only a final Verb POS counts as verbal.
+            tags = morphemes if pos == "Verb" else tuple(m for m in morphemes if m != "Verb")
+            acc.add(pos, tags, turkish_casefold(str(getattr(parse, "word", ""))))
+        return acc.signature()
 
-        return MorphSignature(
-            negation=neg,
-            persons=frozenset(persons),
-            tenses=frozenset(tenses),
-            ability=ability,
-            question=question,
-        )
+
+_ZEMBEREK_TAG_RE = re.compile(r"(?<=[:+|→])([A-Z][A-Za-z0-9]*)")
 
 
 class ZemberekAnalyzer:
@@ -250,40 +392,16 @@ class ZemberekAnalyzer:
     def signature(self, text: str) -> MorphSignature:
         """Analyze and disambiguate raw text using Zemberek."""
         analysis = self._morphology.analyze_and_disambiguate(text)
-        neg = False
-        ability = False
-        question = False
-        persons: set[str] = set()
-        tenses: set[str] = set()
-
+        acc = _TagAccumulator()
         for best in analysis.best_analysis():
             formatted = str(best.format_string())
             surface = turkish_casefold(str(getattr(best, "surface_form", lambda: "")()))
-            if surface in _NEGATION_WORDS:
-                neg = True
-            if "+Ques" in formatted or "|Ques" in formatted or "Ques+" in formatted:
-                question = True
-            if "+Neg" in formatted or ":Neg" in formatted:
-                neg = True
-            if "+Able" in formatted or ":Able" in formatted:
-                ability = True
-            if ":Verb" in formatted or "+Verb" in formatted:
-                for tag in _PERSON_TAGS:
-                    if tag != "A3sg" and (
-                        f"+{tag}" in formatted or f"|{tag}" in formatted or f":{tag}" in formatted
-                    ):
-                        persons.add(tag)
-                for tag in _TENSE_TAGS:
-                    if f"+{tag}" in formatted or f"|{tag}" in formatted or f":{tag}" in formatted:
-                        tenses.add(tag)
-
-        return MorphSignature(
-            negation=neg,
-            persons=frozenset(persons),
-            tenses=frozenset(tenses),
-            ability=ability,
-            question=question,
-        )
+            tags = _ZEMBEREK_TAG_RE.findall(formatted)
+            pos = "Pron" if ":Pron" in formatted.split("]", 1)[0] else ""
+            if not pos and (":Verb" in formatted or "+Verb" in formatted):
+                pos = "Verb"
+            acc.add(pos, tags, surface)
+        return acc.signature()
 
 
 def wilson_ci(successes: int, total: int, z: float = 1.959963984540054) -> tuple[float, float]:

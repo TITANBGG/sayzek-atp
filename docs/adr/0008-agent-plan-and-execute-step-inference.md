@@ -1,7 +1,7 @@
 # ADR-008: Ajan Mimarisi (Plan-and-Execute) ve Adım Çıkarım Kuralları
 
 ## Bağlam
-RQ4, çok adımlı ajan hatlarında adım düzeyi yönlendirmenin (planlama → büyük, araç çağrısı → orta, araç sonrası özet → küçük) Türkçe ve yerel küçük modellerde işe yarayıp yaramadığını inceler. Ancak gerçek ajan istemcileri özel bir adım başlığı (`X-Agent-Step`) göndermek zorunda değildir ve farklı ajan çerçeveleri arasında karşılaştırılabilirlik için tek bir referans mimariye ihtiyaç vardır.
+RQ4, çok adımlı ajan hatlarında adım düzeyi yönlendirmenin (planlama → büyük, araç çağrısı → orta, araç sonrası özet → küçük) Türkçe ve açık ağırlıklı model katmanlarında (EVREN, ADR-004) işe yarayıp yaramadığını inceler. Ancak gerçek ajan istemcileri özel bir adım başlığı (`X-Agent-Step`) göndermek zorunda değildir ve farklı ajan çerçeveleri arasında karşılaştırılabilirlik için tek bir referans mimariye ihtiyaç vardır.
 
 ## Karar
 1. **Tek mimari:** RQ4 deneyleri **LangGraph plan-and-execute** (planlayıcı ve yürütücü ayrı LLM çağrıları) mimarisinde koşulur.

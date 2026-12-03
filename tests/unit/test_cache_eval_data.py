@@ -89,3 +89,67 @@ def test_committed_blind_sheets_hide_metadata_and_match_key() -> None:
     for line in sums:
         digest, name = line.split("  ")
         assert sha256_file(BLIND / name) == digest
+
+
+RETURNED = ROOT / "data" / "cache_eval" / "returned"
+CACHE_EVAL = ROOT / "data" / "cache_eval"
+_PREREG_HASH = re.compile(r"- `([^`]+)`: `([0-9a-f]{64})`")
+
+
+def test_returned_label_files_match_provenance() -> None:
+    text = (RETURNED / "PROVENANCE.md").read_text(encoding="utf-8")
+    recorded = dict(re.findall(r"`([^`]+\.(?:pdf|csv))`[^`]*?`([0-9a-f]{64})`", text))
+    assert len(recorded) == 4
+    for name, digest in recorded.items():
+        assert sha256_file(RETURNED / name) == digest, name
+
+
+@pytest.mark.parametrize("labeler", ["D1", "D2"])
+def test_label_csvs_cover_blind_sheet_and_match_ingested(labeler: str) -> None:
+    rows = rows_from_matrix(read_matrix(RETURNED / f"{labeler}_gorev_b_labels.csv"))
+    sheet = load_workbook(BLIND / f"{labeler}_gorev_b.xlsx")["etiketler"]
+    assert [int(r["sira"]) for r in rows] == list(range(1, 61))
+    for row in rows:
+        sira = int(row["sira"])
+        assert (row["cumle_a"], row["cumle_b"]) == (
+            sheet.cell(sira + 2, 2).value,
+            sheet.cell(sira + 2, 3).value,
+        )
+    ingested = [
+        json.loads(line)
+        for line in (CACHE_EVAL / "labels" / f"{labeler}.jsonl").read_text("utf-8").splitlines()
+    ]
+    assert {r["sira"]: r["etiket"] for r in ingested} == {int(r["sira"]): r["etiket"] for r in rows}
+
+
+def test_frozen_split_matches_prereg_hashes() -> None:
+    text = (ROOT / "PREREG.md").read_text(encoding="utf-8")
+    block = text.split("<!-- cache-eval-hashes:start -->")[1].split(
+        "<!-- cache-eval-hashes:end -->"
+    )[0]
+    recorded = dict(_PREREG_HASH.findall(block))
+    assert set(recorded) == {"dev/pairs.jsonl", "test/pairs.jsonl", "excluded.jsonl"}
+    for name, digest in recorded.items():
+        assert sha256_file(CACHE_EVAL / name) == digest, name
+    counts = {name: len((CACHE_EVAL / name).read_text("utf-8").splitlines()) for name in recorded}
+    assert counts == {"dev/pairs.jsonl": 31, "test/pairs.jsonl": 85, "excluded.jsonl": 4}
+
+
+def test_agreement_report_is_recorded() -> None:
+    report = json.loads((CACHE_EVAL / "reports" / "agreement_v1.json").read_text("utf-8"))
+    assert report["n_scored"] == 120
+    assert report["n_agree"] == 116
+    assert report["n_unsure"] == 0
+    assert report["kappa"] == pytest.approx(12 / 13)
+
+
+def test_morph_test_report_is_recorded_once() -> None:
+    report = json.loads((CACHE_EVAL / "reports" / "morph_test_v1.json").read_text("utf-8"))
+    test_hash = dict(_PREREG_HASH.findall((ROOT / "PREREG.md").read_text(encoding="utf-8")))[
+        "test/pairs.jsonl"
+    ]
+    assert report["split"] == "test"
+    assert report["n_pairs"] == 85
+    assert report["environment"]["pairs_sha256"] == test_hash
+    assert report["decision"]["chosen"] == "lightweight_rule"
+    assert report["decision"]["adequate"] is True

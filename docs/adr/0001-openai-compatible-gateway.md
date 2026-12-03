@@ -18,10 +18,10 @@ Proje çekirdeği, Python içi bir SDK sarmalayıcı kütüphane yerine HTTP üz
 - Ağ geçidi katmanı ek HTTP atlama gecikmesi getirir; bu ek yük Faz 0'da aşama zamanlayıcısı ile ölçülür.
 
 ## Durum
-Taslak
+Kabul Edildi — Ağ geçidi Faz 0'da bu kararla kuruldu (`src/sayzek/gateway/`); `openai` SDK kontrat testleri ve CI yeşil. Uygulamanın güvenlik ve dayanıklılık denetimi Faz 1 görev `1.0`'da yapılacak; bu denetim kararı değil, uygulamayı sınar.
 
 ## Tarih
-2026-12-02
+2026-12-02 (taslak); 2026-12-03 (kabul)
 
 ## Bağlantılar
 - [docs/PLAN.md](../PLAN.md)

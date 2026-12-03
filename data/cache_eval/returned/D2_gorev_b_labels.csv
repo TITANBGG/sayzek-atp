@@ -1,0 +1,61 @@
+sira,cumle_a,cumle_b,etiket,not
+1,Formu buradan doldurabilirsiniz.,Formu buradan doldurmalısınız.,hayir,İzin/olanak (-abilir) ile zorunluluk (-malı) farkı var.
+2,Belgeyi e-posta ile göndermem şart mı?,Belgeyi e-posta ile gönderebilir miyim?,hayir,Zorunluluk sorusu ile izin/olanak sorusu farklı anlamdadır.
+3,"Şifremi unuttum, giriş yapamıyorum.",Parolamı hatırlamadığım için hesabıma erişemiyorum.,evet,Her iki cümle de şifre/parola unutulduğu için hesaba erişilemediğini belirtiyor.
+4,Çalışma saatleriniz nedir?,Hafta içi kaçtan kaça kadar açıksınız?,hayir,Genel çalışma saatleri ile yalnızca hafta içi açık olunan saatler farklı kapsamdadır.
+5,Onay e-postası elime ulaşmadı.,Onay e-postası elime ulaştı.,hayir,Olumsuz ve olumlu durum (ulaşmadı / ulaştı) zıt anlamlıdır.
+6,Faturayı her ay otomatik ödüyorum.,Faturayı bu ay otomatik ödedim.,hayir,Düzenli/genel eylem (her ay) ile tek seferlik geçmiş eylem (bu ay) farklıdır.
+7,Bana yeni bir şifre gönderdiniz.,Size yeni bir şifre gönderdim.,hayir,Özne ve yönelim (siz bana / ben size) tamamen tersidir.
+8,Aboneliğimi şimdi iptal etmeliyim.,Aboneliğimi şimdi iptal edebilirim.,hayir,Zorunluluk/gereklilik (-meliyim) ile olanak/izin (-ebilirim) farkı var.
+9,Üyeliğimi yenilemek istiyorum.,Üyeliğimi yenilemek istemiyorum.,hayir,Olumlu ve olumsuz istek zıt anlamlıdır.
+10,Profilimi tamamen kapatmak için ne yapmalıyım?,Hesabımı kalıcı olarak silmek istiyorum.,evet,Her iki cümle de hesabın/profilin kalıcı olarak kapatılması/silinmesi talebini ifade ediyor.
+11,Şifremi değiştirdim bile.,Şifremi değiştirsem iyi olur.,hayir,Tamamlanmış eylem ile henüz yapılmamış niyet/öneri farklıdır.
+12,Kargom bugün teslim edilecek.,Kargom bugün teslim edilecek mi?,hayir,Bildirim (haber) cümlesi ile soru cümlesi farklıdır. Görev B (D2) — Cümle Çifti Anlam Değerlendirmesi Page 1 of 4 Sıra Cümle A Cümle B Etiket Not
+13,Şifreyi değiştirmek zorundasınız.,Şifreyi değiştirebilirsiniz.,hayir,Zorunluluk ile izin/seçenek farklı anlamdadır.
+14,Ürünü sepete ekledim.,Ürünü sepete ekliyordum.,hayir,Tamamlanmış eylem ile tamamlanmamış/yarım kalmış eylem farklıdır.
+15,Kargo ücreti ne kadar tutuyor?,Teslimat için ek bir bedel ödemem gerekiyor mu?,hayir,Kargo ücretinin miktarı ile ek teslimat bedeli zorunluluğu farklı sorular olabilir.
+16,Raporu şimdi gönderiniz.,Raporu şimdi gönderdiniz.,hayir,Emir/istek kipi ile geçmiş zaman bildirim cümlesi farklıdır.
+17,Bu cihaz kaç yıl garanti kapsamında?,Garanti süresi ne kadar devam ediyor?,hayir,Toplam garanti süresi (kaç yıl) ile mevcut kalan garanti süresi farklıdır.
+18,Bu odada fotoğraf çekebilir miyim?,Bu odada fotoğraf çekmeli miyim?,hayir,İzin sorusu (-ebilir miyim) ile gereklilik sorusu (-meli miyim) farklıdır.
+19,Faturam otomatik ödendi mi,Faturam otomatik ödendi.,hayir,Soru cümlesi ile bildirim cümlesi farklıdır.
+20,Ödemeyi senin kartından çektiler.,Ödemeyi benim kartımdan çektiler.,hayir,Özne/kişi zamiri (senin / benim) farklıdır.
+21,Faturama indirim yansıtılmış.,Faturama indirim yansıtılmamış.,hayir,Olumlu ve olumsuz durum zıt anlamlıdır.
+22,Mevcut randevumu daha erken bir saate almak istiyorum.,Randevu saatimi öne çekebilir miyim?,evet,Her iki cümle de mevcut randevuyu daha erken bir saate alma talebini ifade ediyor.
+23,Bu ürünün farklı renk seçenekleri var mı?,Aynı modelin başka renklerini bulabilir miyim?,evet,Her iki cümle de ürünün farklı renk seçeneklerinin bulunup bulunmadığını soruyor.
+24,Kayıtlı teslimat adresimi nasıl değiştirebilirim?,Adres bilgilerimi güncellemem lazım.,evet,Her iki cümle de kayıtlı teslimat/adres bilgilerinin güncellenmesi ihtiyacını belirtiyor.
+25,İndirim kodu bu sepette geçerli.,İndirim kodu bu sepette geçerli mi?,hayir,Bildirim cümlesi ile soru cümlesi farklıdır.
+26,İade talebim onaylandı.,İade talebim onaylandı mı,hayir,Bildirim cümlesi ile soru cümlesi farklıdır.
+27,Onun kargosu şubede bekliyor.,Benim kargom şubede bekliyor.,hayir,Özne/kişi zamiri (onun / benim) farklıdır.
+28,Bu şubede randevu yeri yok.,Bu şubede randevu yeri var.,hayir,Olumsuz ve olumlu durum (yok / var) zıt anlamlıdır.
+29,Ödemem hesaptan çekilmedi.,Ödemem hesaptan çekildi.,hayir,Olumsuz ve olumlu durum zıt anlamlıdır. Görev B (D2) — Cümle Çifti Anlam Değerlendirmesi Page 2 of 4 Sıra Cümle A Cümle B Etiket Not
+30,Siparişimi nasıl iptal edebilirim?,Aldığım ürünü iptal etmek için ne yapmam gerekiyor?,evet,Her iki cümle de siparişin nasıl iptal edileceğini soruyor.
+31,Kaydı buradan silebiliyoruz.,Kaydı buradan silmeliyiz.,hayir,Olanak/izin (-ebiliyoruz) ile zorunluluk (-meliyiz) farkı var.
+32,Bu ayki faturayı en geç hangi gün ödemeliyim?,Faturamın son ödeme tarihi ne zaman?,evet,Her iki cümle de faturanın son ödeme tarihini soruyor.
+33,Paketim hasarsız teslim edildi.,Paketim hasarlı teslim edildi.,hayir,Olumlu ve olumsuz durum (hasarsız / hasarlı) zıt anlamlıdır.
+34,Kampanya kodum çalışmıyor.,Kampanya kodum çalışıyor.,hayir,Olumsuz ve olumlu durum zıt anlamlıdır.
+35,Talebinizi sisteme kaydettim.,Talebimi sisteme kaydettim.,hayir,Nesne/kişi (talebinizi / talebimi) farklıdır.
+36,Ödemeyi de kartla yaptım.,Odemeyide kartla yaptim.,evet,Yazım/noktalama farkı dışında iki cümle tamamen aynı anlamdadır.
+37,Kargoyu yarın teslim alacağım.,Kargoyu dün teslim aldım.,hayir,Zaman ve eylem durumu (yarın alacağım / dün aldım) farklıdır.
+38,kargom bugun gelirmi,Kargom bugün gelir mi?,evet,Yazım/noktalama farkı dışında iki cümle tamamen aynı anlamdadır.
+39,Toplantıya sen katılacaksın.,Toplantıya ben katılacağım.,hayir,Özne (sen / ben) farklıdır.
+40,Müsait olduğunuzda dönüş yapar mısınız?,musait oldugunuzda donus yaparmisiniz,evet,Yazım/noktalama farkı dışında iki cümle tamamen aynı anlamdadır.
+41,Randevumu iptal ettim.,Randevumu iptal edeceğim.,hayir,Tamamlanmış geçmiş eylem ile gelecek niyeti farklıdır.
+42,Müşteri hizmetlerine bağlanmak istiyorum.,Canlı bir temsilciyle görüşebilir miyim?,evet,Her iki cümle de canlı müşteri temsilcisine bağlanma talebini ifade ediyor.
+43,Geri gönderdiğim siparişin ücret iadesi kaç günde hesabıma geçer?,İade ettiğim ürünün parası ne zaman yatar?,evet,Her iki cümle de iade edilen ürünün ücret iadesinin ne zaman hesaba yatacağını soruyor.
+44,Siparişi ben iptal ettim.,Siparişi siz iptal ettiniz.,hayir,Özne (ben / siz) farklıdır.
+45,Herşey yolunda gorunuyor.,Her şey yolunda görünüyor.,evet,Yazım farkı dışında iki cümle tamamen aynı anlamdadır.
+46,Hesap bilgilerimi güncelledim.,Hesap bilgilerinizi güncelledim.,hayir,Kişi zamiri (bilgilerimi / bilgilerinizi) farklıdır.
+47,Şubeye gidip teslim alabilir miyim?,Subeye gidip teslim alabilirmiyim?,evet,Yazım farkı dışında iki cümle tamamen aynı anlamdadır.
+48,İndirim dün başladı.,İndirim yarın başlıyor.,hayir,Zaman (dün başladı / yarın başlıyor) farklıdır. Görev B (D2) — Cümle Çifti Anlam Değerlendirmesi Page 3 of 4 Sıra Cümle A Cümle B Etiket Not
+49,Aboneliğime bir süreliğine ara verebilir miyim?,Üyeliğimi dondurmak mümkün mü?,evet,Her iki cümle de aboneliği/üyeliği geçici olarak dondurma/ara verme talebini soruyor.
+50,Size dönüş yapmamızı bekliyorsunuz.,Bize dönüş yapmanızı bekliyoruz.,hayir,Özne ve yönelim (siz bizden / biz sizden) tersidir.
+51,İki gün içinde onaylandı.,2 gun icinde onaylandi,evet,Yazım/noktalama farkı dışında iki cümle tamamen aynı anlamdadır.
+52,Bildirimleri açık tutmak istiyorum.,Bildirimleri açık tutmak istemiyorum.,hayir,Olumlu ve olumsuz istek zıt anlamlıdır.
+53,Başvurunuz onaylandı.,Başvurunuz onaylanacak.,hayir,Tamamlanmış durum ile gelecek zaman durumu farklıdır.
+54,Toplantıya uzaktan katılabilirim.,Toplantıya uzaktan katılmam lazım.,hayir,Olanak (-abilirim) ile zorunluluk (- mam lazım) farkı var.
+55,Kartımın harcama sınırını yükseltmek için başvurabilir miyim?,Kredi kartı limitimi artırmak istiyorum.,evet,Her iki cümle de kredi kartı limitini/harcama sınırını artırma talebini ifade ediyor.
+56,Ödemeyi kapıda yapabiliyorum.,Ödemeyi kapıda yapmam gerekiyor.,hayir,Olanak (-abiliyorum) ile zorunluluk (-mam gerekiyor) farkı var.
+57,Randevum saat 14.00'te mi?,Randevum saat 14.00'te.,hayir,Soru cümlesi ile bildirim cümlesi farklıdır.
+58,Bu ürün stokta var mı?,Bu ürün stokta var.,hayir,Soru cümlesi ile bildirim cümlesi farklıdır.
+59,Hesabım doğrulandı mı,Hesabım doğrulandı.,hayir,Soru cümlesi ile bildirim cümlesi farklıdır.
+60,Ödeme dekontu e-postama gönderildi.,Ödeme dekontu e-postama gönderildi mi,hayir,Bildirim cümlesi ile soru cümlesi farklıdır. Görev B (D2) — Cümle Çifti Anlam Değerlendirmesi Page 4 of 4

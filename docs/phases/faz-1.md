@@ -9,6 +9,7 @@ TR-RouteBench v1'i (oransal taban 900 soru; nihai boyut `PREREG.md` §4b `K3` il
 ## Görev Tablosu
 | ID | Görev | Kabul kriteri (DoD + test) | Bağımlılık | Durum |
 | :--- | :--- | :--- | :--- | :--- |
+| 1.0 | **(Ek, `2026-12-03`)** Faz 0 gateway ve veri hattı denetimi (`audit/faz0-gateway`): güvenlik, toplayıcı hata toleransı, depo bütünlüğü, gateway dayanıklılığı, sahte upstream ile performans; bulgular → düzeltme → regresyon | Aşama 1 baseline kayıtlı (`docs/reports/audit/faz0-gateway/01-baseline.md`); her bulgu tekrarlanabilir testle kanıtlı; açık P0/P1 yok ya da gerekçeli olarak kayıtlı; final denetim raporu | Faz 0 kapısı | [ ] |
 | 1.1 | Güç analizi → test boyutu (`≥ 400`) ve test öncesi ön kayıt git etiketi | Test boyutu `PREREG.md`'ye işlendi ve git etiketi atıldı | Faz 0 | [ ] |
 | 1.2 | TR-RouteBench v1 (5 paket, oran 250/200/200/150/100; boyut `K3` ile ~2.930, ~654 bağımsız bileşen) + datasheet + günlük yedek | Taslak modeli katmanlardan farklı; `template_id`/`source_group_id` tam; `κ ≥ 0,80` (veya 200 kör çift) | 1.1 | [ ] |
 | 1.3 | Oracle etiketleme (3×/katman, 2/3 kuralı, çözülemez ve monoton olmayanlar işaretli) | Tüm çıktılar değişmez Parquet deposunda; üzerine yazma koruması doğrulanmış | 1.2 | [ ] |

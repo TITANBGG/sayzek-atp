@@ -1,0 +1,112 @@
+{
+  "by_kategori": {
+    "kisi": {
+      "agree": 16,
+      "kappa": null,
+      "n": 16,
+      "n_agree": 16,
+      "n_scored": 16,
+      "n_total": 16,
+      "n_unsure": 0,
+      "raw_agreement": 1.0
+    },
+    "olumsuzluk": {
+      "agree": 16,
+      "kappa": null,
+      "n": 16,
+      "n_agree": 16,
+      "n_scored": 16,
+      "n_total": 16,
+      "n_unsure": 0,
+      "raw_agreement": 1.0
+    },
+    "soru": {
+      "agree": 16,
+      "kappa": null,
+      "n": 16,
+      "n_agree": 16,
+      "n_scored": 16,
+      "n_total": 16,
+      "n_unsure": 0,
+      "raw_agreement": 1.0
+    },
+    "yazim_farki": {
+      "agree": 12,
+      "kappa": null,
+      "n": 12,
+      "n_agree": 12,
+      "n_scored": 12,
+      "n_total": 12,
+      "n_unsure": 0,
+      "raw_agreement": 1.0
+    },
+    "yeniden_ifade": {
+      "agree": 24,
+      "kappa": 0.0,
+      "n": 28,
+      "n_agree": 24,
+      "n_scored": 28,
+      "n_total": 28,
+      "n_unsure": 0,
+      "raw_agreement": 0.8571428571428571
+    },
+    "yeterlilik_izin": {
+      "agree": 16,
+      "kappa": null,
+      "n": 16,
+      "n_agree": 16,
+      "n_scored": 16,
+      "n_total": 16,
+      "n_unsure": 0,
+      "raw_agreement": 1.0
+    },
+    "zaman_kip": {
+      "agree": 16,
+      "kappa": null,
+      "n": 16,
+      "n_agree": 16,
+      "n_scored": 16,
+      "n_total": 16,
+      "n_unsure": 0,
+      "raw_agreement": 1.0
+    }
+  },
+  "by_labeler": {
+    "D1": {
+      "agree": 59,
+      "kappa": 0.9620253164556961,
+      "n": 60,
+      "n_agree": 59,
+      "n_scored": 60,
+      "n_total": 60,
+      "n_unsure": 0,
+      "raw_agreement": 0.9833333333333333
+    },
+    "D2": {
+      "agree": 57,
+      "kappa": 0.8831168831168831,
+      "n": 60,
+      "n_agree": 57,
+      "n_scored": 60,
+      "n_total": 60,
+      "n_unsure": 0,
+      "raw_agreement": 0.95
+    }
+  },
+  "excluding_flags": {
+    "ornek_ortusmesi": {
+      "kappa": 0.9204152249134948,
+      "n_agree": 111,
+      "n_scored": 115,
+      "n_total": 115,
+      "n_unsure": 0,
+      "raw_agreement": 0.9652173913043478
+    }
+  },
+  "kappa": 0.9230769230769231,
+  "n_agree": 116,
+  "n_scored": 120,
+  "n_total": 120,
+  "n_unsure": 0,
+  "raw_agreement": 0.9666666666666667
+}
