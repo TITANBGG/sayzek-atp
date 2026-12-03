@@ -637,14 +637,14 @@ def test_s7_localhost_default_and_upstream_key_env_only(
         )
 
 
-async def test_s8_telemetry_writer_single_process_safe_and_multiworker_gap_p2(
+async def test_s8_telemetry_writer_single_process_safe_and_multiworker_rejected(
     tmp_path: Path,
 ) -> None:
-    """S8: Single-process asyncio.Lock writes cleanly; no OS file lock or multi-worker guard."""
+    """S8: Single-process asyncio.Lock writes cleanly; multi-worker startup is rejected."""
     telemetry_path = tmp_path / "s8-telemetry.jsonl"
     writer = JsonlTelemetryWriter(telemetry_path)
 
-    # Confirm locking relies solely on in-process asyncio.Lock and write_sync bypasses _lock
+    # Confirm locking relies on in-process asyncio.Lock and write_sync bypasses _lock
     assert isinstance(writer._lock, asyncio.Lock)
     assert "_lock" not in inspect.getsource(writer.write_sync)
 
@@ -678,3 +678,35 @@ async def test_s8_telemetry_writer_single_process_safe_and_multiworker_gap_p2(
     assert {r.request_id for r in loaded} == {f"req-s8-{idx}" for idx in range(25)} | {
         "req-s8-sync"
     }
+
+
+async def test_s8_multiworker_rejected_at_startup(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """S8: Gateway lifespan rejects WEB_CONCURRENCY>1 and concurrent lock holders."""
+    shared_telemetry = tmp_path / "shared-telemetry.jsonl"
+    cfg = GatewayRuntimeConfig(
+        telemetry_path=shared_telemetry,
+        api_keys=[ApiKeyPolicy(key="sk-s8", tenant="t-s8")],
+        models=[ModelInfo(id="mock-small", tier="small", revision="rev-s8")],
+    )
+
+    # Case 1: WEB_CONCURRENCY > 1 is rejected at startup
+    monkeypatch.setenv("WEB_CONCURRENCY", "2")
+    app_wc = create_app(config=cfg)
+    with pytest.raises(RuntimeError, match="single-worker|WEB_CONCURRENCY"):
+        async with app_wc.router.lifespan_context(app_wc):
+            pass
+
+    # Case 2: Second concurrent gateway on the same telemetry path is rejected while first runs
+    monkeypatch.delenv("WEB_CONCURRENCY", raising=False)
+    app1 = create_app(config=cfg)
+    app2 = create_app(config=cfg)
+    async with app1.router.lifespan_context(app1):
+        with pytest.raises(RuntimeError, match="multi-worker|lock"):
+            async with app2.router.lifespan_context(app2):
+                pass
+
+    # After app1 exits lifespan and releases the lock, app2 can start cleanly
+    async with app2.router.lifespan_context(app2):
+        pass
