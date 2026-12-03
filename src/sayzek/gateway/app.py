@@ -168,6 +168,20 @@ def _compute_token_cost(
     return in_cost + out_cost
 
 
+def _line_is_done(line: str) -> bool:
+    """Return True if an SSE line represents the `[DONE]` terminator."""
+    stripped = line.strip()
+    return stripped in ("data: [DONE]", "data:[DONE]")
+
+
+async def _wait_for_disconnect(request: Request) -> None:
+    """Suspend until ASGI delivers an `http.disconnect` event."""
+    while True:
+        message = await request.receive()
+        if message.get("type") == "http.disconnect":
+            return
+
+
 def _extract_sse_usage(chunk_bytes: bytes) -> tuple[int, int, int] | None:
     """Inspect SSE data lines for an optional `usage` object (in, out, cached_in)."""
     text = chunk_bytes.decode("utf-8", errors="ignore")
@@ -330,9 +344,36 @@ def create_app(
         tokens_out = 0
         cached_tokens_in = 0
         error_label: str | None = None
+        client_cancelled = False
+        upstream_task: asyncio.Task[dict[str, Any]] | None = None
+        disconnect_task: asyncio.Task[None] | None = None
         try:
             with timer.stage("upstream"):
-                upstream_json = await upstream.chat_completion(raw_body)
+                upstream_task = asyncio.create_task(upstream.chat_completion(raw_body))
+                disconnect_task = asyncio.create_task(_wait_for_disconnect(request))
+                done, pending = await asyncio.wait(
+                    {upstream_task, disconnect_task},
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+                for pending_task in pending:
+                    pending_task.cancel()
+                if pending:
+                    await asyncio.gather(*pending, return_exceptions=True)
+                if disconnect_task in done and upstream_task not in done:
+                    client_cancelled = True
+                    error_label = "client_disconnected"
+                    return JSONResponse(
+                        status_code=499,
+                        content={
+                            "error": {
+                                "message": "Client disconnected before completion.",
+                                "type": "client_closed_request",
+                                "param": None,
+                                "code": "client_disconnected",
+                            }
+                        },
+                    )
+                upstream_json = await upstream_task
             usage = upstream_json.get("usage")
             if isinstance(usage, dict):
                 tokens_in = int(usage.get("prompt_tokens", 0))
@@ -341,6 +382,14 @@ def create_app(
             cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
             guard.record_spend(policy, cost_usd)
             return JSONResponse(status_code=200, content=upstream_json)
+        except asyncio.CancelledError:
+            client_cancelled = True
+            error_label = "client_disconnected"
+            for task in (upstream_task, disconnect_task):
+                if task is not None and not task.done():
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
+            raise
         except GatewayError as exc:
             error_label = exc.code or exc.error_type
             raise
@@ -365,7 +414,10 @@ def create_app(
                 prompt_sha256=prompt_sha,
                 prompt_text=prompt_text,
             )
-            await writer.write(record)
+            if client_cancelled:
+                writer.write_sync(record)
+            else:
+                await writer.write(record)
 
     return fastapi_app
 
@@ -395,6 +447,8 @@ async def _handle_streaming_completion(
         cached_tokens_in = 0
         error_label: str | None = None
         completed = False
+        saw_done = False
+        sse_tail = ""
         stream_iter = upstream.stream_chat_completion(payload)
         try:
             with timer.stage("upstream"):
@@ -406,8 +460,29 @@ async def _handle_streaming_completion(
                     usage = _extract_sse_usage(chunk)
                     if usage is not None:
                         tokens_in, tokens_out, cached_tokens_in = usage
+                    text = sse_tail + chunk.decode("utf-8", errors="ignore")
+                    lines = text.splitlines(keepends=True)
+                    sse_tail = ""
+                    if lines and not lines[-1].endswith(("\n", "\r")):
+                        sse_tail = lines.pop()
+                    if any(_line_is_done(line) for line in lines):
+                        saw_done = True
                     yield chunk
-            completed = True
+                if sse_tail and _line_is_done(sse_tail):
+                    saw_done = True
+            if saw_done:
+                completed = True
+            else:
+                error_label = "upstream_stream_truncated"
+                trunc_payload = {
+                    "error": {
+                        "message": "Upstream stream closed before [DONE].",
+                        "type": "bad_gateway_error",
+                        "param": None,
+                        "code": "upstream_stream_truncated",
+                    }
+                }
+                yield f"data: {json.dumps(trunc_payload)}\n\n".encode()
         except asyncio.CancelledError:
             error_label = error_label or "client_disconnected"
             logger.info("Client disconnected mid-stream request_id=%s", request_id)
