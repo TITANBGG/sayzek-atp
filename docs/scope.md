@@ -3,7 +3,7 @@
 - **Devir Tarihi (K1):** `2026-12-03` *(Mentor süreci tamamen proje sahibine devretmiştir; tüm kapsam, tasarım ve `PREREG.md` kararları proje sahibi yetkisindedir.)*
 - **Karar Merci / Rol:** Proje Sahibi *(önceki "Mentor / Kurum" sütunu K1 ile devredildi)*
 - **Katılımcılar / Roller:** Proje Sahibi; Bağımsız Değerlendiriciler `D1` ve `D2` *(yalnızca kodlarla anılır; dosyalara gerçek isim girmez)*
-- **Durum:** `Taslak — K1–K5 işlendi; 0.1 kapanışı için TODO(proje sahibi) yanıtları bekleniyor`
+- **Durum:** `Taslak — K1–K9 işlendi; 0.1 kapanışı için yalnızca değerlendirici onayı ve etiketleme kapasitesi bekleniyor`
 
 ## Proje Sahibinin Kararları (2026-12-03)
 
@@ -17,16 +17,17 @@
 | **K5** | Bağımsız Değerlendirme | İki bağımsız değerlendirici (`D1`, `D2`): her biri 60 çift yazar, diğerinin çiftlerini kör etiketler. Birincil `0.12` değerlendirmesi yazar–etiketleyici uyuşan çiftlerde yapılır; uyuşmayanlar dışarıda bırakılıp ayrıca raporlanır. |
 | **K7** | Görev A Köken Kaydı | `D1`'in `gorev_a_cumle_ciftleri.xlsx` dosyası kullanılır. Proje sahibi aracılığıyla alınan `D1` beyanı (`2026-12-03`): çiftlerin tamamını kendisi yazdı, yapay zekâ yalnızca dosyayı düzenleme/biçimlendirme için kullanıldı. Dosyanın meta verisindeki openpyxl/LibreOffice izleri bu biçimlendirmeden kaynaklanır. Proje sahibi kararıyla yapay zekâ şüphesi bayrağı kaldırıldı; köken `data/cache_eval/incoming/PROVENANCE.md`'de SHA-256 ile kayıtlıdır. |
 | **K8** | Yayın ve EVREN İzni | EVREN platformunda çıktı/benchmark yayını dahil tam kullanım izni vardır. Depo (`TITANBGG/sayzek-atp`), `TR-RouteBench` / `TR-CacheBench` veri kümeleri ve model çıktıları tamamen açık kaynak olarak yayımlanacaktır (Hugging Face dahil). Lisans: kod `Apache-2.0`, veri `CC BY 4.0` (`§3`). |
+| **K9** | Kapsam Soruları 2.1–2.4 | Hazır ham veri yok (sentetik + açık kaynak); kurumsal/gizli veri yok; EVREN ve GitHub dışında ağ kısıtı yok; Hugging Face indirmeleri serbest. Proje sahibi önerilen cevapları onayladı (`2026-12-03`, `docs/proje-sahibi/02-kapsam-sorulari.md`). |
 
 ## 1. Alan ve Veri Kaynağı
 - **Seçilen alan:** Genel Türkçe kıyaslama; kurum/alan odağı yok (`K6`, 2026-12-03 — alan paketi kapsamdan çıkarıldı).
-- **Hazır ham veri durumu:** `TODO(proje sahibi)` *(Hazır alan verisi var mı, yoksa tüm paketler sentetik + açık kaynak mı üretilecek?)*
-- **Kurumsal veri gizlilik sınıfı:** `TODO(proje sahibi)`
+- **Hazır ham veri durumu:** Yok; tüm görev paketleri sentetik ve açık kaynak veriyle üretilir (`K9`, `2026-12-03`).
+- **Kurumsal veri gizlilik sınıfı:** Yok; yalnızca sentetik ve açık veri kullanılır, kurumsal/gizli veri girmez (`K9`).
 
 ## 2. Ağ, Donanım ve Model Politikası
 - **Hesaplama ortamı (Proje Sahibi Kararı, 2026-12-02 & 2026-12-03):** Yerel donanım deney/model koşusu için kullanılmaz. Birincil upstream **EVREN API** (`https://evren-llmapi.ssyz.org.tr/v1`, günlük `10M` token kotası); yedek **Kaggle 2× T4** (vLLM). Katman eşlemesi ve düşünme modu K4 uyarınca `2A` olarak korunur (`ADR-004`).
-- **Kapalı ağ / Diğer harici API kısıtı:** `TODO(proje sahibi)` *(EVREN ve GitHub dışında kapalı ağ şartı veya ek harici API kısıtı var mı?)*
-- **Hugging Face indirme izni:** `TODO(proje sahibi)` *(Açık ağırlıklı modeller / `multilingual-e5-small` indirmeleri serbest mi?)*
+- **Kapalı ağ / Diğer harici API kısıtı:** Yok (`K9`). Upstream anahtarı yine yalnızca ortam değişkeninde tutulur.
+- **Hugging Face indirme izni:** Serbest; açık ağırlıklı modeller ve araçlar indirilebilir (`K9`).
 - **EVREN kullanım koşulları (çıktı/benchmark yayını, veri sınıfı):** Tam kullanım izni; çıktı ve benchmark yayını serbest (`K8`, `2026-12-03`).
 - **vLLM için Linux/CUDA erişimi:** Kaggle 2× T4 notebook (yedek yol / GPU-saniye profilleme koşusu, `4A`).
 

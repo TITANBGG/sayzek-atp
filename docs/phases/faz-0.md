@@ -9,7 +9,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 ## Görev Tablosu
 | ID | Görev | Kabul kriteri (DoD + test) | Bağımlılık | Durum |
 | :--- | :--- | :--- | :--- | :--- |
-| 0.1 | Yazılı kapsam notu ve proje sahibi kararları (`docs/scope.md`, K1) | Alan, kapalı ağ/API izni, ham veri, fikri mülkiyet/yayın izni, ikinci etiketleyici ve istek karışımı yazılı *(K1–K5 işlendi; kalan `TODO(proje sahibi)` alanları bekleniyor)* | – | [ ] |
+| 0.1 | Yazılı kapsam notu ve proje sahibi kararları (`docs/scope.md`, K1) | Alan, kapalı ağ/API izni, ham veri, fikri mülkiyet/yayın izni, ikinci etiketleyici ve istek karışımı yazılı *(K1–K9 işlendi; kalan: `D1`/`D2` yayın onayı ve Faz 1–2 etiketleme kapasitesi)* | – | [ ] |
 | 0.2 | Repo iskeleti (`uv`, `ruff`, `mypy`, `pytest`, `pre-commit`, CI; Docker yok) | CI her PR'da yeşil; duman testi geçer *(GitHub Actions CI yeşil, `2026-12-03`)* | – | [x] |
 | 0.3 | Hesaplama ortamı ve model katmanı seçimi (EVREN birincil, Kaggle 2× T4 yedek) → ADR-004 | EVREN uyumluluğu, `logprobs` desteği, model katalogu/revizyonlar ve kota yazılı; katmanlar `configs/models.yaml`'da kilitli *(`2026-12-03`: ADR-004 kabul edildi; revizyonlar sabit ve toplayıcıda zorunlu)* | 0.1 | [x] |
 | 0.4 | ADR taslakları (ADR-001, 005, 006, 007, 008; ölçüm/pilot sonrası 004, 009) | `docs/adr/` altında taslak ve önerilen dosyaları güncel *(`2026-12-03` gözden geçirme: ADR-001/004/009 kabul; 003/005/006/007/008/010 güncel kararlara uyarlandı)* | – | [x] |

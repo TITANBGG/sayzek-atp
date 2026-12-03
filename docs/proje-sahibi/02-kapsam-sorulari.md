@@ -1,27 +1,29 @@
 # 2 — Faz 0.1 Kapsam Soruları
 
+> **Durum (`2026-12-03`):** 2.1–2.4 önerilen cevaplarla işaretlendi (proje sahibi talimatı) ve `docs/scope.md`'ye işlendi (`K9`). **Hâlâ senden bekleniyor:** 2.5 (D1/D2'nin onayı) ve 2.6 (haftalık saatler). Bunlar gerçek bilgi gerektirdiği için senin adına işaretlenmedi.
+
 Faz 0'ın ilk maddesi (0.1, "yazılı kapsam notu") bu soruların cevabını bekliyor. Cevaplar `docs/scope.md`'ye işlenecek. Her soruda bir öneri işaretledim; katılıyorsan sadece onu işaretle, farklıysa kısa yaz.
 
 ## Senden şunları yapmanı istiyorum
 
 ### 2.1 Hazır ham veri
 Elinde veri setine koyabileceğimiz hazır Türkçe veri (belge, soru-cevap, kurum verisi) var mı?
-- [ ] Yok; tüm görev paketleri sentetik ve açık kaynak veriyle üretilecek **(önerilen)**
+- [x] Yok; tüm görev paketleri sentetik ve açık kaynak veriyle üretilecek **(önerilen)**
 - [ ] Var: ________________________________
 
 ### 2.2 Kurumsal veri gizlilik sınıfı
 Projede kurumsal ya da gizli veri kullanılacak mı?
-- [ ] Hayır; yalnızca sentetik ve açık veri, gizlilik sınıfı yok **(önerilen)**
+- [x] Hayır; yalnızca sentetik ve açık veri, gizlilik sınıfı yok **(önerilen)**
 - [ ] Evet: ________________________________
 
 ### 2.3 Ağ ve harici API kısıtı
 EVREN ve GitHub dışında bir ağ kısıtı var mı (kapalı ağ şartı, yasaklı servis vb.)?
-- [ ] Kısıt yok **(önerilen)**
+- [x] Kısıt yok **(önerilen)**
 - [ ] Var: ________________________________
 
 ### 2.4 Hugging Face'ten indirme
 Açık ağırlıklı modelleri (ör. embedding modeli, morfoloji araçları) Hugging Face'ten indirmek serbest mi?
-- [ ] Serbest **(önerilen)**
+- [x] Serbest **(önerilen)**
 - [ ] Değil: ________________________________
 
 ### 2.5 D1 ve D2'nin yayın onayı
