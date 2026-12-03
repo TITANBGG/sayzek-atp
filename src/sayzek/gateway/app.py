@@ -279,6 +279,14 @@ def create_app(
 
         raw_body = apply_default_body(raw_body, runtime.default_body)
         model_info = model_map.get(model_id)
+        if model_info is None:
+            raise GatewayError(
+                status_code=400,
+                message=f"Model '{model_id}' is not registered in gateway configuration.",
+                error_type="invalid_request_error",
+                param="model",
+                code="model_not_found",
+            )
         prompt_summary = _extract_prompt_summary(messages)
         prompt_sha = hash_text(prompt_summary)
         prompt_text = None if runtime.redact_payloads else prompt_summary

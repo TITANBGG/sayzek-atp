@@ -139,7 +139,7 @@ async def test_gateway_forwards_default_body_upstream(tmp_path: Path) -> None:
     """The gateway sends registry defaults to the upstream on non-streaming requests."""
     from httpx import ASGITransport, AsyncClient
 
-    from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, create_app
+    from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, ModelInfo, create_app
 
     seen: list[dict[str, object]] = []
 
@@ -158,6 +158,7 @@ async def test_gateway_forwards_default_body_upstream(tmp_path: Path) -> None:
     config = GatewayRuntimeConfig(
         telemetry_path=tmp_path / "t.jsonl",
         api_keys=[ApiKeyPolicy(key="k", tenant="t", rpm_limit=10, daily_budget_usd=1.0)],
+        models=[ModelInfo(id="m", tier="small", revision="r1")],
         default_body={"chat_template_kwargs": {"enable_thinking": False}},
     )
     upstream = UpstreamClient(base_url="https://remote/v1", transport=httpx.MockTransport(handler))
@@ -179,7 +180,7 @@ async def test_upstream_and_gateway_preserve_resets_at_and_retry_after() -> None
     """503/429 retry hints (`resets_at` JSON field and `Retry-After` header) survive gateway."""
     from httpx import ASGITransport, AsyncClient
 
-    from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, create_app
+    from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, ModelInfo, create_app
 
     async def handler(request: httpx.Request) -> httpx.Response:
         body_in = await request.aread()
@@ -197,6 +198,10 @@ async def test_upstream_and_gateway_preserve_resets_at_and_retry_after() -> None
 
     config = GatewayRuntimeConfig(
         api_keys=[ApiKeyPolicy(key="k", tenant="t", rpm_limit=100, daily_budget_usd=10.0)],
+        models=[
+            ModelInfo(id="m", tier="small", revision="r1"),
+            ModelInfo(id="429", tier="small", revision="r1"),
+        ],
     )
     upstream = UpstreamClient(base_url="https://remote/v1", transport=httpx.MockTransport(handler))
     app = create_app(config=config, upstream_client=upstream)
@@ -226,7 +231,7 @@ async def test_gateway_records_cached_tokens_in_non_streaming_and_sse(tmp_path: 
     """Gateway extracts prompt_tokens_details.cached_tokens into TelemetryRecord."""
     from httpx import ASGITransport, AsyncClient
 
-    from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, create_app
+    from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, ModelInfo, create_app
     from sayzek.telemetry import read_records
 
     async def handler(request: httpx.Request) -> httpx.Response:
@@ -256,6 +261,7 @@ async def test_gateway_records_cached_tokens_in_non_streaming_and_sse(tmp_path: 
     config = GatewayRuntimeConfig(
         telemetry_path=telemetry_path,
         api_keys=[ApiKeyPolicy(key="k", tenant="t", rpm_limit=100, daily_budget_usd=10.0)],
+        models=[ModelInfo(id="m", tier="small", revision="r1")],
     )
     upstream = UpstreamClient(base_url="https://remote/v1", transport=httpx.MockTransport(handler))
     app = create_app(config=config, upstream_client=upstream)
