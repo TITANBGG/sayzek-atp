@@ -1,5 +1,6 @@
 """Phase 1 Task 1.0 Stage 2 (Security Audit) offline verification and regression tests."""
 
+import json
 from pathlib import Path
 
 import httpx
@@ -132,3 +133,140 @@ async def test_s2_unregistered_model_rejected_and_cannot_bypass_budget(tmp_path:
     assert stream_resp.json()["error"]["code"] == "model_not_found"
     assert stream_resp.json()["error"]["param"] == "model"
     assert upstream_calls == 0
+
+
+async def test_s5_error_envelopes_openai_format_and_no_secret_or_internal_leak(
+    tmp_path: Path,
+) -> None:
+    """S5: Error bodies (400/401/429/502/504) use OpenAI shape and never leak secrets/paths."""
+    mode = {"value": "upstream_401"}
+    upstream_secret = "sk-upstream-top-secret-999"
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        cur = mode["value"]
+        if cur == "upstream_401":
+            return httpx.Response(
+                401,
+                json={"error": {"message": f"Invalid upstream token {upstream_secret}"}},
+            )
+        if cur == "upstream_403":
+            return httpx.Response(
+                403,
+                json={"error": {"message": f"Forbidden for key {upstream_secret}"}},
+            )
+        if cur == "upstream_500":
+            return httpx.Response(
+                500,
+                text="Traceback (most recent call last): File '/opt/vllm/server.py', line 42",
+            )
+        if cur == "connect_error":
+            raise httpx.ConnectError(
+                "Connection refused to http://10.0.0.9:11434/internal/secret-path",
+                request=request,
+            )
+        if cur == "timeout":
+            raise httpx.ReadTimeout("Upstream read timed out", request=request)
+        return httpx.Response(
+            200,
+            json={
+                "id": "chatcmpl-s5",
+                "object": "chat.completion",
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": "ok"}}],
+                "usage": {"prompt_tokens": 100, "completion_tokens": 50},
+            },
+        )
+
+    client_key = "sk-s5-client"
+    config = GatewayRuntimeConfig(
+        telemetry_path=tmp_path / "s5-telemetry.jsonl",
+        redact_payloads=True,
+        api_keys=[
+            ApiKeyPolicy(
+                key=client_key,
+                tenant="s5-tenant",
+                rpm_limit=10,
+                daily_budget_usd=0.05,
+            )
+        ],
+        models=[
+            ModelInfo(
+                id="mock-small",
+                tier="small",
+                revision="rev-s5",
+                price_per_1m_in_usd=1000.0,
+                price_per_1m_out_usd=1000.0,
+            )
+        ],
+    )
+    upstream = UpstreamClient(
+        base_url="http://10.0.0.9:11434/internal/secret-path/v1",
+        api_key=upstream_secret,
+        transport=httpx.MockTransport(handler),
+    )
+    app = create_app(config=config, upstream_client=upstream)
+
+    def assert_openai_error_safe(resp: httpx.Response, expected_status: int) -> None:
+        assert resp.status_code == expected_status
+        body = resp.json()
+        err = body["error"]
+        assert {"message", "type", "param", "code"}.issubset(err.keys())
+        raw = resp.text
+        for forbidden in (
+            upstream_secret,
+            "10.0.0.9",
+            "/internal/secret-path",
+            "Traceback",
+            "/opt/vllm/server.py",
+        ):
+            assert forbidden not in raw
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        headers = {"Authorization": f"Bearer {client_key}"}
+        valid_payload = {"model": "mock-small", "messages": [{"role": "user", "content": "test"}]}
+
+        # 400 (bad JSON and missing messages)
+        r400_json = await client.post(
+            "/v1/chat/completions",
+            headers={**headers, "Content-Type": "application/json"},
+            content=b"{bad",
+        )
+        assert_openai_error_safe(r400_json, 400)
+        r400_msg = await client.post("/v1/chat/completions", headers=headers, json={"model": "m"})
+        assert_openai_error_safe(r400_msg, 400)
+
+        # 401 (missing/wrong key)
+        r401 = await client.post("/v1/chat/completions", json=valid_payload)
+        assert_openai_error_safe(r401, 401)
+
+        # 502 (upstream 401 / 403 / 500 / connect_error)
+        for cur_mode in ("upstream_401", "upstream_403", "upstream_500", "connect_error"):
+            mode["value"] = cur_mode
+            r502 = await client.post("/v1/chat/completions", headers=headers, json=valid_payload)
+            assert_openai_error_safe(r502, 502)
+
+        # Streaming connect_error SSE payload
+        mode["value"] = "connect_error"
+        r502_stream = await client.post(
+            "/v1/chat/completions",
+            headers=headers,
+            json={**valid_payload, "stream": True},
+        )
+        assert r502_stream.status_code == 200
+        err_obj = json.loads(r502_stream.text.strip().removeprefix("data: "))
+        assert {"message", "type", "param", "code"}.issubset(err_obj["error"].keys())
+        assert "10.0.0.9" not in r502_stream.text
+        assert "/internal/secret-path" not in r502_stream.text
+
+        # 504 (timeout)
+        mode["value"] = "timeout"
+        r504 = await client.post("/v1/chat/completions", headers=headers, json=valid_payload)
+        assert_openai_error_safe(r504, 504)
+
+        # 429 (budget exhausted after 1 successful expensive call)
+        mode["value"] = "ok"
+        r_ok = await client.post("/v1/chat/completions", headers=headers, json=valid_payload)
+        assert r_ok.status_code == 200
+        r429 = await client.post("/v1/chat/completions", headers=headers, json=valid_payload)
+        assert_openai_error_safe(r429, 429)
