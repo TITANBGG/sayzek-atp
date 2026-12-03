@@ -127,12 +127,14 @@ def _dominant_package(component: Sequence[RouteItem]) -> str:
     return min(counts, key=lambda pkg: (-counts[pkg], pkg))
 
 
-def _connected_components_by_package(
-    items: Sequence[RouteItem],
-) -> dict[str, list[list[RouteItem]]]:
-    """Group items into atomic `(template_id, source_group_id)` connected components per package."""
-    if not items:
-        return {}
+def connected_component_ids(items: Sequence[RouteItem]) -> dict[str, int]:
+    """Map each `item_id` to its atomic connected-component id.
+
+    Items sharing a `template_id` or a `source_group_id` (transitively) form one component;
+    these components are the clusters of the K3 design effect and the units of the
+    50/10/40 split. Component ids are the smallest index of a member in `item_id` order,
+    so they are deterministic for a given item set.
+    """
     ordered_items = sorted(items, key=lambda it: it.item_id)
     uf = _UnionFind(len(ordered_items))
     template_first: dict[str, int] = {}
@@ -147,9 +149,23 @@ def _connected_components_by_package(
         else:
             group_first[item.source_group_id] = idx
 
-    comp_map: dict[int, list[RouteItem]] = defaultdict(list)
+    root_to_id: dict[int, int] = {}
+    ids: dict[str, int] = {}
     for idx, item in enumerate(ordered_items):
-        comp_map[uf.find(idx)].append(item)
+        ids[item.item_id] = root_to_id.setdefault(uf.find(idx), idx)
+    return ids
+
+
+def _connected_components_by_package(
+    items: Sequence[RouteItem],
+) -> dict[str, list[list[RouteItem]]]:
+    """Group items into atomic `(template_id, source_group_id)` connected components per package."""
+    if not items:
+        return {}
+    component_ids = connected_component_ids(items)
+    comp_map: dict[int, list[RouteItem]] = defaultdict(list)
+    for item in sorted(items, key=lambda it: it.item_id):
+        comp_map[component_ids[item.item_id]].append(item)
 
     pkg_components: dict[str, list[list[RouteItem]]] = defaultdict(list)
     for comp in comp_map.values():

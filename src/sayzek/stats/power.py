@@ -63,6 +63,38 @@ class OracleBudgetEstimate:
     per_run_credit_cap: float
 
 
+def anova_icc(groups: Sequence[Sequence[float]]) -> float:
+    """Estimate the one-way random-effects intraclass correlation ICC(1) from clustered values.
+
+    Uses the ANOVA estimator with the `n0` adjustment for unequal cluster sizes:
+    `ICC = (MSB - MSW) / (MSB + (n0 - 1) * MSW)`, `n0 = (N - sum(n_i^2) / N) / (k - 1)`.
+    Negative estimates (more spread within than between clusters) are truncated to `0.0`, and
+    data with no variance at all yields `0.0`. This is the estimator fixed for the K3
+    `ICC_val` measurement (PREREG section 4c).
+    """
+    clusters = [[float(v) for v in g] for g in groups if len(g) > 0]
+    k = len(clusters)
+    n_total = sum(len(g) for g in clusters)
+    if k < 2:
+        msg = "anova_icc needs at least two non-empty clusters"
+        raise ValueError(msg)
+    if n_total - k < 1:
+        msg = "anova_icc needs at least one cluster with two or more values"
+        raise ValueError(msg)
+
+    grand_mean = sum(sum(g) for g in clusters) / n_total
+    means = [sum(g) / len(g) for g in clusters]
+    ss_between = sum(len(g) * (m - grand_mean) ** 2 for g, m in zip(clusters, means, strict=True))
+    ss_within = sum(sum((v - m) ** 2 for v in g) for g, m in zip(clusters, means, strict=True))
+    ms_between = ss_between / (k - 1)
+    ms_within = ss_within / (n_total - k)
+    n0 = (n_total - sum(len(g) ** 2 for g in clusters) / n_total) / (k - 1)
+    denominator = ms_between + (n0 - 1.0) * ms_within
+    if denominator <= 0.0:
+        return 0.0
+    return min(1.0, max(0.0, (ms_between - ms_within) / denominator))
+
+
 def design_effect(mean_cluster_size: float, icc: float) -> float:
     """Compute Kish cluster design effect `DEFF = 1 + (m - 1) * ICC`."""
     if mean_cluster_size < 1.0:

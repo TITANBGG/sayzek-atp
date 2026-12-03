@@ -92,6 +92,18 @@
 
   *Hesap: `DEFF = 1 + (m̄ − 1)·ICC`, `m̄ = Σ (paket ağırlığı × m)`; paket bileşeni `ceil(Toplam Veri × ağırlık / m)`. `K3` kuralı `max(ICC_val, 0,25)` olduğundan planlama satırı `ICC = 0,25`'tir: **~2.930 öğe, ~654 bağımsız şablon/bileşen, ~26.370 oracle çağrısı.** Tüm paketlerde `m = 8` seçilseydi aynı güç `4.083` öğe ve `515` bileşenle sağlanırdı; `K3` karma tasarımı ~1.150 daha az öğe doğrulatıp ~140 daha fazla şablon yazdırır.*
 
+## 4c. `ICC_val` Ölçüm ve Nihai Test Boyutu Hesap Kuralı (Faz 1.1 — `2026-12-03`, `val` verisi üretilmeden önce)
+*(Uygulama: `src/sayzek/sim/sizing.py` → `final_test_size_from_val`, `src/sayzek/stats/power.py` → `anova_icc`; altın testler `tests/unit/test_final_test_size.py`.)*
+
+§4b `K3` kuralı hangi büyüklüğün ve hangi tahmincinin kullanılacağını belirtmiyordu. Aşağıdaki ayrıntılar **hiçbir `val` veya test sonucu görülmeden** sabitlenmiştir ve sonuçlara bakılarak değiştirilemez:
+
+1. **Küme:** Bağlı bileşen — ortak `template_id` veya `source_group_id` ile (geçişli) bağlanan öğeler; 50/10/40 bölünmesinin birimiyle aynıdır (`connected_component_ids`).
+2. **Ölçülen büyüklük:** Öğe başına eşleştirilmiş fark `d = puan_küçük − puan_büyük` (0–100 puan; tekrarlı oracle çağrılarında güç analiziyle aynı biçimde ilk tekrar). Güç analizi bu farkın varyansına dayandığı için ICC da bu fark üzerinden ölçülür.
+3. **Tahminci:** Tek yönlü rastgele etkiler ANOVA `ICC(1)`, eşit olmayan küme boyutları için `n0` düzeltmesiyle: `ICC = (MSB − MSW) / (MSB + (n0 − 1)·MSW)`, `n0 = (N − Σnᵢ²/N)/(k − 1)`. Negatif tahmin `0`'a kırpılır.
+4. **Kullanılan değer:** `ICC_kullanılan = max(ICC_val, 0,25)`; `m̄` = `val` kümesindeki öğe sayısı / bileşen sayısı (planlamadaki hedef `m̄ = 4,89` değil, gerçekleşen değer).
+5. **Nihai test boyutu:** `paired_non_inferiority_power` (`δ_max = 3`, `α = 0,05`, güç `%80`, taban `400`) `val` puanlarından uyuşmazlık oranı ve eşleştirilmiş fark SD'sini alır, `DEFF = 1 + (m̄ − 1)·ICC_kullanılan` ile ölçekler; ikili ve sürekli hesaplardan büyüğü alınır. Toplam veri `= ⌈test / 0,40⌉`.
+6. **Üretim hedefi ile ilişki:** 1.2 veri üretimi §4b planlama satırıyla (`ICC = 0,25` → ~2.930 öğe) başlar. Hesaplanan boyut bunu aşarsa test kümesi dondurulmadan önce yeni bileşenlerle büyütülür; aşamıyorsa §4 yedek kuralı (`fark + GA`) uygulanır. Sonuç, test kümesi koşulmadan önce tarihli git etiketiyle bu bölüme işlenir.
+
 ## 5. Hesaplama Bütçesi Tahmini ve Durdurma Kuralı (Faz 0.15)
 - **Oracle tahmini çağrı sayısı:** Oransal taban plan `900 × 3 katman × 3 tekrar = 8.100` çağrı; `K3` planlama satırıyla (`ICC = 0,25`) **`2.930 × 3 × 3 = 26.370`** çağrı. Nihai sayı Faz 1 `ICC_val` ölçümünden sonra §4b kuralıyla sabitlenir.
 - **EVREN token ve kredi tahmini (`configs/models.yaml`, tüm API anahtarları toplamı `10M token/gün`, sıfırlama her gün TSİ `03:00`; öğe başı = 3 katman × 3 tekrar toplamı):**
