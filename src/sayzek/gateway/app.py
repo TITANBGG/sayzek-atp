@@ -1,13 +1,14 @@
 """FastAPI OpenAI-compatible pass-through gateway application (Phase 0)."""
 
 import asyncio
+import codecs
 import copy
 import json
 import logging
 import os
 import time
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -182,13 +183,18 @@ async def _wait_for_disconnect(request: Request) -> None:
             return
 
 
-def _extract_sse_usage(chunk_bytes: bytes) -> tuple[int, int, int] | None:
-    """Inspect SSE data lines for an optional `usage` object (in, out, cached_in)."""
-    text = chunk_bytes.decode("utf-8", errors="ignore")
-    for line in text.splitlines():
-        if not line.startswith("data: "):
+def _extract_sse_usage(lines: Iterable[str]) -> tuple[int, int, int] | None:
+    """Return the last `usage` object (in, out, cached_in) found in complete SSE data lines.
+
+    Lines must be whole SSE lines: a `usage` event split across upstream byte chunks is only
+    visible once the caller has reassembled it on line boundaries (Stage 6 finding Y3).
+    """
+    found: tuple[int, int, int] | None = None
+    for line in lines:
+        stripped = line.strip()
+        if not stripped.startswith("data:"):
             continue
-        payload_str = line[6:].strip()
+        payload_str = stripped[5:].strip()
         if not payload_str or payload_str == "[DONE]":
             continue
         try:
@@ -197,12 +203,12 @@ def _extract_sse_usage(chunk_bytes: bytes) -> tuple[int, int, int] | None:
             continue
         usage = parsed.get("usage") if isinstance(parsed, dict) else None
         if isinstance(usage, dict):
-            return (
+            found = (
                 int(usage.get("prompt_tokens", 0)),
                 int(usage.get("completion_tokens", 0)),
                 extract_cached_input_tokens(usage),
             )
-    return None
+    return found
 
 
 def create_app(
@@ -449,6 +455,7 @@ async def _handle_streaming_completion(
         completed = False
         saw_done = False
         sse_tail = ""
+        decoder = codecs.getincrementaldecoder("utf-8")(errors="ignore")
         stream_iter = upstream.stream_chat_completion(payload)
         try:
             with timer.stage("upstream"):
@@ -457,19 +464,24 @@ async def _handle_streaming_completion(
                         error_label = "client_disconnected"
                         await stream_iter.aclose()
                         raise asyncio.CancelledError
-                    usage = _extract_sse_usage(chunk)
-                    if usage is not None:
-                        tokens_in, tokens_out, cached_tokens_in = usage
-                    text = sse_tail + chunk.decode("utf-8", errors="ignore")
+                    text = sse_tail + decoder.decode(chunk)
                     lines = text.splitlines(keepends=True)
                     sse_tail = ""
                     if lines and not lines[-1].endswith(("\n", "\r")):
                         sse_tail = lines.pop()
+                    usage = _extract_sse_usage(lines)
+                    if usage is not None:
+                        tokens_in, tokens_out, cached_tokens_in = usage
                     if any(_line_is_done(line) for line in lines):
                         saw_done = True
                     yield chunk
-                if sse_tail and _line_is_done(sse_tail):
-                    saw_done = True
+                sse_tail += decoder.decode(b"", final=True)
+                if sse_tail:
+                    usage = _extract_sse_usage([sse_tail])
+                    if usage is not None:
+                        tokens_in, tokens_out, cached_tokens_in = usage
+                    if _line_is_done(sse_tail):
+                        saw_done = True
             if saw_done:
                 completed = True
             else:
