@@ -465,18 +465,19 @@ async def _post_with_retry(
             status = 0
             detail = str(exc)
         latency_ms = (time.perf_counter() - started) * 1000.0
+        retryable_malformed = False
         if status == 200 and response is not None:
             try:
                 parsed: Any = response.json()
             except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
-                status = 0
+                retryable_malformed = True
                 detail = f"Malformed JSON in HTTP 200 response: {exc}"
             else:
                 if isinstance(parsed, dict):
                     return parsed, latency_ms, call_retries, call_wait_s
-                status = 0
+                retryable_malformed = True
                 detail = "Upstream returned non-object JSON."
-        if status != 0 and response is not None:
+        if status != 0 and not retryable_malformed and response is not None:
             detail = response.text[:200]
         server_wait, resume_at_iso = (
             _parse_retry_hint(response, now())
@@ -500,7 +501,9 @@ async def _post_with_retry(
                 capacity_trip=True,
                 next_resume_at=resume_at_iso,
             )
-        if (status in RETRYABLE_STATUS or status == 0) and attempt < retry_policy.max_retries:
+        if (
+            status in RETRYABLE_STATUS or status == 0 or retryable_malformed
+        ) and attempt < retry_policy.max_retries:
             attempt += 1
             base_exp = retry_policy.base_delay_s * (2.0 ** (attempt - 1))
             capped_exp = min(retry_policy.max_delay_s, base_exp)
