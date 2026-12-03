@@ -13,3 +13,5 @@ Yeni özellikler, optimizasyonlar veya kapsam dışı fikirler aktif faza eklenm
 
 ## Yeni Öneriler
 *(Buraya tarih ve kısa gerekçe ile ekleyin.)*
+- `2026-12-03` — **Deasciifier kolu (ADR-009 / Faz 2):** Dev kümesinde `zeyrek` ve `zemberek`, ASCII yazılmış cümlelerin (`yazim_farki`) 3/4'ünü yanlışlıkla engelledi. Bir Türkçe deasciifier eklenirse sözlük tabanlı analizörler bu çiftleri çözümleyebilir. Yeni bağımlılık gerektirdiği için 0.12'de koşulmadı; Faz 2'de yeni bir yapılandırma olarak ve yeni bir test kümesiyle denenmeli.
+- `2026-12-03` — **Guard + embedding birleşimi (Faz 2):** Morfoloji guard'ı yeniden ifadelerin çoğunu engelliyor. Bu yüzden guard'ın yalnızca embedding benzerliği yüksek çiftlerde ve yalnızca belirli özellik farklarında (olumsuzluk, kişi, soru) veto vermesi değerlendirilmeli.

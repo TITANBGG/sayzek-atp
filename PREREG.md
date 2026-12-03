@@ -121,3 +121,16 @@
 - `excluded.jsonl`: `09a5076b304e40fd9780af35a2465267ec2eac974dd1f12112dbbe1efedd05c9`
 - `test/pairs.jsonl`: `c55f24bb76b372959e53eb4038396b5911f4dcf292610049022a5689a11f97dd`
 <!-- cache-eval-hashes:end -->
+- **Aşama 4 — Analizör ölçümü ve karar kuralı (teste dokunulmadan sabitlendi, `2026-12-03`):**
+  - **Araç:** `scripts/morph_eval.py`; imza sürümü `v2` (`scripts/bench_morph_analyzers.py`). Dev ayarı yalnızca `dev/pairs.jsonl` (`31` çift) üzerinde yapıldı ve şu genel özellikleri ekledi: iyelik eki, zamir kişisi ve hâli, `-sIz` yokluk eki, olumsuzluk sayısı, kişi ekli olumsuz çekim ve olumsuz emir, bitişik yazılmış soru eki. Dev kayıtları `data/cache_eval/reports/morph_dev_v1.{json,md}` dosyalarında.
+  - **Yapılandırmalar:** `lightweight_rule`, `zeyrek` (`0.2.0`) ve `zemberek-python` (`0.2.3`); her biri test kümesinde **bir kez** koşulur. Araç, test dosyasının özeti yukarıdaki kayıtla tutmazsa ya da test raporu zaten varsa çalışmayı reddeder. Deasciifier kolu kapsam dışıdır: projede bir uygulaması yok ve yeni bağımlılık gerektirir (`IDEAS.md`).
+  - **Uç noktalar:**
+    - **Birincil:** `tuzak` çiftlerinde yakalama (veto) oranı.
+    - **İkincil:** `ayni_anlam` çiftlerinde yanlış veto oranı (`yazim_farki` ve `yeniden_ifade` ayrı). Ayrıca çift başına P50/P95 gecikme; bu yerel CPU ölçümü bilgi amaçlıdır, bütçe 0.8 ile sabitlenir.
+    - Hepsi %95 Wilson GA ile, kategori ve yazar bazında raporlanır. `ornek_ortusmesi` hariç tutulduğunda duyarlılık ayrıca verilir.
+  - **Karar kuralı:**
+    1. **Lider:** En çok tuzak yakalayan analizör. Eşitlikte maliyet sırasına göre ucuz olan seçilir: `lightweight_rule` < `zeyrek` < `zemberek`.
+    2. **Adaylar:** Lidere göre tuzak yakalamada anlamlı fark göstermeyen analizörler. Fark, tuzak çiftlerinde eşli McNemar testi ve Holm düzeltmesi (`α = 0,05`) ile ölçülür.
+    3. **Seçim:** Adaylar arasında ucuz olan seçilir. Daha pahalı bir aday, yalnızca `ayni_anlam` çiftlerinde anlamlı derecede daha az yanlış veto verirse (Holm McNemar) onun yerine geçer.
+    4. **Yeterlilik:** Seçilen analizörün tuzak yakalama oranının Wilson alt sınırı `< %80` ise ADR-009, "guard tek başına yetersiz" notuyla kabul edilir.
+  - Kural, test sonucuna göre değiştirilmez.

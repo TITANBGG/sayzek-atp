@@ -73,3 +73,37 @@ ADR-009'un `Kabul Edildi` durumuna geçebilmesi ve `guard/` kodunun yazılabilme
 2. **Yeterli Kategori Gücü:** Her kategoride %95 Wilson güven aralığını karar verebilir düzeyde daraltacak örneklem boyutu kullanılmalıdır.
 3. **Bağımsız Yeniden Ölçüm:** `lightweight_rule`, `zeyrek` ve `zemberek` (ve gerekirse mevcut `deasciifier` aç/kapat kolu) bu bağımsız küme üzerinde yeniden koşulup gecikme + doğruluk ödünleşimiyle karar bağlanmalıdır.
 4. **Regresyon Kapsamı:** Görünmeyen çekimli olumsuzluk kontrast çiftleri (`Değiştirdim`/`Değiştirmedim`, `Yaptık`/`Yapmadık`, `Gidiyorum`/`Gitmiyorum`, `Aldım`/`Almadım`, `Yazmalıyım`/`Yazmamalıyım`) ve noktalama bağımsız soru tespiti `tests/unit/test_cache_pilot_and_morph.py` içine regresyon testi olarak eklenmiştir.
+
+---
+
+## Bağımsız Küme: Dev Ayarı ve Önceden Kayıtlı Karar Kuralı (`2026-12-03`)
+
+Görev B tamamlandı (`κ = 0,923`). Uyuşan 116 çift `dev = 31` / `test = 85` olarak bölündü; test donduruldu (`PREREG.md` §6). Analizörler yalnızca `dev` üzerinde ayarlandı.
+
+**İmza v2 (dev ayarı):** İlk dev koşusunda üç analizörün ortak kaçırdığı tuzaklar, imzada hiç bulunmayan genel özelliklerden kaynaklanıyordu. Eklenen özellikler:
+- İyelik eki (`P1sg`/`P2pl` ...): "dekontumu / dekontunuzu".
+- Zamirin kişisi ve hâli: yalın, ilgi ve diğer hâller ayrı tutulur ("benim / onun").
+- `-sIz` yokluk eki ("hasarsız / hasarlı").
+- Olumsuzluk sayısı: önceki ikili bayrak yerine kaç kez geçtiği tutulur.
+
+Ayrıca `lightweight_rule` için:
+- Kişi ekli olumsuz çekim ("yapmadım"): ADR'de önceden kayıtlı eksik.
+- Olumsuz emir ("yapmayın").
+- Bitişik yazılmış soru eki ("yaparmısınız").
+- `-mısınız` ekinin `2pl` olarak okunması.
+
+Hiçbir dev kelimesi kurala sabitlenmedi. Yeni testler genel örnek cümlelerle yazıldı (`tests/unit/test_morph_signature_v2.py`).
+
+**Dev sonucu (ayar sonrası, karar dayanağı değildir):**
+
+| Analizör | Tuzak yakalama | Yanlış veto (aynı anlam) | `yazim_farki` yanlış veto | P95 ms/çift |
+| :--- | ---: | ---: | ---: | ---: |
+| `lightweight_rule` | 20/20 | 7/11 | 0/4 | 0,11 |
+| `zeyrek` | 20/20 | 10/11 | 3/4 | 8,7 |
+| `zemberek` | 20/20 | 9/11 | 3/4 | 84,2 |
+
+**Gözlemler:**
+- Sözlük tabanlı analizörler, deasciifier olmadan ASCII yazılmış cümleleri çözümleyemiyor.
+- Yeniden ifade edilen çiftlerin büyük çoğunluğu her üç guard tarafından da engelleniyor, çünkü farklı kelimeler doğal olarak farklı kişi ve zaman eki taşıyor. Bu bir güvenlik açığı değil, isabet maliyeti; Faz 2'de embedding eşiğiyle birlikte değerlendirilecek.
+
+**Karar kuralı:** `PREREG.md` §6 Aşama 4'te teste dokunulmadan sabitlendi ve `scripts/morph_eval.py` içindeki `decide` işlevinde uygulandı. Test sonucu ve karar bu bölümün altına eklenecek.
