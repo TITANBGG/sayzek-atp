@@ -3,6 +3,8 @@
 import asyncio
 import inspect
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import httpx
@@ -19,7 +21,13 @@ from sayzek.gateway import (
     create_app,
     load_runtime_config,
 )
-from sayzek.telemetry import JsonlTelemetryWriter, TelemetryRecord, hash_text, read_records
+from sayzek.telemetry import (
+    JsonlTelemetryWriter,
+    SingleWorkerLock,
+    TelemetryRecord,
+    hash_text,
+    read_records,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -710,3 +718,70 @@ async def test_s8_multiworker_rejected_at_startup(
     # After app1 exits lifespan and releases the lock, app2 can start cleanly
     async with app2.router.lifespan_context(app2):
         pass
+
+
+def test_s8_cross_process_lock_contention_subprocess(tmp_path: Path) -> None:
+    """S8: Two OS processes racing on SingleWorkerLock cannot both hold the telemetry lock."""
+    telemetry_path = tmp_path / "proc-telemetry.jsonl"
+    ready_file = tmp_path / "holder.ready"
+    stop_file = tmp_path / "holder.stop"
+
+    holder_script = (
+        "from pathlib import Path\n"
+        "import time\n"
+        "from sayzek.telemetry import SingleWorkerLock\n"
+        f"lock = SingleWorkerLock(Path({str(telemetry_path)!r}))\n"
+        "lock.acquire()\n"
+        "try:\n"
+        f"    Path({str(ready_file)!r}).write_text('ready', encoding='utf-8')\n"
+        "    deadline = time.monotonic() + 15.0\n"
+        f"    while not Path({str(stop_file)!r}).exists() and time.monotonic() < deadline:\n"
+        "        time.sleep(0.05)\n"
+        "finally:\n"
+        "    lock.release()\n"
+    )
+    contender_script = (
+        "from pathlib import Path\n"
+        "import sys, time\n"
+        "from sayzek.telemetry import SingleWorkerLock\n"
+        f"ready = Path({str(ready_file)!r})\n"
+        "deadline = time.monotonic() + 10.0\n"
+        "while not ready.exists() and time.monotonic() < deadline:\n"
+        "    time.sleep(0.05)\n"
+        "if not ready.exists():\n"
+        "    sys.exit(2)\n"
+        f"lock = SingleWorkerLock(Path({str(telemetry_path)!r}))\n"
+        "try:\n"
+        "    lock.acquire()\n"
+        "except RuntimeError:\n"
+        "    sys.exit(0)\n"
+        "lock.release()\n"
+        "sys.exit(1)\n"
+    )
+
+    holder = subprocess.Popen(
+        [sys.executable, "-c", holder_script],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    try:
+        contender = subprocess.run(
+            [sys.executable, "-c", contender_script],
+            capture_output=True,
+            text=True,
+            timeout=10.0,
+            check=False,
+        )
+        assert contender.returncode == 0, contender.stderr or contender.stdout
+    finally:
+        stop_file.write_text("stop", encoding="utf-8")
+        try:
+            holder.wait(timeout=10.0)
+        except subprocess.TimeoutExpired:
+            holder.kill()
+            holder.wait(timeout=5.0)
+    assert holder.returncode == 0
+
+    reacquired = SingleWorkerLock(telemetry_path)
+    reacquired.acquire()
+    reacquired.release()
