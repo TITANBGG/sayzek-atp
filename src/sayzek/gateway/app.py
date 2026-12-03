@@ -183,6 +183,65 @@ async def _wait_for_disconnect(request: Request) -> None:
             return
 
 
+def _with_stream_usage(payload: dict[str, Any]) -> dict[str, Any]:
+    """Return a copy of a streaming payload that always asks upstream for a `usage` event.
+
+    OpenAI-compatible servers (e.g. vLLM) only stream `usage` when
+    `stream_options.include_usage` is true; without it a stream cannot be billed (Y8).
+    The flag is forced even when a client sets it to false, since billing must not be optional.
+    """
+    merged = dict(payload)
+    options = merged.get("stream_options")
+    merged_options = dict(options) if isinstance(options, dict) else {}
+    merged_options["include_usage"] = True
+    merged["stream_options"] = merged_options
+    return merged
+
+
+async def _prime_first_chunk(
+    request: Request, stream_iter: AsyncIterator[bytes]
+) -> tuple[bytes | None, bool]:
+    """Await the first upstream SSE chunk while watching for a client disconnect (Y7).
+
+    Runs in the caller's task so that upstream errors raised before the first byte surface
+    here, before any `200` response header is committed. Returns `(chunk, disconnected)`;
+    `chunk` is None when the stream ended empty or the client disconnected first.
+    """
+    current = asyncio.current_task()
+    priming = True
+    disconnected = False
+
+    def _on_watcher_done(task: asyncio.Task[None]) -> None:
+        nonlocal disconnected
+        if task.cancelled():
+            return
+        if task.exception() is not None or not priming:
+            return
+        disconnected = True
+        if current is not None:
+            current.cancel()
+
+    watcher = asyncio.create_task(_wait_for_disconnect(request))
+    watcher.add_done_callback(_on_watcher_done)
+    try:
+        return await anext(stream_iter), False
+    except StopAsyncIteration:
+        return None, False
+    except asyncio.CancelledError:
+        if not disconnected:
+            raise
+        if current is not None:
+            current.uncancel()
+        await stream_iter.aclose()  # type: ignore[attr-defined]
+        return None, True
+    finally:
+        priming = False
+        watcher.remove_done_callback(_on_watcher_done)
+        if not watcher.done():
+            watcher.cancel()
+        await asyncio.gather(watcher, return_exceptions=True)
+
+
 def _extract_sse_usage(lines: Iterable[str]) -> tuple[int, int, int] | None:
     """Return the last `usage` object (in, out, cached_in) found in complete SSE data lines.
 
@@ -334,7 +393,7 @@ def create_app(
                 request_id=request_id,
                 req_start=req_start,
                 policy=policy,
-                payload=raw_body,
+                payload=_with_stream_usage(raw_body),
                 model_info=model_info,
                 prompt_sha=prompt_sha,
                 prompt_text=prompt_text,
@@ -385,6 +444,8 @@ def create_app(
                 tokens_in = int(usage.get("prompt_tokens", 0))
                 tokens_out = int(usage.get("completion_tokens", 0))
                 cached_tokens_in = extract_cached_input_tokens(usage)
+            else:
+                error_label = "upstream_usage_missing"
             cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
             guard.record_spend(policy, cost_usd)
             return JSONResponse(status_code=200, content=upstream_json)
@@ -444,8 +505,61 @@ async def _handle_streaming_completion(
     guard: AuthAndQuotaGuard,
     writer: JsonlTelemetryWriter,
     redact_payloads: bool,
-) -> StreamingResponse:
-    """Return an SSE StreamingResponse that cancels upstream and avoids partial caching."""
+) -> StreamingResponse | JSONResponse:
+    """Return an SSE StreamingResponse that cancels upstream and avoids partial caching.
+
+    The first upstream chunk is awaited before the response starts, so an upstream error that
+    arrives before any byte (e.g. 503/429) keeps its HTTP status and `Retry-After` (Y7).
+    """
+
+    def build_record(
+        tokens_in: int, tokens_out: int, cached_tokens_in: int, error_label: str | None
+    ) -> TelemetryRecord:
+        timings = timer.to_stage_timings()
+        timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
+        return TelemetryRecord(
+            request_id=request_id,
+            tenant=policy.tenant,
+            user_hash=hash_text(policy.key),
+            route_decision=route_hint,
+            tier=model_info.tier if model_info else None,
+            model_revision=model_info.revision if model_info else None,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            cached_tokens_in=cached_tokens_in,
+            stage_ms=timings,
+            cost=CostRecord(usd=_compute_token_cost(model_info, tokens_in, tokens_out)),
+            error=error_label,
+            redacted=redact_payloads,
+            prompt_sha256=prompt_sha,
+            prompt_text=prompt_text,
+        )
+
+    stream_iter = upstream.stream_chat_completion(payload)
+    try:
+        with timer.stage("upstream"):
+            first_chunk, disconnected = await _prime_first_chunk(request, stream_iter)
+    except GatewayError as exc:
+        await writer.write(build_record(0, 0, 0, exc.code or exc.error_type))
+        raise
+    except asyncio.CancelledError:
+        # The request task itself was cancelled (e.g. shutdown): upstream is already cancelled
+        # inside the generator; still log exactly one record, synchronously, before re-raising.
+        writer.write_sync(build_record(0, 0, 0, "client_disconnected"))
+        raise
+    if disconnected:
+        writer.write_sync(build_record(0, 0, 0, "client_disconnected"))
+        return JSONResponse(
+            status_code=499,
+            content={
+                "error": {
+                    "message": "Client disconnected before completion.",
+                    "type": "client_closed_request",
+                    "param": None,
+                    "code": "client_disconnected",
+                }
+            },
+        )
 
     async def event_stream() -> AsyncIterator[bytes]:
         tokens_in = 0
@@ -454,12 +568,20 @@ async def _handle_streaming_completion(
         error_label: str | None = None
         completed = False
         saw_done = False
+        saw_usage = False
         sse_tail = ""
         decoder = codecs.getincrementaldecoder("utf-8")(errors="ignore")
-        stream_iter = upstream.stream_chat_completion(payload)
+        pending = first_chunk
         try:
             with timer.stage("upstream"):
-                async for chunk in stream_iter:
+                while first_chunk is not None:
+                    if pending is not None:
+                        chunk, pending = pending, None
+                    else:
+                        try:
+                            chunk = await anext(stream_iter)
+                        except StopAsyncIteration:
+                            break
                     if await request.is_disconnected():
                         error_label = "client_disconnected"
                         await stream_iter.aclose()
@@ -471,6 +593,7 @@ async def _handle_streaming_completion(
                         sse_tail = lines.pop()
                     usage = _extract_sse_usage(lines)
                     if usage is not None:
+                        saw_usage = True
                         tokens_in, tokens_out, cached_tokens_in = usage
                     if any(_line_is_done(line) for line in lines):
                         saw_done = True
@@ -479,11 +602,14 @@ async def _handle_streaming_completion(
                 if sse_tail:
                     usage = _extract_sse_usage([sse_tail])
                     if usage is not None:
+                        saw_usage = True
                         tokens_in, tokens_out, cached_tokens_in = usage
                     if _line_is_done(sse_tail):
                         saw_done = True
             if saw_done:
                 completed = True
+                if not saw_usage:
+                    error_label = "upstream_usage_missing"
             else:
                 error_label = "upstream_stream_truncated"
                 trunc_payload = {
@@ -517,28 +643,9 @@ async def _handle_streaming_completion(
         finally:
             if not completed and error_label is None:
                 error_label = "client_disconnected"
-            timings = timer.to_stage_timings()
-            timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
-            cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
+            record = build_record(tokens_in, tokens_out, cached_tokens_in, error_label)
             if completed:
-                guard.record_spend(policy, cost_usd)
-            record = TelemetryRecord(
-                request_id=request_id,
-                tenant=policy.tenant,
-                user_hash=hash_text(policy.key),
-                route_decision=route_hint,
-                tier=model_info.tier if model_info else None,
-                model_revision=model_info.revision if model_info else None,
-                tokens_in=tokens_in,
-                tokens_out=tokens_out,
-                cached_tokens_in=cached_tokens_in,
-                stage_ms=timings,
-                cost=CostRecord(usd=cost_usd),
-                error=error_label,
-                redacted=redact_payloads,
-                prompt_sha256=prompt_sha,
-                prompt_text=prompt_text,
-            )
+                guard.record_spend(policy, record.cost.usd)
             # Use synchronous append in finally so cancelled/GeneratorExit paths never await.
             writer.write_sync(record)
 

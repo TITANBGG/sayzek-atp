@@ -261,3 +261,60 @@ async def test_y8_non_streaming_response_without_usage_is_flagged(tmp_path: Path
     records = read_records(telemetry_path)
     assert records[0].error == "upstream_usage_missing"
     await upstream.aclose()
+
+
+async def test_y7_task_cancelled_while_waiting_for_first_chunk_still_logs_one_record(
+    tmp_path: Path,
+) -> None:
+    """Y7: Cancelling the request task (e.g. server shutdown) during priming logs one record."""
+    upstream_started = asyncio.Event()
+    upstream_cancelled = asyncio.Event()
+
+    async def slow_handler(_request: httpx.Request) -> httpx.Response:
+        upstream_started.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            upstream_cancelled.set()
+            raise
+        raise AssertionError("unreachable")
+
+    telemetry_path = tmp_path / "y7-cancel.jsonl"
+    upstream = UpstreamClient(
+        base_url="http://mock-upstream/v1", transport=httpx.MockTransport(slow_handler)
+    )
+    app = create_app(config=_make_config(telemetry_path), upstream_client=upstream)
+
+    task = asyncio.create_task(_post(app, _stream_body()))
+    await upstream_started.wait()
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+    assert upstream_cancelled.is_set()
+    records = read_records(telemetry_path)
+    assert len(records) == 1
+    assert records[0].error == "client_disconnected"
+    await upstream.aclose()
+
+
+async def test_y7_empty_upstream_stream_is_reported_as_truncated(tmp_path: Path) -> None:
+    """Y7: An upstream 200 stream with no bytes at all is still flagged as truncated."""
+
+    async def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=b"")
+
+    telemetry_path = tmp_path / "y7-empty.jsonl"
+    upstream = UpstreamClient(
+        base_url="http://mock-upstream/v1", transport=httpx.MockTransport(handler)
+    )
+    app = create_app(config=_make_config(telemetry_path), upstream_client=upstream)
+
+    response = await _post(app, _stream_body())
+
+    assert response.status_code == 200
+    assert "upstream_stream_truncated" in response.text
+    records = read_records(telemetry_path)
+    assert len(records) == 1
+    assert records[0].error == "upstream_stream_truncated"
+    await upstream.aclose()
