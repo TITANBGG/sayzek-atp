@@ -1,5 +1,7 @@
 """Phase 1 Task 1.0 Stage 4 (Store & Manifest Integrity Audit) tests (D1-D5)."""
 
+import errno
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -244,3 +246,60 @@ async def test_d5_manifest_required_fields_and_hard_gate_8_revision_change(
                 repeats=1,
             )
     assert store.iter_all() == []
+
+
+def test_d3_os_link_fallback_and_concurrent_race(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """D3: Covers os.link unsupported fallback, concurrent existence races, and OSError cleanup."""
+    store = ImmutableParquetStore(tmp_path / "store")
+
+    # Case A: os.link raises ENOTSUP -> falls back cleanly to os.replace
+    rec1 = _sample_record(prompt="fallback-ok", response_text="tamam")
+
+    def link_enotsup(_src: str | os.PathLike[str], _dst: str | os.PathLike[str]) -> None:
+        raise OSError(errno.ENOTSUP, "hard links unsupported")
+
+    monkeypatch.setattr(os, "link", link_enotsup)
+    target1 = store.put(rec1)
+    assert target1.exists()
+    loaded1 = store.get(rec1.content_hash)
+    assert loaded1 is not None
+    assert loaded1.response_text == "tamam"
+    assert [p for p in (tmp_path / "store").rglob("*.tmp")] == []
+
+    # Case B: os.link raises ENOTSUP after another writer creates target -> ImmutableWriteError
+    rec2 = _sample_record(prompt="fallback-race", response_text="ikinci")
+
+    def link_enotsup_race(_src: str | os.PathLike[str], dst: str | os.PathLike[str]) -> None:
+        Path(dst).write_bytes(b"concurrent-writer")
+        raise OSError(errno.ENOTSUP, "hard links unsupported")
+
+    monkeypatch.setattr(os, "link", link_enotsup_race)
+    with pytest.raises(ImmutableWriteError):
+        store.put(rec2)
+    assert store._record_path(rec2.content_hash).read_bytes() == b"concurrent-writer"
+    assert [p for p in (tmp_path / "store").rglob("*.tmp")] == []
+
+    # Case C: os.link raises FileExistsError directly -> ImmutableWriteError + tmp cleanup
+    rec3 = _sample_record(prompt="link-exists-race", response_text="ucuncu")
+
+    def link_exists(_src: str | os.PathLike[str], _dst: str | os.PathLike[str]) -> None:
+        raise FileExistsError(errno.EEXIST, "file exists")
+
+    monkeypatch.setattr(os, "link", link_exists)
+    with pytest.raises(ImmutableWriteError):
+        store.put(rec3)
+    assert [p for p in (tmp_path / "store").rglob("*.tmp")] == []
+
+    # Case D: os.link raises unrelated OSError (ENOSPC) -> propagates and cleans up tmp
+    rec4 = _sample_record(prompt="link-enospc", response_text="dorduncu")
+
+    def link_enospc(_src: str | os.PathLike[str], _dst: str | os.PathLike[str]) -> None:
+        raise OSError(errno.ENOSPC, "no space left on device")
+
+    monkeypatch.setattr(os, "link", link_enospc)
+    with pytest.raises(OSError, match="no space"):
+        store.put(rec4)
+    assert not store.exists(rec4.content_hash)
+    assert [p for p in (tmp_path / "store").rglob("*.tmp")] == []

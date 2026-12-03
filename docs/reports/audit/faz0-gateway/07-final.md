@@ -2,8 +2,8 @@
 
 - **Tarih:** 2026-12-03
 - **Görev:** Faz 1 Görev 1.0 (`docs/phases/faz-1.md`)
-- **Branch:** `audit/faz0-gateway` → `main` (taslak `PR #1`, birleştirilmedi)
-- **Kapsam:** `main@496ce96` üzerine 37 commit (`0930dc9` … `37167d2`)
+- **Branch:** `audit/faz0-gateway` → `main` (`PR #1`, birleştirilmedi)
+- **Kapsam:** `main@496ce96` üzerine denetim commit'leri (`0930dc9` sonrası)
 - **Aşama raporları:** [01-baseline](01-baseline.md) · [02-security](02-security.md) · [03-resilience](03-resilience.md) · [04-store](04-store.md) · [05-gateway-resilience](05-gateway-resilience.md) · [06-performance](06-performance.md)
 
 ## 1. Karar
@@ -23,8 +23,9 @@ Kabul kriterlerinin karşılanma durumu:
 
 | Ölçüt | Baseline (`main@7942e82`) | Final (`37167d2`) |
 | :--- | :--- | :--- |
-| `make test` karşılığı | 186 geçti | **243 geçti** (9 seçim dışı) |
+| `make test` karşılığı | 186 geçti | **245 geçti** (9 seçim dışı) |
 | Kontrat testleri | 6 geçti | 6 geçti |
+| `make test-pilot` (`-m pilot`, yerel) | 1 geçti | **3 geçti** (CI'da koşmuyor) |
 | `ruff check` / `ruff format --check` | PASS (68 dosya) | PASS (79 dosya) |
 | `mypy src/sayzek` (strict modüller) | PASS (29 dosya) | PASS (29 dosya) |
 | `mypy --strict scripts` | PASS (9 dosya) | PASS (11 dosya) |
@@ -33,9 +34,9 @@ Kabul kriterlerinin karşılanma durumu:
 | `gateway/auth.py` | %100 | %100 |
 | `gateway/upstream.py` | %97 | %97 |
 | `sim/collect.py` | %90 | %97 |
-| `store/parquet_store.py` | %98 | %91 (yeni `os.link` geri düşüş dalı, `188–197`, bu platformlarda tetiklenmiyor) |
+| `store/parquet_store.py` | %98 | **%100** (`os.link` geri düşüş ve yarış dalları eklendi) |
 | `telemetry/writer.py` | %94 | %86 (yeni `SingleWorkerLock` platform dalları) |
-| Linux CI (`PR #1`) | yeşil | yeşil (koşu `47181835550`, `37167d2`) |
+| Linux CI (`PR #1`) | yeşil | yeşil (`PR #1`) |
 
 Baseline §5'te "testsiz kritik yol" olarak listelenen 7 yolun tamamı denetlendi: akış ortasında kopma → G1–G3; gömülü yedek anahtar → S1; ağ hataları → R2; `200` + bozuk JSON → R1; kota penceresi → R3; revizyon izlenemezliği → R4; eşzamanlı telemetri yazımı → S8 ve Y4.
 
@@ -103,16 +104,18 @@ Ayrıca bulgu olmayan ama bilinmesi gereken sınırlar:
 2. **Y5 kararı Faz 1 gecikme ölçümünden önce verilmeli.** Aksi halde katman gecikmeleri istemci hızına bağlı olarak raporlanır.
 3. **S4, cascade (1.5) tasarımına girdi olmalı.** Cascade isteği başına birden fazla upstream çağrısı yapacağından eşzamanlı bütçe aşımı orada büyür.
 
+- **Ek kapatılan boşluklar (`2026-12-03`):** `test_d3_os_link_fallback_and_concurrent_race` (`os.link` desteklenmeyen dosya sistemi ve eşzamanlı varlık yarışları → `parquet_store.py` %100) ile `test_g1_g4_real_uvicorn_tcp_disconnect_cancels_upstream` (gerçek `127.0.0.1` `uvicorn` TCP soket kopmasında SSE ve akışsız upstream iptali) eklendi ve `make test-pilot` (`3 passed`) doğrulandı.
+
 ## Uyarılar
 - Aşama 6'daki Y4 düzeltmesi, Aşama 2 S8 testindeki bir yapısal iddiayı (eski kilitsiz yazımı kayda geçiren satır) değiştirdi; ayrıntı [06-performance.md](06-performance.md) §4.
 - `mypy --strict scripts` çalıştırmasında `pyproject.toml` için `sayzek.cli` "kullanılmayan bölüm" bilgi notu görülüyor.
-- `parquet_store.py` ve `writer.py` kapsamı baseline'ın altına indi; düşüş, yeni eklenen ve bu platformlarda tetiklenmeyen dallardan kaynaklanıyor.
+- `telemetry/writer.py` kapsamı baseline'ın altında (%94 → %86); düşüş, platforma özgü `SingleWorkerLock` dallarından kaynaklanıyor.
 
 ## Doğrulayamadıklarım
-- Gerçek uvicorn ve TCP soketi üzerinden canlı kopma ve ek yük ölçümü yapılmadı; tüm testler ve ölçümler süreç içi ASGI ile yapıldı.
-- `os.link` desteklemeyen dosya sistemindeki geri düşüş dalı (D3) ve `httpx` havuz zaman aşımı (Y6) çalıştırılmadı.
+- Gerçek `uvicorn` ve canlı ağ üzerinde ek yük performans ölçümü (`bench_gateway.py` Y1) yapılmadı; TCP soket kopma davranışı `test_g1_g4_real_uvicorn_tcp_disconnect_cancels_upstream` ile doğrulandı, gecikme ölçümü süreç içi ASGI üzerinden yapıldı.
+- `httpx` bağlantı havuzu zaman aşımı (Y6) henüz testle doğrulanmadı.
 - Y4'teki satır ezilmesi gözlenmedi; yalnızca iki yazımın aynı anda dosyada açık olabildiği kanıtlandı.
-- `make test-pilot` bu denetimde yeniden koşulmadı (baseline'da 1/1 geçmişti).
+- Gerçek EVREN API'sinin `stream=True` yanıtlarında `data: [DONE]` sonlandırıcısını her zaman gönderdiği çevrimdışı testle kanıtlanamaz (Faz 1 ilk canlı akış çağrısında gözlenecek).
 
 ## Test edilmeyen varsayımlar
 - Uvicorn'un ASGI `spec_version` değeri `2.3` kaldıkça Starlette'in akıştaki kopmayı kendi görevinde yakalayacağı (Y5 değerlendirmesi).

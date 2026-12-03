@@ -2,12 +2,14 @@
 
 import asyncio
 import json
+import socket
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
 
 import httpx
 import pytest
+import uvicorn
 from starlette.requests import Request
 
 from sayzek.gateway import (
@@ -445,6 +447,143 @@ async def test_g3_sse_is_disconnected_cancelled_error_and_generator_exit_paths(
 
     records = read_records(telemetry_path)
     assert [r.request_id for r in records] == ["req-g3-a", "req-g3-b-cancel", "req-g3-c-aclose"]
+    assert all(
+        r.error == "client_disconnected" and r.cost.usd == pytest.approx(0.0) for r in records
+    )
+
+
+async def test_g1_g4_real_uvicorn_tcp_disconnect_cancels_upstream(tmp_path: Path) -> None:
+    """G1/G4: Real localhost Uvicorn TCP disconnects cancel both SSE and non-streaming upstream."""
+    sse_cancelled = asyncio.Event()
+    sse_gate = asyncio.Event()
+    nonstream_started = asyncio.Event()
+    nonstream_cancelled = asyncio.Event()
+    nonstream_gate = asyncio.Event()
+
+    class UvicornSseStream(httpx.AsyncByteStream):
+        async def __aiter__(self) -> AsyncIterator[bytes]:
+            try:
+                yield b'data: {"choices":[{"delta":{"content":"Baslangic"}}]}\n\n'
+                await sse_gate.wait()
+                yield b"data: [DONE]\n\n"
+            except asyncio.CancelledError:
+                sse_cancelled.set()
+                raise
+
+        async def aclose(self) -> None:
+            sse_cancelled.set()
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        if body.get("stream"):
+            return httpx.Response(
+                200,
+                headers={"content-type": "text/event-stream"},
+                stream=UvicornSseStream(),
+            )
+        nonstream_started.set()
+        try:
+            await nonstream_gate.wait()
+        except asyncio.CancelledError:
+            nonstream_cancelled.set()
+            raise
+        return httpx.Response(
+            200,
+            json={
+                "id": "c-uvi",
+                "object": "chat.completion",
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": "ok"}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            },
+        )
+
+    telemetry_path = tmp_path / "uvicorn-tcp-telemetry.jsonl"
+    config = _make_config(telemetry_path, daily_budget_usd=0.02)
+    upstream = UpstreamClient(
+        base_url="http://mock-upstream/v1",
+        transport=httpx.MockTransport(handler),
+    )
+    app = create_app(config=config, upstream_client=upstream)
+
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.bind(("127.0.0.1", 0))
+    sock.listen(128)
+    sock.setblocking(False)
+    port = sock.getsockname()[1]
+
+    uvi_config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error")
+    server = uvicorn.Server(uvi_config)
+    server.install_signal_handlers = lambda: None  # type: ignore[method-assign]
+    server_task = asyncio.create_task(server.serve(sockets=[sock]))
+
+    async def send_raw_post(
+        body_obj: dict[str, Any],
+    ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        body_bytes = json.dumps(body_obj).encode("utf-8")
+        reader, writer = await asyncio.open_connection("127.0.0.1", port)
+        req = (
+            "POST /v1/chat/completions HTTP/1.1\r\n"
+            f"Host: 127.0.0.1:{port}\r\n"
+            f"Authorization: Bearer {VALID_KEY}\r\n"
+            "Content-Type: application/json\r\n"
+            f"Content-Length: {len(body_bytes)}\r\n"
+            "Connection: close\r\n"
+            "\r\n"
+        ).encode("ascii") + body_bytes
+        writer.write(req)
+        await writer.drain()
+        return reader, writer
+
+    try:
+        async with asyncio.timeout(5.0):
+            while not server.started:
+                await asyncio.sleep(0.01)
+
+        # Sub-test 1: Real TCP disconnect mid-SSE stream cancels upstream
+        reader_sse, writer_sse = await send_raw_post(
+            {
+                "model": "mock-small",
+                "stream": True,
+                "messages": [{"role": "user", "content": "uvicorn sse kopma"}],
+            }
+        )
+        buf = b""
+        async with asyncio.timeout(5.0):
+            while b"Baslangic" not in buf:
+                chunk = await reader_sse.read(4096)
+                if not chunk:
+                    break
+                buf += chunk
+        assert b"Baslangic" in buf
+        writer_sse.close()
+        await writer_sse.wait_closed()
+        await asyncio.wait_for(sse_cancelled.wait(), timeout=5.0)
+
+        # Sub-test 2: Real TCP disconnect during non-streaming request cancels upstream
+        _reader_ns, writer_ns = await send_raw_post(
+            {
+                "model": "mock-small",
+                "stream": False,
+                "messages": [{"role": "user", "content": "uvicorn non-stream kopma"}],
+            }
+        )
+        await asyncio.wait_for(nonstream_started.wait(), timeout=5.0)
+        writer_ns.close()
+        await writer_ns.wait_closed()
+        await asyncio.wait_for(nonstream_cancelled.wait(), timeout=5.0)
+    finally:
+        sse_gate.set()
+        nonstream_gate.set()
+        server.should_exit = True
+        try:
+            await asyncio.wait_for(server_task, timeout=5.0)
+        except TimeoutError:
+            server_task.cancel()
+        sock.close()
+        await upstream.aclose()
+
+    records = read_records(telemetry_path)
+    assert len(records) == 2
     assert all(
         r.error == "client_disconnected" and r.cost.usd == pytest.approx(0.0) for r in records
     )
