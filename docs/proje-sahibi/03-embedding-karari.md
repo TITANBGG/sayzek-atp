@@ -1,5 +1,7 @@
 # 3 — Faz 0.8: Embedding Ölçümü Nerede Yapılsın?
 
+> **Tamamlandı (`2026-12-03`).** Seçimin A oldu ve ölçümü yaptım: normalleştirme + embedding P95 `486 ms`, kurala göre ek yük bütçesi `730 ms`. Ayrıntılar ADR-003'te. Senden bu dosyada başka bir şey beklemiyorum.
+
 ## Durum
 Kaggle yerine EVREN'i tercih ettiğini not ettim: LLM koşuları zaten EVREN'de ve öyle kalacak; Kaggle yalnızca son çare.
 
@@ -15,7 +17,7 @@ Kaggle yerine EVREN'i tercih ettiğini not ettim: LLM koşuları zaten EVREN'de 
 
 ## Senden şunu yapmanı istiyorum
 Birini işaretle:
-- [ ] **A** — EVREN `qwen3-embedding-8b` ile ölç **(önerilen)**
+- [x] **A** — EVREN `qwen3-embedding-8b` ile ölç **(önerilen)**
 - [ ] **B** — Kaggle'da `multilingual-e5-small` ile ölç (runbook hazır)
 - [ ] **C** — İkisi de
 

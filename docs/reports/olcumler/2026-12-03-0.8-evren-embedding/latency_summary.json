@@ -1,0 +1,64 @@
+{
+  "warmup": 20,
+  "repeats": 500,
+  "embed_model": "intfloat/multilingual-e5-small",
+  "e5_query_prefix": "query: ",
+  "targets": [
+    [
+      "remote",
+      "evren-api"
+    ]
+  ],
+  "prompt_chars": {
+    "n": 100,
+    "mean": 268.66,
+    "max": 478.0
+  },
+  "stages": {
+    "normalize": {
+      "n": 500,
+      "mean_ms": 0.09615880029741675,
+      "p50_ms": 0.08045000140555203,
+      "p95_ms": 0.15822503773961213,
+      "p99_ms": 0.25860904774162913
+    },
+    "embed_cpu": "TODO(ölçülecek)",
+    "embed_cuda": "TODO(ölçülecek)",
+    "embed_remote_evren_api": {
+      "n": 500,
+      "mean_ms": 351.78913100098725,
+      "p50_ms": 374.73804998444393,
+      "p95_ms": 646.460534975631,
+      "p99_ms": 820.8939690206896
+    },
+    "pipeline_embed_remote_evren_api": {
+      "n": 500,
+      "mean_ms": 236.6473001986742,
+      "p50_ms": 202.84499999252148,
+      "p95_ms": 486.2247049779396,
+      "p99_ms": 657.5574729935031
+    }
+  },
+  "errors": [],
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "cpu_count": 16,
+    "cpu_quantization_config": "avx2",
+    "torch_version": null,
+    "onnxruntime_version": null,
+    "sentence_transformers_version": null,
+    "transformers_version": null,
+    "optimum_version": null
+  },
+  "remote": {
+    "model": "qwen3-embedding-8b",
+    "host": "evren-llmapi.ssyz.org.tr",
+    "calls": 1040,
+    "prompt_tokens": 108087,
+    "credits_cr": 0.104,
+    "transport_retries": 1,
+    "query_prefix": ""
+  }
+}

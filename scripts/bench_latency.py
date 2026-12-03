@@ -1,4 +1,9 @@
-"""Stage-level latency benchmark for Turkish normalization and CPU/GPU embedding (Faz 0.8)."""
+"""Stage-level latency benchmark for Turkish normalization and embedding (Faz 0.8).
+
+Targets are local SentenceTransformer models (CPU fp32, CPU ONNX int8, CUDA fp32) or the remote
+EVREN ``/v1/embeddings`` endpoint (``remote:evren-api``, option A, 2026-12-03). The remote target
+reuses one keep-alive HTTP client, as the gateway would, so the timing includes the network.
+"""
 
 import argparse
 import importlib
@@ -12,6 +17,9 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, Literal
 
+import httpx
+
+from sayzek.config import load_env_file
 from sayzek.normalize import normalize_turkish
 
 logger = logging.getLogger(__name__)
@@ -57,6 +65,45 @@ EmbedDevice = Literal["cpu", "cuda"]
 EmbedBackend = Literal["st-fp32", "onnx-int8"]
 EmbedFactory = Callable[[str, str], Callable[[str], object]]
 E5_QUERY_PREFIX = "query: "
+REMOTE_BACKEND = "evren-api"
+REMOTE_DEFAULT_MODEL = "qwen3-embedding-8b"
+
+
+class RemoteEmbedder:
+    """Call an OpenAI-compatible ``/embeddings`` endpoint; count calls, tokens and credits."""
+
+    def __init__(self, *, client: httpx.Client, model: str, api_key: str) -> None:
+        self._client = client
+        self._model = model
+        self._headers = {"Authorization": f"Bearer {api_key}"}
+        self.calls = 0
+        self.prompt_tokens = 0
+        self.credits = 0.0
+        self.transport_retries = 0
+
+    def _post(self, text: str) -> httpx.Response:
+        return self._client.post(
+            "embeddings", json={"model": self._model, "input": text}, headers=self._headers
+        )
+
+    def __call__(self, text: str) -> object:
+        # A dropped keep-alive connection is retried once; the retry stays inside the timing.
+        try:
+            response = self._post(text)
+        except httpx.TransportError as exc:
+            self.transport_retries += 1
+            logger.warning("Transport error, retrying once: %s", exc)
+            response = self._post(text)
+        response.raise_for_status()
+        body: dict[str, Any] = response.json()
+        usage = body.get("usage") or {}
+        self.calls += 1
+        self.prompt_tokens += int(usage.get("prompt_tokens", 0) or 0)
+        evren = usage.get("evren") or {}
+        self.credits += float(evren.get("credits_charged_cr", 0.0) or 0.0)
+        return body["data"][0]["embedding"]
+
+
 TODO_MARKER = "TODO(ölçülecek)"
 
 
@@ -238,11 +285,15 @@ def benchmark_stages(
         try:
             raw_fn = embed_factory(device, backend)
 
-            def embed(text: str, fn: Callable[[str], object] = raw_fn) -> object:
-                return fn(E5_QUERY_PREFIX + text)
+            prefix = "" if backend == REMOTE_BACKEND else E5_QUERY_PREFIX
 
-            def pipeline(text: str, fn: Callable[[str], object] = raw_fn) -> object:
-                return fn(E5_QUERY_PREFIX + normalize_turkish(text))
+            def embed(text: str, fn: Callable[[str], object] = raw_fn, pre: str = prefix) -> object:
+                return fn(pre + text)
+
+            def pipeline(
+                text: str, fn: Callable[[str], object] = raw_fn, pre: str = prefix
+            ) -> object:
+                return fn(pre + normalize_turkish(text))
 
             stages[key] = summarize_samples(
                 _measure_loop(embed, warmup=warmup, repeats=repeats, clock=clock, prompts=prompts)
@@ -335,6 +386,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="JSONL file whose `prompt` fields are used as inputs (default: built-in samples).",
     )
+    parser.add_argument(
+        "--remote-model",
+        type=str,
+        default=REMOTE_DEFAULT_MODEL,
+        help=f"Model id for the remote:{REMOTE_BACKEND} target.",
+    )
     parser.add_argument("--out-dir", type=Path, default=Path("runs/latency-bench"))
     args = parser.parse_args(argv)
 
@@ -346,6 +403,27 @@ def main(argv: Sequence[str] | None = None) -> int:
             targets.append((device, backend or "st-fp32"))
     prompts = load_prompts(args.prompts_file) if args.prompts_file else list(SAMPLE_PROMPTS)
 
+    remote: RemoteEmbedder | None = None
+    client: httpx.Client | None = None
+    factory: EmbedFactory | None = None
+    if targets and any(b == REMOTE_BACKEND for _, b in targets):
+        env = {**load_env_file(Path(".env")), **os.environ}
+        api_key = env.get("SAYZEK_UPSTREAM_API_KEY", "")
+        base_url = env.get("SAYZEK_UPSTREAM_BASE_URL", "")
+        if not api_key or not base_url:
+            logger.error("SAYZEK_UPSTREAM_API_KEY / SAYZEK_UPSTREAM_BASE_URL not set")
+            return 1
+        client = httpx.Client(base_url=base_url.rstrip("/") + "/", timeout=30.0)
+        remote = RemoteEmbedder(client=client, model=args.remote_model, api_key=api_key)
+        local_model = args.embed_model
+        work_dir = args.out_dir / "work"
+
+        def factory(device: str, backend: str) -> Callable[[str], object]:
+            if backend == REMOTE_BACKEND:
+                assert remote is not None
+                return remote
+            return _load_embedder(local_model, device, backend, work_dir / device / backend)
+
     try:
         report = benchmark_stages(
             warmup=args.warmup,
@@ -353,13 +431,27 @@ def main(argv: Sequence[str] | None = None) -> int:
             embed_device=args.embed_device,
             embed_model=args.embed_model,
             targets=targets,
+            embed_factory=factory,
             prompts=prompts,
             work_dir=args.out_dir / "work",
         )
     except (RuntimeError, ValueError) as exc:
         logger.error("Latency benchmark failed: %s", exc)
         return 1
+    finally:
+        if client is not None:
+            client.close()
     report["environment"] = collect_environment()
+    if remote is not None:
+        report["remote"] = {
+            "model": args.remote_model,
+            "host": httpx.URL(str(client.base_url) if client else "").host,
+            "calls": remote.calls,
+            "prompt_tokens": remote.prompt_tokens,
+            "credits_cr": round(remote.credits, 6),
+            "transport_retries": remote.transport_retries,
+            "query_prefix": "",
+        }
 
     json_path, md_path = write_latency_report(report, args.out_dir)
     logger.info("Latency benchmark written to %s and %s", json_path, md_path)
