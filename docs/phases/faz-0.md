@@ -20,7 +20,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 | 0.9 | Veri şeması (`template_id`, `source_group_id` zorunlu) ve 100 soruluk mikro pilot (3 paket) | Şema dosyası ve 100 soruluk pilot kümesi doğrulanmış *(K1: 3 pilot paketi proje sahibi yetkisinde onaylı)* | 0.1 | [x] |
 | 0.10 | **T05** Koşu manifesti şeması ve üreticisi | Pydantic + JSON Schema (`data/schema/run_manifest.schema.json`) + unit/drift testleri; kirli ağaç uyarısı aktif | 0.2 | [x] |
 | 0.11 | **T07** Değişmez çıktı deposu v1 (Parquet, içerik hash'li) ve simülatörden B0/B1 | Üzerine yazma hata testi + simülatör birim testi yeşil | 0.9, 0.10 | [x] |
-| 0.12 | RQ2 öncül pilotu ve ADR-009 analizör karşılaştırması (hafif kural / Zeyrek / Zemberek) | Kategori bazında doğruluk ve gecikme tablosu, ADR-009 kararı | 0.7, 0.9 | [ ] |
+| 0.12 | RQ2 öncül pilotu ve ADR-009 analizör karşılaştırması (hafif kural / Zeyrek / Zemberek) | Kategori bazında doğruluk ve gecikme tablosu, ADR-009 kararı *(`2026-12-03`: `lightweight_rule`, test 60/60 tuzak)* | 0.7, 0.9 | [x] |
 | 0.13 | **T06** Literatür matrisi (`docs/literature.md`) | ≥ 15 çalışma, her RQ için "en yakın çalışma ve fark" tek satır, RQ4 metni son hali | – | [x] |
 | 0.14 | Metrik ve oracle tanımı (`docs/metrics.md`), skorlayıcı ve istatistik altın testleri | Türkçe EM/F1, sayısal tolerans, bootstrap, McNemar, Holm altın testleri CI'da yeşil *(GitHub Actions CI yeşil, `2026-12-03`)* | 0.2 | [x] |
 | 0.15 | `PREREG.md` (`δ_max=3`, `%40`, karışım, 2/3 kuralı), güç analizi (%80) ve ~9.900 çağrı bütçe tahmini | Güç analizi + bütçe sınırı/durdurma kuralı yazılı; tarihli git etiketi atıldı | 0.9, 0.14 | [ ] |
@@ -35,7 +35,7 @@ Donanımı, kapsamı ve deney kurallarını kilitleyerek sade ama tekrarlanabili
 - [x] Cohen κ / uyum raporu (`agreement`): `κ = 0,923`, ham uyum `116/120`; `ornek_ortusmesi` hariç `κ = 0,920` (`111/115`). Uyuşmayan 4 çiftin tamamı `yeniden_ifade` (`data/cache_eval/reports/agreement_v1.json`).
 - [x] Dev/test bölünmesi ve test özetinin `PREREG.md` §6'ya sabitlenmesi: `dev = 31`, `test = 85` (dondurulmuş), dışlanan `4`.
 - [x] Analizörlerin `dev`'de ayarlanması (imza v2) ve karar kuralının teste dokunmadan sabitlenmesi (`PREREG.md` §6 Aşama 4).
-- [ ] `test`'te tek seferlik ölçüm (`scripts/morph_eval.py --split test`); ADR-009 kararı.
+- [x] `test`'te tek seferlik ölçüm (`scripts/morph_eval.py --split test`, `data/cache_eval/reports/morph_test_v1.*`); ADR-009 kabul edildi (`lightweight_rule`).
 
 ## Kapı (18 Ara 2026)
 - Kapsam (`docs/scope.md`) yazılı ve proje sahibi onaylı (K1).

@@ -1,7 +1,7 @@
 # ADR-009: Türkçe Morfolojik Analizör Seçimi (Guard / Önbellek Ön İncelemesi)
 
-- **Durum:** Önerilen (Pilot Yetersiz — Önceki `lightweight_rule` Önerisi Geri Çekildi)
-- **Tarih:** 2026-12-02 (Revize edildi)
+- **Durum:** Kabul Edildi — `lightweight_rule` (imza v2), bağımsız test kümesinde önceden kayıtlı kuralla seçildi
+- **Tarih:** 2026-12-03 (ilk taslak 2026-12-02; geri çekilen öneri aşağıda tarihçe olarak korunuyor)
 - **Faz / Görev:** Faz 0.12 (`RQ2` öncül pilotu)
 - **İlgili Belgeler:** [docs/phases/faz-0.md](../phases/faz-0.md), [docs/OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md), [scripts/bench_morph_analyzers.py](../../scripts/bench_morph_analyzers.py), [data/pilot/cache_pilot.jsonl](../../data/pilot/cache_pilot.jsonl)
 
@@ -106,4 +106,38 @@ Hiçbir dev kelimesi kurala sabitlenmedi. Yeni testler genel örnek cümlelerle 
 - Sözlük tabanlı analizörler, deasciifier olmadan ASCII yazılmış cümleleri çözümleyemiyor.
 - Yeniden ifade edilen çiftlerin büyük çoğunluğu her üç guard tarafından da engelleniyor, çünkü farklı kelimeler doğal olarak farklı kişi ve zaman eki taşıyor. Bu bir güvenlik açığı değil, isabet maliyeti; Faz 2'de embedding eşiğiyle birlikte değerlendirilecek.
 
-**Karar kuralı:** `PREREG.md` §6 Aşama 4'te teste dokunulmadan sabitlendi ve `scripts/morph_eval.py` içindeki `decide` işlevinde uygulandı. Test sonucu ve karar bu bölümün altına eklenecek.
+**Karar kuralı:** `PREREG.md` §6 Aşama 4'te teste dokunulmadan sabitlendi ve `scripts/morph_eval.py` içindeki `decide` işlevinde uygulandı. Test sonucu ve karar aşağıda.
+
+---
+
+## Test Sonucu ve Karar (`2026-12-03`, tek seferlik koşu)
+
+`scripts/morph_eval.py --split test` komutu, karar kuralının commit'inden (`dd8a1b5`) sonra bir kez koşuldu. Sonuçlar `data/cache_eval/reports/morph_test_v1.{json,md}` dosyalarında; test dosyasının özeti PREREG'deki kayıtla doğrulandı. Ölçüm yerel CPU'da yapıldı; ortam bilgisi JSON'da.
+
+| Analizör | Tuzak yakalama (%95 GA) | Yanlış veto, `yazim_farki` | Yanlış veto, `yeniden_ifade` | P50 / P95 ms/çift | Başlatma |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `lightweight_rule` | **60/60** ([94,0, 100]) | **0/8** | 17/17 | 0,08 / 0,18 | ~0 ms |
+| `zeyrek` | 60/60 ([94,0, 100]) | 6/8 | 17/17 | 6,1 / 11,0 | 1,3 s |
+| `zemberek` | 60/60 ([94,0, 100]) | 6/8 | 15/17 | 28,2 / 93,9 | 5,0 s |
+
+- **Ayrıntılar:**
+  - Tuzak yakalama beş tuzak kategorisinin hepsinde ve her iki yazarda (`D1` 30/30, `D2` 30/30) tam.
+  - `ornek_ortusmesi` çiftleri çıkarılınca sonuç değişmiyor: tuzak 57/57; `lightweight_rule` yanlış veto 17/24.
+  - Eşli McNemar ve Holm düzeltmesinin sonucu:
+    - Tuzakta üç analizör arasında hiç ayrışan çift yok (`p = 1`).
+    - `ayni_anlam` çiftlerinde `lightweight_rule`, zeyrek'e göre 6 çifti daha az yanlış engelliyor (`p = 0,031`, Holm sonrası `0,094`). Bu fark anlamlı değil.
+- **Karar (kurala göre):**
+  - Lider ve seçilen analizör `lightweight_rule`.
+  - Üç analizör de aday çıktı, çünkü tuzak yakalamada aralarında anlamlı fark yok.
+  - Daha pahalı bir aday, aynı anlamlı çiftlerde anlamlı derecede daha az yanlış veto vermediği için ucuz olanın yerine geçemedi.
+  - Yeterlilik sağlandı: Wilson alt sınırı %94,0 ≥ %80.
+- **Sonuçlar:**
+  - Faz 2 guard'ı ek bağımlılık olmadan `lightweight_rule` (imza v2) ile başlar.
+  - `zeyrek` ve `zemberek` çekirdek bağımlılık olmaz; yalnızca `pilot` ek paketinde kalır.
+  - Sert Kapı 6 sağlandı: bağımsız test negatiflerinin özeti sabit.
+
+### Sınırlılıklar (karar metninin parçası)
+1. **Tavan etkisi:** Tuzak çiftleri tek bir morfolojik farkı olan minimal çiftler. Üç analizörün de 60/60 yapması bu kümenin analizörleri ayırt edemediğini de gösteriyor. Daha karmaşık tuzaklarda (birden çok fark, uzun cümle, bağlam) sonuç genellenemez.
+2. **Yeniden ifadeler:** Guard, katı imza eşitliği kullandığı için yeniden ifade edilen çiftlerin neredeyse tamamını engelliyor (17/17). Guard bu haliyle önbelleğin yeniden ifade isabetlerini ortadan kaldırır. Bu, RQ2 hipotezinin "isabeti çok düşürmeden" kısmı için ciddi bir risk. Faz 2'de guard yalnızca embedding benzerliği yüksek çiftlerde ve özellik bazında değerlendirilmeli (`IDEAS.md`).
+3. **ASCII yazım:** `lightweight_rule`'un `yazim_farki` üstünlüğü, ASCII katlamasından geliyor. Sözlük tabanlı analizörler bir deasciifier ile yeniden denenmeden bu fark kesin değil.
+4. **Ayarı yapan taraf:** İmza v2'yi kural kodunu yazan taraf ayarladı, ancak yalnızca bağımsız yazarların dev çiftleri üzerinde. Test kümesine ayar sırasında bakılmadı.

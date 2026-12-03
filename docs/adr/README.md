@@ -12,5 +12,5 @@ Her önemli mimari veya deneysel karar burada belgelenir. Yeni ADR açmak için 
 | [ADR-006](0006-cache-key-eligibility-lifecycle.md) | Önbellek anahtarı, uygunluk, yazma politikası ve yaşam döngüsü | Taslak | 2026-12-02 | **Sert Kapı 2:** Önbellek kodu öncesi kabul |
 | [ADR-007](0007-streaming-cascade-policy.md) | Streaming ile cascade arasındaki politika | Taslak | 2026-12-02 | ADR-004 |
 | [ADR-008](0008-agent-plan-and-execute-step-inference.md) | Ajan mimarisi (plan-and-execute) ve adım çıkarım kuralları | Taslak | 2026-12-02 | T09 Ocak kapısı |
-| [ADR-009](0009-morphological-analyzer.md) | Türkçe morfolojik analizör seçimi | Önerilen (Pilot yetersiz — önceki öneri geri çekildi) | 2026-12-02 | Faz 0 RQ2 pilotu |
+| [ADR-009](0009-morphological-analyzer.md) | Türkçe morfolojik analizör seçimi | Kabul Edildi (`lightweight_rule`, imza v2) | 2026-12-03 | Faz 0 RQ2 pilotu |
 | [ADR-010](0010-llm-judge-calibration.md) | LLM yargıç modeli, kalibrasyon ve uzunluk yanlılığı | Önerilen | 2026-12-02 | Faz 1 çok kaynaklı görev |

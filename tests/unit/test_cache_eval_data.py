@@ -141,3 +141,15 @@ def test_agreement_report_is_recorded() -> None:
     assert report["n_agree"] == 116
     assert report["n_unsure"] == 0
     assert report["kappa"] == pytest.approx(12 / 13)
+
+
+def test_morph_test_report_is_recorded_once() -> None:
+    report = json.loads((CACHE_EVAL / "reports" / "morph_test_v1.json").read_text("utf-8"))
+    test_hash = dict(_PREREG_HASH.findall((ROOT / "PREREG.md").read_text(encoding="utf-8")))[
+        "test/pairs.jsonl"
+    ]
+    assert report["split"] == "test"
+    assert report["n_pairs"] == 85
+    assert report["environment"]["pairs_sha256"] == test_hash
+    assert report["decision"]["chosen"] == "lightweight_rule"
+    assert report["decision"]["adequate"] is True
