@@ -2,13 +2,13 @@
 
 - **Tarih:** 2026-12-03
 - **Görev:** Faz 1 Görev 1.0 (`docs/phases/faz-1.md`)
-- **Branch:** `audit/faz0-gateway` → `main` (`PR #1`, birleştirilmedi)
+- **Branch:** `audit/faz0-gateway` → `main` (`PR #1`, `7b08b93` ile birleştirildi); birleştirme sonrası ek bulgular `fix/stream-p2` dalında (§7)
 - **Kapsam:** `main@496ce96` üzerine denetim commit'leri (`0930dc9` sonrası)
 - **Aşama raporları:** [01-baseline](01-baseline.md) · [02-security](02-security.md) · [03-resilience](03-resilience.md) · [04-store](04-store.md) · [05-gateway-resilience](05-gateway-resilience.md) · [06-performance](06-performance.md)
 
 ## 1. Karar
 
-**PASS.** Faz 0'dan devralınan gateway, toplayıcı, değişmez depo ve telemetri hattı; güvenlik, hata toleransı, veri bütünlüğü, istemci kopması ve yük altında denetlendi. **1 P0 ve 9 P1 bulgu** bulundu ve her biri, önce bulguyu kanıtlayan başarısız bir test, ardından ayrı bir düzeltme commit'i ile kapatıldı. **Açık P0/P1 bulgu yoktur.** Açık kalan 2 P2 ve 2 P3 madde gerekçeleriyle §4'te kayıtlıdır. Hiçbir ADR kararı ve hiçbir dondurulmuş veri değiştirilmedi.
+**PASS.** Faz 0'dan devralınan gateway, toplayıcı, değişmez depo ve telemetri hattı; güvenlik, hata toleransı, veri bütünlüğü, istemci kopması ve yük altında denetlendi. **1 P0 ve 9 P1 bulgu** bulundu ve her biri, önce bulguyu kanıtlayan başarısız bir test, ardından ayrı bir düzeltme commit'i ile kapatıldı. **Açık P0/P1 bulgu yoktur.** Açık kalan 2 P2 ve 2 P3 madde gerekçeleriyle §4'te kayıtlıdır. Birleştirme sonrası canlı EVREN duman testinin ortaya çıkardığı 2 P2 bulgu (Y7, Y8) da aynı yöntemle kapatıldı (§7). Hiçbir ADR kararı ve hiçbir dondurulmuş veri değiştirilmedi.
 
 Kabul kriterlerinin karşılanma durumu:
 
@@ -60,6 +60,8 @@ Baseline §5'te "testsiz kritik yol" olarak listelenen 7 yolun tamamı denetlend
 | **Y3** | P1 | Chunk'lara bölünen SSE `usage` olayı okunamıyor, token ve maliyet `0` yazılıyordu | Akışlı isteklerde bütçe atlatma, ADR-005 maliyetinde eksik sayım | `31ce1b4` → `b81e296` |
 | **S8** | P2 | Birden fazla worker aynı telemetri dosyasına kilitsiz yazabiliyordu | Telemetri satırı bozulması | `8641474` → `e421406` |
 | **Y4** | P2 | `write_sync` (akış/kopma yolu) ile `write` (iş parçacığı) aynı anda dosyaya ekleyebiliyordu | Windows'ta telemetri satırı ezilmesi | `a6c198f` → `0625144` |
+| **Y7** | P2 | Akış başlamadan gelen upstream hatası (503/429/5xx) istemciye `200` + SSE hata olayı olarak dönüyordu | `Retry-After` kayboluyor; durum koduna bakan istemciler hatayı başarı sayıyor | `57ff135` → `eede4a8` |
+| **Y8** | P2 | `usage` göndermeyen bir akış (ör. `include_usage` istenmeyen vLLM) `cost=0`, `error=null` olarak kaydediliyordu | Sessiz bütçe atlatma ve sıfır maliyet | `57ff135` → `eede4a8` |
 | `.env.example` | P3 | Eski yer tutucu anahtar değeri | S1 ile tutarsız örnek | `d2cdd28` |
 | R1 takip | P3 | Bütçe tükenince hata iletisi `"HTTP 0"` diyordu | Yanıltıcı tanı | `eaa713f` → `295c7d0` |
 
@@ -106,16 +108,27 @@ Ayrıca bulgu olmayan ama bilinmesi gereken sınırlar:
 
 - **Ek kapatılan boşluklar (`2026-12-03`):** `test_d3_os_link_fallback_and_concurrent_race` (`os.link` desteklenmeyen dosya sistemi ve eşzamanlı varlık yarışları → `parquet_store.py` %100) ile `test_g1_g4_real_uvicorn_tcp_disconnect_cancels_upstream` (gerçek `127.0.0.1` `uvicorn` TCP soket kopmasında SSE ve akışsız upstream iptali) eklendi ve `make test-pilot` (`3 passed`) doğrulandı.
 
+## 7. Birleştirme Sonrası Ek Bulgular (`fix/stream-p2`)
+
+`PR #1` birleştirildikten sonra canlı EVREN API'si üzerinden yapılan akışlı duman testi (katman başına 1 çağrı, toplam `102` token; betik repoda değil) iki davranışı gösterdi. İkisi de çevrimdışı yeniden üretilip test-öncelikli düzeltildi.
+
+- **Y7 (P2):** `large` katmanı (`glm-5.3`) canlıda `503` döndürdü; gateway bunu istemciye `200` + SSE hata olayı olarak iletti ve `Retry-After` kayboldu. Neden: Starlette `200` başlığını üreteç ilk chunk'ı istemeden önce gönderiyor. **Düzeltme:** İlk upstream chunk'ı, `StreamingResponse` döndürülmeden önce istemci kopması izlenerek bekleniyor. Akış öncesi hatalar artık gerçek HTTP durumu ve `Retry-After` ile dönüyor; bu bekleme sırasında kopma `499` ile upstream'i iptal ediyor; istek görevi iptal edilirse yine tek telemetri satırı yazılıyor. İlk byte'tan sonraki hatalar (G5) SSE hata olayı olarak kalıyor.
+- **Y8 (P2):** EVREN `usage`'ı istenmeden gönderiyor, ama standart OpenAI/vLLM davranışında akışta `usage` yalnız `stream_options.include_usage=true` ile gelir. `usage`'sız tamamlanan akış `cost=0`, `error=null` yazılıyor ve bütçeden düşülmüyordu. **Düzeltme:** Gateway her akışlı isteğe `include_usage=true` ekliyor (istemci `false` gönderse bile; faturalandırma isteğe bağlı olamaz). `usage` yine de gelmezse akışlı ve akışsız yanıtlar telemetriye `error="upstream_usage_missing"` olarak yazılıyor. Davranış değişikliği ADR-001 ve `docs/compat-matrix.md`'de belgelendi.
+- **Ölçüm (3 koşu, `runs/bench-gateway-y7/`):** Tek istekli senaryolarda ek yük önceki ölçümle aynı aralıkta (500 chunk P95 `0,49–0,55 ms`). 32 eşzamanlı akışta telemetri ek yükü P95 `~33 ms`'den `3,71–4,52 ms`'ye düştü. Ancak bunun ana nedeni, loop bekleme süresinin artık ilk chunk beklemesiyle birlikte `upstream` aşamasına sayılmasıdır (Y5); istemci P95'i `212,94–269,17`'den `164,50–208,33 ms`'ye indi.
+- **Kontrol paketi:** `254 passed, 9 deselected`; kontrat `6 passed`; pilot `3 passed`; `ruff`, `mypy` (strict) temiz.
+
 ## Uyarılar
 - Aşama 6'daki Y4 düzeltmesi, Aşama 2 S8 testindeki bir yapısal iddiayı (eski kilitsiz yazımı kayda geçiren satır) değiştirdi; ayrıntı [06-performance.md](06-performance.md) §4.
 - `mypy --strict scripts` çalıştırmasında `pyproject.toml` için `sayzek.cli` "kullanılmayan bölüm" bilgi notu görülüyor.
 - `telemetry/writer.py` kapsamı baseline'ın altında (%94 → %86); düşüş, platforma özgü `SingleWorkerLock` dallarından kaynaklanıyor.
+- Y7 düzeltmesi, akış öncesi upstream hatasında `200` + SSE hata olayı bekleyen iki eski testi (S5 akışlı bağlantı hatası, `test_gateway_edge_cases` upstream 500) gerçek `502` bekleyecek şekilde değiştirdi (§7).
 
 ## Doğrulayamadıklarım
 - Gerçek `uvicorn` ve canlı ağ üzerinde ek yük performans ölçümü (`bench_gateway.py` Y1) yapılmadı; TCP soket kopma davranışı `test_g1_g4_real_uvicorn_tcp_disconnect_cancels_upstream` ile doğrulandı, gecikme ölçümü süreç içi ASGI üzerinden yapıldı.
 - `httpx` bağlantı havuzu zaman aşımı (Y6) henüz testle doğrulanmadı.
 - Y4'teki satır ezilmesi gözlenmedi; yalnızca iki yazımın aynı anda dosyada açık olabildiği kanıtlandı.
-- Gerçek EVREN API'sinin `stream=True` yanıtlarında `data: [DONE]` sonlandırıcısını her zaman gönderdiği çevrimdışı testle kanıtlanamaz (Faz 1 ilk canlı akış çağrısında gözlenecek).
+- Gerçek EVREN API'sinin `stream=True` yanıtlarında `data: [DONE]` ve `usage` gönderdiği yalnızca `small` ve `medium` katmanlarında, birer çağrıda gözlendi (§7); `large` (`glm-5.3`) o sırada `503` döndürdüğü için gözlenemedi.
+- Y8 ile her akışa eklenen `stream_options.include_usage=true` alanını EVREN'in kabul ettiği canlı testte `small` katmanında bir çağrıyla gözlendi; diğer katmanlarda denenmedi.
 
 ## Test edilmeyen varsayımlar
 - Uvicorn'un ASGI `spec_version` değeri `2.3` kaldıkça Starlette'in akıştaki kopmayı kendi görevinde yakalayacağı (Y5 değerlendirmesi).

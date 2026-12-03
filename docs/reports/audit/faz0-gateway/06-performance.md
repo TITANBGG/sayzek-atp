@@ -29,6 +29,8 @@
 
 Testlerin tamamı `tests/unit/test_gateway_performance.py` ve `tests/unit/test_bench_gateway.py` içindedir.
 
+Birleştirme sonrası canlı EVREN duman testinden çıkan **Y7** (akış öncesi upstream hatasının `200` dönmesi) ve **Y8** (`usage`'sız akışın sessizce ücretsiz kalması) bulguları, ikisi de P2 ve kapatıldı, [07-final.md](07-final.md) §7'de; testleri `tests/unit/test_gateway_stream_followups.py` içindedir.
+
 ## 3. Y1 — Ek Yük Ölçümü
 
 **Yöntem.** Gateway süreç içinde `httpx.ASGITransport` arkasında, upstream ise anında yanıt veren `httpx.MockTransport` olarak çalıştı. Her senaryo 20 ısınma ve 500 ölçüm isteğinden oluşur; senaryolar 3 bağımsız koşuda tekrarlandı (tek koşulu rapor yasağı, AGENTS.md). Tablodaki değerler 3 koşunun **min–max aralığıdır** (ms). "Ek yük", telemetrideki `stage_ms.total − stage_ms.upstream` değeridir. Çıktılar `runs/bench-gateway/run{1,2,3}/gateway_overhead.{json,md}` altındadır (git dışı).

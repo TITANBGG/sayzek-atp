@@ -16,6 +16,7 @@ Proje çekirdeği, Python içi bir SDK sarmalayıcı kütüphane yerine HTTP üz
 ## Sonuçlar
 - Mevcut OpenAI istemcileri kod değişikliği olmadan bağlanabilir; uyumluluk `docs/compat-matrix.md` ve `openai` SDK kontrat testleriyle doğrulanır.
 - Ağ geçidi katmanı ek HTTP atlama gecikmesi getirir; bu ek yük Faz 0'da aşama zamanlayıcısı ile ölçülür.
+- **Saf geçişin tek istisnası (`2026-12-03`, denetim Y8):** Akışlı isteklerde ağ geçidi `stream_options.include_usage=true` alanını zorlar; aksi halde maliyet ve bütçe hesaplanamaz. Akış başlamadan gelen upstream hataları istemciye gerçek HTTP durumu ile döner (Y7). Ayrıntı: `docs/compat-matrix.md`, `docs/reports/audit/faz0-gateway/07-final.md` §7.
 
 ## Durum
 Kabul Edildi — Ağ geçidi Faz 0'da bu kararla kuruldu (`src/sayzek/gateway/`); `openai` SDK kontrat testleri ve CI yeşil. Uygulamanın güvenlik ve dayanıklılık denetimi Faz 1 görev `1.0`'da yapılacak; bu denetim kararı değil, uygulamayı sınar.
