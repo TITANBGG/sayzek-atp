@@ -3,16 +3,16 @@
 - **Tarih:** 2026-12-03
 - **Branch:** `audit/faz0-gateway` (`e1f0c15` ile `main@496ce96` birleştirildi)
 - **Kapsam:** Yalnız Faz 1 Görev 1.0 Aşama 2 (`S1`–`S8`, ağsız mock/ASGI testleri)
-- **Kural:** P0/P1 bulgular için önce başarısız test commit'i, ardından düzeltme commit'i oluşturuldu; P2/P3 bulgular yalnızca raporlandı (kod değiştirilmedi).
+- **Kural:** P0/P1 bulgular (`S1`, `S2`, `S5`, `S7`) ve tek-worker sertleştirmesi (`S8`) için önce başarısız test commit'i, ardından düzeltme commit'i oluşturuldu; yalnızca `S4` (P2) belge notuyla bırakıldı ve `.env.example` (P3) temizlendi.
 
 ## 1. Ortam ve Hazırlık Özeti
 
-| Kontrol | Başlangıç (`e1f0c15`) | Son Durum (`45f523d`) |
+| Kontrol | Başlangıç (`e1f0c15`) | Son Durum (`d2cdd28`) |
 | :--- | :--- | :--- |
 | `uv run ruff check src tests scripts` | PASS | PASS |
 | `uv run ruff format --check src tests scripts` | PASS (`72` dosya) | PASS (`73` dosya) |
 | `uv run mypy src/sayzek` | PASS (`29` dosya) | PASS (`29` dosya) |
-| `uv run pytest -m "not contract and not pilot" -q` | PASS (`210 passed, 9 deselected`) | PASS (`219 passed, 9 deselected`) |
+| `uv run pytest -m "not contract and not pilot" -q` | PASS (`210 passed, 9 deselected`) | PASS (`220 passed, 9 deselected`) |
 | `uv run pytest tests/contract -q` | PASS (`6 passed`) | PASS (`6 passed`) |
 
 Not: Çalışma ortamı Python `3.12.10` (`win32`); tüm güvenlik testleri ağ çağrısı olmadan `httpx.MockTransport` ve `httpx.ASGITransport` üzerinden çalıştırıldı.
@@ -27,8 +27,8 @@ Not: Çalışma ortamı Python `3.12.10` (`win32`); tüm güvenlik testleri ağ 
 | **S4** | Rate limit ve günlük bütçe sınırları | `bulgu` (açık, raporlandı) | **P2** | `test_s4_rate_limit_exact_boundary_and_concurrent_requests`, `test_s4_daily_budget_boundary_concurrent_overdraft_and_zero_budget_p2` | `45f523d` | — |
 | **S5** | Hata gövdeleri (400/401/429/502/504) ve sızıntı | `bulgu` (kapatıldı) | **P1** | `test_s5_error_envelopes_openai_format_and_no_secret_or_internal_leak` | `6771cbe` | `c04cbb0` |
 | **S6** | `redact_payloads` varsayılanı ve JSONL sızıntısı | `doğrulandı` | — | `test_s6_redaction_default_and_no_prompt_response_or_auth_leak` | `45f523d` | — |
-| **S7** | Dinleme adresi ve sırların kaynağı (`SAYZEK_UPSTREAM_API_KEY`) | `bulgu` (açık, raporlandı) | **P2** | `test_s7_localhost_default_and_upstream_key_env_only` | `45f523d` | — |
-| **S8** | Telemetri eşzamanlı yazımı ve çoklu worker riski | `bulgu` (açık, raporlandı) | **P2** | `test_s8_telemetry_writer_single_process_safe_and_multiworker_gap_p2` | `45f523d` | — |
+| **S7** | Dinleme adresi ve sırların kaynağı (`SAYZEK_UPSTREAM_API_KEY`) | `bulgu` (kapatıldı) | **P1** | `test_s7_localhost_default_and_upstream_key_env_only` | `a273ae8` | `1244afc` |
+| **S8** | Telemetri eşzamanlı yazımı ve tek-worker zorlaması | `bulgu` (kapatıldı) | **P2** | `test_s8_telemetry_writer_single_process_safe_and_multiworker_rejected`, `test_s8_multiworker_rejected_at_startup` | `8641474` | `e421406` |
 
 ## 3. Bulgu ve Doğrulama Ayrıntıları
 
@@ -49,17 +49,17 @@ Not: Çalışma ortamı Python `3.12.10` (`win32`); tüm güvenlik testleri ağ 
 
 ### S4 — Eşzamanlı Bütçe TOCTOU Aşımı ve `daily_budget_usd=0.0` Davranışı (`P2`, Açık — Yalnız Raporlandı)
 - **Doğrulananlar:** Sıralı ve eşzamanlı (`asyncio.gather`) RPM sınırlarında (`rpm_limit=3` için 3× `200`, 4. ve sonraki isteklerde `429 rate_limit_error`) ve sıralı bütçe sınırında (`spent >= daily_budget_usd`) `429 daily_budget_exceeded` doğru dönmektedir.
-- **P2 Bulguları:**
+- **P2 Bulguları ve Belgeleme (`d2cdd28`):**
   1. `src/sayzek/gateway/auth.py` bütçe kontrolünü upstream çağrısından önce yapar, harcamayı (`record_spend`) yanıt döndükten sonra yazar. `daily_budget_usd=0.02` iken (tek çağrı `$0.023`) 3 eşzamanlı yavaş istek ön kontrolü geçip 3× `200` alarak bütçeyi 3 kat aşabilir (`test_s4_daily_budget_boundary_concurrent_overdraft_and_zero_budget_p2`).
-  2. `auth.py:67` (`and policy.daily_budget_usd > 0.0`) nedeniyle `daily_budget_usd=0.0` "sıfır bütçe" yerine "sınırsız" olarak yorumlanmaktadır.
+  2. `auth.py:67` (`and policy.daily_budget_usd > 0.0`) nedeniyle `daily_budget_usd=0.0` "sıfır bütçe" yerine "sınırsız" olarak yorumlanmaktadır; bu anlam `configs/gateway.yaml` içinde açıkça belgelendi.
 
-### S7 — Dinleme Adresi Doğrulama Eksikliği (`P2`, Açık — Yalnız Raporlandı)
-- **Doğrulananlar:** `GatewaySettings().gateway_host == "127.0.0.1"`, `configs/gateway.yaml` `host == "127.0.0.1"` ve `Makefile` `dev` hedefi `--host 127.0.0.1` kullanır. YAML içine yazılan `upstream_api_key` ve `host` alanları yoksayılır; upstream anahtarı yalnızca `SAYZEK_UPSTREAM_API_KEY` üzerinden `SecretStr` olarak okunur ve `repr(runtime)` içinde görünmez.
-- **P2 Bulgusu:** `SAYZEK_GATEWAY_HOST=0.0.0.0` ayarlandığında `GatewaySettings()` doğrulama hatası vermeden tüm arayüzlere bağlanma değerini kabul eder (`test_s7_localhost_default_and_upstream_key_env_only`).
+### S7 — Loopback Dışı Dinleme Adresinin Reddi (`P1`, Kapatıldı)
+- **Kanıt:** İlk incelemede `SAYZEK_GATEWAY_HOST=0.0.0.0` doğrulama hatası vermeden kabul ediliyordu (`45f523d`); güncellenen `test_s7_localhost_default_and_upstream_key_env_only` testimiz (`a273ae8`) env ve YAML üzerinden `0.0.0.0` reddini doğrulamadan geçmedi. (Upstream anahtarının yalnızca `SAYZEK_UPSTREAM_API_KEY` ortam değişkeninden `SecretStr` olarak okunduğu ve `repr(runtime)` içinde görünmediği de doğrulandı.)
+- **Düzeltme (`1244afc`):** `src/sayzek/config.py` (`validate_loopback_host`, `GatewaySettings`) ve `src/sayzek/gateway/app.py` (`GatewayRuntimeConfig`, `load_runtime_config`) içinde yalnızca `{"127.0.0.1", "::1", "localhost"}` loopback adresleri kabul edildi; diğer tüm adresler doğrulama hatasıyla reddedildi. Ayrıca `.env.example` içindeki eski yer tutucu `SAYZEK_DEMO_API_KEY=sk-sayzek-dev-placeholder` değeri boşaltıldı (`P3`, `d2cdd28`).
 
-### S8 — Telemetri Çoklu Worker Kilidi Eksikliği (`P2`, Açık — Yalnız Raporlandı)
-- **Doğrulananlar:** Tek süreçli `asyncio.gather` altında `JsonlTelemetryWriter.write()` (`asyncio.Lock`) 25 eşzamanlı kaydı bozulmadan JSONL'e yazar. `Makefile` `dev` hedefi `--workers` parametresi olmadan tek işçi başlatır.
-- **P2 Bulgusu:** `src/sayzek/telemetry/writer.py` içinde OS düzeyinde dosya kilidi (`fcntl`/`msvcrt`) yoktur; `write_sync()` metodu `self._lock` almaz ve kod düzeyinde tek-worker kısıtı zorlanmamıştır. Uvicorn çoklu worker (`--workers > 1`) ile çalıştırılırsa eşzamanlı satır yazımında bozulma veya yarış riski doğar.
+### S8 — Tek-Worker Başlangıç Kilidi (`P2`, Kapatıldı)
+- **Doğrulananlar:** Tek süreçli `asyncio.gather` altında `JsonlTelemetryWriter.write()` (`asyncio.Lock`) 25 eşzamanlı kaydı bozulmadan JSONL'e yazar.
+- **Kanıt ve Düzeltme (`8641474` → `e421406`):** Çoklu worker başlatma riskini kilit eklemek yerine açılışta engellemek için `src/sayzek/telemetry/writer.py` içinde `SingleWorkerLock` eklendi ve `app.py` `lifespan` açılışına bağlandı. `WEB_CONCURRENCY > 1` veya aynı telemetri dosyası için aktif başka bir süreç kilidi (`msvcrt.locking` / `fcntl.flock`) varsa gateway açılışta `RuntimeError` ile durur (`test_s8_multiworker_rejected_at_startup`).
 
 ### S3 ve S6 — Doğrulanan Kontroller
 - **S3 (`test_s3_tenant_isolation_rpm_budget_and_telemetry`):** Farklı anahtarların RPM pencereleri ve günlük bütçeleri izoledir; `tenant` ve `user_hash` telemetriye anahtara göre doğru yazılır.
@@ -67,14 +67,13 @@ Not: Çalışma ortamı Python `3.12.10` (`win32`); tüm güvenlik testleri ağ 
 
 ## 4. Açık P0/P1 Listesi
 
-- `yok` (`S1`, `S2` ve `S5` test + düzeltme commit'leriyle kapatıldı).
+- `yok` (`S1`, `S2`, `S5` ve `S7` test + düzeltme commit'leriyle kapatıldı).
 
 ## 5. Aşama 3'e Devredilen Maddeler
 
-1. **S4 (P2):** Eşzamanlı isteklerde ön-rezervasyon/bütçe yarışının yük altında davranışının incelenmesi ve `daily_budget_usd=0.0` semantiğinin netleştirilmesi.
-2. **S8 (P2):** Çoklu yazım / `write_sync` ve tek-worker varsayımının yük/dayanıklılık aşamasında test edilmesi veya belgelenmesi.
-3. **S7 (P2):** Üretim dışı prototip için `SAYZEK_GATEWAY_HOST` loopback kısıtlaması gerekip gerekmediğinin gözden geçirilmesi.
+1. **S4 (P2):** Eşzamanlı isteklerde ön-rezervasyon/bütçe yarışının yönlendirici/cascade fazında ele alınması.
+2. **Toplayıcı dayanıklılığı (Aşama 3 kapsamı):** Ağ hataları, `200` + bozuk JSON, 03:00 kota penceresi ve revizyon izlenebilirliği.
 
 ## 6. Aşama 2 Hükmü
 
-**PASS-with-findings** — Tespit edilen 1 adet P0 (`S2`) ve 2 adet P1 (`S1`, `S5`) bulgu başarısız testlerle kanıtlanıp kapatıldı; kalan 3 adet P2 bulgu (`S4`, `S7`, `S8`) belgelenerek Aşama 3'e devredildi.
+**PASS-with-findings** — Tespit edilen 1 adet P0 (`S2`), 3 adet P1 (`S1`, `S5`, `S7`) ve tek-worker kilidi (`S8`, P2) kapatıldı; `.env.example` (P3) temizlendi; yalnızca düşük eşzamanlılıklı `S4` (P2) `configs/gateway.yaml` içinde belgelenerek ileriki fazlara bırakıldı.
