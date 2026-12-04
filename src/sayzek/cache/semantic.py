@@ -44,6 +44,8 @@ class CacheConfig(BaseModel):
     embed_timeout_ms: float = Field(default=730.0, gt=0.0)
     store_timeout_ms: float = Field(default=50.0, gt=0.0)
     policy_version: int = Field(default=1, ge=1)
+    max_entries: int = Field(default=50_000, ge=1)
+    """L6 LRU cap; the ADR-002 reopen condition (50,000 entries) is the provisional default."""
 
     @model_validator(mode="after")
     def _threshold_required_when_enabled(self) -> Self:
@@ -63,6 +65,7 @@ class CacheRequest:
     normalized_question: str = ""
     tenant: str = ""
     user_hash: str = ""
+    role: str = ""
 
     @property
     def eligible(self) -> bool:
@@ -171,6 +174,7 @@ class SemanticCache:
                 normalized_question=question,
                 tenant=tenant,
                 user_hash=user_hash,
+                role=role,
             )
         except Exception:
             logger.exception("Cache prepare failed; bypassing cache")
@@ -257,6 +261,7 @@ class SemanticCache:
                     model_revision=model_revision,
                     tenant=request.tenant,
                     user_hash=request.user_hash,
+                    role=request.role,
                 ),
                 timeout=self._config.store_timeout_ms / 1000.0,
             )

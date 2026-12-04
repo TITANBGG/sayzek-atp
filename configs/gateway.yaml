@@ -32,3 +32,5 @@ cache:
   # ADR-002 reopen condition: search P95 above 50 ms; slower calls fail open.
   store_timeout_ms: 50
   policy_version: 1
+  # ADR-006 L6 LRU cap; provisional (ADR-002 reopen threshold), re-check after Faz 2 memory runs.
+  max_entries: 50000

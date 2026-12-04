@@ -163,8 +163,8 @@ def test_general_queries_are_not_time_sensitive(text: str) -> None:
     assert not is_time_sensitive(text)
 
 
-def test_time_sensitive_request_bypasses_cache() -> None:
-    """ADR-006 L2: no read and no write for time-sensitive requests."""
+def test_time_sensitive_body_is_ineligible() -> None:
+    """ADR-006 L2 at the eligibility layer (end-to-end test: test_cache_lifecycle.py)."""
     result = assess_eligibility(_body(_user("Bugün dolar kuru ne kadar?")))
     assert not result.eligible
     assert result.reason == "time_sensitive"
