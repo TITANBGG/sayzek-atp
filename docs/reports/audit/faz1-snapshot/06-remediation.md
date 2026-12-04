@@ -39,7 +39,7 @@ Bu yol haritası doğrulayıcı (Claude Code) incelemesi sonrasında netleştiri
 ## 2. Faz 0 Denetiminden Devralınan Açık Sınırlar
 
 - **`Y5` (`P2`, `gateway/app.py:610-635`):** Akış modunda `stage_ms.upstream` istemcinin chunk tüketimini de kapsar; `PR-E` kapsamında [`docs/phases/faz-1.md`](../../../phases/faz-1.md) `1.7` maddesine alt not olarak eklenecektir.
-- **`Y6` (`P3`, `gateway/upstream.py:99`):** `httpx` varsayılan 100 bağlantı havuzu sınırı.
+- **`Y6` (`P3`, `gateway/upstream.py:99`):** `httpx` varsayılan 100 bağlantı havuzu sınırı. *(`2026-12-05`: kapatıldı. `configs/gateway.yaml` `upstream_max_connections` (varsayılan `100`) ve `upstream_pool_timeout_s` (varsayılan `upstream_timeout_s`); havuz dolu kalırsa `503 gateway_pool_exhausted`. Gerçek yerel TCP sunucusuyla test edildi: `tests/unit/test_upstream_pool.py`.)*
 - **`test_cache_eval_cli.py:46` (`P3`):** Göreceli `Path("configs/cache_eval.yaml")` kullanımı.
 
 ---
