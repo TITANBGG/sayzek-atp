@@ -54,8 +54,17 @@ Kod: `src/sayzek/cache/`; gateway bağlantısı `src/sayzek/gateway/app.py`. Kur
 - **Single-flight:** Kimlik, kapsam anahtarı ile normalleştirilmiş sorudur. İzleyiciler liderin yazılan yanıtını alır (`cache_decision = "shared"`). Lider yanıt yazmazsa (hata, kopma, yazma politikası reddi) izleyiciler kendi isteklerini kendileri yürütür. **Bilinen sınır:** İzleyici beklerken istemci koparsa bu ayrıca izlenmez; bekleme liderin upstream zaman aşımıyla sınırlıdır.
 - **Fail-open:** Anahtar hazırlama (`cache_error`), embedding (`embed_error`, `embed_timeout` = `730 ms`), arama (`search_error`, `search_timeout` = `50 ms`) ve yazma (`write_error`) hataları isteği durdurmaz.
 - **Telemetri:** `cache_decision` alanı `hit`/`shared`/`miss`/`bypass`/`error` değerlerinden birini alır. `cache_reason` bypass/hata gerekçesini veya `written`/`not_written:<gerekçe>` değerini taşır. `stage_ms.embed` ve `stage_ms.search` doldurulur.
-- **Faz 2.2'de testlenen yaşam döngüsü kuralları:** L1'in okuma tarafı (`tests/unit/test_cache_store.py::test_ttl_expired_entry_is_not_served`) ve L2 (`tests/unit/test_cache_eligibility.py::test_time_sensitive_request_bypasses_cache`). Tahliye ve L3–L9 Faz 2.3'te.
 - **Varsayılan kapalı:** `cache.enabled: false`. Önbelleği açmak için `similarity_threshold` gerekir; bu eşik Faz 2.5'te yalnızca dev üzerinde seçilir.
+
+## Yaşam Döngüsü Uygulaması (Faz 2.3, `2026-12-04`)
+L1–L9'un her biri tablodaki adla `tests/unit/test_cache_lifecycle.py` içinde test ediliyor. `test_every_adr_006_rule_has_its_test` testi, tablodaki her test adının o dosyada tanımlı olduğunu denetliyor; tablo ile kod ayrışırsa `make test` kırılır. Uygulama kararları:
+- **Ne zaman çalışır:** L1 ve L6, her yazmada aynı işlem içinde uygulanır. L1, L3, L5 ve L8 ağ geçidi açılırken çalışır (`gateway/app.py::_open_cache_store`). Model revizyonları ve roller yapılandırmadan geldiği için ancak yeniden başlatmayla değişebilir; bu yüzden açılışta denetlemek yeterli.
+- **L3:** Yanıtı üreten modelin revizyonu (`model_revision` kolonu) kayıtlı katman revizyonlarından biri değilse kayıt silinir. Cascade'de yanıtı üreten katman, istenen katmandan farklı olabilir.
+- **L5:** `role` kolonu eklendi, depo şeması v2 oldu. Bir (kiracı, kullanıcı) çiftinin kayıtlı rolü yapılandırmadakinden farklıysa o kullanıcının tüm kayıtları silinir.
+- **L6:** `cache.max_entries` (varsayılan `50.000`, ADR-002'nin yeniden açma eşiği) aşılınca en uzun süredir erişilmeyen kayıtlar silinir. Bu değer geçicidir; Faz 2 iş yükünde bellek ölçülünce gözden geçirilecek: `TODO(ölçülecek)`.
+- **L7:** İsabet telemetrisinde `cache_reason = "entry:<id>"` yazılır. Yanlış isabet tespit edilince `sayzek cache purge-false-hit --db <dosya> --entry-id <id>` komutu kaydı ve aynı kaynak isteğinden yazılmış kayıtları siler. Bu komut sürüm geçişi yapmaz, başka kayda dokunmaz. Olay ayrıca regresyon testine dönüştürülür (AGENTS.md).
+- **L8:** `cache_meta` tablosundaki şema sürümü farklıysa (meta tablosu olmayan eski dosyalar dahil) tablo yeniden kurulur. Başka bir `policy_version`'a ait kayıtlar açılışta silinir.
+- **Fail-open:** Depo açılamazsa veya açılış temizliği başarısız olursa önbellek o süreç boyunca kapalı kalır ve istekler upstream'e gider. Böylece silinmesi gereken kayıtlar hiçbir zaman sunulmaz.
 
 ## Alternatifler
 - **Yalnızca son mesaj metniyle küresel önbellek:** Kiracı/rol sızıntısına, sistem promptu/parametre uyumsuzluğuna ve çok turlu bağlam hatalarına yol açar.

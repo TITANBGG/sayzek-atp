@@ -7,6 +7,7 @@ import logging
 import math
 import os
 import re
+import sqlite3
 import time
 import uuid
 from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, Iterable, Mapping
@@ -534,6 +535,34 @@ def _cached_response(
     )
 
 
+def _open_cache_store(runtime: GatewayRuntimeConfig) -> VectorStore | None:
+    """Open the cache store and run start-up lifecycle purges (ADR-006 L1, L3, L5, L8).
+
+    A failure disables the cache for this process instead of serving entries that should have
+    been purged (fail-open: requests still go upstream).
+    """
+    try:
+        store = VectorStore(
+            runtime.cache.db_path,
+            policy_version=runtime.cache.policy_version,
+            max_entries=runtime.cache.max_entries,
+        )
+    except (OSError, sqlite3.Error):
+        logger.exception("Cache store could not be opened; cache disabled")
+        return None
+    try:
+        store.evict_expired()
+        store.purge_model_revisions({model.revision for model in runtime.models})
+        store.purge_role_changes(
+            {(policy.tenant, hash_text(policy.key)): policy.role for policy in runtime.api_keys}
+        )
+    except sqlite3.Error:
+        logger.exception("Cache start-up purge failed; cache disabled")
+        store.close()
+        return None
+    return store
+
+
 def create_app(
     config: GatewayRuntimeConfig | None = None,
     upstream_client: UpstreamClient | None = None,
@@ -566,14 +595,14 @@ def create_app(
     cache_store: VectorStore | None = None
     semantic_cache: SemanticCache | None = None
     if runtime.cache.enabled:
-        cache_store = VectorStore(
-            runtime.cache.db_path, policy_version=runtime.cache.policy_version
-        )
-        semantic_cache = SemanticCache(
-            config=runtime.cache,
-            store=cache_store,
-            embedder=embedder or UpstreamEmbedder(upstream, model=runtime.cache.embedding_model),
-        )
+        cache_store = _open_cache_store(runtime)
+        if cache_store is not None:
+            semantic_cache = SemanticCache(
+                config=runtime.cache,
+                store=cache_store,
+                embedder=embedder
+                or UpstreamEmbedder(upstream, model=runtime.cache.embedding_model),
+            )
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -869,6 +898,7 @@ def create_app(
                     hook.lookup = await semantic_cache.lookup(hook.request)
                     hook.decision, hook.reason = hook.lookup.decision, hook.lookup.reason
                     if hook.lookup.entry is not None:
+                        hook.reason = f"entry:{hook.lookup.entry.entry_id}"
                         return await _serve_cache_hit(
                             hook.lookup.entry.response_json,
                             similarity=hook.lookup.entry.similarity,

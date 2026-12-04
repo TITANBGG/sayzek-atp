@@ -30,6 +30,7 @@ def _put(store: VectorStore, vector: list[float], **overrides: Any) -> int:
         "model_revision": "rev-1",
         "tenant": "t1",
         "user_hash": "u1",
+        "role": "default",
     }
     fields.update(overrides)
     return store.put(**fields)
@@ -93,33 +94,6 @@ def test_other_embedding_revision_or_dimension_is_ignored(store: VectorStore) ->
         )
         is None
     )
-
-
-def test_ttl_expired_entry_is_not_served(store: VectorStore, clock: _Clock) -> None:
-    """ADR-006 L1 (read side): an expired entry is never a hit."""
-    _put(store, [1.0, 0.0], ttl_s=10.0)
-    clock.now += 11.0
-    assert (
-        store.search(
-            scope_key="scope-a", vector=[1.0, 0.0], embedding_revision="emb@1", threshold=0.5
-        )
-        is None
-    )
-
-
-def test_other_policy_version_is_ignored(tmp_path: Path, clock: _Clock) -> None:
-    path = tmp_path / "cache.sqlite3"
-    old = VectorStore(path, policy_version=1, clock=clock)
-    _put(old, [1.0, 0.0])
-    old.close()
-    new = VectorStore(path, policy_version=2, clock=clock)
-    assert (
-        new.search(
-            scope_key="scope-a", vector=[1.0, 0.0], embedding_revision="emb@1", threshold=0.5
-        )
-        is None
-    )
-    assert new.count() == 1
 
 
 def test_entries_persist_across_reopen(tmp_path: Path, clock: _Clock) -> None:

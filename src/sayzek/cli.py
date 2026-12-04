@@ -2,10 +2,12 @@
 
 import argparse
 import logging
+import sqlite3
 from collections.abc import Sequence
 from pathlib import Path
 
 from sayzek import __version__
+from sayzek.cache.store import purge_false_hit_in_file
 from sayzek.sim import CollectError, RevisionDriftError, run_experiment_from_config
 from sayzek.sim.collect import run_collection_from_config
 
@@ -36,6 +38,17 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=None,
         help="Weighted EVREN tokens already consumed today (read from EVREN dashboard before run).",
+    )
+
+    cache_parser = subparsers.add_parser("cache", help="Semantic cache maintenance (ADR-006).")
+    cache_subparsers = cache_parser.add_subparsers(dest="cache_command")
+    false_hit = cache_subparsers.add_parser(
+        "purge-false-hit",
+        help="L7: delete a false-hit entry and its siblings from the same source request.",
+    )
+    false_hit.add_argument("--db", type=Path, required=True, help="Cache SQLite file.")
+    false_hit.add_argument(
+        "--entry-id", type=int, required=True, help="Entry id from telemetry `entry:<id>`."
     )
     return parser
 
@@ -69,6 +82,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             logger.error("Collection failed for %s: %s", args.config, exc)
             return 1
         logger.info("Collection outputs written to %s", run_dir)
+        return 0
+
+    if args.command == "cache" and args.cache_command == "purge-false-hit":
+        try:
+            removed = purge_false_hit_in_file(args.db, args.entry_id)
+        except (FileNotFoundError, sqlite3.Error) as exc:
+            logger.error("False-hit purge failed: %s", exc)
+            return 1
+        if removed == 0:
+            logger.error("No cache entry %s in %s", args.entry_id, args.db)
+            return 1
+        logger.info("Purged %d cache entries (entry %s and siblings)", removed, args.entry_id)
         return 0
 
     parser.print_help()
