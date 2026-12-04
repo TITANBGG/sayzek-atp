@@ -16,6 +16,7 @@ Ağ geçidi OpenAI uyumlu SSE streaming sunmak zorundadır. Ancak cascade açık
 - **Güven sinyali kaynağı (`2026-12-03`):** EVREN'deki üç katman modeli de `logprobs` / `top_logprobs` döndürüyor (ADR-004 doğrulaması). Tek geçişli güven sinyali bu yüzden uygulanabilir. ADR-004 kabul edildiği için bu ADR Faz 1.5'te eşiklerle birlikte kabule getirilecek.
 - `openai` SDK streaming kontratı korunurken cascade bütünlüğü sağlanır.
 - Gecikme tablolarında yükseltilen ve yükseltilmeyen istekler ile cascade açık/kapalı TTFT farkı ayrı raporlanır.
+- **S4 eşzamanlı bütçe rezervasyonu:** Cascade istekleri uçuş öncesinde tüm erişilebilir zincirin en kötü durum maliyetini (`AuthAndQuotaGuard.reserve_budget`) rezerve eder; UTC gün devrinde önceki güne ait bayat rezervasyonlar günlük harcama sıfırlamasıyla birlikte temizlenir ve o sırada sürmekte olan istekler tamamlandığında gerçekleşen maliyeti yeni güne kapatır.
 
 ## Durum
 Taslak

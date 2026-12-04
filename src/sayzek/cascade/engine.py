@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import uuid
 from collections.abc import Awaitable, Callable, Mapping, Sequence
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from pydantic import BaseModel, Field
@@ -72,6 +73,19 @@ class CascadeAttempt(BaseModel):
     escalation_reason: str | None = None
 
 
+@dataclass
+class CascadeProgress:
+    """Mutable per-request accumulator updated immediately after each completed cascade hop."""
+
+    attempts: list[CascadeAttempt] = field(default_factory=list)
+    tokens_in: int = 0
+    tokens_out: int = 0
+    cached_tokens_in: int = 0
+    cost_usd: float = 0.0
+    last_tier: str | None = None
+    last_revision: str | None = None
+
+
 class CascadeResult(BaseModel):
     """Final accepted completion and cumulative multi-hop metrics across all tries."""
 
@@ -121,10 +135,6 @@ def _attempt_cost_usd(model: TierModelLike, tokens_in: int, tokens_out: int) -> 
     return (tokens_in / 1_000_000.0) * model.price_per_1m_in_usd + (
         tokens_out / 1_000_000.0
     ) * model.price_per_1m_out_usd
-
-
-def _estimate_next_hop_min_cost(next_model: TierModelLike, tokens_in: int) -> float:
-    return (tokens_in / 1_000_000.0) * next_model.price_per_1m_in_usd
 
 
 def buffered_completion_to_sse_chunks(response_json: Mapping[str, Any]) -> list[bytes]:
@@ -215,6 +225,24 @@ class CascadeEngine:
         max_len = 1 + self.config.max_escalations
         return self._active_tiers[start_idx : start_idx + max_len]
 
+    def chain_models(self, start_tier: str | None = None) -> list[TierModelLike]:
+        """Return ordered registered tier models reachable from `start_tier`."""
+        return [self.tier_models[t] for t in self._tier_chain(start_tier)]
+
+    def estimate_worst_chain_cost_usd(
+        self,
+        *,
+        start_tier: str | None = None,
+        estimated_input_tokens: int,
+        max_output_tokens: int,
+    ) -> float:
+        """Estimate worst-case cumulative cost across all hops from `start_tier`."""
+        in_tok = max(0, int(estimated_input_tokens))
+        out_tok = max(0, int(max_output_tokens))
+        return sum(
+            _attempt_cost_usd(model, in_tok, out_tok) for model in self.chain_models(start_tier)
+        )
+
     async def execute(
         self,
         payload: Mapping[str, Any],
@@ -222,6 +250,7 @@ class CascadeEngine:
         call_fn: UpstreamCallFn,
         start_tier: str | None = None,
         remaining_budget_usd: float | None = None,
+        progress: CascadeProgress | None = None,
     ) -> CascadeResult:
         """Execute up to `1 + max_escalations` buffered calls along `tier_order`."""
         chain = self._tier_chain(start_tier)
@@ -294,9 +323,10 @@ class CascadeEngine:
             budget_blocks_escalation = False
             if wants_escalation and not is_last and effective_cap is not None:
                 next_model = self.tier_models[chain[hop_idx + 1]]
-                min_next_cost = _estimate_next_hop_min_cost(next_model, u_in)
-                if total_usd + min_next_cost >= effective_cap and (
-                    total_usd > 0 or min_next_cost > 0
+                max_out = int(payload.get("max_tokens") or 256)
+                est_next_cost = _attempt_cost_usd(next_model, u_in, max_out)
+                if total_usd + est_next_cost > effective_cap and (
+                    total_usd > 0.0 or est_next_cost > 0.0
                 ):
                     budget_blocks_escalation = True
 
@@ -313,6 +343,14 @@ class CascadeEngine:
                 escalation_reason=reason if (wants_escalation and not is_last) else None,
             )
             attempts.append(attempt)
+            if progress is not None:
+                progress.attempts.append(attempt)
+                progress.tokens_in = total_in
+                progress.tokens_out = total_out
+                progress.cached_tokens_in = total_cached
+                progress.cost_usd = total_usd
+                progress.last_tier = tier_name
+                progress.last_revision = tier_model.revision
 
             if not wants_escalation:
                 return CascadeResult(

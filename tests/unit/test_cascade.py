@@ -669,3 +669,229 @@ async def test_gateway_s4_concurrent_budget_reservation_blocks_overrun(tmp_path:
         )
         assert req3.status_code == 200
         assert math.isfinite(req3.json()["usage"]["total_tokens"])
+
+
+async def test_cascade_disconnect_during_hop2_records_hop1_spend_and_tokens(
+    tmp_path: Path,
+) -> None:
+    """Client disconnect on hop 2 preserves hop 1 tokens and settles real spend (ADIM 0a)."""
+    hop2_started = asyncio.Event()
+    hop2_cancelled = asyncio.Event()
+    release_hop2 = asyncio.Event()
+
+    class TwoHopDisconnectUpstream(UpstreamClient):
+        async def chat_completion(self, payload: dict[str, Any]) -> dict[str, Any]:
+            if payload["model"] == "gemma-4-31b":
+                return _completion_payload(
+                    model="gemma-4-31b",
+                    content="dusuk guven",
+                    logprob=-1.5,
+                    tokens_in=200,
+                    tokens_out=50,
+                )
+            hop2_started.set()
+            try:
+                await release_hop2.wait()
+            except asyncio.CancelledError:
+                hop2_cancelled.set()
+                raise
+            return _completion_payload(model=payload["model"], content="gec")
+
+    models = [
+        ModelInfo(
+            id=mid,
+            tier=tier,
+            revision=f"{mid}@rev",
+            price_per_1m_in_usd=100.0,
+            price_per_1m_out_usd=200.0,
+        )
+        for tier, mid in (
+            ("small", "gemma-4-31b"),
+            ("medium", "qwen3.8-flash-next"),
+            ("large", "glm-5.3"),
+        )
+    ]
+    tel_path = tmp_path / "disconnect_cascade_tel.jsonl"
+    cfg = GatewayRuntimeConfig(
+        telemetry_path=tel_path,
+        api_keys=[ApiKeyPolicy(key="sk-disc", tenant="t1", rpm_limit=60, daily_budget_usd=0.11)],
+        models=models,
+        upstream_api_key=SecretStr("up"),
+        cascade=CascadeConfig(enabled=True, confidence_threshold=0.80, max_escalations=2),
+    )
+    upstream = TwoHopDisconnectUpstream(base_url="https://mock/v1")
+    app = create_app(config=cfg, upstream_client=upstream)
+
+    body_bytes = json.dumps(
+        {
+            "model": "gemma-4-31b",
+            "max_tokens": 50,
+            "messages": [{"role": "user", "content": "x" * 600}],
+        }
+    ).encode("utf-8")
+    scope: dict[str, Any] = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "http",
+        "path": "/v1/chat/completions",
+        "raw_path": b"/v1/chat/completions",
+        "query_string": b"",
+        "headers": [
+            (b"authorization", b"Bearer sk-disc"),
+            (b"content-type", b"application/json"),
+        ],
+        "client": ("127.0.0.1", 12345),
+        "server": ("127.0.0.1", 8000),
+    }
+    sent_request = False
+    sent_messages: list[dict[str, Any]] = []
+
+    async def receive() -> dict[str, Any]:
+        nonlocal sent_request
+        if not sent_request:
+            sent_request = True
+            return {"type": "http.request", "body": body_bytes, "more_body": False}
+        await hop2_started.wait()
+        return {"type": "http.disconnect"}
+
+    async def send(message: dict[str, Any]) -> None:
+        sent_messages.append(message)
+
+    try:
+        try:
+            await asyncio.wait_for(app(scope, receive, send), timeout=1.0)
+        finally:
+            release_hop2.set()
+
+        assert hop2_cancelled.is_set()
+        start_msg = next(m for m in sent_messages if m["type"] == "http.response.start")
+        assert start_msg["status"] == 499
+
+        lines = [json.loads(line) for line in tel_path.read_text("utf-8").splitlines()]
+        assert len(lines) == 1
+        assert lines[0]["error"] == "client_disconnected"
+        assert lines[0]["tokens_in"] == 200
+        assert lines[0]["tokens_out"] == 50
+        # Hop 1 cost: (200/1e6)*100 + (50/1e6)*200 = 0.02 + 0.01 = 0.03 USD
+        assert lines[0]["cost"]["usd"] == pytest.approx(0.03)
+
+        # Follow-up request must hit 429 because $0.05 - $0.03 = $0.02 < worst 3-tier chain cost.
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://gateway"
+        ) as client:
+            follow = await client.post(
+                "/v1/chat/completions",
+                headers={"Authorization": "Bearer sk-disc"},
+                json={
+                    "model": "gemma-4-31b",
+                    "max_tokens": 50,
+                    "messages": [{"role": "user", "content": "x" * 600}],
+                },
+            )
+        assert follow.status_code == 429
+        assert follow.json()["error"]["code"] == "daily_budget_exceeded"
+    finally:
+        await upstream.aclose()
+
+
+async def test_s4_n_concurrent_cascades_without_request_cap_never_exceed_daily_budget(
+    tmp_path: Path,
+) -> None:
+    """N concurrent cascades without request cap reserve full chain cost <= B (ADIM 0b)."""
+    first_entered = asyncio.Event()
+    release_hop1 = asyncio.Event()
+
+    class EscalatingConcurrentUpstream(UpstreamClient):
+        async def chat_completion(self, payload: dict[str, Any]) -> dict[str, Any]:
+            if payload["model"] == "gemma-4-31b":
+                first_entered.set()
+                await release_hop1.wait()
+                return _completion_payload(
+                    model="gemma-4-31b", content="a", logprob=-1.5, tokens_in=500, tokens_out=1000
+                )
+            if payload["model"] == "qwen3.8-flash-next":
+                return _completion_payload(
+                    model="qwen3.8-flash-next",
+                    content="b",
+                    logprob=-1.5,
+                    tokens_in=500,
+                    tokens_out=1000,
+                )
+            return _completion_payload(
+                model="glm-5.3", content="c", logprob=-0.01, tokens_in=500, tokens_out=1000
+            )
+
+    pricing_map = {
+        "small": ("gemma-4-31b", 1.0, 2.0),
+        "medium": ("qwen3.8-flash-next", 5.0, 10.0),
+        "large": ("glm-5.3", 20.0, 40.0),
+    }
+    models = [
+        ModelInfo(
+            id=mid,
+            tier=tier,
+            revision=f"{mid}@rev",
+            price_per_1m_in_usd=pin,
+            price_per_1m_out_usd=pout,
+        )
+        for tier, (mid, pin, pout) in pricing_map.items()
+    ]
+    daily_budget = 0.08
+    tel_path = tmp_path / "s4_multi_tel.jsonl"
+    cfg = GatewayRuntimeConfig(
+        telemetry_path=tel_path,
+        api_keys=[
+            ApiKeyPolicy(key="sk-multi", tenant="t1", rpm_limit=60, daily_budget_usd=daily_budget)
+        ],
+        models=models,
+        upstream_api_key=SecretStr("up"),
+        cascade=CascadeConfig(
+            enabled=True,
+            confidence_threshold=0.80,
+            max_escalations=2,
+            max_request_budget_usd=None,
+        ),
+    )
+    upstream = EscalatingConcurrentUpstream(base_url="https://mock/v1")
+    app = create_app(config=cfg, upstream_client=upstream)
+
+    long_msg = "x" * 1500
+    n_concurrent = 5
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://gateway"
+        ) as client:
+            tasks = [
+                asyncio.create_task(
+                    client.post(
+                        "/v1/chat/completions",
+                        headers={"Authorization": "Bearer sk-multi"},
+                        json={
+                            "model": "gemma-4-31b",
+                            "max_tokens": 1000,
+                            "messages": [{"role": "user", "content": long_msg}],
+                        },
+                    )
+                )
+                for _ in range(n_concurrent)
+            ]
+            await first_entered.wait()
+            for _ in range(10):
+                await asyncio.sleep(0)
+            release_hop1.set()
+            responses = await asyncio.gather(*tasks)
+
+        ok_resps = [r for r in responses if r.status_code == 200]
+        rejected = [r for r in responses if r.status_code == 429]
+        assert len(ok_resps) >= 1
+        assert len(rejected) >= 1
+        assert len(ok_resps) + len(rejected) == n_concurrent
+
+        lines = [json.loads(line) for line in tel_path.read_text("utf-8").splitlines()]
+        total_spent = sum(float(rec["cost"]["usd"]) for rec in lines)
+        assert total_spent > 0.0
+        assert total_spent <= daily_budget
+    finally:
+        await upstream.aclose()
