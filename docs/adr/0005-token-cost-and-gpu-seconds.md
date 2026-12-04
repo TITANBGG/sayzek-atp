@@ -20,6 +20,15 @@ Maliyet modeli token bazında ve **iki ayrı görünümle** raporlanır; bu iki 
 - Pareto eğrileri her iki maliyet görünümü için ayrı çizilir.
 - **EVREN / Kaggle ayrımı (Onaylı 4A):** EVREN API GPU-saniye raporlamadığından birincil RQ1 maliyet görünümü `$/1M` token / `CR` olarak ölçülür; izole ve amorti GPU-saniye görünümleri Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme koşusuyla elde edilip raporlanır.
 
+## Uygulama (Faz 1.6, maliyet modeli v1 — `2026-12-04`)
+- Kod: `src/sayzek/sim/cost.py`; testler `tests/unit/test_cost_model.py` (yalnızca sentetik veri; hiçbir EVREN fiyatı veya GPU ölçümü kullanılmadı).
+- **Girdi:** öğe başına çağrı listesi (`ItemCost.calls`). Cascade öğesi çağırdığı her katmanı, yardımcı bileşenler (embedding, guard, yönlendirici) kendi fiyatlarıyla ayrı çağrı olarak sayılır.
+- **Trafik karışımı:** `PREREG §3` ağırlıkları (`PREREG_TRAFFIC_WEIGHTS`, `package` adlarıyla). Ortalama **paket bazında** alınıp ağırlıklandırılır; öğe sayısı fazla olan paket sonucu domine etmez. Ağırlıkların toplamı 1 değilse, ağırlıklı bir pakette öğe yoksa veya ağırlık dışında paket varsa hata verilir. Eksik paketli kümelerde (ör. pilot) `restrict_weights` açıkça çağrılarak yeniden normalize edilir.
+- **Bilinmeyen fiyat:** fiyatı `None` olan bileşenin (ör. `qwen3-embedding-8b`, `TODO(ölçülecek)`) maliyeti sıfır sayılmaz; özet `cost_complete = false` ve `unpriced_components` ile eksikliği bildirir.
+- **GPU-saniye:** izole ve amorti görünümler ayrı alanlardır ve dolar maliyetine eklenmez. Bir çağrının ölçümü eksikse ilgili görünüm `None` döner (kısmi toplam GPU süresini olduğundan az gösterirdi).
+- **Fiyat oranı duyarlılık eğrisi:** `price_ratio_curve`, oran `r` için `large` katman fiyatını `r × small` (girdi ve çıktı ayrı) yapar, diğer fiyatlar sabit kalır; politika ve taban (ör. B1) karışım maliyetini ve yüzde düşüşü verir.
+- **Kalan:** 1.3 sonrası offline değerlendiricinin öğe bazında çağrı listesini (`item_cost_from_records`) dışa vermesi ve tabloların üretimi; GPU-saniye değerleri Kaggle profilleme koşusuna kadar `None`.
+
 ## Durum
 Taslak
 
