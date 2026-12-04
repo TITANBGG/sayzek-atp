@@ -80,6 +80,7 @@ disallow_untyped_defs = true
 module = [
   "sayzek.gateway.*",
   "sayzek.router.*",
+  "sayzek.cascade.*",
   "sayzek.normalize.*",
   "sayzek.telemetry.*",
   "sayzek.store.*",
