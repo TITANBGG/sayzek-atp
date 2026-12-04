@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 from sayzek.normalize.turkish import turkish_casefold
+from sayzek.stats import wilson_ci
 
 if TYPE_CHECKING:
     from scripts.build_cache_pilot import CachePair
@@ -402,20 +403,6 @@ class ZemberekAnalyzer:
                 pos = "Verb"
             acc.add(pos, tags, surface)
         return acc.signature()
-
-
-def wilson_ci(successes: int, total: int, z: float = 1.959963984540054) -> tuple[float, float]:
-    """Return 95% Wilson score confidence interval percentages `(low_pct, high_pct)`."""
-    if total <= 0:
-        return (0.0, 0.0)
-    p = successes / total
-    z2 = z * z
-    denom = 1.0 + z2 / total
-    center = (p + z2 / (2.0 * total)) / denom
-    half_width = (z / denom) * math.sqrt((p * (1.0 - p) + z2 / (4.0 * total)) / total)
-    low = max(0.0, (center - half_width) * 100.0)
-    high = min(100.0, (center + half_width) * 100.0)
-    return (round(low, 1), round(high, 1))
 
 
 def _percentile(values: list[float], pct: float) -> float:

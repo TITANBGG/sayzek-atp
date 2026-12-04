@@ -67,10 +67,6 @@ def _default_tier_caps() -> dict[str, TierCapabilities]:
     }
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-ENG-01: RuleRouter uses ASCII regexes after diacritic-preserving normalize_turkish",
-)
 def test_aud_eng_01_rulerouter_turkish_diacritics_and_currency() -> None:
     """Turkish diacritic cues and uppercase protected currency spans must match cleanly."""
     router = RuleRouter(_default_tier_caps())
@@ -345,10 +341,6 @@ def test_aud_eng_04_load_runtime_config_reads_cascade_and_timeout(tmp_path: Path
     assert runtime.upstream_timeout_s == 12.5
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-ENG-05: BaseRouter.score raises KeyError when tiers includes extra tier",
-)
 def test_aud_eng_05_base_router_extra_tier_no_keyerror() -> None:
     """BaseRouter.score must not KeyError when registered tiers contain a superset of tier_order."""
     tiers = _default_tier_caps()
@@ -374,10 +366,6 @@ def test_aud_res_02_oracle_label_three_tier_non_monotonic() -> None:
     assert out.non_monotonic is True
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-RES-03: run_offline_baselines puts B6_oracle in Pareto frontier",
-)
 def test_aud_res_03_pareto_excludes_oracle(tmp_path: Path) -> None:
     """Pareto frontier must exclude non-causal B6_oracle so realizable routers remain visible."""
     store = ImmutableParquetStore(tmp_path / "store")
@@ -462,10 +450,6 @@ def test_aud_res_03_pareto_excludes_oracle(tmp_path: Path) -> None:
     assert "B6_oracle" not in frontier_names
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-RES-04: final_test_size_from_val hardcodes planned_test_size=440 & threshold=100",
-)
 def test_aud_res_04_sizing_uses_per_scorer_threshold() -> None:
     """em_f1 scores in [80, 100) are oracle-correct and must not inflate discordance_rate."""
     val_items = [
@@ -570,10 +554,6 @@ def test_aud_sec_03_gateway_header_sanitization_and_tool_args_string(tmp_path: P
     assert res.valid is False
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-ENG-06: RuleRouter boundaries shift from configured small/medium thresholds",
-)
 def test_aud_eng_06_rulerouter_boundary_matches_thresholds() -> None:
     """difficulty=0.18 > small_threshold=0.10 and < medium_threshold=0.80 must pick medium."""
     router = RuleRouter(_default_tier_caps(), small_threshold=0.10, medium_threshold=0.80)
@@ -594,10 +574,6 @@ def test_aud_eng_07_normalize_turkish_currency_and_combining_dot() -> None:
         normalize_turkish("merhaba", NormalizeOptions(deasciify=True))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-ENG-08: mcnemar_test overflow on large threshold & sparse cosine false prune",
-)
 def test_aud_eng_08_stats_mcnemar_overflow_and_sparse_cosine_pruning() -> None:
     """Exact McNemar at n=1100 and cosine threshold=2e-13 must not overflow or prune."""
     pairs = find_sparse_cosine_pairs(

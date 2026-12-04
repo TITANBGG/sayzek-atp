@@ -178,8 +178,11 @@ class BaseRouter(ABC):
         if ctx.estimated_input_tokens == 0 and query.strip():
             ctx = ctx.model_copy(update={"estimated_input_tokens": estimate_tokens(query)})
 
+        # Only tiers the router scores may become eligible; a registered tier outside
+        # `tier_order` has no score and would otherwise raise KeyError (AUD-ENG-05).
+        routable = {t: self.tiers[t] for t in self.tier_order}
         eligible, excluded = self.capability_filter.filter(
-            self.tiers, ctx, tier_order=self.tier_order
+            routable, ctx, tier_order=self.tier_order
         )
         if not eligible:
             msg = f"No eligible tiers remain after capability filtering: {excluded}"

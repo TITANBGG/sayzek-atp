@@ -10,10 +10,11 @@ from scripts.bench_morph_analyzers import (
     ZemberekAnalyzer,
     ZeyrekAnalyzer,
     signatures_compatible,
-    wilson_ci,
 )
 from scripts.bench_morph_analyzers import main as bench_main
 from scripts.build_cache_pilot import build_cache_pilot_pairs, render_jsonl
+
+from sayzek.stats import wilson_ci
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

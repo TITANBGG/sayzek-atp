@@ -336,6 +336,10 @@ def test_offline_baselines_b0_b4_b6_over_immutable_store(tmp_path: Path) -> None
     assert b4.gpu_seconds_isolated == pytest.approx(6 * 0.05 + 2 * 0.12 + 1 * 0.80)
     assert b4.mean_score == pytest.approx(b1.mean_score)
     assert report.pareto_frontier and report.pareto_auc > 0.0
+    # B6 is a separate reference line, never a frontier point (AUD-RES-03).
+    assert report.oracle_reference is not None
+    assert report.oracle_reference.name == "B6_oracle"
+    assert "B6_oracle" not in {p.name for p in report.pareto_frontier}
 
     # Error handling checks for invalid store lookups and cascade params.
     with pytest.raises(ValueError, match="tier_order"):

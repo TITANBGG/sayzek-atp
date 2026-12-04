@@ -58,6 +58,7 @@ class BaselineComparisonReport(BaseModel):
     results: list[OfflineEvalResult]
     pareto_frontier: list[OfflineEvalResult]
     pareto_auc: float
+    oracle_reference: OfflineEvalResult | None = None
     oracle_counts: dict[str, int] = Field(default_factory=dict)
     non_monotonic_count: int = 0
     unsolvable_count: int = 0
@@ -93,9 +94,21 @@ def binary_auroc(y_true: Sequence[bool], y_score: Sequence[float]) -> float | No
     return u_stat / (n_pos * n_neg)
 
 
-def pareto_frontier(points: Sequence[OfflineEvalResult]) -> list[OfflineEvalResult]:
-    """Return non-dominated `(total_cost_usd, mean_score)` points sorted by ascending cost."""
-    ordered = sorted(points, key=lambda p: (p.total_cost_usd, -p.mean_score, p.name))
+ORACLE_REFERENCE_NAME = "B6_oracle"
+
+
+def pareto_frontier(
+    points: Sequence[OfflineEvalResult], *, exclude: Sequence[str] = ()
+) -> list[OfflineEvalResult]:
+    """Return non-dominated `(total_cost_usd, mean_score)` points sorted by ascending cost.
+
+    Points named in `exclude` (non-causal references such as the oracle) are left out.
+    """
+    skip = set(exclude)
+    ordered = sorted(
+        (p for p in points if p.name not in skip),
+        key=lambda p: (p.total_cost_usd, -p.mean_score, p.name),
+    )
     frontier: list[OfflineEvalResult] = []
     best_score = float("-inf")
     for point in ordered:
@@ -105,9 +118,13 @@ def pareto_frontier(points: Sequence[OfflineEvalResult]) -> list[OfflineEvalResu
     return frontier
 
 
-def quality_cost_auc(points: Sequence[OfflineEvalResult]) -> float:
-    """Normalized trapezoidal area under the Pareto frontier over `[min_cost, max_cost]`."""
-    frontier = pareto_frontier(points)
+def quality_cost_auc(points: Sequence[OfflineEvalResult], *, exclude: Sequence[str] = ()) -> float:
+    """Normalized trapezoidal area under the Pareto frontier over `[min_cost, max_cost]`.
+
+    TODO(karar): a fixed reference cost range and macro (per-package) weighting are open
+    PREREG decisions (AUD-RES-03); the span is still the frontier's own cost range.
+    """
+    frontier = pareto_frontier(points, exclude=exclude)
     if len(frontier) < 2:
         return 0.0
     span = frontier[-1].total_cost_usd - frontier[0].total_cost_usd
@@ -634,7 +651,7 @@ def run_offline_baselines(
 
     raw_results.append(
         evaluate_routed_policy(
-            name="B6_oracle",
+            name=ORACLE_REFERENCE_NAME,
             items=items,
             store=store,
             tiers=tiers,
@@ -671,8 +688,12 @@ def run_offline_baselines(
             )
         )
 
-    frontier = pareto_frontier(annotated)
-    auc = quality_cost_auc(annotated)
+    # B6 is a non-causal upper bound: report it as a separate reference line, never as a
+    # frontier point, so realizable routers stay visible on the Pareto plot (AUD-RES-03).
+    oracle_excluded = (ORACLE_REFERENCE_NAME,)
+    frontier = pareto_frontier(annotated, exclude=oracle_excluded)
+    auc = quality_cost_auc(annotated, exclude=oracle_excluded)
+    oracle_ref = next((r for r in annotated if r.name == ORACLE_REFERENCE_NAME), None)
     oracle_counts = dict(sorted(Counter(v.label for v in oracle_table.values()).items()))
     non_mono = sum(1 for v in oracle_table.values() if v.non_monotonic)
     unsolvable = sum(1 for v in oracle_table.values() if v.label == UNSOLVABLE)
@@ -681,6 +702,7 @@ def run_offline_baselines(
         results=annotated,
         pareto_frontier=frontier,
         pareto_auc=auc,
+        oracle_reference=oracle_ref,
         oracle_counts=oracle_counts,
         non_monotonic_count=non_mono,
         unsolvable_count=unsolvable,
