@@ -17,6 +17,12 @@ Ağ geçidi OpenAI uyumlu SSE streaming sunmak zorundadır. Ancak cascade açık
 - `openai` SDK streaming kontratı korunurken cascade bütünlüğü sağlanır.
 - Gecikme tablolarında yükseltilen ve yükseltilmeyen istekler ile cascade açık/kapalı TTFT farkı ayrı raporlanır.
 - **S4 eşzamanlı bütçe rezervasyonu:** Cascade istekleri uçuş öncesinde tüm erişilebilir zincirin en kötü durum maliyetini (`AuthAndQuotaGuard.reserve_budget`) rezerve eder; UTC gün devrinde önceki güne ait bayat rezervasyonlar günlük harcama sıfırlamasıyla birlikte temizlenir ve o sırada sürmekte olan istekler tamamlandığında gerçekleşen maliyeti yeni güne kapatır.
+- **Saf geçiş S4 rezervasyonu ve tahsilat politikası (`2026-12-04`, AUD-SEC-02 / AUD-ENG-03, PR-B):** Cascade kapalı (saf geçiş, akışlı ve akışsız) istekler de upstream çağrısından önce en kötü durum maliyetini rezerve eder: `tahmini girdi tokenı (mesaj + tools JSON uzunluğu / 3) + çıktı tavanı`. Çıktı tavanı sırasıyla istemcinin `max_tokens` / `max_completion_tokens` değeri, yoksa katmanın `configs/models.yaml` içindeki `max_output_tokens` değeri (`small`/`medium` `256`, `large` `4096`; ADR-004 düşünme profili), o da yoksa `256` olur. Rezervasyon şu kurallarla kapatılır:
+  - Upstream `usage` bildirdi → gerçek maliyet tahsil edilir.
+  - Upstream hatası (ilk bayttan önce veya akış ortasında) → `0`.
+  - İstemci `usage` gelmeden koptu → `0` (Faz 1.0'da kabul edilen G1/G2/G4 davranışı korunur).
+  - Yanıt tamamlandı ama `usage` yok → rezervasyonun tamamı bütçeden düşülür. Telemetrideki maliyet ölçülen değer olarak kalır ve satır `error = "upstream_usage_missing"` ile etiketlenir; cascade için de aynı etiket ve tahsilat uygulanır.
+- **Kalan risk:** Ağ geçidi istemci isteğine `max_tokens` enjekte etmez (saf geçiş ilkesi, ADR-001). Bu yüzden `max_tokens` vermeyen bir istemcide upstream katman tavanından uzun yanıt üretirse gerçek maliyet rezervasyonu aşabilir ve bütçe en fazla o farkla aşılabilir. Girdi tahmini (`len/3`) de tokenizer sayımı değildir. Bu aşım miktarı ölçülmedi: `TODO(ölçülecek)`.
 
 ## Durum
 Taslak
