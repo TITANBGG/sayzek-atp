@@ -42,6 +42,21 @@ Kategori kayıt yazılırken bir kez belirlenir ve kayda yazılır. Süre dolan 
 - `scripts/independent_negatives.py pin` dosyayı doğrular ve SHA-256'sını `data/cachebench/independent_negatives_v1.sha256` dosyasına bir kez yazar; farklı veriyle yeniden sabitlemeyi reddeder.
 - `tests/unit/test_independent_negatives.py::test_hard_gate_6_holds_in_this_repository` (`make test`): `src/sayzek/guard/` altında kod varken sabitleme yoksa, hash tutmuyorsa veya sabitleme ilk guard commit'inden **önceki** bir commit'te yapılmamışsa başarısız olur.
 
+## Uygulama (Faz 2.2, `2026-12-04`)
+Kod: `src/sayzek/cache/`; gateway bağlantısı `src/sayzek/gateway/app.py`. Kurallar uygulanırken verilen ve bu ADR'de açıkça yazmayan kararlar:
+- **Belge/soru ayrımı (kural 2):** Mesajda boş satırla ayrılmış en az iki paragraf varsa ve son paragraf `?` ile bitiyorsa son paragraf soru, öncesi belge sayılır. Diğer mesajların tamamı sorudur. Token sayısı ağ geçidinin bütçe rezervasyonundaki gibi tutucu olarak tahmin edilir (3 karakter = 1 token). Bölünemeyen mesaj veya soru kısmı `512` token'ı aşarsa istek bypass edilir (`long_unsplittable`).
+- **Uygunluk ayrıntıları:** `system` ve `developer` rolleri sistem promptu sayılır. `tools`, `tool_choice`, `functions`, `function_call` alanlarından biri doluysa istek `tools`, `tool` veya `function` rolü geçiyorsa `tool_role` gerekçesiyle bypass edilir. Metin dışı içerik (`non_text_content`) ve `n > 1` (`multiple_choices`) de bypass edilir.
+- **Parametre hash'i (kural 3):** `messages`, `stream`, `stream_options` ve `user` dışındaki **tüm** istek alanları hash'lenir. Bu yalnızca fazladan ıskaya yol açabilir; farklı üretim ayarları arasında isabete yol açamaz. Anahtara istenen model kimliği ve embedding modeli de girer.
+- **Kullanıcı/rol:** Kullanıcı, API anahtarının hash'idir. Rol, `configs/gateway.yaml` → `api_keys[].role` alanından gelir (varsayılan `default`).
+- **Arama:** Yalnızca aynı kapsam anahtarı, aynı embedding revizyonu (`<model>@<routed_model>`, ADR-003), aynı boyut, güncel `schema_version`/`policy_version` ve süresi dolmamış kayıtlar arasında tam kosinüs araması yapılır (ADR-002).
+- **Yazma (kural 4):** Tek seçenekli, `finish_reason: stop`, `tool_calls` içermeyen ve boş olmayan yanıtlar yazılır. Cascade kabulü `final_confidence ≥ confidence_threshold` demektir. Kabul yoksa yalnızca `medium`/`large` katmanın yanıtı yazılır. **Akışlı saf geçiş yanıtları yazılmaz**, çünkü SSE parçaları birleştirilmiyor (`not_written:stream_pass_through`). Akışlı cascade yanıtı tamponlu olduğu için yazılır.
+- **İsabet yanıtı:** Saklanan yanıt yeni bir `id` ile ve `usage` sıfırlanarak döner; başlıkta `X-Sayzek-Cache: hit` bulunur. Akışlı istekte yanıt SSE olarak yeniden oynatılır. İsabetler bütçe rezervasyonu yapmaz; dakika başı istek sınırı yine uygulanır.
+- **Single-flight:** Kimlik, kapsam anahtarı ile normalleştirilmiş sorudur. İzleyiciler liderin yazılan yanıtını alır (`cache_decision = "shared"`). Lider yanıt yazmazsa (hata, kopma, yazma politikası reddi) izleyiciler kendi isteklerini kendileri yürütür. **Bilinen sınır:** İzleyici beklerken istemci koparsa bu ayrıca izlenmez; bekleme liderin upstream zaman aşımıyla sınırlıdır.
+- **Fail-open:** Anahtar hazırlama (`cache_error`), embedding (`embed_error`, `embed_timeout` = `730 ms`), arama (`search_error`, `search_timeout` = `50 ms`) ve yazma (`write_error`) hataları isteği durdurmaz.
+- **Telemetri:** `cache_decision` alanı `hit`/`shared`/`miss`/`bypass`/`error` değerlerinden birini alır. `cache_reason` bypass/hata gerekçesini veya `written`/`not_written:<gerekçe>` değerini taşır. `stage_ms.embed` ve `stage_ms.search` doldurulur.
+- **Faz 2.2'de testlenen yaşam döngüsü kuralları:** L1'in okuma tarafı (`tests/unit/test_cache_store.py::test_ttl_expired_entry_is_not_served`) ve L2 (`tests/unit/test_cache_eligibility.py::test_time_sensitive_request_bypasses_cache`). Tahliye ve L3–L9 Faz 2.3'te.
+- **Varsayılan kapalı:** `cache.enabled: false`. Önbelleği açmak için `similarity_threshold` gerekir; bu eşik Faz 2.5'te yalnızca dev üzerinde seçilir.
+
 ## Alternatifler
 - **Yalnızca son mesaj metniyle küresel önbellek:** Kiracı/rol sızıntısına, sistem promptu/parametre uyumsuzluğuna ve çok turlu bağlam hatalarına yol açar.
 - **Tüm istekleri önbelleğe yazma:** Yarım veya kalitesiz küçük model yanıtlarıyla önbelleği zehirler.

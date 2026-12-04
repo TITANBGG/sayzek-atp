@@ -16,6 +16,7 @@ class ApiKeyPolicy(BaseModel):
 
     key: str
     tenant: str
+    role: str = "default"
     rpm_limit: int = Field(default=60, ge=1)
     daily_budget_usd: float = Field(default=10.0, ge=0.0)
 

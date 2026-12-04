@@ -109,8 +109,16 @@ class UpstreamClient:
 
     async def chat_completion(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Forward a non-streaming /chat/completions request and validate JSON response."""
+        return await self._post_json("/chat/completions", payload)
+
+    async def embeddings(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Forward an /embeddings request over the same persistent connection (ADR-003)."""
+        return await self._post_json("/embeddings", payload)
+
+    async def _post_json(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """POST `payload` to `path`, map HTTP/transport errors and return the JSON object."""
         try:
-            response = await self._client.post("/chat/completions", json=payload)
+            response = await self._client.post(path, json=payload)
         except httpx.TimeoutException as exc:
             raise GatewayError(
                 status_code=504,

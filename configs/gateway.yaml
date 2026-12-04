@@ -19,3 +19,16 @@ api_keys:
     # + max_tokens or the tier's max_output_tokens) before the upstream call, so concurrent calls
     # cannot jointly overrun the budget (S4, AUD-SEC-02). Residual risk: see ADR-007.
     daily_budget_usd: 5.0
+
+# Semantic cache (Faz 2.2; ADR-002, ADR-003, ADR-006). Off until Faz 2.5 picks the similarity
+# threshold on the dev split only; enabling without a threshold is a config error.
+cache:
+  enabled: false
+  db_path: "runs/cache.sqlite3"
+  similarity_threshold: null
+  embedding_model: "qwen3-embedding-8b"
+  # ADR-003 embedding budget (P95 x 1.5, measured 2026-12-03); slower calls fail open.
+  embed_timeout_ms: 730
+  # ADR-002 reopen condition: search P95 above 50 ms; slower calls fail open.
+  store_timeout_ms: 50
+  policy_version: 1

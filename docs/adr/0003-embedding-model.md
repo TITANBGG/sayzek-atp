@@ -41,7 +41,7 @@ Hem anlamsal önbellek (Faz 2) hem de embedding+LR / kNN yönlendiricileri (Faz 
 - **Yorum ve riskler:**
   - **Gürültü:** Normalleştirme 0,2 ms'nin altında. Süreyi ağ ve paylaşımlı sunucu yükü belirliyor: `pipeline` aşaması daha fazla iş yapmasına rağmen yalnız embedding aşamasından daha hızlı çıktı. Tek koşunun gürültüsü büyük; Faz 2'de farklı saatlerde tekrar ölçülmeli.
   - **Gecikme kazancı:** Bu bütçe, ilk plandaki `30 ms` hedefinin çok üstünde ve küçük katmanın tek çağrı süresine (ADR-004'te yaklaşık `0,9 s`) yakın. Önbellek, maliyeti düşürür; ancak gecikmeyi ancak isabet oranı yüksekse ve isabet `large` gibi yavaş katmanların yerini alıyorsa düşürür. RQ2 ve RQ3'te gecikme kazancı bu yüzden ayrıca raporlanmalı.
-  - **Yeniden ölçüm:** EVREN'deki embedding modeli veya revizyonu değişirse bütçe yeniden ölçülür (Sert Kapı 8). Embedding yanıtlarındaki `routed_model` alanının kaydedilmesi Faz 2 önbellek kodunda yapılacak: `TODO(ölçülecek)`.
+  - **Yeniden ölçüm:** EVREN'deki embedding modeli veya revizyonu değişirse bütçe yeniden ölçülür (Sert Kapı 8). Embedding yanıtlarındaki `routed_model` alanı Faz 2.2'den beri kaydediliyor: Önbellek kaydında `embedding_revision = <model>@<routed_model>` tutuluyor ve arama yalnızca aynı revizyonla yapılıyor (`src/sayzek/cache/embedder.py`, `2026-12-04`).
 
 ## Durum
 Kabul Edildi (Faz 0: EVREN `qwen3-embedding-8b`, bütçe `730 ms`; doğruluk Faz 2'de doğrulanacak)
