@@ -4,8 +4,11 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
+import httpx
 import pytest
+import scripts.audit_splits as audit_cli
 from pydantic import ValidationError
+from scripts.audit_splits import evren_embed_texts
 from scripts.audit_splits import main as audit_cli_main
 
 from sayzek.sim import (
@@ -15,6 +18,12 @@ from sayzek.sim import (
     audit_splits,
     render_audit_markdown,
     split_route_items,
+)
+from sayzek.sim.splits import (
+    _char_ngram_tfidf_vectors,
+    _cosine_dense,
+    _normalize_for_dedup,
+    find_sparse_cosine_pairs,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -388,3 +397,144 @@ def test_pilot_dataset_splits_and_audits_cleanly_via_cli(tmp_path: Path) -> None
     failed_report = json.loads((out_dir / "split_audit_report.json").read_text(encoding="utf-8"))
     assert failed_report["passed"] is False
     assert train_item.template_id in failed_report["template_id_overlaps"]["train__test"]
+
+
+def test_find_sparse_cosine_pairs_matches_brute_force_exactly() -> None:
+    """Pruned inverted-index cosine join must match brute-force all-pairs cosine identically."""
+    texts = [
+        "Belediye sokak lambaları haftalardır arızalı ve çok karanlık.",
+        "Belediye sokak lambaları haftalardır arızalı ve kapkaranlık.",
+        "Belediye sokak lambaları aylar önce onarıldı ama şimdi yine arızalı.",
+        "Tarım kooperatifinde elma hasadı eylül ayında tamamlanacak.",
+        "Tarım kooperatifinde armut hasadı eylül ayında tamamlanacak.",
+        "Tamamen alakasız başka bir konuda farklı kelimelerle yazılmış metin.",
+    ]
+    groups = ["g1", "g2", "g1", "g3", "g4", "g5"]
+    vecs = _char_ngram_tfidf_vectors([_normalize_for_dedup(t) for t in texts])
+    skip = {(3, 4)}
+
+    for threshold in (0.45, 0.70, 0.80, 0.85, 0.95):
+        expected: list[tuple[int, int, float]] = []
+        for idx_a in range(len(vecs)):
+            for idx_b in range(idx_a + 1, len(vecs)):
+                if groups[idx_a] == groups[idx_b] or (idx_a, idx_b) in skip:
+                    continue
+                sim = sum(w * vecs[idx_b][g] for g, w in vecs[idx_a].items() if g in vecs[idx_b])
+                if sim >= threshold:
+                    expected.append((idx_a, idx_b, round(sim, 4)))
+
+        actual = find_sparse_cosine_pairs(
+            vecs, group_keys=groups, threshold=threshold, skip_pairs=skip
+        )
+        assert actual == expected, f"Mismatch at threshold={threshold}"
+
+
+def test_cosine_dense_checks_equal_length_and_computes_dot() -> None:
+    """_cosine_dense validates vector length and matches exact sum of products."""
+    assert _cosine_dense([0.6, 0.8], [0.6, 0.8]) == pytest.approx(1.0)
+    with pytest.raises(ValueError, match="length"):
+        _cosine_dense([1.0, 0.0], [1.0])
+
+
+def test_evren_embed_texts_batches_sorts_and_retries() -> None:
+    """evren_embed_texts retries transient 503s, batches requests, and restores index order."""
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        body = json.loads(request.content.decode("utf-8"))
+        batch = body["input"]
+        if calls == 1:
+            return httpx.Response(503, json={"error": {"message": "busy"}})
+        # Return reverse index order to verify sorting by `index`.
+        data = [
+            {"index": i, "embedding": [float(len(text)), float(i + 1)]}
+            for i, text in reversed(list(enumerate(batch)))
+        ]
+        return httpx.Response(200, json={"data": data})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        vectors = evren_embed_texts(
+            ["bir", "iki2", "üç33"],
+            base_url="https://mock.evren/v1",
+            api_key="secret",
+            model="qwen3-embedding-8b",
+            batch_size=2,
+            client=client,
+            sleep_fn=lambda _: None,
+        )
+
+    assert calls == 3  # batch 1 failed once + retried, batch 2 once
+    assert vectors == [[3.0, 1.0], [4.0, 2.0], [4.0, 1.0]]
+
+
+def test_audit_splits_cli_embed_evren_and_error_paths(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Tests missing split files, HTTP error/400/mismatch handling, and --embed-evren CLI."""
+    assert audit_cli._load_split_if_exists(tmp_path / "does_not_exist.jsonl") == []
+
+    # Network error triggers retry and recovers on second attempt.
+    net_calls = 0
+
+    def net_retry_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal net_calls
+        net_calls += 1
+        if net_calls == 1:
+            raise httpx.ConnectError("transient", request=request)
+        return httpx.Response(200, json={"data": [{"index": 0, "embedding": [1.0, 0.0]}]})
+
+    with httpx.Client(transport=httpx.MockTransport(net_retry_handler)) as client:
+        vecs = evren_embed_texts(
+            ["deneme"],
+            base_url="https://mock.evren/v1",
+            api_key="k",
+            client=client,
+            sleep_fn=lambda _: None,
+        )
+    assert net_calls == 2 and vecs == [[1.0, 0.0]]
+
+    # Immediate 400 error and mismatched response count both raise RuntimeError.
+    with (
+        httpx.Client(
+            transport=httpx.MockTransport(lambda _r: httpx.Response(400, text="bad request"))
+        ) as client,
+        pytest.raises(RuntimeError, match="HTTP 400"),
+    ):
+        evren_embed_texts(["a"], base_url="https://u", api_key="k", client=client)
+
+    with (
+        httpx.Client(
+            transport=httpx.MockTransport(lambda _r: httpx.Response(200, json={"data": []}))
+        ) as client,
+        pytest.raises(RuntimeError, match="Expected 1 embeddings"),
+    ):
+        evren_embed_texts(["a"], base_url="https://u", api_key="k", client=client)
+
+    # Full CLI run with --embed-evren over existing split dir (monkeypatched EVREN client).
+    prompts = _distinct_topics()
+    items = [
+        _make_item(f"it-{i}", prompt=prompts[i], template_id=f"t-{i}", source_group_id=f"g-{i}")
+        for i in range(6)
+    ]
+    ds = split_route_items(items, seed=42)
+    split_dir = tmp_path / "splits"
+    split_dir.mkdir()
+    for name, lst in (("train", ds.train), ("val", ds.val), ("test", ds.test)):
+        (split_dir / f"{name}.jsonl").write_text(
+            "".join(it.model_dump_json() + "\n" for it in lst), encoding="utf-8"
+        )
+
+    monkeypatch.setattr(audit_cli, "resolve_evren_credentials", lambda _env: ("https://u", "k"))
+    monkeypatch.setattr(
+        audit_cli,
+        "evren_embed_texts",
+        lambda texts, **_kw: [
+            [float(i == j) for j in range(len(texts))] for i in range(len(texts))
+        ],
+    )
+    rc = audit_cli_main(["--audit-dir", str(split_dir), "--mode", "pilot", "--embed-evren"])
+    assert rc == 0
+    rep = json.loads((split_dir / "split_audit_report.json").read_text(encoding="utf-8"))
+    assert rep["embedding_near_duplicates"] == []

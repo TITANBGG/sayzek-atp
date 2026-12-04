@@ -36,12 +36,16 @@ class RouteItem(BaseModel):
     package: str = Field(min_length=1)
     prompt: str = Field(min_length=1)
     gold_answer: str
-    scorer_type: Literal["em_f1", "numeric", "label"]
+    scorer_type: Literal["em_f1", "numeric", "label", "rubric", "state_match"]
     template_id: str = Field(min_length=1)
     source_group_id: str = Field(min_length=1)
     difficulty: Literal["easy", "medium", "hard"] | None = None
     sampling_params: dict[str, Any] = Field(default_factory=dict)
     repeat_idx: int = Field(default=0, ge=0)
+    rubric: list[str] | None = None
+    agent_spec: dict[str, Any] | None = None
+    generator_model: str | None = None
+    review_status: Literal["draft", "verified", "rejected"] | None = None
 
 
 class TierPricing(BaseModel):
@@ -106,7 +110,13 @@ def score_item(item: RouteItem, prediction: str) -> float:
         return turkish_token_f1(prediction, item.gold_answer)
     if item.scorer_type == "numeric":
         return numeric_tolerance_score(prediction, item.gold_answer)
-    return exact_label_score(prediction, item.gold_answer)
+    if item.scorer_type == "label":
+        return exact_label_score(prediction, item.gold_answer)
+    msg = (
+        f"Offline scorer for scorer_type={item.scorer_type!r} is not implemented "
+        "(requires Phase 1 rubric judge or agent state matcher)."
+    )
+    raise NotImplementedError(msg)
 
 
 def load_route_items(data_path: Path) -> list[RouteItem]:

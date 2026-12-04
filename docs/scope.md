@@ -3,7 +3,7 @@
 - **Devir Tarihi (K1):** `2026-12-03` *(Mentor süreci tamamen proje sahibine devretmiştir; tüm kapsam, tasarım ve `PREREG.md` kararları proje sahibi yetkisindedir.)*
 - **Karar Merci / Rol:** Proje Sahibi *(önceki "Mentor / Kurum" sütunu K1 ile devredildi)*
 - **Katılımcılar / Roller:** Proje Sahibi; Bağımsız Değerlendiriciler `D1` ve `D2` *(yalnızca kodlarla anılır; dosyalara gerçek isim girmez)*
-- **Durum:** `Taslak — K1–K9 işlendi; 0.1 kapanışı için yalnızca değerlendirici onayı ve etiketleme kapasitesi bekleniyor`
+- **Durum:** `Taslak — K1–K10 işlendi; 0.1 ve 1.2 insan doğrulaması için değerlendirici yayın onayı ve etiketleme kapasitesi bekleniyor`
 
 ## Proje Sahibinin Kararları (2026-12-03)
 
@@ -18,6 +18,7 @@
 | **K7** | Görev A Köken Kaydı | `D1`'in `gorev_a_cumle_ciftleri.xlsx` dosyası kullanılır. Proje sahibi aracılığıyla alınan `D1` beyanı (`2026-12-03`): çiftlerin tamamını kendisi yazdı, yapay zekâ yalnızca dosyayı düzenleme/biçimlendirme için kullanıldı. Dosyanın meta verisindeki openpyxl/LibreOffice izleri bu biçimlendirmeden kaynaklanır. Proje sahibi kararıyla yapay zekâ şüphesi bayrağı kaldırıldı; köken `data/cache_eval/incoming/PROVENANCE.md`'de SHA-256 ile kayıtlıdır. |
 | **K8** | Yayın ve EVREN İzni | EVREN platformunda çıktı/benchmark yayını dahil tam kullanım izni vardır. Depo (`TITANBGG/sayzek-atp`), `TR-RouteBench` / `TR-CacheBench` veri kümeleri ve model çıktıları tamamen açık kaynak olarak yayımlanacaktır (Hugging Face dahil). Lisans: kod `Apache-2.0`, veri `CC BY 4.0` (`§3`). |
 | **K9** | Kapsam Soruları 2.1–2.4 | Hazır ham veri yok (sentetik + açık kaynak); kurumsal/gizli veri yok; EVREN ve GitHub dışında ağ kısıtı yok; Hugging Face indirmeleri serbest. Proje sahibi önerilen cevapları onayladı (`2026-12-03`, `docs/proje-sahibi/02-kapsam-sorulari.md`). |
+| **K10** | Faz 1.2 Taslak Üretici Model | `TR-RouteBench v1` (Faz 1.2) taslak soru üretici modeli olarak değerlendirilen 3 katmandan (`gemma-4-31b`, `qwen3.8-flash-next`, `glm-5.3`) farklı ailede olan `deepseek-v4.1-flash` seçildi (`2026-12-03`, `docs/proje-sahibi/05-faz1-veri-uretimi.md`). `ADR-010` gereği `comparison` rubrikleri uzunluğu ödüllendirmeyen atomik olgusal kontrol maddeleri olarak tasarlanıp insan kalibrasyon setinde doğrulanacaktır. |
 
 ## 1. Alan ve Veri Kaynağı
 - **Seçilen alan:** Genel Türkçe kıyaslama; kurum/alan odağı yok (`K6`, 2026-12-03 — alan paketi kapsamdan çıkarıldı).

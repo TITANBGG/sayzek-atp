@@ -2,19 +2,28 @@
 
 import argparse
 import logging
-from collections.abc import Sequence
+import time
+from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
+
+import httpx
 
 from sayzek.sim import (
     RouteItem,
     SplitDataset,
     audit_splits,
-    load_route_items,
     render_audit_markdown,
     split_route_items,
 )
+from sayzek.sim.b0_b1 import load_route_items
+from sayzek.sim.collect import RETRYABLE_STATUS, _parse_retry_hint
+from sayzek.sim.routebench import resolve_evren_credentials
 
 logger = logging.getLogger(__name__)
+
+DEFAULT_EMBED_MODEL = "qwen3-embedding-8b"
 
 
 def _write_jsonl(path: Path, items: Sequence[RouteItem]) -> None:
@@ -26,6 +35,104 @@ def _load_split_if_exists(path: Path) -> list[RouteItem]:
     if not path.exists():
         return []
     return load_route_items(path)
+
+
+def _embed_single_batch(
+    client: httpx.Client,
+    url: str,
+    headers: dict[str, str],
+    model: str,
+    batch: Sequence[str],
+    *,
+    max_retries: int,
+    base_delay_s: float,
+    timeout_s: float,
+    sleep_fn: Callable[[float], None],
+) -> list[list[float]]:
+    payload: dict[str, Any] = {"model": model, "input": list(batch)}
+    for attempt in range(max_retries + 1):
+        try:
+            resp = client.post(url, headers=headers, json=payload, timeout=timeout_s)
+        except httpx.HTTPError as exc:
+            if attempt >= max_retries:
+                raise RuntimeError(f"EVREN embedding error ({type(exc).__name__}): {exc}") from exc
+            sleep_fn(min(30.0, base_delay_s * (2**attempt)))
+            continue
+
+        if resp.status_code == 200:
+            body = resp.json()
+            raw_data = body.get("data")
+            if not isinstance(raw_data, list) or len(raw_data) != len(batch):
+                msg = (
+                    f"Expected {len(batch)} embeddings, got "
+                    f"{len(raw_data) if isinstance(raw_data, list) else type(raw_data).__name__}"
+                )
+                raise RuntimeError(msg)
+            ordered = sorted(raw_data, key=lambda row: int(row["index"]))
+            return [[float(x) for x in row["embedding"]] for row in ordered]
+
+        if resp.status_code in RETRYABLE_STATUS and attempt < max_retries:
+            retry_after, _ = _parse_retry_hint(resp, datetime.now(UTC))
+            delay = min(
+                30.0,
+                retry_after if retry_after is not None else base_delay_s * (2**attempt),
+            )
+            sleep_fn(delay)
+            continue
+
+        raise RuntimeError(f"EVREN embedding HTTP {resp.status_code}: {resp.text[:300]}")
+
+    raise RuntimeError("Exhausted retries calling EVREN /embeddings")
+
+
+def evren_embed_texts(
+    texts: Sequence[str],
+    *,
+    base_url: str,
+    api_key: str,
+    model: str = DEFAULT_EMBED_MODEL,
+    batch_size: int = 64,
+    client: httpx.Client | None = None,
+    max_retries: int = 5,
+    base_delay_s: float = 1.0,
+    timeout_s: float = 60.0,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> list[list[float]]:
+    """Embed `texts` in deterministic order via an OpenAI-compatible `/embeddings` endpoint."""
+    if not texts:
+        return []
+    if batch_size < 1:
+        msg = "batch_size must be >= 1"
+        raise ValueError(msg)
+
+    url = f"{base_url.rstrip('/')}/embeddings"
+    headers = {"Authorization": f"Bearer {api_key}"}
+    all_vecs: list[list[float]] = []
+
+    owns_client = client is None
+    http_client = client or httpx.Client()
+    try:
+        total_batches = (len(texts) + batch_size - 1) // batch_size
+        for batch_idx, start in enumerate(range(0, len(texts), batch_size), start=1):
+            batch = texts[start : start + batch_size]
+            vecs = _embed_single_batch(
+                http_client,
+                url,
+                headers,
+                model,
+                batch,
+                max_retries=max_retries,
+                base_delay_s=base_delay_s,
+                timeout_s=timeout_s,
+                sleep_fn=sleep_fn,
+            )
+            all_vecs.extend(vecs)
+            if batch_idx % 10 == 0 or batch_idx == total_batches:
+                logger.info("evren_embed_progress batches=%d/%d", batch_idx, total_batches)
+    finally:
+        if owns_client:
+            http_client.close()
+    return all_vecs
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -55,6 +162,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--min-components", type=int, default=25)
     parser.add_argument("--max-component-share", type=float, default=0.08)
     parser.add_argument("--max-ratio-deviation", type=float, default=0.03)
+    parser.add_argument(
+        "--embed-evren",
+        action="store_true",
+        help="Run ADR-003 EVREN /embeddings cross-split near-duplicate audit.",
+    )
+    parser.add_argument("--embed-model", default=DEFAULT_EMBED_MODEL)
+    parser.add_argument("--embedding-threshold", type=float, default=0.90)
+    parser.add_argument("--embed-batch-size", type=int, default=64)
+    parser.add_argument("--env-file", type=Path, default=Path(".env"))
     args = parser.parse_args(argv)
 
     if args.split_input is not None:
@@ -75,6 +191,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             test=_load_split_if_exists(audit_dir / "test.jsonl"),
         )
 
+    embed_fn: Callable[[Sequence[str]], Sequence[Sequence[float]]] | None = None
+    if args.embed_evren:
+        base_url, api_key = resolve_evren_credentials(args.env_file)
+
+        def _run_embed(texts: Sequence[str]) -> Sequence[Sequence[float]]:
+            return evren_embed_texts(
+                texts,
+                base_url=base_url,
+                api_key=api_key,
+                model=args.embed_model,
+                batch_size=args.embed_batch_size,
+            )
+
+        embed_fn = _run_embed
+
     report = audit_splits(
         splits,
         mode=args.mode,
@@ -82,6 +213,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         max_component_share=args.max_component_share,
         max_ratio_deviation=args.max_ratio_deviation,
         char_ngram_threshold=args.char_threshold,
+        embed_fn=embed_fn,
+        embedding_threshold=args.embedding_threshold,
     )
     (out_dir / "split_audit_report.json").write_text(
         report.model_dump_json(indent=2) + "\n", encoding="utf-8"

@@ -7,7 +7,7 @@
 ### 5.1 Taslak (soru üretici) model
 Kabul kriteri, soruları üreten modelin cevaplayan katmanlardan (`gemma-4-31b`, `qwen3.8-flash-next`, `glm-5.3`) **farklı** olmasını istiyor; aksi halde model kendi ürettiği soruyu kolay bulur ve yönlendirme sonuçları şişer. EVREN'de bugün (`2026-12-03`, `/v1/models`) bulunan metin modelleri arasından:
 
-- [ ] `deepseek-v4.1-flash` — katmanlardan farklı model ailesi **(önerilen)**
+- [x] `deepseek-v4.1-flash` — katmanlardan farklı model ailesi **(önerilen; Proje Sahibi kararı `K10`, `2026-12-03`)**
 - [ ] `qwen3-vl-30b` — Qwen ailesi; `medium` katmanla aynı aile, önerilmez
 - [ ] `clef` / `laya` — ne olduklarını bilmiyorum; seçersen önce kısa bir deneme yaparım
 - [ ] Başka: ________________________________
@@ -24,3 +24,5 @@ Kabul kriteri, soruları üreten modelin cevaplayan katmanlardan (`gemma-4-31b`,
 - Sen: haftada ____ saat
 - D1: haftada ____ saat
 - D2: haftada ____ saat
+
+> **Araçlar hazır (`2026-12-04`):** `5.2` ve `5.3` yanıtlanır yanıtlanmaz 200 soruluk kör doğrulama paketi ve ADR-010 yargıç kalibrasyon formu `scripts/routebench_review.py` (`export-blind`, `score-kappa`, `export-judge-cal`) ile tek komutta üretilebilir durumdadır.
