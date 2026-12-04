@@ -2,6 +2,7 @@
 
 setup:
 	uv sync --python 3.12 --all-groups --extra pilot
+	uv run python -m nltk.downloader punkt_tab
 
 lint:
 	uv run ruff check src tests scripts

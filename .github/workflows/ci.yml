@@ -40,6 +40,9 @@ jobs:
       - name: Test (OpenAI SDK contract)
         run: make test-contract
 
+      - name: Download NLTK punkt_tab (zeyrek tokenizer data)
+        run: uv run python -m nltk.downloader -d "$HOME/nltk_data" punkt_tab
+
       - name: Test (pilot NLP extras, skip = failure)
         env:
           SAYZEK_REQUIRE_PILOT: "1"

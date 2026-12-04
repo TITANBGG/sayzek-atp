@@ -23,7 +23,7 @@ istek → normalleştirici → [önbellek + guard] → yönlendirici → model k
   - `uv run pytest -m "not contract and not pilot" -q --cov-branch --cov-fail-under=85 --cov-report=json:coverage.json`
   - `uv run python scripts/check_coverage.py coverage.json`
   - `uv run pytest tests/contract -q`
-  - `$env:SAYZEK_REQUIRE_PILOT='1'; uv run pytest -m pilot --no-cov -q -rs` (pilot ekleri `uv sync --all-groups --extra pilot` ile kurulur; atlanan pilot testi hata sayılır)
+  - `$env:SAYZEK_REQUIRE_PILOT='1'; uv run pytest -m pilot --no-cov -q -rs` (pilot ekleri `uv sync --all-groups --extra pilot` ve `zeyrek` için `uv run python -m nltk.downloader punkt_tab` ile kurulur; atlanan pilot testi hata sayılır)
   - `uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000`
   - `uv run python scripts/reproduce.py`
 
