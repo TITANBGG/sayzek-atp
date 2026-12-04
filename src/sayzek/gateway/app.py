@@ -4,7 +4,6 @@ import asyncio
 import codecs
 import json
 import logging
-import math
 import os
 import re
 import sqlite3
@@ -58,6 +57,7 @@ from sayzek.telemetry import (
     extract_cached_input_tokens,
     hash_text,
 )
+from sayzek.tokens import estimate_request_input_tokens
 
 logger = logging.getLogger(__name__)
 
@@ -1129,12 +1129,8 @@ async def _handle_streaming_completion(
 
 
 def _estimate_untruncated_input_tokens(payload: Mapping[str, Any]) -> int:
-    """Estimate conservative input token count directly from untruncated `messages` and `tools`."""
-    serialized = json.dumps(payload.get("messages") or [], ensure_ascii=False)
-    tools = payload.get("tools")
-    if tools:
-        serialized += json.dumps(tools, ensure_ascii=False)
-    return max(1, math.ceil(len(serialized) / 3.0))
+    """Upper estimate of input tokens for the S4 reservation (Faz 1.6, `sayzek.tokens`)."""
+    return estimate_request_input_tokens(payload)
 
 
 async def _handle_cascade_completion(

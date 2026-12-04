@@ -7,13 +7,13 @@ whose question cannot be separated reliably bypasses the cache. Time-sensitive q
 read or write the cache.
 """
 
-import math
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Literal
 
 from sayzek.normalize.turkish import turkish_casefold
+from sayzek.tokens import upper_token_estimate
 
 DOCUMENT_TOKEN_LIMIT = 512
 """ADR-006 rule 2: an unsplittable message above this many tokens bypasses the cache."""
@@ -47,8 +47,8 @@ class Eligibility:
 
 
 def estimate_tokens(text: str) -> int:
-    """Conservative token estimate (3 characters per token, as the gateway reservation uses)."""
-    return math.ceil(len(text) / 3.0)
+    """Upper token estimate shared with the gateway reservation (Faz 1.6, `sayzek.tokens`)."""
+    return upper_token_estimate(text)
 
 
 def ascii_fold(text: str) -> str:

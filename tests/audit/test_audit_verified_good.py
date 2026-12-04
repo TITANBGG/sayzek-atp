@@ -61,7 +61,7 @@ def test_aud_good_auth_and_tenant_isolation(tmp_path: Path) -> None:
     cfg = GatewayRuntimeConfig(
         telemetry_path=tmp_path / "telemetry.jsonl",
         api_keys=[
-            ApiKeyPolicy(key="sk-tenant-a", tenant="tenant-a", rpm_limit=60, daily_budget_usd=0.03),
+            ApiKeyPolicy(key="sk-tenant-a", tenant="tenant-a", rpm_limit=60, daily_budget_usd=0.05),
             ApiKeyPolicy(key="sk-tenant-b", tenant="tenant-b", rpm_limit=60, daily_budget_usd=5.0),
         ],
         models=[
@@ -89,7 +89,7 @@ def test_aud_good_auth_and_tenant_isolation(tmp_path: Path) -> None:
         r_a1 = client.post(
             "/v1/chat/completions",
             headers={"Authorization": "Bearer sk-tenant-a"},
-            # max_tokens=5 -> S4 reservation 12 est. input + 5 output tokens = $0.017.
+            # max_tokens=5 -> S4 reservation 33 est. input + 5 output = $0.038; spend $0.02.
             json={
                 "model": "mock-small",
                 "max_tokens": 5,
@@ -100,7 +100,7 @@ def test_aud_good_auth_and_tenant_isolation(tmp_path: Path) -> None:
         r_a2 = client.post(
             "/v1/chat/completions",
             headers={"Authorization": "Bearer sk-tenant-a"},
-            # max_tokens=5 -> S4 reservation 12 est. input + 5 output tokens = $0.017.
+            # max_tokens=5 -> S4 reservation 33 est. input + 5 output = $0.038; spend $0.02.
             json={
                 "model": "mock-small",
                 "max_tokens": 5,

@@ -236,7 +236,7 @@ async def test_s5_error_envelopes_openai_format_and_no_secret_or_internal_leak(
         transport=httpx.ASGITransport(app=app), base_url="http://testserver"
     ) as client:
         headers = {"Authorization": f"Bearer {client_key}"}
-        # max_tokens=10 keeps the S4 reservation (13 est. input + 10 output tokens = $0.023)
+        # max_tokens=10 keeps the S4 reservation (35 est. input + 10 output tokens = $0.045)
         # under the $0.05 budget so the 502/504 paths are reachable (AUD-SEC-02).
         valid_payload = {
             "model": "mock-small",
@@ -300,7 +300,7 @@ async def test_s3_tenant_isolation_rpm_budget_and_telemetry(tmp_path: Path) -> N
         api_keys=[
             ApiKeyPolicy(key=key_a_rpm, tenant="tenant-a", rpm_limit=2, daily_budget_usd=10.0),
             ApiKeyPolicy(
-                key=key_a_budget, tenant="tenant-a-low", rpm_limit=10, daily_budget_usd=0.03
+                key=key_a_budget, tenant="tenant-a-low", rpm_limit=10, daily_budget_usd=0.05
             ),
             ApiKeyPolicy(key=key_b, tenant="tenant-b", rpm_limit=5, daily_budget_usd=10.0),
         ],
@@ -319,7 +319,8 @@ async def test_s3_tenant_isolation_rpm_budget_and_telemetry(tmp_path: Path) -> N
         transport=build_mock_transport(MockProviderState()),
     )
     app = create_app(config=config, upstream_client=upstream)
-    # max_tokens=5 -> reservation 14 est. input + 5 output tokens = $0.019 (AUD-SEC-02).
+    # max_tokens=5 -> reservation 37 est. input + 5 output tokens = $0.042 (AUD-SEC-02)
+    # (Faz 1.6 estimate: ceil(chars/2) + 16).
     payload = {
         "model": "mock-small",
         "max_tokens": 5,
@@ -350,7 +351,7 @@ async def test_s3_tenant_isolation_rpm_budget_and_telemetry(tmp_path: Path) -> N
         assert blocked_rpm.status_code == 429
         assert blocked_rpm.json()["error"]["code"] == "rate_limit_exceeded"
 
-        # Exhaust key_a_budget: spend $0.023 + next reservation $0.019 = $0.042 > $0.03
+        # Exhaust key_a_budget: spend $0.023 + next reservation $0.042 = $0.065 > $0.05
         assert (
             await client.post(
                 "/v1/chat/completions",
@@ -454,8 +455,8 @@ async def test_s4_daily_budget_boundary_concurrent_overdraft_and_zero_budget_p2(
         telemetry_path=tmp_path / "s4-budget.jsonl",
         api_keys=[
             # 23 tokens * $1000/1M = $0.023 exact
-            ApiKeyPolicy(key=exact_key, tenant="exact", rpm_limit=20, daily_budget_usd=0.023),
-            ApiKeyPolicy(key=race_key, tenant="race", rpm_limit=20, daily_budget_usd=0.05),
+            ApiKeyPolicy(key=exact_key, tenant="exact", rpm_limit=20, daily_budget_usd=0.043),
+            ApiKeyPolicy(key=race_key, tenant="race", rpm_limit=20, daily_budget_usd=0.087),
             ApiKeyPolicy(key=zero_key, tenant="zero", rpm_limit=20, daily_budget_usd=0.0),
         ],
         models=[
@@ -473,7 +474,8 @@ async def test_s4_daily_budget_boundary_concurrent_overdraft_and_zero_budget_p2(
         transport=httpx.MockTransport(slow_handler),
     )
     app = create_app(config=config, upstream_client=upstream)
-    # max_tokens=8 -> reservation 13 est. input + 8 output tokens = $0.021 per request.
+    # max_tokens=8 -> reservation 35 est. input + 8 output tokens = $0.043 per request
+    # (Faz 1.6 estimate: ceil(chars/2) + 16); each completed request spends $0.023.
     payload = {
         "model": "mock-small",
         "max_tokens": 8,
@@ -483,7 +485,7 @@ async def test_s4_daily_budget_boundary_concurrent_overdraft_and_zero_budget_p2(
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://testserver"
     ) as client:
-        # Exact boundary: 1st hits $0.023 == daily_budget_usd, 2nd returns 429
+        # Exact boundary: 1st reservation $0.043 == daily_budget_usd fits, 2nd returns 429
         first = await client.post(
             "/v1/chat/completions", headers={"Authorization": f"Bearer {exact_key}"}, json=payload
         )
@@ -494,7 +496,8 @@ async def test_s4_daily_budget_boundary_concurrent_overdraft_and_zero_budget_p2(
         assert second.status_code == 429
         assert second.json()["error"]["code"] == "daily_budget_exceeded"
 
-        # AUD-SEC-02 fixed: in-flight reservations ($0.021 each) cap concurrency at the budget;
+        # AUD-SEC-02 fixed: in-flight reservations ($0.043 each, 2 fit in $0.087) cap concurrency;
+        # after both spend $0.023 the remaining $0.041 no longer fits a reservation.
         # previously all three passed the pre-check and overdrew the budget (P2).
         race_resps = await asyncio.gather(
             *[

@@ -1,0 +1,2102 @@
+[
+ {
+  "item_id": "pilot-cla-001",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 199,
+  "prompt_tokens": 73
+ },
+ {
+  "item_id": "pilot-cla-001",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 199,
+  "prompt_tokens": 64
+ },
+ {
+  "item_id": "pilot-cla-001",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 199,
+  "prompt_tokens": 63
+ },
+ {
+  "item_id": "pilot-cla-002",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 185,
+  "prompt_tokens": 69
+ },
+ {
+  "item_id": "pilot-cla-002",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 185,
+  "prompt_tokens": 61
+ },
+ {
+  "item_id": "pilot-cla-002",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 185,
+  "prompt_tokens": 58
+ },
+ {
+  "item_id": "pilot-cla-003",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 190,
+  "prompt_tokens": 70
+ },
+ {
+  "item_id": "pilot-cla-003",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 190,
+  "prompt_tokens": 66
+ },
+ {
+  "item_id": "pilot-cla-003",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 190,
+  "prompt_tokens": 62
+ },
+ {
+  "item_id": "pilot-cla-004",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 199,
+  "prompt_tokens": 72
+ },
+ {
+  "item_id": "pilot-cla-004",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 199,
+  "prompt_tokens": 63
+ },
+ {
+  "item_id": "pilot-cla-004",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 199,
+  "prompt_tokens": 60
+ },
+ {
+  "item_id": "pilot-cla-005",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 204,
+  "prompt_tokens": 74
+ },
+ {
+  "item_id": "pilot-cla-005",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 204,
+  "prompt_tokens": 66
+ },
+ {
+  "item_id": "pilot-cla-005",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 204,
+  "prompt_tokens": 64
+ },
+ {
+  "item_id": "pilot-cla-006",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 195,
+  "prompt_tokens": 71
+ },
+ {
+  "item_id": "pilot-cla-006",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 195,
+  "prompt_tokens": 63
+ },
+ {
+  "item_id": "pilot-cla-006",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 195,
+  "prompt_tokens": 61
+ },
+ {
+  "item_id": "pilot-cla-007",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 193,
+  "prompt_tokens": 74
+ },
+ {
+  "item_id": "pilot-cla-007",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 193,
+  "prompt_tokens": 64
+ },
+ {
+  "item_id": "pilot-cla-007",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 193,
+  "prompt_tokens": 62
+ },
+ {
+  "item_id": "pilot-cla-008",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 195,
+  "prompt_tokens": 75
+ },
+ {
+  "item_id": "pilot-cla-008",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 195,
+  "prompt_tokens": 64
+ },
+ {
+  "item_id": "pilot-cla-008",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 195,
+  "prompt_tokens": 61
+ },
+ {
+  "item_id": "pilot-cla-009",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 192,
+  "prompt_tokens": 72
+ },
+ {
+  "item_id": "pilot-cla-009",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 192,
+  "prompt_tokens": 63
+ },
+ {
+  "item_id": "pilot-cla-009",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 192,
+  "prompt_tokens": 59
+ },
+ {
+  "item_id": "pilot-cla-010",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 197,
+  "prompt_tokens": 72
+ },
+ {
+  "item_id": "pilot-cla-010",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 197,
+  "prompt_tokens": 65
+ },
+ {
+  "item_id": "pilot-cla-010",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 197,
+  "prompt_tokens": 63
+ },
+ {
+  "item_id": "pilot-cla-011",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 183,
+  "prompt_tokens": 70
+ },
+ {
+  "item_id": "pilot-cla-011",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 183,
+  "prompt_tokens": 59
+ },
+ {
+  "item_id": "pilot-cla-011",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 183,
+  "prompt_tokens": 55
+ },
+ {
+  "item_id": "pilot-cla-012",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 187,
+  "prompt_tokens": 69
+ },
+ {
+  "item_id": "pilot-cla-012",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 187,
+  "prompt_tokens": 62
+ },
+ {
+  "item_id": "pilot-cla-012",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 187,
+  "prompt_tokens": 59
+ },
+ {
+  "item_id": "pilot-cla-013",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 228,
+  "prompt_tokens": 84
+ },
+ {
+  "item_id": "pilot-cla-013",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 228,
+  "prompt_tokens": 75
+ },
+ {
+  "item_id": "pilot-cla-013",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 228,
+  "prompt_tokens": 74
+ },
+ {
+  "item_id": "pilot-cla-014",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 195,
+  "prompt_tokens": 73
+ },
+ {
+  "item_id": "pilot-cla-014",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 195,
+  "prompt_tokens": 65
+ },
+ {
+  "item_id": "pilot-cla-014",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 195,
+  "prompt_tokens": 63
+ },
+ {
+  "item_id": "pilot-cla-015",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 243,
+  "prompt_tokens": 85
+ },
+ {
+  "item_id": "pilot-cla-015",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 243,
+  "prompt_tokens": 76
+ },
+ {
+  "item_id": "pilot-cla-015",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 243,
+  "prompt_tokens": 76
+ },
+ {
+  "item_id": "pilot-cla-016",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 243,
+  "prompt_tokens": 91
+ },
+ {
+  "item_id": "pilot-cla-016",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 243,
+  "prompt_tokens": 81
+ },
+ {
+  "item_id": "pilot-cla-016",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 243,
+  "prompt_tokens": 78
+ },
+ {
+  "item_id": "pilot-cla-017",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 248,
+  "prompt_tokens": 87
+ },
+ {
+  "item_id": "pilot-cla-017",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 248,
+  "prompt_tokens": 77
+ },
+ {
+  "item_id": "pilot-cla-017",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 248,
+  "prompt_tokens": 75
+ },
+ {
+  "item_id": "pilot-cla-018",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 205,
+  "prompt_tokens": 75
+ },
+ {
+  "item_id": "pilot-cla-018",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 205,
+  "prompt_tokens": 63
+ },
+ {
+  "item_id": "pilot-cla-018",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 205,
+  "prompt_tokens": 62
+ },
+ {
+  "item_id": "pilot-cla-019",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 234,
+  "prompt_tokens": 83
+ },
+ {
+  "item_id": "pilot-cla-019",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 234,
+  "prompt_tokens": 72
+ },
+ {
+  "item_id": "pilot-cla-019",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 234,
+  "prompt_tokens": 71
+ },
+ {
+  "item_id": "pilot-cla-020",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 222,
+  "prompt_tokens": 83
+ },
+ {
+  "item_id": "pilot-cla-020",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 222,
+  "prompt_tokens": 74
+ },
+ {
+  "item_id": "pilot-cla-020",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 222,
+  "prompt_tokens": 73
+ },
+ {
+  "item_id": "pilot-cla-021",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 201,
+  "prompt_tokens": 76
+ },
+ {
+  "item_id": "pilot-cla-021",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 201,
+  "prompt_tokens": 67
+ },
+ {
+  "item_id": "pilot-cla-021",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 201,
+  "prompt_tokens": 66
+ },
+ {
+  "item_id": "pilot-cla-022",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 231,
+  "prompt_tokens": 82
+ },
+ {
+  "item_id": "pilot-cla-022",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 231,
+  "prompt_tokens": 74
+ },
+ {
+  "item_id": "pilot-cla-022",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 231,
+  "prompt_tokens": 70
+ },
+ {
+  "item_id": "pilot-cla-023",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 262,
+  "prompt_tokens": 95
+ },
+ {
+  "item_id": "pilot-cla-023",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 262,
+  "prompt_tokens": 83
+ },
+ {
+  "item_id": "pilot-cla-023",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 262,
+  "prompt_tokens": 79
+ },
+ {
+  "item_id": "pilot-cla-024",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 209,
+  "prompt_tokens": 73
+ },
+ {
+  "item_id": "pilot-cla-024",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 209,
+  "prompt_tokens": 65
+ },
+ {
+  "item_id": "pilot-cla-024",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 209,
+  "prompt_tokens": 62
+ },
+ {
+  "item_id": "pilot-cla-025",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 213,
+  "prompt_tokens": 75
+ },
+ {
+  "item_id": "pilot-cla-025",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 213,
+  "prompt_tokens": 67
+ },
+ {
+  "item_id": "pilot-cla-025",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 213,
+  "prompt_tokens": 64
+ },
+ {
+  "item_id": "pilot-cla-026",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 217,
+  "prompt_tokens": 74
+ },
+ {
+  "item_id": "pilot-cla-026",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 217,
+  "prompt_tokens": 68
+ },
+ {
+  "item_id": "pilot-cla-026",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 217,
+  "prompt_tokens": 65
+ },
+ {
+  "item_id": "pilot-cla-027",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 206,
+  "prompt_tokens": 70
+ },
+ {
+  "item_id": "pilot-cla-027",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 206,
+  "prompt_tokens": 64
+ },
+ {
+  "item_id": "pilot-cla-027",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 206,
+  "prompt_tokens": 58
+ },
+ {
+  "item_id": "pilot-cla-028",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 229,
+  "prompt_tokens": 79
+ },
+ {
+  "item_id": "pilot-cla-028",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 229,
+  "prompt_tokens": 72
+ },
+ {
+  "item_id": "pilot-cla-028",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 229,
+  "prompt_tokens": 67
+ },
+ {
+  "item_id": "pilot-cla-029",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 228,
+  "prompt_tokens": 80
+ },
+ {
+  "item_id": "pilot-cla-029",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 228,
+  "prompt_tokens": 69
+ },
+ {
+  "item_id": "pilot-cla-029",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 228,
+  "prompt_tokens": 63
+ },
+ {
+  "item_id": "pilot-cla-030",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 221,
+  "prompt_tokens": 74
+ },
+ {
+  "item_id": "pilot-cla-030",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 221,
+  "prompt_tokens": 65
+ },
+ {
+  "item_id": "pilot-cla-030",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 221,
+  "prompt_tokens": 62
+ },
+ {
+  "item_id": "pilot-cla-031",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 215,
+  "prompt_tokens": 73
+ },
+ {
+  "item_id": "pilot-cla-031",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 215,
+  "prompt_tokens": 65
+ },
+ {
+  "item_id": "pilot-cla-031",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 215,
+  "prompt_tokens": 62
+ },
+ {
+  "item_id": "pilot-cla-032",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 215,
+  "prompt_tokens": 74
+ },
+ {
+  "item_id": "pilot-cla-032",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 215,
+  "prompt_tokens": 68
+ },
+ {
+  "item_id": "pilot-cla-032",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 215,
+  "prompt_tokens": 62
+ },
+ {
+  "item_id": "pilot-cla-033",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 215,
+  "prompt_tokens": 73
+ },
+ {
+  "item_id": "pilot-cla-033",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 215,
+  "prompt_tokens": 66
+ },
+ {
+  "item_id": "pilot-cla-033",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 215,
+  "prompt_tokens": 62
+ },
+ {
+  "item_id": "pilot-ext-001",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 478,
+  "prompt_tokens": 178
+ },
+ {
+  "item_id": "pilot-ext-001",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 478,
+  "prompt_tokens": 161
+ },
+ {
+  "item_id": "pilot-ext-001",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@vllm-0.28.0-tp2-5ac704fc",
+  "messages_chars": 478,
+  "prompt_tokens": 153
+ },
+ {
+  "item_id": "pilot-ext-002",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 478,
+  "prompt_tokens": 178
+ },
+ {
+  "item_id": "pilot-ext-002",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 478,
+  "prompt_tokens": 163
+ },
+ {
+  "item_id": "pilot-ext-002",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@vllm-0.28.0-tp2-5ac704fc",
+  "messages_chars": 478,
+  "prompt_tokens": 155
+ },
+ {
+  "item_id": "pilot-ext-003",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 476,
+  "prompt_tokens": 176
+ },
+ {
+  "item_id": "pilot-ext-003",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 476,
+  "prompt_tokens": 167
+ },
+ {
+  "item_id": "pilot-ext-003",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 476,
+  "prompt_tokens": 158
+ },
+ {
+  "item_id": "pilot-ext-004",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 483,
+  "prompt_tokens": 179
+ },
+ {
+  "item_id": "pilot-ext-004",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 483,
+  "prompt_tokens": 166
+ },
+ {
+  "item_id": "pilot-ext-004",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 483,
+  "prompt_tokens": 156
+ },
+ {
+  "item_id": "pilot-ext-005",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 480,
+  "prompt_tokens": 178
+ },
+ {
+  "item_id": "pilot-ext-005",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 480,
+  "prompt_tokens": 164
+ },
+ {
+  "item_id": "pilot-ext-005",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 480,
+  "prompt_tokens": 155
+ },
+ {
+  "item_id": "pilot-ext-006",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 480,
+  "prompt_tokens": 177
+ },
+ {
+  "item_id": "pilot-ext-006",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 480,
+  "prompt_tokens": 166
+ },
+ {
+  "item_id": "pilot-ext-006",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 480,
+  "prompt_tokens": 157
+ },
+ {
+  "item_id": "pilot-ext-007",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 490,
+  "prompt_tokens": 183
+ },
+ {
+  "item_id": "pilot-ext-007",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 490,
+  "prompt_tokens": 168
+ },
+ {
+  "item_id": "pilot-ext-007",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 490,
+  "prompt_tokens": 161
+ },
+ {
+  "item_id": "pilot-ext-008",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 478,
+  "prompt_tokens": 178
+ },
+ {
+  "item_id": "pilot-ext-008",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 478,
+  "prompt_tokens": 163
+ },
+ {
+  "item_id": "pilot-ext-008",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 478,
+  "prompt_tokens": 155
+ },
+ {
+  "item_id": "pilot-ext-009",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 478,
+  "prompt_tokens": 178
+ },
+ {
+  "item_id": "pilot-ext-009",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 478,
+  "prompt_tokens": 162
+ },
+ {
+  "item_id": "pilot-ext-009",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 478,
+  "prompt_tokens": 154
+ },
+ {
+  "item_id": "pilot-ext-010",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 471,
+  "prompt_tokens": 173
+ },
+ {
+  "item_id": "pilot-ext-010",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 471,
+  "prompt_tokens": 163
+ },
+ {
+  "item_id": "pilot-ext-010",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 471,
+  "prompt_tokens": 156
+ },
+ {
+  "item_id": "pilot-ext-011",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 471,
+  "prompt_tokens": 172
+ },
+ {
+  "item_id": "pilot-ext-011",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 471,
+  "prompt_tokens": 162
+ },
+ {
+  "item_id": "pilot-ext-011",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 471,
+  "prompt_tokens": 156
+ },
+ {
+  "item_id": "pilot-ext-012",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 490,
+  "prompt_tokens": 180
+ },
+ {
+  "item_id": "pilot-ext-012",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 490,
+  "prompt_tokens": 166
+ },
+ {
+  "item_id": "pilot-ext-012",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 490,
+  "prompt_tokens": 160
+ },
+ {
+  "item_id": "pilot-ext-013",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 491,
+  "prompt_tokens": 182
+ },
+ {
+  "item_id": "pilot-ext-013",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 491,
+  "prompt_tokens": 167
+ },
+ {
+  "item_id": "pilot-ext-013",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 491,
+  "prompt_tokens": 155
+ },
+ {
+  "item_id": "pilot-ext-014",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 483,
+  "prompt_tokens": 180
+ },
+ {
+  "item_id": "pilot-ext-014",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 483,
+  "prompt_tokens": 165
+ },
+ {
+  "item_id": "pilot-ext-014",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 483,
+  "prompt_tokens": 151
+ },
+ {
+  "item_id": "pilot-ext-015",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 483,
+  "prompt_tokens": 175
+ },
+ {
+  "item_id": "pilot-ext-015",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 483,
+  "prompt_tokens": 159
+ },
+ {
+  "item_id": "pilot-ext-015",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 483,
+  "prompt_tokens": 148
+ },
+ {
+  "item_id": "pilot-ext-016",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 460,
+  "prompt_tokens": 167
+ },
+ {
+  "item_id": "pilot-ext-016",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 460,
+  "prompt_tokens": 151
+ },
+ {
+  "item_id": "pilot-ext-016",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 460,
+  "prompt_tokens": 141
+ },
+ {
+  "item_id": "pilot-ext-017",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 513,
+  "prompt_tokens": 183
+ },
+ {
+  "item_id": "pilot-ext-017",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 513,
+  "prompt_tokens": 168
+ },
+ {
+  "item_id": "pilot-ext-017",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 513,
+  "prompt_tokens": 152
+ },
+ {
+  "item_id": "pilot-ext-018",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 485,
+  "prompt_tokens": 175
+ },
+ {
+  "item_id": "pilot-ext-018",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 485,
+  "prompt_tokens": 158
+ },
+ {
+  "item_id": "pilot-ext-018",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 485,
+  "prompt_tokens": 144
+ },
+ {
+  "item_id": "pilot-ext-019",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 491,
+  "prompt_tokens": 179
+ },
+ {
+  "item_id": "pilot-ext-019",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 491,
+  "prompt_tokens": 165
+ },
+ {
+  "item_id": "pilot-ext-019",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 491,
+  "prompt_tokens": 151
+ },
+ {
+  "item_id": "pilot-ext-020",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 468,
+  "prompt_tokens": 170
+ },
+ {
+  "item_id": "pilot-ext-020",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 468,
+  "prompt_tokens": 157
+ },
+ {
+  "item_id": "pilot-ext-020",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 468,
+  "prompt_tokens": 144
+ },
+ {
+  "item_id": "pilot-ext-021",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 484,
+  "prompt_tokens": 172
+ },
+ {
+  "item_id": "pilot-ext-021",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 484,
+  "prompt_tokens": 154
+ },
+ {
+  "item_id": "pilot-ext-021",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 484,
+  "prompt_tokens": 144
+ },
+ {
+  "item_id": "pilot-ext-022",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 475,
+  "prompt_tokens": 169
+ },
+ {
+  "item_id": "pilot-ext-022",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 475,
+  "prompt_tokens": 149
+ },
+ {
+  "item_id": "pilot-ext-022",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 475,
+  "prompt_tokens": 139
+ },
+ {
+  "item_id": "pilot-ext-023",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 486,
+  "prompt_tokens": 177
+ },
+ {
+  "item_id": "pilot-ext-023",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 486,
+  "prompt_tokens": 158
+ },
+ {
+  "item_id": "pilot-ext-023",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 486,
+  "prompt_tokens": 148
+ },
+ {
+  "item_id": "pilot-ext-024",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 469,
+  "prompt_tokens": 171
+ },
+ {
+  "item_id": "pilot-ext-024",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 469,
+  "prompt_tokens": 151
+ },
+ {
+  "item_id": "pilot-ext-024",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 469,
+  "prompt_tokens": 141
+ },
+ {
+  "item_id": "pilot-ext-025",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 345,
+  "prompt_tokens": 147
+ },
+ {
+  "item_id": "pilot-ext-025",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 345,
+  "prompt_tokens": 165
+ },
+ {
+  "item_id": "pilot-ext-025",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 345,
+  "prompt_tokens": 161
+ },
+ {
+  "item_id": "pilot-ext-026",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 383,
+  "prompt_tokens": 156
+ },
+ {
+  "item_id": "pilot-ext-026",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 383,
+  "prompt_tokens": 172
+ },
+ {
+  "item_id": "pilot-ext-026",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 383,
+  "prompt_tokens": 169
+ },
+ {
+  "item_id": "pilot-ext-027",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 340,
+  "prompt_tokens": 145
+ },
+ {
+  "item_id": "pilot-ext-027",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 340,
+  "prompt_tokens": 162
+ },
+ {
+  "item_id": "pilot-ext-027",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 340,
+  "prompt_tokens": 158
+ },
+ {
+  "item_id": "pilot-ext-028",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 378,
+  "prompt_tokens": 154
+ },
+ {
+  "item_id": "pilot-ext-028",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 378,
+  "prompt_tokens": 169
+ },
+ {
+  "item_id": "pilot-ext-028",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 378,
+  "prompt_tokens": 166
+ },
+ {
+  "item_id": "pilot-ext-029",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 344,
+  "prompt_tokens": 147
+ },
+ {
+  "item_id": "pilot-ext-029",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 344,
+  "prompt_tokens": 165
+ },
+ {
+  "item_id": "pilot-ext-029",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 344,
+  "prompt_tokens": 161
+ },
+ {
+  "item_id": "pilot-ext-030",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 382,
+  "prompt_tokens": 156
+ },
+ {
+  "item_id": "pilot-ext-030",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 382,
+  "prompt_tokens": 172
+ },
+ {
+  "item_id": "pilot-ext-030",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 382,
+  "prompt_tokens": 169
+ },
+ {
+  "item_id": "pilot-ext-031",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 340,
+  "prompt_tokens": 145
+ },
+ {
+  "item_id": "pilot-ext-031",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 340,
+  "prompt_tokens": 165
+ },
+ {
+  "item_id": "pilot-ext-031",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 340,
+  "prompt_tokens": 161
+ },
+ {
+  "item_id": "pilot-ext-032",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 378,
+  "prompt_tokens": 153
+ },
+ {
+  "item_id": "pilot-ext-032",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 378,
+  "prompt_tokens": 172
+ },
+ {
+  "item_id": "pilot-ext-032",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 378,
+  "prompt_tokens": 169
+ },
+ {
+  "item_id": "pilot-ext-033",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 342,
+  "prompt_tokens": 149
+ },
+ {
+  "item_id": "pilot-ext-033",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 342,
+  "prompt_tokens": 164
+ },
+ {
+  "item_id": "pilot-ext-033",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 342,
+  "prompt_tokens": 159
+ },
+ {
+  "item_id": "pilot-ext-034",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 380,
+  "prompt_tokens": 159
+ },
+ {
+  "item_id": "pilot-ext-034",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 380,
+  "prompt_tokens": 171
+ },
+ {
+  "item_id": "pilot-ext-034",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 380,
+  "prompt_tokens": 167
+ },
+ {
+  "item_id": "pilot-num-001",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 200,
+  "prompt_tokens": 75
+ },
+ {
+  "item_id": "pilot-num-001",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 200,
+  "prompt_tokens": 71
+ },
+ {
+  "item_id": "pilot-num-001",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 200,
+  "prompt_tokens": 70
+ },
+ {
+  "item_id": "pilot-num-002",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 251,
+  "prompt_tokens": 92
+ },
+ {
+  "item_id": "pilot-num-002",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 251,
+  "prompt_tokens": 86
+ },
+ {
+  "item_id": "pilot-num-002",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 251,
+  "prompt_tokens": 88
+ },
+ {
+  "item_id": "pilot-num-003",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 301,
+  "prompt_tokens": 109
+ },
+ {
+  "item_id": "pilot-num-003",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 301,
+  "prompt_tokens": 105
+ },
+ {
+  "item_id": "pilot-num-003",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 301,
+  "prompt_tokens": 105
+ },
+ {
+  "item_id": "pilot-num-004",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 200,
+  "prompt_tokens": 74
+ },
+ {
+  "item_id": "pilot-num-004",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 200,
+  "prompt_tokens": 71
+ },
+ {
+  "item_id": "pilot-num-004",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 200,
+  "prompt_tokens": 70
+ },
+ {
+  "item_id": "pilot-num-005",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 251,
+  "prompt_tokens": 91
+ },
+ {
+  "item_id": "pilot-num-005",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 251,
+  "prompt_tokens": 86
+ },
+ {
+  "item_id": "pilot-num-005",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 251,
+  "prompt_tokens": 88
+ },
+ {
+  "item_id": "pilot-num-006",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 300,
+  "prompt_tokens": 108
+ },
+ {
+  "item_id": "pilot-num-006",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 300,
+  "prompt_tokens": 104
+ },
+ {
+  "item_id": "pilot-num-006",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 300,
+  "prompt_tokens": 104
+ },
+ {
+  "item_id": "pilot-num-007",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 200,
+  "prompt_tokens": 74
+ },
+ {
+  "item_id": "pilot-num-007",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 200,
+  "prompt_tokens": 71
+ },
+ {
+  "item_id": "pilot-num-007",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 200,
+  "prompt_tokens": 70
+ },
+ {
+  "item_id": "pilot-num-008",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 251,
+  "prompt_tokens": 92
+ },
+ {
+  "item_id": "pilot-num-008",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 251,
+  "prompt_tokens": 86
+ },
+ {
+  "item_id": "pilot-num-008",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 251,
+  "prompt_tokens": 88
+ },
+ {
+  "item_id": "pilot-num-009",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 300,
+  "prompt_tokens": 109
+ },
+ {
+  "item_id": "pilot-num-009",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 300,
+  "prompt_tokens": 104
+ },
+ {
+  "item_id": "pilot-num-009",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 300,
+  "prompt_tokens": 104
+ },
+ {
+  "item_id": "pilot-num-010",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 176,
+  "prompt_tokens": 64
+ },
+ {
+  "item_id": "pilot-num-010",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 176,
+  "prompt_tokens": 59
+ },
+ {
+  "item_id": "pilot-num-010",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 176,
+  "prompt_tokens": 60
+ },
+ {
+  "item_id": "pilot-num-011",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 235,
+  "prompt_tokens": 84
+ },
+ {
+  "item_id": "pilot-num-011",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 235,
+  "prompt_tokens": 78
+ },
+ {
+  "item_id": "pilot-num-011",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 235,
+  "prompt_tokens": 77
+ },
+ {
+  "item_id": "pilot-num-012",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 343,
+  "prompt_tokens": 121
+ },
+ {
+  "item_id": "pilot-num-012",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 343,
+  "prompt_tokens": 110
+ },
+ {
+  "item_id": "pilot-num-012",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 343,
+  "prompt_tokens": 106
+ },
+ {
+  "item_id": "pilot-num-013",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 177,
+  "prompt_tokens": 65
+ },
+ {
+  "item_id": "pilot-num-013",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 177,
+  "prompt_tokens": 60
+ },
+ {
+  "item_id": "pilot-num-013",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 177,
+  "prompt_tokens": 61
+ },
+ {
+  "item_id": "pilot-num-014",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 235,
+  "prompt_tokens": 83
+ },
+ {
+  "item_id": "pilot-num-014",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 235,
+  "prompt_tokens": 78
+ },
+ {
+  "item_id": "pilot-num-014",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 235,
+  "prompt_tokens": 77
+ },
+ {
+  "item_id": "pilot-num-015",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 343,
+  "prompt_tokens": 120
+ },
+ {
+  "item_id": "pilot-num-015",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 343,
+  "prompt_tokens": 110
+ },
+ {
+  "item_id": "pilot-num-015",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 343,
+  "prompt_tokens": 106
+ },
+ {
+  "item_id": "pilot-num-016",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 176,
+  "prompt_tokens": 65
+ },
+ {
+  "item_id": "pilot-num-016",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 176,
+  "prompt_tokens": 59
+ },
+ {
+  "item_id": "pilot-num-016",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 176,
+  "prompt_tokens": 60
+ },
+ {
+  "item_id": "pilot-num-017",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 236,
+  "prompt_tokens": 83
+ },
+ {
+  "item_id": "pilot-num-017",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 236,
+  "prompt_tokens": 79
+ },
+ {
+  "item_id": "pilot-num-017",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 236,
+  "prompt_tokens": 78
+ },
+ {
+  "item_id": "pilot-num-018",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 201,
+  "prompt_tokens": 73
+ },
+ {
+  "item_id": "pilot-num-018",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 201,
+  "prompt_tokens": 67
+ },
+ {
+  "item_id": "pilot-num-018",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 201,
+  "prompt_tokens": 69
+ },
+ {
+  "item_id": "pilot-num-019",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 272,
+  "prompt_tokens": 107
+ },
+ {
+  "item_id": "pilot-num-019",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 272,
+  "prompt_tokens": 101
+ },
+ {
+  "item_id": "pilot-num-019",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 272,
+  "prompt_tokens": 99
+ },
+ {
+  "item_id": "pilot-num-020",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 293,
+  "prompt_tokens": 120
+ },
+ {
+  "item_id": "pilot-num-020",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 293,
+  "prompt_tokens": 114
+ },
+ {
+  "item_id": "pilot-num-020",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 293,
+  "prompt_tokens": 112
+ },
+ {
+  "item_id": "pilot-num-021",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 202,
+  "prompt_tokens": 73
+ },
+ {
+  "item_id": "pilot-num-021",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 202,
+  "prompt_tokens": 68
+ },
+ {
+  "item_id": "pilot-num-021",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 202,
+  "prompt_tokens": 70
+ },
+ {
+  "item_id": "pilot-num-022",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 270,
+  "prompt_tokens": 107
+ },
+ {
+  "item_id": "pilot-num-022",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 270,
+  "prompt_tokens": 101
+ },
+ {
+  "item_id": "pilot-num-022",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 270,
+  "prompt_tokens": 99
+ },
+ {
+  "item_id": "pilot-num-023",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 302,
+  "prompt_tokens": 124
+ },
+ {
+  "item_id": "pilot-num-023",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 302,
+  "prompt_tokens": 119
+ },
+ {
+  "item_id": "pilot-num-023",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 302,
+  "prompt_tokens": 117
+ },
+ {
+  "item_id": "pilot-num-024",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 192,
+  "prompt_tokens": 69
+ },
+ {
+  "item_id": "pilot-num-024",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 192,
+  "prompt_tokens": 64
+ },
+ {
+  "item_id": "pilot-num-024",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 192,
+  "prompt_tokens": 66
+ },
+ {
+  "item_id": "pilot-num-025",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 263,
+  "prompt_tokens": 103
+ },
+ {
+  "item_id": "pilot-num-025",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 263,
+  "prompt_tokens": 98
+ },
+ {
+  "item_id": "pilot-num-025",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 263,
+  "prompt_tokens": 96
+ },
+ {
+  "item_id": "pilot-num-026",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 184,
+  "prompt_tokens": 71
+ },
+ {
+  "item_id": "pilot-num-026",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 184,
+  "prompt_tokens": 68
+ },
+ {
+  "item_id": "pilot-num-026",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 184,
+  "prompt_tokens": 67
+ },
+ {
+  "item_id": "pilot-num-027",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 272,
+  "prompt_tokens": 92
+ },
+ {
+  "item_id": "pilot-num-027",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 272,
+  "prompt_tokens": 89
+ },
+ {
+  "item_id": "pilot-num-027",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 272,
+  "prompt_tokens": 86
+ },
+ {
+  "item_id": "pilot-num-028",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 302,
+  "prompt_tokens": 100
+ },
+ {
+  "item_id": "pilot-num-028",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 302,
+  "prompt_tokens": 98
+ },
+ {
+  "item_id": "pilot-num-028",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 302,
+  "prompt_tokens": 95
+ },
+ {
+  "item_id": "pilot-num-029",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 188,
+  "prompt_tokens": 75
+ },
+ {
+  "item_id": "pilot-num-029",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 188,
+  "prompt_tokens": 72
+ },
+ {
+  "item_id": "pilot-num-029",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 188,
+  "prompt_tokens": 71
+ },
+ {
+  "item_id": "pilot-num-030",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 272,
+  "prompt_tokens": 91
+ },
+ {
+  "item_id": "pilot-num-030",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 272,
+  "prompt_tokens": 89
+ },
+ {
+  "item_id": "pilot-num-030",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 272,
+  "prompt_tokens": 86
+ },
+ {
+  "item_id": "pilot-num-031",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 302,
+  "prompt_tokens": 100
+ },
+ {
+  "item_id": "pilot-num-031",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 302,
+  "prompt_tokens": 98
+ },
+ {
+  "item_id": "pilot-num-031",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 302,
+  "prompt_tokens": 95
+ },
+ {
+  "item_id": "pilot-num-032",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 184,
+  "prompt_tokens": 71
+ },
+ {
+  "item_id": "pilot-num-032",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 184,
+  "prompt_tokens": 68
+ },
+ {
+  "item_id": "pilot-num-032",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 184,
+  "prompt_tokens": 67
+ },
+ {
+  "item_id": "pilot-num-033",
+  "tier": "large",
+  "model_revision": "glm-5.3@zai/glm-5.3-fp8",
+  "messages_chars": 274,
+  "prompt_tokens": 91
+ },
+ {
+  "item_id": "pilot-num-033",
+  "tier": "medium",
+  "model_revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+  "messages_chars": 274,
+  "prompt_tokens": 90
+ },
+ {
+  "item_id": "pilot-num-033",
+  "tier": "small",
+  "model_revision": "gemma-4-31b@google/gemma-4-31b",
+  "messages_chars": 274,
+  "prompt_tokens": 87
+ }
+]
