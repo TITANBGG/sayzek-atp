@@ -48,11 +48,9 @@ jobs:
           SAYZEK_REQUIRE_PILOT: "1"
         run: uv run pytest -m pilot --no-cov -q -rs
 
-      - name: T03 split & leakage audit (pilot)
-        run: uv run python scripts/audit_splits.py --split-input data/pilot/route_pilot.jsonl --out-dir "${RUNNER_TEMP:-/tmp}/sayzek-t03-pilot" --seed 42 --mode pilot
-
-      - name: T03 split & leakage audit (TR-RouteBench v1 draft, strict)
-        run: uv run python scripts/audit_splits.py --split-input data/routebench/v1_draft.jsonl --out-dir "${RUNNER_TEMP:-/tmp}/sayzek-t03-routebench-v1" --seed 42 --mode strict
+      - name: T03 split & leakage audit (pilot + TR-RouteBench v1 draft strict)
+        # The pinned split membership is checked by tests/unit/test_routebench_split_pin.py in `make test`.
+        run: make test-leakage
 
       - name: Secret scan (gitleaks)
         uses: gitleaks/gitleaks-action@v2

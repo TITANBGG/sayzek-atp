@@ -1,4 +1,4 @@
-.PHONY: setup lint typecheck test test-contract test-pilot check dev pilot reproduce regenerate clean
+.PHONY: setup lint typecheck test test-contract test-pilot test-leakage check dev pilot reproduce regenerate clean
 
 setup:
 	uv sync --python 3.12 --all-groups --extra pilot
@@ -22,7 +22,13 @@ test-contract:
 test-pilot:
 	SAYZEK_REQUIRE_PILOT=1 uv run pytest -m pilot --no-cov -q -rs
 
-check: lint typecheck test test-contract test-pilot
+# T03 (Faz 1.8): split + leakage audit; exits 1 on any leak (strict: also on balance violations).
+T03_OUT ?= $(or $(RUNNER_TEMP),/tmp)/sayzek-t03
+test-leakage:
+	uv run python scripts/audit_splits.py --split-input data/pilot/route_pilot.jsonl --out-dir $(T03_OUT)/pilot --seed 42 --mode pilot
+	uv run python scripts/audit_splits.py --split-input data/routebench/v1_draft.jsonl --out-dir $(T03_OUT)/routebench-v1 --seed 42 --mode strict
+
+check: lint typecheck test test-contract test-pilot test-leakage
 
 dev:
 	uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000
