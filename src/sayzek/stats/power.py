@@ -114,15 +114,28 @@ def paired_non_inferiority_power(
     alpha: float = 0.05,
     power: float = 0.80,
     correct_threshold: float = 100.0,
+    correct_thresholds: Sequence[float] | None = None,
     planned_test_size: int = 440,
     min_test_size: int = 400,
     icc: float = 0.0,
     mean_cluster_size: float = 1.0,
 ) -> PowerAnalysisResult:
-    """Estimate required paired test size for one-sided non-inferiority within `margin_points`."""
+    """Estimate required paired test size for one-sided non-inferiority within `margin_points`.
+
+    `correct_thresholds`, when given, holds one oracle correctness threshold per item (e.g. 80
+    for `em_f1`, 100 for `numeric`) and overrides the scalar `correct_threshold` (AUD-RES-04).
+    """
     if not scores_a or len(scores_a) != len(scores_b):
         msg = "scores_a and scores_b must be non-empty and of equal length"
         raise ValueError(msg)
+    if correct_thresholds is not None and len(correct_thresholds) != len(scores_a):
+        msg = "correct_thresholds must align one-to-one with the scores"
+        raise ValueError(msg)
+    thresholds = (
+        [float(t) for t in correct_thresholds]
+        if correct_thresholds is not None
+        else [float(correct_threshold)] * len(scores_a)
+    )
     if margin_points <= 0.0:
         msg = "margin_points must be > 0"
         raise ValueError(msg)
@@ -134,8 +147,8 @@ def paired_non_inferiority_power(
     n = len(scores_a)
     diffs = [float(a) - float(b) for a, b in zip(scores_a, scores_b, strict=True)]
     discordant = sum(
-        (float(a) >= correct_threshold) != (float(b) >= correct_threshold)
-        for a, b in zip(scores_a, scores_b, strict=True)
+        (float(a) >= thr) != (float(b) >= thr)
+        for a, b, thr in zip(scores_a, scores_b, thresholds, strict=True)
     )
     discordance_rate = discordant / n
 
