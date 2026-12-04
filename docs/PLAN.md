@@ -1,6 +1,6 @@
 # SAYZEK-ATP — Ana Proje Planı
 
-**Tek gerçek kaynak:** [SAYZEK-ATP_Proje_Plani_v3.pdf](kaynak/SAYZEK-ATP_Proje_Plani_v3.pdf).
+**Tek gerçek kaynak:** [SAYZEK-ATP_Proje_Plani_v3.pdf](kaynak/SAYZEK-ATP_Proje_Plani_v3.pdf). *(Not: `docs/kaynak/SAYZEK-ATP_v1-v2_Denetim_Raporu.pdf` tarihsel bir v1–v2 denetim raporudur, görev kaynağı değildir; tek gerçek plan v3'tür.)*
 
 ## 1. Hedef
 Türkçe sorgular ve çok adımlı ajan hatları için kaliteyi korurken maliyeti ve gecikmeyi düşüren, yerel öncelikli, OpenAI uyumlu açık kaynaklı bir LLM ağ geçidi (`SAYZEK-ATP`) ve bunu kanıtlayan tekrarlanabilir deney seti geliştirmek. Özgün üç katkı: (1) Türkçe morfolojiye duyarlı anlamsal önbellek ve **TR-CacheBench**, (2) Türkçe ve yerel küçük modellerde önbellek × yönlendirici etkileşiminin ölçülmesi, (3) adım düzeyi yönlendirmenin Türkçe ve yerel küçük modellerde yeniden değerlendirilmesi.
