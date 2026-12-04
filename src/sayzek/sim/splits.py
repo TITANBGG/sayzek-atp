@@ -1,5 +1,6 @@
 """Connected-component 50/10/40 group splitting and multi-layer leakage auditing (Faz 1.8 / T03)."""
 
+import hashlib
 import math
 import random
 import re
@@ -54,6 +55,32 @@ class SplitDataset(BaseModel):
     def by_name(self) -> dict[SplitName, list[RouteItem]]:
         """Return splits keyed by split name."""
         return {"train": self.train, "val": self.val, "test": self.test}
+
+
+class SplitManifest(BaseModel):
+    """Order-independent fingerprint of which items landed in which split."""
+
+    seed: int
+    dataset_sha256: str | None = None
+    counts: dict[str, int]
+    membership_sha256: dict[str, str]
+
+
+def build_split_manifest(
+    splits: SplitDataset, *, seed: int, dataset_sha256: str | None = None
+) -> SplitManifest:
+    """Hash each split's sorted item ids so any item moving between splits changes the manifest."""
+    split_map = splits.by_name()
+    membership: dict[str, str] = {}
+    for name in SPLIT_NAMES:
+        joined = "\n".join(sorted(item.item_id for item in split_map[name]))
+        membership[str(name)] = hashlib.sha256(joined.encode("utf-8")).hexdigest()
+    return SplitManifest(
+        seed=seed,
+        dataset_sha256=dataset_sha256,
+        counts={str(name): len(split_map[name]) for name in SPLIT_NAMES},
+        membership_sha256=membership,
+    )
 
 
 class NearDuplicateMatch(BaseModel):
@@ -595,7 +622,12 @@ def render_audit_markdown(report: LeakageAuditReport) -> str:
         f"- `source_group_id` kesişimi: **{n_grp_overlap}**",
         f"- Normalize birebir kopya: **{len(report.exact_duplicates)}**",
         f"- Yakın kopya (char 3–5 gram TF-IDF): **{len(report.near_duplicates)}**",
-        f"- Embedding yakın kopya: **{len(report.embedding_near_duplicates)}**",
+        (
+            "- Embedding yakın kopya: **koşulmadı**"
+            if report.embedding_threshold is None
+            else f"- Embedding yakın kopya (eşik `{report.embedding_threshold:.2f}`): "
+            f"**{len(report.embedding_near_duplicates)}**"
+        ),
     ]
     if report.balance_violations:
         lines += ["", "## Yapısal ve Oran İhlalleri", ""]

@@ -6,6 +6,7 @@
 - **Taslak SHA-256 (`v1_draft.jsonl`):** `21a291e3304a6a099b112048f492b3515f74d602bf6c42319199c8924732c725`
 - **Sayısal şablon özeti (`numeric_specs_v1.jsonl`):** `ef19f3c8b21f0374cd56abb26087144ee39f57f0c71cde5992f655344216e5e7`
 - **Üretim maliyeti (taslak koşusu):** `332,311` girdi / `872,429` çıktı token (`2.1487` CR)
+- **T03 bölünme sabitlemesi (`split_manifest_v1_draft.json`):** `seed = 42` ile `train/val/test` = `1456 / 312 / 1176`; her bölünmenin sıralı `item_id` listesinin SHA-256'sı sabitlendi. `tests/unit/test_routebench_split_pin.py` bir öğe bölünmeler arasında yer değiştirirse başarısız olur (Faz 1.8).
 - **Şema:** [`data/schema/route_item.schema.json`](../schema/route_item.schema.json) (`template_id` ve `source_group_id` zorunlu, Sert Kapı 4)
 - **İnceleme durumu:** `draft` *(Altın cevap insan doğrulaması ve `κ ≥ 0,80` / 200 kör çift ölçümü `docs/proje-sahibi/05-faz1-veri-uretimi.md` 5.2–5.3 sonrası tamamlanır.)*
 
