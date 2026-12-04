@@ -11,14 +11,24 @@ istek → normalleştirici → [önbellek + guard] → yönlendirici → model k
 
 ## Komutlar
 - `make setup`: `uv` ile Python 3.12 sanal ortamını ve geliştirme bağımlılıklarını kurar.
-- `make check`: `lint` + `typecheck` + `test` çalıştırır (Windows'ta `make` yoksa eşdeğeri `uv run ruff check`, `uv run ruff format --check`, `uv run mypy`, `uv run pytest`).
-- `make test`: GPU ve ağ gerektirmeyen tüm birim, özellik, kontrat, altın ve güvenlik testlerini çalıştırır.
-- `make dev`: Ağ geçidini yerel geliştirme (Ollama) profiliyle `localhost` üzerinde başlatır.
-- `make reproduce`: L1 tekrarlanabilirlik — değişmez çıktı deposundan ve JSONL telemetriden tüm tabloları GPU'suz üretir (≤ 15 dk).
+- `make check`: `lint` + `typecheck` + `test` + `test-contract` çalıştırır.
+- `make test`: GPU ve ağ gerektirmeyen tüm birim, özellik, altın ve güvenlik testlerini çalıştırır (`-m "not contract and not pilot"`).
+- `make dev`: `uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000` çalıştırır (ağ geçidini `127.0.0.1:8000` üzerinde başlatır; birincil upstream EVREN API'sidir, anahtar `SAYZEK_UPSTREAM_API_KEY` ortam değişkeninden okunur).
+- `make reproduce`: L1 tekrarlanabilirlik — değişmez çıktı deposundan ve JSONL telemetriden tüm tabloları GPU'suz üretir (`uv run python scripts/reproduce.py`, ≤ 15 dk).
+- **Windows (PowerShell) kullanıcıları:** Bu ortamda `make` kurulu değildir; doğrulama ve geliştirme için her zaman doğrudan şu `uv run` eşdeğerlerini kullanın:
+  - `uv run ruff check src tests scripts`
+  - `uv run ruff format --check src tests scripts`
+  - `uv run mypy src/sayzek`
+  - `uv run mypy --strict --explicit-package-bases scripts`
+  - `uv run pytest -m "not contract and not pilot" -q`
+  - `uv run pytest tests/contract -q`
+  - `uv run pytest -m pilot --no-cov -q`
+  - `uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000`
+  - `uv run python scripts/reproduce.py`
 
 ## Dizin Haritası ("Her Şey Nereye Gider")
 - `src/sayzek/`: Çekirdek paket (`config.py`, `manifest.py`, `cli.py`, `gateway/`, `normalize/`, `telemetry/`, `store/`, `sim/`, `scoring/`, `stats/`).
-  - **Önemli:** `router/`, `cache/`, `guard/`, `cascade/`, `agent/` klasörleri Faz 0'da oluşturulmaz; yalnızca ilgili faz ve ön kapı (ADR) kabul edildikten sonra açılır.
+  - **Önemli (modül açılış kapıları):** `router/` ve `cascade/` Faz 1'de açıktır (`ADR-004` kabul edildi); `cache/` ve `guard/` `ADR-006` kabulü ve Sert Kapı 6 (bağımsız test negatiflerinin hash'i sabitlenmesi) olmadan açılmaz; `agent/` T09 kapısı (`ADR-008`) geçilmeden açılmaz.
 - `configs/`: Model katmanı kaydı (`models.yaml`), ağ geçidi (`gateway.yaml`) ve deney YAML'ları (`experiments/`).
 - `tests/`: `unit/`, `property/`, `contract/`, `golden/`, `security/`, `fixtures/`.
 - `scripts/`: Yalnızca analiz ve L1/L2 yeniden üretim betikleri (`reproduce.py`).
@@ -29,7 +39,7 @@ istek → normalleştirici → [önbellek + guard] → yönlendirici → model k
 ## Sabit Teknik Kararlar ve Anti-Hedefler
 - **Hesaplama ortamı & sunucular (ADR-004):** Yerel donanım deney/model koşusu için kullanılmaz. Birincil upstream EVREN API'sidir (günlük 10M token); yetmezse Kaggle 2× T4 üzerinde vLLM. Yerelde yalnızca GPU'suz testler ve `make reproduce` çalışır. Ağ geçidi yalnızca `localhost` üzerinde dinler; upstream anahtarı yalnızca `SAYZEK_UPSTREAM_API_KEY` ortam değişkenindedir.
 - **Ağ geçidi:** OpenAI uyumlu `/v1/chat/completions` (SSE dahil), `/v1/models`, `/healthz`. İstemciler yalnızca `base_url` değiştirir; `X-Agent-Step` ipucudur.
-- **Embedding & Normalleştirme:** Varsayılan `multilingual-e5-small` (int8/ONNX; ADR-003). Kök bulma ve deasciifier varsayılan kapalıdır; guard ham metin üzerinde çalışır (ADR-009).
+- **Embedding & Normalleştirme:** Kabul edilen Faz 0 kararı (ADR-003, Seçenek A): önbellek embedding'i EVREN API üzerinden `qwen3-embedding-8b` ile alınır (tek kalıcı HTTP bağlantısı, aşama bütçesi `730 ms`, fail-open). `multilingual-e5-small` (int8/ONNX, Kaggle) yalnızca tarihsel alternatif / Faz 2 karşılaştırması ve `BGE-M3` doğruluk üst sınırıdır. Kök bulma ve deasciifier varsayılan kapalıdır; guard ham metin üzerinde çalışır (ADR-009).
 - **Önbellek & Cascade:** Önbellek yalnızca tek kullanıcı mesajlı, `tools` tanımsız, `tool` rolü olmayan isteklerde devrede ve kiracı+kullanıcı/rol kapsamlıdır (ADR-006, Faz 2). Cascade açıkken yanıt tamponlanır (ADR-007, Faz 1).
 - **Maliyet & Telemetri:** Token bazında (`$/1M`) ve GPU-saniye (izole / amorti ayrı) raporlanır (ADR-005). İstek başına tek JSONL satırı, analiz DuckDB ile yapılır; `redact_payloads` varsayılan açıktır.
 - **Fail-open & İptal:** Önbellek/embedding/indeks/guard hatası isteği durdurmaz; istemci koparsa upstream iptal edilir ve yarım yanıt yazılmaz.

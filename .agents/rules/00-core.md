@@ -4,7 +4,7 @@ Bu çalışma alanında çalışırken tüm kurallar ve mimari sınırlar için 
 
 ## Kapsam ve Sadelik
 - Bu proje bir araştırma prototipidir; yalnızca aktif fazın gerektirdiği kodu yaz.
-- Faz 1–4 bileşenleri (`router/`, `cache/`, `guard/`, `cascade/`, `agent/`) için erken kod, boş modül veya soyut sınıf oluşturma.
+- Modül açılış kapıları: `router/` ve `cascade/` Faz 1'de açıktır (`ADR-004` kabul edildi); `cache/` ve `guard/` `ADR-006` kabulü ve Sert Kapı 6 olmadan, `agent/` ise T09 kapısı (`ADR-008`) geçilmeden açılmaz — kapısı açılmamış bileşenler için erken kod, boş modül veya soyut sınıf oluşturma.
 - Docker, Hydra, MLflow, Langfuse, OTel, MkDocs, Kubernetes, Redis veya veritabanı sunucusu ekleme.
 - Yeni fikirler koda değil `IDEAS.md` dosyasına yazılır.
 
