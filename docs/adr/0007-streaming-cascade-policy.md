@@ -13,7 +13,7 @@ Ağ geçidi OpenAI uyumlu SSE streaming sunmak zorundadır. Ancak cascade açık
 - **Streaming'i tamamen devre dışı bırakma:** `stream=true` isteyen LangGraph ve OpenAI istemcileriyle uyumluluğu bozar.
 
 ## Sonuçlar
-- **Güven sinyali kaynağı (`2026-12-03`):** EVREN'deki üç katman modeli de `logprobs` / `top_logprobs` döndürüyor (ADR-004 doğrulaması). Tek geçişli güven sinyali bu yüzden uygulanabilir. ADR-004 kabul edildiği için bu ADR Faz 1.5'te eşiklerle birlikte kabule getirilecek.
+- **Güven sinyali kaynağı (`2026-12-03`):** EVREN'deki üç katman modeli de `logprobs` / `top_logprobs` döndürüyor (ADR-004 doğrulaması). Tek geçişli güven sinyali bu yüzden uygulanabilir. ADR-004 kabul edildiği için bu ADR Faz 1.5'te eşiklerle birlikte kabule getirilecek. **Uygulama durumu (`2026-12-04`):** Tamponlu cascade ve S4 rezervasyonu `main`'e birleşti (`src/sayzek/cascade/`, `gateway/app.py`; varsayılan `cascade.enabled: false`). Güven eşiği şimdilik kod varsayılanıdır (`0.70`); dev/val kalibrasyonu yapılmadı. Bu ADR'nin `Taslak` durumu bilinçli olarak korunuyor: kabul kararı proje sahibinindir (Faz 1.5 `Kalan`). İstemciye görünen davranış: `docs/compat-matrix.md` §Cascade.
 - `openai` SDK streaming kontratı korunurken cascade bütünlüğü sağlanır.
 - Gecikme tablolarında yükseltilen ve yükseltilmeyen istekler ile cascade açık/kapalı TTFT farkı ayrı raporlanır.
 - **S4 eşzamanlı bütçe rezervasyonu:** Cascade istekleri uçuş öncesinde tüm erişilebilir zincirin en kötü durum maliyetini (`AuthAndQuotaGuard.reserve_budget`) rezerve eder; UTC gün devrinde önceki güne ait bayat rezervasyonlar günlük harcama sıfırlamasıyla birlikte temizlenir ve o sırada sürmekte olan istekler tamamlandığında gerçekleşen maliyeti yeni güne kapatır.
