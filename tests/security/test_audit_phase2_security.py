@@ -236,7 +236,13 @@ async def test_s5_error_envelopes_openai_format_and_no_secret_or_internal_leak(
         transport=httpx.ASGITransport(app=app), base_url="http://testserver"
     ) as client:
         headers = {"Authorization": f"Bearer {client_key}"}
-        valid_payload = {"model": "mock-small", "messages": [{"role": "user", "content": "test"}]}
+        # max_tokens=10 keeps the S4 reservation (13 est. input + 10 output tokens = $0.023)
+        # under the $0.05 budget so the 502/504 paths are reachable (AUD-SEC-02).
+        valid_payload = {
+            "model": "mock-small",
+            "max_tokens": 10,
+            "messages": [{"role": "user", "content": "test"}],
+        }
 
         # 400 (bad JSON and missing messages)
         r400_json = await client.post(
@@ -294,7 +300,7 @@ async def test_s3_tenant_isolation_rpm_budget_and_telemetry(tmp_path: Path) -> N
         api_keys=[
             ApiKeyPolicy(key=key_a_rpm, tenant="tenant-a", rpm_limit=2, daily_budget_usd=10.0),
             ApiKeyPolicy(
-                key=key_a_budget, tenant="tenant-a-low", rpm_limit=10, daily_budget_usd=0.02
+                key=key_a_budget, tenant="tenant-a-low", rpm_limit=10, daily_budget_usd=0.03
             ),
             ApiKeyPolicy(key=key_b, tenant="tenant-b", rpm_limit=5, daily_budget_usd=10.0),
         ],
@@ -313,7 +319,12 @@ async def test_s3_tenant_isolation_rpm_budget_and_telemetry(tmp_path: Path) -> N
         transport=build_mock_transport(MockProviderState()),
     )
     app = create_app(config=config, upstream_client=upstream)
-    payload = {"model": "mock-small", "messages": [{"role": "user", "content": "izolasyon"}]}
+    # max_tokens=5 -> reservation 14 est. input + 5 output tokens = $0.019 (AUD-SEC-02).
+    payload = {
+        "model": "mock-small",
+        "max_tokens": 5,
+        "messages": [{"role": "user", "content": "izolasyon"}],
+    }
 
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://testserver"
@@ -339,7 +350,7 @@ async def test_s3_tenant_isolation_rpm_budget_and_telemetry(tmp_path: Path) -> N
         assert blocked_rpm.status_code == 429
         assert blocked_rpm.json()["error"]["code"] == "rate_limit_exceeded"
 
-        # Exhaust key_a_budget (23 tokens * $1000/1M = $0.023 > $0.02)
+        # Exhaust key_a_budget: spend $0.023 + next reservation $0.019 = $0.042 > $0.03
         assert (
             await client.post(
                 "/v1/chat/completions",
@@ -422,7 +433,7 @@ async def test_s4_rate_limit_exact_boundary_and_concurrent_requests(tmp_path: Pa
 async def test_s4_daily_budget_boundary_concurrent_overdraft_and_zero_budget_p2(
     tmp_path: Path,
 ) -> None:
-    """S4: Verify exact budget boundary, plus document P2 concurrent overdraft and 0.0=unlimited."""
+    """S4: Exact budget boundary, concurrent reservation cap (AUD-SEC-02) and 0.0=unlimited."""
 
     async def slow_handler(_request: httpx.Request) -> httpx.Response:
         await asyncio.sleep(0.04)
@@ -444,7 +455,7 @@ async def test_s4_daily_budget_boundary_concurrent_overdraft_and_zero_budget_p2(
         api_keys=[
             # 23 tokens * $1000/1M = $0.023 exact
             ApiKeyPolicy(key=exact_key, tenant="exact", rpm_limit=20, daily_budget_usd=0.023),
-            ApiKeyPolicy(key=race_key, tenant="race", rpm_limit=20, daily_budget_usd=0.02),
+            ApiKeyPolicy(key=race_key, tenant="race", rpm_limit=20, daily_budget_usd=0.05),
             ApiKeyPolicy(key=zero_key, tenant="zero", rpm_limit=20, daily_budget_usd=0.0),
         ],
         models=[
@@ -462,7 +473,12 @@ async def test_s4_daily_budget_boundary_concurrent_overdraft_and_zero_budget_p2(
         transport=httpx.MockTransport(slow_handler),
     )
     app = create_app(config=config, upstream_client=upstream)
-    payload = {"model": "mock-small", "messages": [{"role": "user", "content": "bütçe"}]}
+    # max_tokens=8 -> reservation 13 est. input + 8 output tokens = $0.021 per request.
+    payload = {
+        "model": "mock-small",
+        "max_tokens": 8,
+        "messages": [{"role": "user", "content": "bütçe"}],
+    }
 
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://testserver"
@@ -478,7 +494,8 @@ async def test_s4_daily_budget_boundary_concurrent_overdraft_and_zero_budget_p2(
         assert second.status_code == 429
         assert second.json()["error"]["code"] == "daily_budget_exceeded"
 
-        # P2 evidence 1: Concurrent requests pass pre-check before spend is recorded
+        # AUD-SEC-02 fixed: in-flight reservations ($0.021 each) cap concurrency at the budget;
+        # previously all three passed the pre-check and overdrew the budget (P2).
         race_resps = await asyncio.gather(
             *[
                 client.post(
@@ -489,7 +506,7 @@ async def test_s4_daily_budget_boundary_concurrent_overdraft_and_zero_budget_p2(
                 for _ in range(3)
             ]
         )
-        assert [r.status_code for r in race_resps] == [200, 200, 200]
+        assert sorted(r.status_code for r in race_resps) == [200, 200, 429]
         after_race = await client.post(
             "/v1/chat/completions", headers={"Authorization": f"Bearer {race_key}"}, json=payload
         )

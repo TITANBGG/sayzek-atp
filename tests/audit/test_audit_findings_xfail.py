@@ -102,10 +102,6 @@ def test_aud_res_01_score_item_rubric_and_state_match() -> None:
     assert 0.0 <= score_item(agent, agent.gold_answer) <= 100.0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-ENG-02: Telemetry write failure converts completed 200 into 500 (fail-closed)",
-)
 def test_aud_eng_02_telemetry_write_failure_is_fail_open(tmp_path: Path) -> None:
     """Gateway must remain fail-open and still return 200 when telemetry disk write fails."""
     # Pass an existing directory as telemetry_path so writer.open('a') fails deterministically.
@@ -143,10 +139,6 @@ def test_aud_eng_02_telemetry_write_failure_is_fail_open(tmp_path: Path) -> None
     assert resp.status_code == 200
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-SEC-01: Cascade returns 500 on non-int max_tokens and accepts negative values",
-)
 def test_aud_sec_01_cascade_invalid_and_negative_max_tokens(tmp_path: Path) -> None:
     """Gateway cascade handler must reject invalid/negative max_tokens with OpenAI HTTP 400."""
 
@@ -211,21 +203,21 @@ def test_aud_sec_01_cascade_invalid_and_negative_max_tokens(tmp_path: Path) -> N
     assert r_neg.status_code == 400
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-SEC-02: Pass-through lacks S4 reservation so concurrent requests overrun budget",
-)
 async def test_aud_sec_02_passthrough_concurrent_s4_budget_enforcement(tmp_path: Path) -> None:
-    """Concurrent pass-through requests sharing budget B must never spend > B."""
-    entered = 0
-    all_entered = asyncio.Event()
-    release = asyncio.Event()
+    """Concurrent pass-through requests sharing budget B must never spend > B.
 
-    async def gated_handler(_request: httpx.Request) -> httpx.Response:
+    The mock upstream is honest: it bills the prompt tokens the gateway estimates for "q" and
+    never returns more completion tokens than the client's `max_tokens` cap.
+    """
+    entered = 0
+    release = asyncio.Event()
+    first_entered = asyncio.Event()
+
+    async def gated_handler(request: httpx.Request) -> httpx.Response:
         nonlocal entered
         entered += 1
-        if entered >= 3:
-            all_entered.set()
+        first_entered.set()
+        body = json.loads(request.content)
         await release.wait()
         return httpx.Response(
             200,
@@ -233,14 +225,15 @@ async def test_aud_sec_02_passthrough_concurrent_s4_budget_enforcement(tmp_path:
                 "id": f"cmpl-race-{entered}",
                 "object": "chat.completion",
                 "choices": [{"index": 0, "message": {"role": "assistant", "content": "ok"}}],
-                # 500 in + 500 out @ $1000/1M = $1.00 per request.
-                "usage": {"prompt_tokens": 500, "completion_tokens": 500},
+                # 12 in + max_tokens (500) out @ $1000/1M = $0.512 per request.
+                "usage": {"prompt_tokens": 12, "completion_tokens": int(body["max_tokens"])},
             },
         )
 
+    budget = 1.0
     cfg = GatewayRuntimeConfig(
         telemetry_path=tmp_path / "telemetry.jsonl",
-        api_keys=[ApiKeyPolicy(key="sk-sec02", tenant="t1", rpm_limit=60, daily_budget_usd=1.0)],
+        api_keys=[ApiKeyPolicy(key="sk-sec02", tenant="t1", rpm_limit=60, daily_budget_usd=budget)],
         models=[
             ModelInfo(
                 id="mock-small",
@@ -259,7 +252,9 @@ async def test_aud_sec_02_passthrough_concurrent_s4_budget_enforcement(tmp_path:
     )
 
     async def _release_later() -> None:
-        await all_entered.wait()
+        # Hold the admitted request in flight until every other request has been decided.
+        await first_entered.wait()
+        await asyncio.sleep(0.2)
         release.set()
 
     transport = httpx.ASGITransport(app=app)
@@ -270,21 +265,24 @@ async def test_aud_sec_02_passthrough_concurrent_s4_budget_enforcement(tmp_path:
                 client.post(
                     "/v1/chat/completions",
                     headers={"Authorization": "Bearer sk-sec02"},
-                    json={"model": "mock-small", "messages": [{"role": "user", "content": "q"}]},
+                    json={
+                        "model": "mock-small",
+                        "max_tokens": 500,
+                        "messages": [{"role": "user", "content": "q"}],
+                    },
                 )
                 for _ in range(3)
             )
         )
         await releaser
 
-    ok_count = sum(1 for r in resps if r.status_code == 200)
-    assert ok_count <= 1
+    statuses = sorted(r.status_code for r in resps)
+    assert statuses == [200, 429, 429]
+    guard = app.state.guard
+    assert guard._current_spend("sk-sec02") <= budget
+    assert guard._total_reserved("sk-sec02") == pytest.approx(0.0)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-ENG-03: Cascade records cost=0, error=None when usage missing (Y8 regression)",
-)
 def test_aud_eng_03_cascade_missing_usage_sets_error_label(tmp_path: Path) -> None:
     """Cascade completion without upstream `usage` must flag telemetry error (Y8)."""
 
@@ -533,10 +531,6 @@ def test_aud_res_07_routebench_numeric_specs_all_variables_used() -> None:
     assert violations == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-SEC-03: X-Agent-Step allows control chars & tools.py accepts dict args",
-)
 def test_aud_sec_03_gateway_header_sanitization_and_tool_args_string(tmp_path: Path) -> None:
     """Gateway must sanitize/reject control chars in X-Agent-Step and require string arguments."""
     from sayzek.cascade.tools import validate_tool_calls_against_schema

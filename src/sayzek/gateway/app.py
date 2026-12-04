@@ -6,9 +6,10 @@ import json
 import logging
 import math
 import os
+import re
 import time
 import uuid
-from collections.abc import AsyncIterator, Iterable, Mapping
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, Iterable, Mapping
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,7 @@ from typing import Any
 from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, SecretStr, field_validator
+from starlette.types import Receive, Scope, Send
 
 from sayzek.cascade import (
     CascadeConfig,
@@ -25,6 +27,7 @@ from sayzek.cascade import (
     InvalidToolCallsError,
     buffered_completion_to_sse_chunks,
 )
+from sayzek.cascade.engine import output_token_cap
 from sayzek.config import (
     GatewaySettings,
     deep_merge_dicts,
@@ -57,6 +60,18 @@ class ModelInfo(BaseModel):
     price_per_1m_in_usd: float = Field(default=0.0, ge=0.0)
     price_per_1m_out_usd: float = Field(default=0.0, ge=0.0)
     extra_body: dict[str, Any] = Field(default_factory=dict)
+    max_output_tokens: int | None = Field(default=None, ge=1)
+
+
+DEFAULT_MAX_REQUEST_BYTES = 4 * 1024 * 1024
+"""Body size cap derived from the largest tier context window (ADR-001, AUD-SEC-03).
+
+`glm-5.3` accepts 524,288 tokens; at most 4 characters per token and at most 2 UTF-8 bytes
+per Turkish character give ~4 MiB of message text. A larger body cannot be a valid request.
+"""
+
+_AGENT_STEP_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_TOKEN_LIMIT_FIELDS = ("max_tokens", "max_completion_tokens")
 
 
 class GatewayRuntimeConfig(BaseModel):
@@ -73,6 +88,7 @@ class GatewayRuntimeConfig(BaseModel):
     models: list[ModelInfo] = Field(default_factory=list)
     default_body: dict[str, Any] = Field(default_factory=dict)
     cascade: CascadeConfig = Field(default_factory=CascadeConfig)
+    max_request_bytes: int = Field(default=DEFAULT_MAX_REQUEST_BYTES, ge=1)
 
     @field_validator("host")
     @classmethod
@@ -95,6 +111,7 @@ def load_runtime_config(
     cascade_config = CascadeConfig()
     telemetry_path = Path("runs/gateway-telemetry.jsonl")
     redact_payloads = settings.redact_payloads
+    max_request_bytes = DEFAULT_MAX_REQUEST_BYTES
 
     if gateway_yaml.exists():
         gw_cfg = load_yaml_config(gateway_yaml)
@@ -108,6 +125,8 @@ def load_runtime_config(
             upstream_timeout_s = float(gw_cfg["upstream_timeout_s"])
         if isinstance(gw_cfg.get("cascade"), Mapping):
             cascade_config = CascadeConfig.model_validate(gw_cfg["cascade"])
+        if "max_request_bytes" in gw_cfg:
+            max_request_bytes = int(gw_cfg["max_request_bytes"])
         redact_payloads = bool(gw_cfg.get("redact_payloads", redact_payloads))
         telemetry_path = Path(str(gw_cfg.get("telemetry_path", telemetry_path)))
         for entry in gw_cfg.get("api_keys", []):
@@ -142,6 +161,7 @@ def load_runtime_config(
                     if isinstance(tier_extra_raw, Mapping)
                     else {}
                 )
+                raw_cap = spec.get("max_output_tokens")
                 models.append(
                     ModelInfo(
                         id=str(spec.get("name", tier_name)),
@@ -150,6 +170,7 @@ def load_runtime_config(
                         price_per_1m_in_usd=float(spec.get("price_per_1m_in_usd", 0.0)),
                         price_per_1m_out_usd=float(spec.get("price_per_1m_out_usd", 0.0)),
                         extra_body=tier_extra,
+                        max_output_tokens=int(raw_cap) if raw_cap is not None else None,
                     )
                 )
 
@@ -165,7 +186,118 @@ def load_runtime_config(
         models=models,
         default_body=default_body,
         cascade=cascade_config,
+        max_request_bytes=max_request_bytes,
     )
+
+
+def _invalid_request(message: str, *, code: str, param: str | None = None) -> GatewayError:
+    return GatewayError(
+        status_code=400,
+        message=message,
+        error_type="invalid_request_error",
+        param=param,
+        code=code,
+    )
+
+
+def _sanitize_agent_step(value: str | None, request_id: str) -> str | None:
+    """Return the `X-Agent-Step` hint only if it is a short identifier (AUD-SEC-03).
+
+    The header is a routing hint, so a malformed value is dropped rather than rejected; the
+    raw value is never logged (log injection) and never reaches telemetry.
+    """
+    if value is None:
+        return None
+    if _AGENT_STEP_RE.fullmatch(value):
+        return value
+    logger.warning(
+        "Ignoring malformed X-Agent-Step header request_id=%s length=%d", request_id, len(value)
+    )
+    return None
+
+
+def _validate_token_limits(body: Mapping[str, Any]) -> None:
+    """Reject non-integer or non-positive output-token limits with OpenAI 400 (AUD-SEC-01)."""
+    for field_name in _TOKEN_LIMIT_FIELDS:
+        if field_name not in body or body[field_name] is None:
+            continue
+        value = body[field_name]
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise _invalid_request(
+                f"`{field_name}` must be a positive integer.",
+                code="invalid_value",
+                param=field_name,
+            )
+
+
+async def _read_body_limited(request: Request, limit: int) -> bytes:
+    """Read the request body, failing with 413 as soon as it exceeds `limit` bytes."""
+    too_large = GatewayError(
+        status_code=413,
+        message=f"Request body exceeds the {limit}-byte limit.",
+        error_type="invalid_request_error",
+        code="request_too_large",
+    )
+    declared = request.headers.get("content-length")
+    if declared is not None:
+        try:
+            declared_size = int(declared)
+        except ValueError as exc:
+            raise _invalid_request(
+                "Invalid Content-Length header.", code="invalid_request"
+            ) from exc
+        if declared_size > limit:
+            raise too_large
+    received = 0
+    parts: list[bytes] = []
+    async for part in request.stream():
+        received += len(part)
+        if received > limit:
+            raise too_large
+        parts.append(part)
+    return b"".join(parts)
+
+
+def _write_telemetry_sync(writer: JsonlTelemetryWriter, record: TelemetryRecord) -> None:
+    """Append telemetry without letting a disk failure change the response (AUD-ENG-02)."""
+    try:
+        writer.write_sync(record)
+    except OSError:
+        logger.exception("Telemetry write failed request_id=%s", record.request_id)
+
+
+async def _write_telemetry(writer: JsonlTelemetryWriter, record: TelemetryRecord) -> None:
+    """Async counterpart of `_write_telemetry_sync` (fail-open)."""
+    try:
+        await writer.write(record)
+    except OSError:
+        logger.exception("Telemetry write failed request_id=%s", record.request_id)
+
+
+class _ClosingStreamingResponse(StreamingResponse):
+    """StreamingResponse that always runs `on_close`, even if the body is never iterated.
+
+    Starlette does not start the body generator when sending the response head fails (client
+    already gone), so the generator's own `finally` cannot be the only cleanup path: without
+    this, the S4 reservation and the upstream stream would leak.
+    """
+
+    def __init__(
+        self,
+        content: AsyncIterator[bytes],
+        *,
+        on_close: Callable[[], Awaitable[None]],
+        media_type: str,
+        headers: Mapping[str, str],
+    ) -> None:
+        super().__init__(content, media_type=media_type, headers=headers)
+        self._on_close = on_close
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            await self._on_close()
 
 
 def apply_default_body(payload: dict[str, Any], defaults: dict[str, Any]) -> dict[str, Any]:
@@ -338,6 +470,7 @@ def create_app(
                 await upstream.aclose()
 
     fastapi_app = FastAPI(title="SAYZEK-ATP Gateway", version="0.0.1", lifespan=lifespan)
+    fastapi_app.state.guard = guard
 
     @fastapi_app.exception_handler(GatewayError)
     async def _handle_gateway_error(_request: Request, exc: GatewayError) -> JSONResponse:
@@ -376,10 +509,12 @@ def create_app(
         req_start = time.perf_counter()
         policy = guard.authenticate(authorization)
         guard.check_and_consume_quota(policy)
+        agent_step = _sanitize_agent_step(x_agent_step, request_id)
 
+        body_bytes = await _read_body_limited(request, runtime.max_request_bytes)
         try:
-            raw_body: Any = await request.json()
-        except json.JSONDecodeError as exc:
+            raw_body: Any = json.loads(body_bytes)
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise GatewayError(
                 status_code=400,
                 message="Request body must be valid JSON.",
@@ -415,11 +550,12 @@ def create_app(
                 param="model",
                 code="model_not_found",
             )
+        _validate_token_limits(raw_body)
         prompt_summary = _extract_prompt_summary(messages)
         prompt_sha = hash_text(prompt_summary)
         prompt_text = None if runtime.redact_payloads else prompt_summary
         is_stream = bool(raw_body.get("stream", False))
-        route_hint = f"passthrough:{x_agent_step}" if x_agent_step else "passthrough"
+        route_hint = f"passthrough:{agent_step}" if agent_step else "passthrough"
         timer = StageTimer()
 
         if cascade_engine is not None:
@@ -431,7 +567,7 @@ def create_app(
                 payload=raw_body,
                 requested_model=model_info,
                 is_stream=is_stream,
-                x_agent_step=x_agent_step,
+                x_agent_step=agent_step,
                 prompt_sha=prompt_sha,
                 prompt_text=prompt_text,
                 timer=timer,
@@ -444,6 +580,15 @@ def create_app(
 
         effective_defaults = deep_merge_dicts(runtime.default_body, model_info.extra_body)
         raw_body = apply_default_body(raw_body, effective_defaults)
+
+        # S4 (AUD-SEC-02): reserve the worst-case cost before dispatch so concurrent requests
+        # cannot jointly exceed the daily budget; settled exactly once with the charged amount.
+        reserve_usd = _compute_token_cost(
+            model_info,
+            _estimate_untruncated_input_tokens(raw_body),
+            output_token_cap(raw_body, model_info),
+        )
+        reservation_id = guard.reserve_budget(policy, reserve_usd)
 
         if is_stream:
             return await _handle_streaming_completion(
@@ -461,6 +606,8 @@ def create_app(
                 guard=guard,
                 writer=writer,
                 redact_payloads=runtime.redact_payloads,
+                reservation_id=reservation_id,
+                reserve_usd=reserve_usd,
             )
 
         tokens_in = 0
@@ -468,6 +615,7 @@ def create_app(
         cached_tokens_in = 0
         error_label: str | None = None
         client_cancelled = False
+        charge_usd = 0.0
         upstream_task: asyncio.Task[dict[str, Any]] | None = None
         disconnect_task: asyncio.Task[None] | None = None
         try:
@@ -502,10 +650,11 @@ def create_app(
                 tokens_in = int(usage.get("prompt_tokens", 0))
                 tokens_out = int(usage.get("completion_tokens", 0))
                 cached_tokens_in = extract_cached_input_tokens(usage)
+                charge_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
             else:
+                # Cost of a delivered answer is unknown: charge the reservation (ADR-007).
                 error_label = "upstream_usage_missing"
-            cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
-            guard.record_spend(policy, cost_usd)
+                charge_usd = reserve_usd
             return JSONResponse(status_code=200, content=upstream_json)
         except asyncio.CancelledError:
             client_cancelled = True
@@ -519,6 +668,7 @@ def create_app(
             error_label = exc.code or exc.error_type
             raise
         finally:
+            guard.settle_reservation(policy, reservation_id, charge_usd)
             timings = timer.to_stage_timings()
             timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
             cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
@@ -540,9 +690,9 @@ def create_app(
                 prompt_text=prompt_text,
             )
             if client_cancelled:
-                writer.write_sync(record)
+                _write_telemetry_sync(writer, record)
             else:
-                await writer.write(record)
+                await _write_telemetry(writer, record)
 
     return fastapi_app
 
@@ -563,12 +713,33 @@ async def _handle_streaming_completion(
     guard: AuthAndQuotaGuard,
     writer: JsonlTelemetryWriter,
     redact_payloads: bool,
+    reservation_id: str,
+    reserve_usd: float,
 ) -> StreamingResponse | JSONResponse:
     """Return an SSE StreamingResponse that cancels upstream and avoids partial caching.
 
     The first upstream chunk is awaited before the response starts, so an upstream error that
     arrives before any byte (e.g. 503/429) keeps its HTTP status and `Retry-After` (Y7).
+    The S4 reservation is settled exactly once on every path (ADR-007): actual cost when the
+    stream reported `usage`, the full reservation when a completed stream did not, and zero when
+    the upstream failed or the client disconnected before `usage` arrived.
     """
+    settled = False
+    record_written = False
+
+    def settle(charge_usd: float) -> None:
+        nonlocal settled
+        if settled:
+            return
+        settled = True
+        guard.settle_reservation(policy, reservation_id, charge_usd)
+
+    def emit(record: TelemetryRecord) -> None:
+        nonlocal record_written
+        if record_written:
+            return
+        record_written = True
+        _write_telemetry_sync(writer, record)
 
     def build_record(
         tokens_in: int, tokens_out: int, cached_tokens_in: int, error_label: str | None
@@ -598,15 +769,18 @@ async def _handle_streaming_completion(
         with timer.stage("upstream"):
             first_chunk, disconnected = await _prime_first_chunk(request, stream_iter)
     except GatewayError as exc:
-        await writer.write(build_record(0, 0, 0, exc.code or exc.error_type))
+        settle(0.0)
+        emit(build_record(0, 0, 0, exc.code or exc.error_type))
         raise
     except asyncio.CancelledError:
         # The request task itself was cancelled (e.g. shutdown): upstream is already cancelled
         # inside the generator; still log exactly one record, synchronously, before re-raising.
-        writer.write_sync(build_record(0, 0, 0, "client_disconnected"))
+        settle(0.0)
+        emit(build_record(0, 0, 0, "client_disconnected"))
         raise
     if disconnected:
-        writer.write_sync(build_record(0, 0, 0, "client_disconnected"))
+        settle(0.0)
+        emit(build_record(0, 0, 0, "client_disconnected"))
         return JSONResponse(
             status_code=499,
             content={
@@ -619,7 +793,7 @@ async def _handle_streaming_completion(
             },
         )
 
-    async def event_stream() -> AsyncIterator[bytes]:
+    async def event_stream() -> AsyncGenerator[bytes, None]:
         tokens_in = 0
         tokens_out = 0
         cached_tokens_in = 0
@@ -702,13 +876,32 @@ async def _handle_streaming_completion(
             if not completed and error_label is None:
                 error_label = "client_disconnected"
             record = build_record(tokens_in, tokens_out, cached_tokens_in, error_label)
-            if completed:
-                guard.record_spend(policy, record.cost.usd)
+            if saw_usage:
+                settle(record.cost.usd)
+            elif completed:
+                settle(reserve_usd)
+            else:
+                settle(0.0)
             # Use synchronous append in finally so cancelled/GeneratorExit paths never await.
-            writer.write_sync(record)
+            emit(record)
 
-    return StreamingResponse(
-        event_stream(),
+    body = event_stream()
+
+    async def on_close() -> None:
+        # Close the body generator first so a generator suspended at `yield` runs its own
+        # `finally` (with the real usage) before the fallback below; no-op if never started.
+        try:
+            await body.aclose()
+        except RuntimeError:
+            logger.warning("SSE body generator still running at close request_id=%s", request_id)
+        # Fallback when Starlette never started `event_stream` (client gone before the body).
+        settle(0.0)
+        emit(build_record(0, 0, 0, "client_disconnected"))
+        await stream_iter.aclose()
+
+    return _ClosingStreamingResponse(
+        body,
+        on_close=on_close,
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache"},
     )
@@ -744,11 +937,10 @@ async def _handle_cascade_completion(
 ) -> JSONResponse | StreamingResponse:
     """Execute buffered cascade (ADR-007), reserve S4 chain budget, and stream if requested."""
     est_in = _estimate_untruncated_input_tokens(payload)
-    est_out = int(payload.get("max_tokens") or 256)
     worst_chain_cost = cascade_engine.estimate_worst_chain_cost_usd(
         start_tier=requested_model.tier,
         estimated_input_tokens=est_in,
-        max_output_tokens=est_out,
+        payload=payload,
     )
     if cascade_engine.config.max_request_budget_usd is not None:
         estimated_reserve = cascade_engine.config.max_request_budget_usd
@@ -766,6 +958,7 @@ async def _handle_cascade_completion(
     tokens_out = 0
     cached_tokens_in = 0
     actual_cost = 0.0
+    charge_usd: float | None = None  # None -> charge `actual_cost`
     final_tier = requested_model.tier
     final_revision = requested_model.revision
     route_decision = f"cascade:{x_agent_step}" if x_agent_step else "cascade"
@@ -836,6 +1029,10 @@ async def _handle_cascade_completion(
             "confidence": result.final_confidence,
             "escalations": float(result.escalations),
         }
+        if result.usage_missing:
+            # A hop's cost is unknown (Y8): label telemetry and charge the reservation.
+            error_label = "upstream_usage_missing"
+            charge_usd = max(actual_cost, estimated_reserve)
 
         if is_stream:
             sse_chunks = buffered_completion_to_sse_chunks(result.response_json)
@@ -869,9 +1066,11 @@ async def _handle_cascade_completion(
         if exc.last_revision:
             final_revision = exc.last_revision
         error_label = exc.code
+        # The detailed reason may quote model output values; keep it in the server log only.
+        logger.warning("Invalid tool_calls request_id=%s reason=%r", request_id, str(exc))
         raise GatewayError(
             status_code=exc.status_code,
-            message=str(exc),
+            message="Upstream model produced invalid tool_calls.",
             error_type=exc.error_type,
             code=exc.code,
         ) from exc
@@ -880,7 +1079,9 @@ async def _handle_cascade_completion(
         error_label = exc.code or exc.error_type
         raise
     finally:
-        guard.settle_reservation(policy, reservation_id, actual_cost)
+        guard.settle_reservation(
+            policy, reservation_id, actual_cost if charge_usd is None else charge_usd
+        )
         timings = timer.to_stage_timings()
         timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
         record = TelemetryRecord(
@@ -902,9 +1103,9 @@ async def _handle_cascade_completion(
             prompt_text=prompt_text,
         )
         if client_cancelled:
-            writer.write_sync(record)
+            _write_telemetry_sync(writer, record)
         else:
-            await writer.write(record)
+            await _write_telemetry(writer, record)
 
 
 app = create_app()

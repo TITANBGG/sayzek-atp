@@ -76,7 +76,8 @@ async def test_g4_non_streaming_client_disconnect_cancels_upstream_and_logs_tele
         )
 
     telemetry_path = tmp_path / "g4-telemetry.jsonl"
-    config = _make_config(telemetry_path, daily_budget_usd=0.02)
+    # S4 reservation: 18 est. input + 10 output tokens = $0.028 <= $0.03 (AUD-SEC-02).
+    config = _make_config(telemetry_path, daily_budget_usd=0.03)
     upstream = UpstreamClient(
         base_url="http://mock-upstream/v1",
         transport=httpx.MockTransport(slow_handler),
@@ -86,6 +87,7 @@ async def test_g4_non_streaming_client_disconnect_cancels_upstream_and_logs_tele
     body_bytes = json.dumps(
         {
             "model": "mock-small",
+            "max_tokens": 10,
             "messages": [{"role": "user", "content": "uzun non-stream istek"}],
         }
     ).encode("utf-8")
@@ -155,7 +157,9 @@ async def test_g5_upstream_mid_stream_drop_and_silent_truncation_emit_error(
         )
 
     telemetry_path = tmp_path / "g5-telemetry.jsonl"
-    config = _make_config(telemetry_path, daily_budget_usd=0.02)
+    # S4 reservation: 15 est. input + 10 output tokens = $0.025 <= $0.03. Charging the first
+    # failed stream its reservation would make the second request a 429 (AUD-SEC-02).
+    config = _make_config(telemetry_path, daily_budget_usd=0.03)
     upstream = UpstreamClient(
         base_url="http://mock-upstream/v1",
         transport=httpx.MockTransport(handler),
@@ -165,6 +169,7 @@ async def test_g5_upstream_mid_stream_drop_and_silent_truncation_emit_error(
     payload = {
         "model": "mock-small",
         "stream": True,
+        "max_tokens": 10,
         "messages": [{"role": "user", "content": "kesilen akis"}],
     }
 
@@ -229,7 +234,9 @@ async def test_g1_g2_sse_disconnect_cancels_upstream_and_marks_telemetry_cancell
         )
 
     telemetry_path = tmp_path / "g1-g2-telemetry.jsonl"
-    config = _make_config(telemetry_path, daily_budget_usd=0.02)
+    # S4 reservations: stream 16 + 10 tokens = $0.026, follow-up 13 + 10 tokens = $0.023.
+    # Each fits $0.03 alone, but not together: charging the cancelled stream would 429.
+    config = _make_config(telemetry_path, daily_budget_usd=0.03)
     upstream = UpstreamClient(
         base_url="http://mock-upstream/v1",
         transport=httpx.MockTransport(handler),
@@ -240,6 +247,7 @@ async def test_g1_g2_sse_disconnect_cancels_upstream_and_marks_telemetry_cancell
         {
             "model": "mock-small",
             "stream": True,
+            "max_tokens": 10,
             "messages": [{"role": "user", "content": "uzun sse yaniti"}],
         }
     ).encode("utf-8")
@@ -294,7 +302,11 @@ async def test_g1_g2_sse_disconnect_cancels_upstream_and_marks_telemetry_cancell
             follow_up = await client.post(
                 "/v1/chat/completions",
                 headers={"Authorization": f"Bearer {VALID_KEY}"},
-                json={"model": "mock-small", "messages": [{"role": "user", "content": "sonra"}]},
+                json={
+                    "model": "mock-small",
+                    "max_tokens": 10,
+                    "messages": [{"role": "user", "content": "sonra"}],
+                },
             )
         assert follow_up.status_code == 200
     finally:
@@ -349,6 +361,8 @@ async def test_g3_sse_is_disconnected_cancelled_error_and_generator_exit_paths(
     req_stub: Request = DisconnectAfterFirstChunkRequest()  # type: ignore[assignment]
     resp_a = await _handle_streaming_completion(
         request=req_stub,
+        reservation_id=guard.reserve_budget(policy, 0.01),
+        reserve_usd=0.01,
         request_id="req-g3-a",
         req_start=0.0,
         policy=policy,
@@ -406,6 +420,8 @@ async def test_g3_sse_is_disconnected_cancelled_error_and_generator_exit_paths(
         never_req: Request = NeverDisconnectedRequest()  # type: ignore[assignment]
         resp_bc = await _handle_streaming_completion(
             request=never_req,
+            reservation_id=guard.reserve_budget(policy, 0.01),
+            reserve_usd=0.01,
             request_id=req_id,
             req_start=0.0,
             policy=policy,
@@ -450,6 +466,9 @@ async def test_g3_sse_is_disconnected_cancelled_error_and_generator_exit_paths(
     assert all(
         r.error == "client_disconnected" and r.cost.usd == pytest.approx(0.0) for r in records
     )
+    # Every disconnect path releases its reservation without charging the budget.
+    assert guard._total_reserved(policy.key) == pytest.approx(0.0)
+    assert guard._current_spend(policy.key) == pytest.approx(0.0)
 
 
 async def test_g1_g4_real_uvicorn_tcp_disconnect_cancels_upstream(tmp_path: Path) -> None:
@@ -498,7 +517,9 @@ async def test_g1_g4_real_uvicorn_tcp_disconnect_cancels_upstream(tmp_path: Path
         )
 
     telemetry_path = tmp_path / "uvicorn-tcp-telemetry.jsonl"
-    config = _make_config(telemetry_path, daily_budget_usd=0.02)
+    # Both S4 reservations ($0.026 + $0.029) fit at once, so the sub-tests do not depend on
+    # the order in which the first reservation is released (AUD-SEC-02).
+    config = _make_config(telemetry_path, daily_budget_usd=0.06)
     upstream = UpstreamClient(
         base_url="http://mock-upstream/v1",
         transport=httpx.MockTransport(handler),
@@ -544,6 +565,7 @@ async def test_g1_g4_real_uvicorn_tcp_disconnect_cancels_upstream(tmp_path: Path
             {
                 "model": "mock-small",
                 "stream": True,
+                "max_tokens": 10,
                 "messages": [{"role": "user", "content": "uvicorn sse kopma"}],
             }
         )
@@ -564,6 +586,7 @@ async def test_g1_g4_real_uvicorn_tcp_disconnect_cancels_upstream(tmp_path: Path
             {
                 "model": "mock-small",
                 "stream": False,
+                "max_tokens": 10,
                 "messages": [{"role": "user", "content": "uvicorn non-stream kopma"}],
             }
         )
