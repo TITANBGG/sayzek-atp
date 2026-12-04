@@ -4,8 +4,6 @@ import math
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from sayzek.gateway.upstream import UpstreamClient
-
 
 @dataclass(frozen=True)
 class Embedding:
@@ -23,6 +21,14 @@ class Embedder(Protocol):
         ...
 
 
+class EmbeddingsBackend(Protocol):
+    """The part of `UpstreamClient` the embedder needs (kept abstract to avoid an import cycle)."""
+
+    async def embeddings(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """POST an OpenAI `/embeddings` request and return the JSON object."""
+        ...
+
+
 def _routed_model(response: dict[str, Any]) -> str:
     usage = response.get("usage")
     if isinstance(usage, dict) and isinstance(usage.get("evren"), dict):
@@ -35,7 +41,7 @@ def _routed_model(response: dict[str, Any]) -> str:
 class UpstreamEmbedder:
     """Embed through the gateway's persistent upstream client (`/embeddings`)."""
 
-    def __init__(self, upstream: UpstreamClient, *, model: str) -> None:
+    def __init__(self, upstream: EmbeddingsBackend, *, model: str) -> None:
         """Bind the embedder to an upstream client and an embedding model id."""
         self._upstream = upstream
         self._model = model

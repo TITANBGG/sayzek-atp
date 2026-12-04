@@ -11,6 +11,7 @@ import time
 import uuid
 from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, Iterable, Mapping
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,15 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, SecretStr, field_validator
 from starlette.types import Receive, Scope, Send
 
+from sayzek.cache.embedder import Embedder, UpstreamEmbedder
+from sayzek.cache.semantic import (
+    CacheConfig,
+    CacheRequest,
+    Flight,
+    LookupResult,
+    SemanticCache,
+)
+from sayzek.cache.store import VectorStore
 from sayzek.cascade import (
     CascadeConfig,
     CascadeEngine,
@@ -42,6 +52,7 @@ from sayzek.telemetry import (
     JsonlTelemetryWriter,
     SingleWorkerLock,
     StageTimer,
+    StageTimings,
     TelemetryRecord,
     extract_cached_input_tokens,
     hash_text,
@@ -88,6 +99,7 @@ class GatewayRuntimeConfig(BaseModel):
     models: list[ModelInfo] = Field(default_factory=list)
     default_body: dict[str, Any] = Field(default_factory=dict)
     cascade: CascadeConfig = Field(default_factory=CascadeConfig)
+    cache: CacheConfig = Field(default_factory=CacheConfig)
     max_request_bytes: int = Field(default=DEFAULT_MAX_REQUEST_BYTES, ge=1)
 
     @field_validator("host")
@@ -109,6 +121,7 @@ def load_runtime_config(
     models: list[ModelInfo] = []
     default_body: dict[str, Any] = {}
     cascade_config = CascadeConfig()
+    cache_config = CacheConfig()
     telemetry_path = Path("runs/gateway-telemetry.jsonl")
     redact_payloads = settings.redact_payloads
     max_request_bytes = DEFAULT_MAX_REQUEST_BYTES
@@ -125,6 +138,8 @@ def load_runtime_config(
             upstream_timeout_s = float(gw_cfg["upstream_timeout_s"])
         if isinstance(gw_cfg.get("cascade"), Mapping):
             cascade_config = CascadeConfig.model_validate(gw_cfg["cascade"])
+        if isinstance(gw_cfg.get("cache"), Mapping):
+            cache_config = CacheConfig.model_validate(gw_cfg["cache"])
         if "max_request_bytes" in gw_cfg:
             max_request_bytes = int(gw_cfg["max_request_bytes"])
         redact_payloads = bool(gw_cfg.get("redact_payloads", redact_payloads))
@@ -139,6 +154,7 @@ def load_runtime_config(
                     ApiKeyPolicy(
                         key=resolved_key,
                         tenant=str(entry.get("tenant", "default")),
+                        role=str(entry.get("role", "default")),
                         rpm_limit=int(entry.get("rpm_limit", 60)),
                         daily_budget_usd=float(entry.get("daily_budget_usd", 5.0)),
                     )
@@ -186,6 +202,7 @@ def load_runtime_config(
         models=models,
         default_body=default_body,
         cascade=cascade_config,
+        cache=cache_config,
         max_request_bytes=max_request_bytes,
     )
 
@@ -430,11 +447,99 @@ def _extract_sse_usage(lines: Iterable[str]) -> tuple[int, int, int] | None:
     return found
 
 
+_ZERO_USAGE: dict[str, int] = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+CACHE_HEADER = "X-Sayzek-Cache"
+
+
+@dataclass
+class _CacheHook:
+    """Per-request semantic cache state shared by every dispatch path (Faz 2.2).
+
+    `decision`/`reason` feed telemetry (`cache_decision`, `cache_reason`). After a miss the
+    leader offers its final answer for writing (ADR-006 rule 4) and, when written, publishes
+    it to single-flight followers.
+    """
+
+    cache: SemanticCache | None = None
+    request: CacheRequest | None = None
+    lookup: LookupResult | None = None
+    flight: Flight | None = None
+    decision: str | None = None
+    reason: str | None = None
+
+    def fill_timings(self, timings: StageTimings) -> None:
+        """Copy embedding and search latency into the stage timings."""
+        if self.lookup is not None:
+            timings.embed = self.lookup.embed_ms
+            timings.search = self.lookup.search_ms
+
+    def skip_write(self, why: str) -> None:
+        """Record why a missed request's answer is not offered to the cache."""
+        if self.decision == "miss":
+            self.reason = f"not_written:{why}"
+
+    async def offer(
+        self,
+        response_json: dict[str, Any],
+        *,
+        tier: str,
+        cascade_accepted: bool,
+        request_id: str,
+        model_id: str,
+        model_revision: str,
+    ) -> None:
+        """Write a completed answer after a miss; never raises (fail-open)."""
+        if self.cache is None or self.request is None or self.lookup is None:
+            return
+        if self.decision != "miss":
+            return
+        refusal = await self.cache.offer(
+            self.request,
+            self.lookup,
+            response_json,
+            tier=tier,
+            cascade_accepted=cascade_accepted,
+            request_id=request_id,
+            model_id=model_id,
+            model_revision=model_revision,
+        )
+        if refusal is not None:
+            self.reason = f"not_written:{refusal}"
+            return
+        self.reason = "written"
+        if self.flight is not None:
+            self.flight.publish(response_json)
+
+
+def _cached_response(
+    response_json: dict[str, Any], *, stream: bool
+) -> JSONResponse | StreamingResponse:
+    """Replay a cached answer with a fresh id and zero usage (no upstream tokens were spent)."""
+    replay = dict(response_json)
+    replay["id"] = f"chatcmpl-cache-{uuid.uuid4().hex[:12]}"
+    replay["usage"] = dict(_ZERO_USAGE)
+    headers = {CACHE_HEADER: "hit"}
+    if not stream:
+        return JSONResponse(status_code=200, content=replay, headers=headers)
+    chunks = buffered_completion_to_sse_chunks(replay)
+
+    async def _replay() -> AsyncIterator[bytes]:
+        for chunk in chunks:
+            yield chunk
+
+    return StreamingResponse(
+        _replay(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", **headers},
+    )
+
+
 def create_app(
     config: GatewayRuntimeConfig | None = None,
     upstream_client: UpstreamClient | None = None,
+    embedder: Embedder | None = None,
 ) -> FastAPI:
-    """Create the OpenAI-compatible pass-through FastAPI application."""
+    """Create the OpenAI-compatible gateway; `embedder` overrides the cache embedding client."""
     runtime = config or load_runtime_config()
     guard = AuthAndQuotaGuard(runtime.api_keys)
     writer = JsonlTelemetryWriter(runtime.telemetry_path)
@@ -458,6 +563,17 @@ def create_app(
             config=runtime.cascade,
             default_body=runtime.default_body,
         )
+    cache_store: VectorStore | None = None
+    semantic_cache: SemanticCache | None = None
+    if runtime.cache.enabled:
+        cache_store = VectorStore(
+            runtime.cache.db_path, policy_version=runtime.cache.policy_version
+        )
+        semantic_cache = SemanticCache(
+            config=runtime.cache,
+            store=cache_store,
+            embedder=embedder or UpstreamEmbedder(upstream, model=runtime.cache.embedding_model),
+        )
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -466,6 +582,8 @@ def create_app(
             yield
         finally:
             worker_lock.release()
+            if cache_store is not None:
+                cache_store.close()
             if owns_upstream:
                 await upstream.aclose()
 
@@ -557,142 +675,208 @@ def create_app(
         is_stream = bool(raw_body.get("stream", False))
         route_hint = f"passthrough:{agent_step}" if agent_step else "passthrough"
         timer = StageTimer()
+        hook = _CacheHook()
 
-        if cascade_engine is not None:
-            return await _handle_cascade_completion(
-                request=request,
-                request_id=request_id,
-                req_start=req_start,
-                policy=policy,
-                payload=raw_body,
-                requested_model=model_info,
-                is_stream=is_stream,
-                x_agent_step=agent_step,
-                prompt_sha=prompt_sha,
-                prompt_text=prompt_text,
-                timer=timer,
-                upstream=upstream,
-                guard=guard,
-                writer=writer,
-                cascade_engine=cascade_engine,
-                redact_payloads=runtime.redact_payloads,
-            )
-
-        effective_defaults = deep_merge_dicts(runtime.default_body, model_info.extra_body)
-        raw_body = apply_default_body(raw_body, effective_defaults)
-
-        # S4 (AUD-SEC-02): reserve the worst-case cost before dispatch so concurrent requests
-        # cannot jointly exceed the daily budget; settled exactly once with the charged amount.
-        reserve_usd = _compute_token_cost(
-            model_info,
-            _estimate_untruncated_input_tokens(raw_body),
-            output_token_cap(raw_body, model_info),
-        )
-        reservation_id = guard.reserve_budget(policy, reserve_usd)
-
-        if is_stream:
-            return await _handle_streaming_completion(
-                request=request,
-                request_id=request_id,
-                req_start=req_start,
-                policy=policy,
-                payload=_with_stream_usage(raw_body),
-                model_info=model_info,
-                prompt_sha=prompt_sha,
-                prompt_text=prompt_text,
-                route_hint=route_hint,
-                timer=timer,
-                upstream=upstream,
-                guard=guard,
-                writer=writer,
-                redact_payloads=runtime.redact_payloads,
-                reservation_id=reservation_id,
-                reserve_usd=reserve_usd,
-            )
-
-        tokens_in = 0
-        tokens_out = 0
-        cached_tokens_in = 0
-        error_label: str | None = None
-        client_cancelled = False
-        charge_usd = 0.0
-        upstream_task: asyncio.Task[dict[str, Any]] | None = None
-        disconnect_task: asyncio.Task[None] | None = None
-        try:
-            with timer.stage("upstream"):
-                upstream_task = asyncio.create_task(upstream.chat_completion(raw_body))
-                disconnect_task = asyncio.create_task(_wait_for_disconnect(request))
-                done, pending = await asyncio.wait(
-                    {upstream_task, disconnect_task},
-                    return_when=asyncio.FIRST_COMPLETED,
-                )
-                for pending_task in pending:
-                    pending_task.cancel()
-                if pending:
-                    await asyncio.gather(*pending, return_exceptions=True)
-                if disconnect_task in done and upstream_task not in done:
-                    client_cancelled = True
-                    error_label = "client_disconnected"
-                    return JSONResponse(
-                        status_code=499,
-                        content={
-                            "error": {
-                                "message": "Client disconnected before completion.",
-                                "type": "client_closed_request",
-                                "param": None,
-                                "code": "client_disconnected",
-                            }
-                        },
-                    )
-                upstream_json = await upstream_task
-            usage = upstream_json.get("usage")
-            if isinstance(usage, dict):
-                tokens_in = int(usage.get("prompt_tokens", 0))
-                tokens_out = int(usage.get("completion_tokens", 0))
-                cached_tokens_in = extract_cached_input_tokens(usage)
-                charge_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
-            else:
-                # Cost of a delivered answer is unknown: charge the reservation (ADR-007).
-                error_label = "upstream_usage_missing"
-                charge_usd = reserve_usd
-            return JSONResponse(status_code=200, content=upstream_json)
-        except asyncio.CancelledError:
-            client_cancelled = True
-            error_label = "client_disconnected"
-            for task in (upstream_task, disconnect_task):
-                if task is not None and not task.done():
-                    task.cancel()
-                    await asyncio.gather(task, return_exceptions=True)
-            raise
-        except GatewayError as exc:
-            error_label = exc.code or exc.error_type
-            raise
-        finally:
-            guard.settle_reservation(policy, reservation_id, charge_usd)
+        async def _serve_cache_hit(
+            response_json: dict[str, Any], *, similarity: float | None
+        ) -> JSONResponse | StreamingResponse:
             timings = timer.to_stage_timings()
+            hook.fill_timings(timings)
             timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
-            cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
-            record = TelemetryRecord(
-                request_id=request_id,
+            await _write_telemetry(
+                writer,
+                TelemetryRecord(
+                    request_id=request_id,
+                    tenant=policy.tenant,
+                    user_hash=hash_text(policy.key),
+                    route_decision="cache_hit",
+                    scores=None if similarity is None else {"cache_similarity": similarity},
+                    stage_ms=timings,
+                    cache_decision=hook.decision,
+                    cache_reason=hook.reason,
+                    redacted=runtime.redact_payloads,
+                    prompt_sha256=prompt_sha,
+                    prompt_text=prompt_text,
+                ),
+            )
+            return _cached_response(response_json, stream=is_stream)
+
+        async def _dispatch(payload: dict[str, Any]) -> JSONResponse | StreamingResponse:
+            if cascade_engine is not None:
+                return await _handle_cascade_completion(
+                    request=request,
+                    request_id=request_id,
+                    req_start=req_start,
+                    policy=policy,
+                    payload=payload,
+                    requested_model=model_info,
+                    is_stream=is_stream,
+                    x_agent_step=agent_step,
+                    prompt_sha=prompt_sha,
+                    prompt_text=prompt_text,
+                    timer=timer,
+                    upstream=upstream,
+                    guard=guard,
+                    writer=writer,
+                    cascade_engine=cascade_engine,
+                    redact_payloads=runtime.redact_payloads,
+                    hook=hook,
+                )
+
+            effective_defaults = deep_merge_dicts(runtime.default_body, model_info.extra_body)
+            payload = apply_default_body(payload, effective_defaults)
+
+            # S4 (AUD-SEC-02): reserve the worst-case cost before dispatch so concurrent requests
+            # cannot jointly exceed the daily budget; settled exactly once with the charged amount.
+            reserve_usd = _compute_token_cost(
+                model_info,
+                _estimate_untruncated_input_tokens(payload),
+                output_token_cap(payload, model_info),
+            )
+            reservation_id = guard.reserve_budget(policy, reserve_usd)
+
+            if is_stream:
+                return await _handle_streaming_completion(
+                    request=request,
+                    request_id=request_id,
+                    req_start=req_start,
+                    policy=policy,
+                    payload=_with_stream_usage(payload),
+                    model_info=model_info,
+                    prompt_sha=prompt_sha,
+                    prompt_text=prompt_text,
+                    route_hint=route_hint,
+                    timer=timer,
+                    upstream=upstream,
+                    guard=guard,
+                    writer=writer,
+                    redact_payloads=runtime.redact_payloads,
+                    reservation_id=reservation_id,
+                    reserve_usd=reserve_usd,
+                    hook=hook,
+                )
+
+            tokens_in = 0
+            tokens_out = 0
+            cached_tokens_in = 0
+            error_label: str | None = None
+            client_cancelled = False
+            charge_usd = 0.0
+            upstream_task: asyncio.Task[dict[str, Any]] | None = None
+            disconnect_task: asyncio.Task[None] | None = None
+            try:
+                with timer.stage("upstream"):
+                    upstream_task = asyncio.create_task(upstream.chat_completion(payload))
+                    disconnect_task = asyncio.create_task(_wait_for_disconnect(request))
+                    done, pending = await asyncio.wait(
+                        {upstream_task, disconnect_task},
+                        return_when=asyncio.FIRST_COMPLETED,
+                    )
+                    for pending_task in pending:
+                        pending_task.cancel()
+                    if pending:
+                        await asyncio.gather(*pending, return_exceptions=True)
+                    if disconnect_task in done and upstream_task not in done:
+                        client_cancelled = True
+                        error_label = "client_disconnected"
+                        return JSONResponse(
+                            status_code=499,
+                            content={
+                                "error": {
+                                    "message": "Client disconnected before completion.",
+                                    "type": "client_closed_request",
+                                    "param": None,
+                                    "code": "client_disconnected",
+                                }
+                            },
+                        )
+                    upstream_json = await upstream_task
+                usage = upstream_json.get("usage")
+                if isinstance(usage, dict):
+                    tokens_in = int(usage.get("prompt_tokens", 0))
+                    tokens_out = int(usage.get("completion_tokens", 0))
+                    cached_tokens_in = extract_cached_input_tokens(usage)
+                    charge_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
+                else:
+                    # Cost of a delivered answer is unknown: charge the reservation (ADR-007).
+                    error_label = "upstream_usage_missing"
+                    charge_usd = reserve_usd
+                await hook.offer(
+                    upstream_json,
+                    tier=model_info.tier,
+                    cascade_accepted=False,
+                    request_id=request_id,
+                    model_id=model_info.id,
+                    model_revision=model_info.revision,
+                )
+                return JSONResponse(status_code=200, content=upstream_json)
+            except asyncio.CancelledError:
+                client_cancelled = True
+                error_label = "client_disconnected"
+                for task in (upstream_task, disconnect_task):
+                    if task is not None and not task.done():
+                        task.cancel()
+                        await asyncio.gather(task, return_exceptions=True)
+                raise
+            except GatewayError as exc:
+                error_label = exc.code or exc.error_type
+                raise
+            finally:
+                guard.settle_reservation(policy, reservation_id, charge_usd)
+                timings = timer.to_stage_timings()
+                hook.fill_timings(timings)
+                timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
+                cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
+                record = TelemetryRecord(
+                    request_id=request_id,
+                    tenant=policy.tenant,
+                    user_hash=hash_text(policy.key),
+                    route_decision=route_hint,
+                    tier=model_info.tier if model_info else None,
+                    model_revision=model_info.revision if model_info else None,
+                    tokens_in=tokens_in,
+                    tokens_out=tokens_out,
+                    cached_tokens_in=cached_tokens_in,
+                    stage_ms=timings,
+                    cost=CostRecord(usd=cost_usd),
+                    cache_decision=hook.decision,
+                    cache_reason=hook.reason,
+                    error=error_label,
+                    redacted=runtime.redact_payloads,
+                    prompt_sha256=prompt_sha,
+                    prompt_text=prompt_text,
+                )
+                if client_cancelled:
+                    _write_telemetry_sync(writer, record)
+                else:
+                    await _write_telemetry(writer, record)
+
+        if semantic_cache is not None:
+            hook.cache = semantic_cache
+            hook.request = semantic_cache.prepare(
+                raw_body,
                 tenant=policy.tenant,
                 user_hash=hash_text(policy.key),
-                route_decision=route_hint,
-                tier=model_info.tier if model_info else None,
-                model_revision=model_info.revision if model_info else None,
-                tokens_in=tokens_in,
-                tokens_out=tokens_out,
-                cached_tokens_in=cached_tokens_in,
-                stage_ms=timings,
-                cost=CostRecord(usd=cost_usd),
-                error=error_label,
-                redacted=runtime.redact_payloads,
-                prompt_sha256=prompt_sha,
-                prompt_text=prompt_text,
+                role=policy.role,
+                model_id=model_info.id,
+                model_revision=model_info.revision,
             )
-            if client_cancelled:
-                _write_telemetry_sync(writer, record)
-            else:
-                await _write_telemetry(writer, record)
+            if hook.request.eligible:
+                async with semantic_cache.flight(hook.request) as flight:
+                    if flight.shared is not None:
+                        hook.decision = "shared"
+                        return await _serve_cache_hit(flight.shared, similarity=None)
+                    hook.lookup = await semantic_cache.lookup(hook.request)
+                    hook.decision, hook.reason = hook.lookup.decision, hook.lookup.reason
+                    if hook.lookup.entry is not None:
+                        return await _serve_cache_hit(
+                            hook.lookup.entry.response_json,
+                            similarity=hook.lookup.entry.similarity,
+                        )
+                    hook.flight = flight
+                    return await _dispatch(raw_body)
+            hook.decision, hook.reason = "bypass", hook.request.bypass_reason
+        return await _dispatch(raw_body)
 
     return fastapi_app
 
@@ -715,6 +899,7 @@ async def _handle_streaming_completion(
     redact_payloads: bool,
     reservation_id: str,
     reserve_usd: float,
+    hook: _CacheHook | None = None,
 ) -> StreamingResponse | JSONResponse:
     """Return an SSE StreamingResponse that cancels upstream and avoids partial caching.
 
@@ -724,8 +909,11 @@ async def _handle_streaming_completion(
     stream reported `usage`, the full reservation when a completed stream did not, and zero when
     the upstream failed or the client disconnected before `usage` arrived.
     """
+    hook = hook or _CacheHook()
     settled = False
     record_written = False
+    # Streamed pass-through answers are not assembled, so they are never written (Faz 2.2).
+    hook.skip_write("stream_pass_through")
 
     def settle(charge_usd: float) -> None:
         nonlocal settled
@@ -745,6 +933,7 @@ async def _handle_streaming_completion(
         tokens_in: int, tokens_out: int, cached_tokens_in: int, error_label: str | None
     ) -> TelemetryRecord:
         timings = timer.to_stage_timings()
+        hook.fill_timings(timings)
         timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
         return TelemetryRecord(
             request_id=request_id,
@@ -758,6 +947,8 @@ async def _handle_streaming_completion(
             cached_tokens_in=cached_tokens_in,
             stage_ms=timings,
             cost=CostRecord(usd=_compute_token_cost(model_info, tokens_in, tokens_out)),
+            cache_decision=hook.decision,
+            cache_reason=hook.reason,
             error=error_label,
             redacted=redact_payloads,
             prompt_sha256=prompt_sha,
@@ -934,8 +1125,10 @@ async def _handle_cascade_completion(
     writer: JsonlTelemetryWriter,
     cascade_engine: CascadeEngine,
     redact_payloads: bool,
+    hook: _CacheHook | None = None,
 ) -> JSONResponse | StreamingResponse:
     """Execute buffered cascade (ADR-007), reserve S4 chain budget, and stream if requested."""
+    hook = hook or _CacheHook()
     est_in = _estimate_untruncated_input_tokens(payload)
     worst_chain_cost = cascade_engine.estimate_worst_chain_cost_usd(
         start_tier=requested_model.tier,
@@ -1033,6 +1226,14 @@ async def _handle_cascade_completion(
             # A hop's cost is unknown (Y8): label telemetry and charge the reservation.
             error_label = "upstream_usage_missing"
             charge_usd = max(actual_cost, estimated_reserve)
+        await hook.offer(
+            result.response_json,
+            tier=result.final_tier,
+            cascade_accepted=result.final_confidence >= cascade_engine.config.confidence_threshold,
+            request_id=request_id,
+            model_id=result.final_model_id,
+            model_revision=result.final_model_revision,
+        )
 
         if is_stream:
             sse_chunks = buffered_completion_to_sse_chunks(result.response_json)
@@ -1083,6 +1284,7 @@ async def _handle_cascade_completion(
             policy, reservation_id, actual_cost if charge_usd is None else charge_usd
         )
         timings = timer.to_stage_timings()
+        hook.fill_timings(timings)
         timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
         record = TelemetryRecord(
             request_id=request_id,
@@ -1097,6 +1299,8 @@ async def _handle_cascade_completion(
             cached_tokens_in=cached_tokens_in,
             stage_ms=timings,
             cost=CostRecord(usd=actual_cost),
+            cache_decision=hook.decision,
+            cache_reason=hook.reason,
             error=error_label,
             redacted=redact_payloads,
             prompt_sha256=prompt_sha,
