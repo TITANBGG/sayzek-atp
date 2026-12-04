@@ -143,7 +143,9 @@ async def test_collect_writes_all_repeats_and_feeds_the_simulator(tmp_path: Path
         name: tier.model_copy(update={"revision": result.revisions[name]})
         for name, tier in _tiers().items()
     }
-    summaries, _ = simulate_b0_b1(_items(), store, resolved, sampling_params=SAMPLING)
+    summaries, _ = simulate_b0_b1(
+        _items(), store, resolved, sampling_params=SAMPLING, key_version="v1"
+    )
     by_baseline = {s.baseline: s for s in summaries}
     assert by_baseline["B0"].mean_score == 0.0
     assert by_baseline["B1"].mean_score == 100.0

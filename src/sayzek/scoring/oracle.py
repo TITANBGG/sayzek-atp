@@ -12,6 +12,7 @@ DEFAULT_SCORER_THRESHOLDS: dict[str, float] = {
     "label": 100.0,
     "em_f1": 80.0,
     "rubric": 80.0,
+    # TODO(karar): state_match threshold awaits ADR-010 (Faz 1.3); do not fabricate before T09.
 }
 
 
@@ -53,14 +54,15 @@ def is_sufficient(repeat_scores: Sequence[float], *, correct_threshold: float = 
 def oracle_label(sufficient: Mapping[str, bool], tier_order: Sequence[str]) -> OracleLabel:
     """Cheapest sufficient tier in `tier_order` (cheap → expensive), else `unsolvable`.
 
-    Items where the first tier is sufficient but the second is not are flagged non-monotonic.
+    Items where any cheaper tier is sufficient while the immediately costlier tier is not
+    are flagged non-monotonic.
     """
     verdicts = [sufficient[tier] for tier in tier_order]
     label = next(
         (tier for tier, ok in zip(tier_order, verdicts, strict=True) if ok),
         UNSOLVABLE,
     )
-    non_monotonic = len(verdicts) >= 2 and verdicts[0] and not verdicts[1]
+    non_monotonic = any(verdicts[i] and not verdicts[i + 1] for i in range(len(verdicts) - 1))
     return OracleLabel(label=label, non_monotonic=non_monotonic)
 
 

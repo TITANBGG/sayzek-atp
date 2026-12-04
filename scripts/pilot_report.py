@@ -28,12 +28,14 @@ from sayzek.scoring.oracle import (
 from sayzek.sim import (
     RouteItem,
     TierPricing,
-    effective_sampling_params,
     load_route_items,
     load_sampling_config,
+    load_tier_pricing,
+    parse_key_version,
+    resolve_output_key,
     score_item,
 )
-from sayzek.store import ImmutableParquetStore, OutputRecord, compute_output_key
+from sayzek.store import ImmutableParquetStore, KeyVersion, OutputRecord
 
 logger = logging.getLogger(__name__)
 
@@ -107,6 +109,11 @@ def build_report(
     tier_sampling_params: dict[str, dict[str, Any]] | None = None,
     correct_threshold: float | None = None,
     scorer_thresholds: Mapping[str, float] | None = None,
+    key_version: KeyVersion = "v0",
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
 ) -> PilotReport:
     """Score stored outputs and apply the 2/3 oracle rule; incomplete items are excluded."""
     resolved_thresholds = (
@@ -125,16 +132,20 @@ def build_report(
         )
         per_tier: dict[str, list[OutputRecord]] = {}
         for tier in tier_order:
-            params = effective_sampling_params(
-                sampling_params, item, (tier_sampling_params or {}).get(tier)
-            )
             outputs = [
                 store.get(
-                    compute_output_key(
-                        prompt=item.prompt,
+                    resolve_output_key(
+                        key_version=key_version,
+                        item=item,
+                        tier=tiers[tier],
                         model_revision=tiers[tier].revision,
-                        sampling_params=params,
+                        sampling_params=sampling_params,
                         repeat_idx=r,
+                        tier_sampling_params=(tier_sampling_params or {}).get(tier),
+                        default_body=default_body,
+                        base_seed=base_seed,
+                        request_logprobs=request_logprobs,
+                        top_logprobs=top_logprobs,
                     )
                 )
                 for r in range(REPEATS)
@@ -294,20 +305,72 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     cfg = load_yaml_config(args.config)
-    manifest = json.loads((args.run_dir / "manifest.json").read_text(encoding="utf-8"))
-    tiers = {
-        m["tier"]: TierPricing(tier=m["tier"], name=m["name"], revision=m["revision"])
-        for m in manifest["models"]
-    }
+    manifest_text = (args.run_dir / "manifest.json").read_text(encoding="utf-8")
+    manifest: dict[str, Any] = json.loads(manifest_text)
+    key_version = parse_key_version(manifest.get("key_version", "v0"))
+    store_dir = Path(str(manifest.get("store_path") or cfg["output_store_dir"]))
+    raw_server_settings = manifest.get("server_settings")
+    server_settings: dict[str, Any] = (
+        {str(k): v for k, v in raw_server_settings.items()}
+        if isinstance(raw_server_settings, Mapping)
+        else {}
+    )
+    default_body_raw = server_settings.get("default_body")
+    default_body = (
+        {str(k): v for k, v in default_body_raw.items()}
+        if isinstance(default_body_raw, Mapping)
+        else None
+    )
+    tier_extra_raw = server_settings.get("tier_extra_body")
+    tier_extra_map = (
+        {str(k): v for k, v in tier_extra_raw.items()}
+        if isinstance(tier_extra_raw, Mapping)
+        else {}
+    )
+    config_tiers = (
+        load_tier_pricing(Path(str(cfg["models_config"])))
+        if key_version == "v1" and not tier_extra_map and "models_config" in cfg
+        else {}
+    )
+    raw_collect = cfg.get("collect")
+    collect_cfg: dict[str, Any] = (
+        {str(k): v for k, v in raw_collect.items()} if isinstance(raw_collect, Mapping) else {}
+    )
+    base_seed = int(manifest.get("seed", cfg.get("seed", 42)))
+    request_logprobs = bool(
+        server_settings.get("request_logprobs", collect_cfg.get("request_logprobs", True))
+    )
+    raw_top_lp = server_settings.get("top_logprobs", collect_cfg.get("top_logprobs", 5))
+    top_logprobs = int(raw_top_lp if raw_top_lp is not None else 5)
+    tiers: dict[str, TierPricing] = {}
+    for m in manifest["models"]:
+        tier_name = str(m["tier"])
+        raw_te = tier_extra_map.get(tier_name)
+        tier_extra = (
+            {str(k): v for k, v in raw_te.items()}
+            if isinstance(raw_te, Mapping)
+            else (dict(config_tiers[tier_name].extra_body) if tier_name in config_tiers else {})
+        )
+        tiers[tier_name] = TierPricing(
+            tier=tier_name,
+            name=str(m["name"]),
+            revision=str(m["revision"]),
+            extra_body=tier_extra,
+        )
     sampling_params, tier_sampling_params = load_sampling_config(cfg, args.config)
     report = build_report(
         load_route_items(Path(str(cfg["data_path"]))),
-        ImmutableParquetStore(Path(str(cfg["output_store_dir"]))),
+        ImmutableParquetStore(store_dir),
         tiers,
         [t for t in TIER_ORDER if t in tiers],
         sampling_params=sampling_params,
         tier_sampling_params=tier_sampling_params,
         correct_threshold=args.correct_threshold,
+        key_version=key_version,
+        default_body=default_body,
+        base_seed=base_seed,
+        request_logprobs=request_logprobs,
+        top_logprobs=top_logprobs,
     )
     out_dir = args.run_dir / "tables"
     out_dir.mkdir(parents=True, exist_ok=True)

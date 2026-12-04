@@ -2,7 +2,6 @@
 
 import asyncio
 import codecs
-import copy
 import json
 import logging
 import math
@@ -26,7 +25,12 @@ from sayzek.cascade import (
     InvalidToolCallsError,
     buffered_completion_to_sse_chunks,
 )
-from sayzek.config import GatewaySettings, load_yaml_config, validate_loopback_host
+from sayzek.config import (
+    GatewaySettings,
+    deep_merge_dicts,
+    load_yaml_config,
+    validate_loopback_host,
+)
 from sayzek.gateway.auth import ApiKeyPolicy, AuthAndQuotaGuard
 from sayzek.gateway.errors import GatewayError, gateway_error_to_response
 from sayzek.gateway.upstream import UpstreamClient
@@ -52,6 +56,7 @@ class ModelInfo(BaseModel):
     owned_by: str = "sayzek-atp"
     price_per_1m_in_usd: float = Field(default=0.0, ge=0.0)
     price_per_1m_out_usd: float = Field(default=0.0, ge=0.0)
+    extra_body: dict[str, Any] = Field(default_factory=dict)
 
 
 class GatewayRuntimeConfig(BaseModel):
@@ -82,9 +87,12 @@ def load_runtime_config(
     """Build GatewayRuntimeConfig from GatewaySettings and repository YAML configs."""
     settings = GatewaySettings()
     host = settings.gateway_host
+    port = settings.gateway_port
+    upstream_timeout_s = settings.upstream_timeout_s
     api_keys: list[ApiKeyPolicy] = []
     models: list[ModelInfo] = []
     default_body: dict[str, Any] = {}
+    cascade_config = CascadeConfig()
     telemetry_path = Path("runs/gateway-telemetry.jsonl")
     redact_payloads = settings.redact_payloads
 
@@ -94,6 +102,12 @@ def load_runtime_config(
             yaml_host = validate_loopback_host(str(gw_cfg["host"]))
             if "SAYZEK_GATEWAY_HOST" not in os.environ:
                 host = yaml_host
+        if "port" in gw_cfg and "SAYZEK_GATEWAY_PORT" not in os.environ:
+            port = int(gw_cfg["port"])
+        if "upstream_timeout_s" in gw_cfg and "SAYZEK_UPSTREAM_TIMEOUT_S" not in os.environ:
+            upstream_timeout_s = float(gw_cfg["upstream_timeout_s"])
+        if isinstance(gw_cfg.get("cascade"), Mapping):
+            cascade_config = CascadeConfig.model_validate(gw_cfg["cascade"])
         redact_payloads = bool(gw_cfg.get("redact_payloads", redact_payloads))
         telemetry_path = Path(str(gw_cfg.get("telemetry_path", telemetry_path)))
         for entry in gw_cfg.get("api_keys", []):
@@ -122,6 +136,12 @@ def load_runtime_config(
             for tier_name, spec in tiers.items():
                 if not isinstance(spec, dict):
                     continue
+                tier_extra_raw = spec.get("extra_body")
+                tier_extra = (
+                    {str(k): v for k, v in tier_extra_raw.items()}
+                    if isinstance(tier_extra_raw, Mapping)
+                    else {}
+                )
                 models.append(
                     ModelInfo(
                         id=str(spec.get("name", tier_name)),
@@ -129,30 +149,28 @@ def load_runtime_config(
                         revision=str(spec.get("revision", "TODO(ölçülecek)")),
                         price_per_1m_in_usd=float(spec.get("price_per_1m_in_usd", 0.0)),
                         price_per_1m_out_usd=float(spec.get("price_per_1m_out_usd", 0.0)),
+                        extra_body=tier_extra,
                     )
                 )
 
     return GatewayRuntimeConfig(
         host=host,
-        port=settings.gateway_port,
+        port=port,
         redact_payloads=redact_payloads,
         upstream_base_url=settings.upstream_base_url,
         upstream_api_key=settings.upstream_api_key,
-        upstream_timeout_s=settings.upstream_timeout_s,
+        upstream_timeout_s=upstream_timeout_s,
         telemetry_path=telemetry_path,
         api_keys=api_keys,
         models=models,
         default_body=default_body,
+        cascade=cascade_config,
     )
 
 
 def apply_default_body(payload: dict[str, Any], defaults: dict[str, Any]) -> dict[str, Any]:
-    """Return a copy of `payload` with registry defaults added for keys the client omitted."""
-    merged = dict(payload)
-    for key, value in defaults.items():
-        if key not in merged:
-            merged[key] = copy.deepcopy(value)
-    return merged
+    """Return a copy of `payload` with registry defaults added for omitted keys/subkeys."""
+    return deep_merge_dicts(defaults, payload)
 
 
 def _extract_prompt_summary(messages: list[Any]) -> str:
@@ -303,7 +321,11 @@ def create_app(
     cascade_engine: CascadeEngine | None = None
     if runtime.cascade.enabled:
         tier_models = {m.tier: m for m in runtime.models}
-        cascade_engine = CascadeEngine(tier_models=tier_models, config=runtime.cascade)
+        cascade_engine = CascadeEngine(
+            tier_models=tier_models,
+            config=runtime.cascade,
+            default_body=runtime.default_body,
+        )
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -384,7 +406,6 @@ def create_app(
                 code="invalid_request",
             )
 
-        raw_body = apply_default_body(raw_body, runtime.default_body)
         model_info = model_map.get(model_id)
         if model_info is None:
             raise GatewayError(
@@ -420,6 +441,9 @@ def create_app(
                 cascade_engine=cascade_engine,
                 redact_payloads=runtime.redact_payloads,
             )
+
+        effective_defaults = deep_merge_dicts(runtime.default_body, model_info.extra_body)
+        raw_body = apply_default_body(raw_body, effective_defaults)
 
         if is_stream:
             return await _handle_streaming_completion(

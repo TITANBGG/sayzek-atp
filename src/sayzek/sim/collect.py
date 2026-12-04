@@ -17,7 +17,7 @@ import secrets
 import time
 import uuid
 from collections import deque
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -41,12 +41,23 @@ from sayzek.manifest import (
 from sayzek.sim.b0_b1 import (
     RouteItem,
     TierPricing,
+    build_effective_request_body,
     effective_sampling_params,
     load_route_items,
     load_sampling_config,
     load_tier_pricing,
+    parse_key_version,
+    repeat_seed,
 )
-from sayzek.store import ImmutableParquetStore, OutputRecord, compute_output_key
+from sayzek.store import (
+    DEFAULT_V1_STORE_DIR,
+    ImmutableParquetStore,
+    KeyVersion,
+    OutputRecord,
+    compute_output_key_v0,
+    compute_output_key_v1,
+    ensure_store_compatible_with_key_version,
+)
 from sayzek.telemetry import (
     CostRecord,
     JsonlTelemetryWriter,
@@ -137,11 +148,6 @@ class CollectResult(BaseModel):
     next_resume_at: str | None = None
     fingerprints: dict[str, dict[str, int]] = Field(default_factory=dict)
     failures: list[str] = Field(default_factory=list)
-
-
-def repeat_seed(base_seed: int, repeat_idx: int) -> int:
-    """Deterministic per-repeat sampling seed."""
-    return base_seed * 1000 + repeat_idx
 
 
 def evren_quota_window_start(now_utc: datetime) -> datetime:
@@ -557,6 +563,10 @@ async def collect_outputs(
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     jitter_fn: Callable[[float], float] | None = None,
+    default_body: Mapping[str, Any] | None = None,
+    key_version: KeyVersion = "v1",
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
 ) -> CollectResult:
     """Query every tier `repeats` times per item and write each output once to `store`.
 
@@ -565,6 +575,7 @@ async def collect_outputs(
     policy trips before all items finish, remaining calls stop cleanly and can resume after TSİ
     03:00 without overwriting completed outputs.
     """
+    ensure_store_compatible_with_key_version(store, key_version)
     result = CollectResult(revisions={})
     per_tier = tier_sampling_params or {}
     active_retry = retry_policy or RetryPolicy(max_retries=max_retries)
@@ -703,23 +714,51 @@ async def collect_outputs(
     semaphore = asyncio.Semaphore(concurrency)
 
     async def run_one(tier_name: str, tier: TierPricing, item: RouteItem, repeat_idx: int) -> None:
-        params = effective_sampling_params(sampling_params, item, per_tier.get(tier_name))
         revision = result.revisions[tier_name]
-        key = compute_output_key(
-            prompt=item.prompt,
-            model_revision=revision,
-            sampling_params=params,
-            repeat_idx=repeat_idx,
-        )
+        tier_overrides = per_tier.get(tier_name)
+        if key_version == "v1":
+            # Single source of truth: build the outgoing request body once and hash it for v1.
+            payload = build_effective_request_body(
+                item=item,
+                tier=tier,
+                sampling_params=sampling_params,
+                tier_sampling_params=tier_overrides,
+                default_body=default_body,
+                seed=repeat_seed(base_seed, repeat_idx),
+                request_logprobs=request_logprobs,
+                top_logprobs=top_logprobs,
+                include_tools=True,
+            )
+            key = compute_output_key_v1(
+                request_body=payload,
+                model_revision=revision,
+                repeat_idx=repeat_idx,
+            )
+            stored_params_json = json.dumps(
+                {k: v for k, v in payload.items() if k not in ("model", "messages")},
+                sort_keys=True,
+                ensure_ascii=False,
+            )
+        else:
+            params = effective_sampling_params(sampling_params, item, tier_overrides)
+            key = compute_output_key_v0(
+                prompt=item.prompt,
+                model_revision=revision,
+                sampling_params=params,
+                repeat_idx=repeat_idx,
+            )
+            payload = {
+                "model": tier.name,
+                "messages": [{"role": "user", "content": item.prompt}],
+                **params,
+                "seed": repeat_seed(base_seed, repeat_idx),
+            }
+            stored_params_json = json.dumps(
+                {**params, "seed": payload["seed"]}, sort_keys=True, ensure_ascii=False
+            )
         if store.exists(key):
             result.skipped += 1
             return
-        payload = {
-            "model": tier.name,
-            "messages": [{"role": "user", "content": item.prompt}],
-            **params,
-            "seed": repeat_seed(base_seed, repeat_idx),
-        }
         async with semaphore:
             if breaker.tripped:
                 result.skipped_for_capacity += 1
@@ -792,7 +831,23 @@ async def collect_outputs(
         fp_key = fingerprint or "unknown"
         counts[fp_key] = counts.get(fp_key, 0) + 1
         choices = body.get("choices") or [{}]
-        message = choices[0].get("message") or {}
+        first_choice = choices[0] if isinstance(choices[0], Mapping) else {}
+        raw_message = first_choice.get("message")
+        message = raw_message if isinstance(raw_message, Mapping) else {}
+        raw_logprobs = first_choice.get("logprobs")
+        logprobs_json = (
+            json.dumps(raw_logprobs, ensure_ascii=False)
+            if isinstance(raw_logprobs, (Mapping, list))
+            else None
+        )
+        raw_tool_calls = message.get("tool_calls")
+        tool_calls_json = (
+            json.dumps(raw_tool_calls, ensure_ascii=False)
+            if isinstance(raw_tool_calls, list) and raw_tool_calls
+            else None
+        )
+        raw_finish = first_choice.get("finish_reason")
+        finish_reason = str(raw_finish) if raw_finish is not None else None
         t_in, t_out, c_in, _w, credits = _record_usage(body)
         store.put(
             OutputRecord(
@@ -801,15 +856,18 @@ async def collect_outputs(
                 tier=tier_name,
                 model_name=tier.name,
                 model_revision=revision,
-                sampling_params_json=json.dumps(
-                    {**params, "seed": payload["seed"]}, sort_keys=True, ensure_ascii=False
-                ),
+                sampling_params_json=stored_params_json,
                 repeat_idx=repeat_idx,
                 response_text=str(message.get("content") or ""),
                 tokens_in=t_in,
                 tokens_out=t_out,
                 latency_ms=latency_ms,
                 upstream_fingerprint=fingerprint,
+                schema_version=2,
+                logprobs_json=logprobs_json,
+                tool_calls_json=tool_calls_json,
+                cached_tokens_in=c_in,
+                finish_reason=finish_reason,
             )
         )
         result.written += 1
@@ -866,7 +924,9 @@ def run_collection_from_config(
 
     data_path = Path(str(cfg["data_path"]))
     models_path = Path(str(cfg["models_config"]))
-    store = ImmutableParquetStore(Path(str(cfg["output_store_dir"])))
+    key_version = parse_key_version(cfg.get("key_version", "v1"))
+    store = ImmutableParquetStore(Path(str(cfg.get("output_store_dir", DEFAULT_V1_STORE_DIR))))
+    ensure_store_compatible_with_key_version(store, key_version)
     runs_dir = Path(str(cfg.get("runs_dir", "runs")))
     seed = int(cfg.get("seed", 42))
     sampling_params, tier_sampling_params = load_sampling_config(cfg, config_path)
@@ -876,6 +936,8 @@ def run_collection_from_config(
     concurrency = int(collect_cfg.get("concurrency", 8))
     max_retries = int(collect_cfg.get("max_retries", 8))
     timeout_s = float(collect_cfg.get("timeout_s", 300.0))
+    request_logprobs = bool(collect_cfg.get("request_logprobs", True))
+    top_logprobs = int(collect_cfg.get("top_logprobs", 5))
 
     retry_policy = RetryPolicy(
         max_retries=max_retries,
@@ -960,6 +1022,10 @@ def run_collection_from_config(
                     telemetry_writer=telemetry_writer,
                     sleep=sleep,
                     now=now,
+                    default_body=gateway_cfg.default_body,
+                    key_version=key_version,
+                    request_logprobs=request_logprobs,
+                    top_logprobs=top_logprobs,
                 )
         finally:
             await upstream.aclose()
@@ -971,8 +1037,11 @@ def run_collection_from_config(
     )
     manifest = create_manifest(
         config_path=config_path,
+        models_yaml_sha256=sha256_file(models_path),
         data_version=str(cfg.get("data_version", "unknown")),
         data_path=data_path,
+        key_version=key_version,
+        store_path=store.root_dir.as_posix(),
         models=[
             ModelEntry(
                 tier=name,
@@ -980,6 +1049,9 @@ def run_collection_from_config(
                 revision=result.revisions.get(name, tier.revision),
                 quantization=tier.quantization,
                 server=tier.server,
+                price_per_1m_in_usd=tier.price_per_1m_in_usd,
+                price_per_1m_out_usd=tier.price_per_1m_out_usd,
+                currency="CR",
             )
             for name, tier in tiers.items()
         ],
@@ -991,6 +1063,9 @@ def run_collection_from_config(
             "sampling_params": sampling_params,
             "tier_sampling_params": tier_sampling_params,
             "default_body": gateway_cfg.default_body,
+            "tier_extra_body": {name: tier.extra_body for name, tier in tiers.items()},
+            "request_logprobs": request_logprobs,
+            "top_logprobs": top_logprobs,
             "repeats": repeats,
             "concurrency": concurrency,
             "max_retries": retry_policy.max_retries,

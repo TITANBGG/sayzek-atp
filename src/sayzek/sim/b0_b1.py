@@ -1,13 +1,15 @@
 """Offline GPU-free B0/B1 baseline simulator over the immutable output store."""
 
+import copy
 import csv
 import logging
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from pydantic import BaseModel, Field
 
-from sayzek.config import load_yaml_config
+from sayzek.config import deep_merge_dicts, load_yaml_config
 from sayzek.manifest import (
     CostSummary,
     ModelEntry,
@@ -17,7 +19,12 @@ from sayzek.manifest import (
     write_manifest,
 )
 from sayzek.scoring import exact_label_score, numeric_tolerance_score, turkish_token_f1
-from sayzek.store import ImmutableParquetStore, compute_output_key
+from sayzek.store import (
+    ImmutableParquetStore,
+    KeyVersion,
+    compute_output_key_v0,
+    compute_output_key_v1,
+)
 from sayzek.telemetry import (
     CostRecord,
     JsonlTelemetryWriter,
@@ -58,6 +65,7 @@ class TierPricing(BaseModel):
     server: str = "vllm"
     price_per_1m_in_usd: float = Field(default=0.0, ge=0.0)
     price_per_1m_out_usd: float = Field(default=0.0, ge=0.0)
+    extra_body: dict[str, Any] = Field(default_factory=dict)
 
 
 class BaselineSummary(BaseModel):
@@ -80,6 +88,123 @@ def effective_sampling_params(
 ) -> dict[str, Any]:
     """Merge sampling params: experiment defaults < per-tier overrides < per-item overrides."""
     return {**base, **(tier_params or {}), **item.sampling_params}
+
+
+def repeat_seed(base_seed: int, repeat_idx: int) -> int:
+    """Deterministic per-repeat sampling seed."""
+    return base_seed * 1000 + repeat_idx
+
+
+def parse_key_version(raw: object) -> KeyVersion:
+    """Validate and narrow a store/manifest `key_version` string (`v0` or `v1`)."""
+    text = str(raw)
+    if text not in ("v0", "v1"):
+        msg = f"Unsupported key_version {raw!r}; expected 'v0' or 'v1'."
+        raise ValueError(msg)
+    return cast(KeyVersion, text)
+
+
+def extract_item_tools(item: RouteItem) -> list[dict[str, Any]] | None:
+    """Extract normalized OpenAI `tools` definitions from `item.agent_spec`, if declared."""
+    if not isinstance(item.agent_spec, Mapping):
+        return None
+    raw_tools = item.agent_spec.get("tools")
+    if not isinstance(raw_tools, list) or not raw_tools:
+        return None
+    normalized: list[dict[str, Any]] = []
+    for entry in raw_tools:
+        if not isinstance(entry, Mapping):
+            continue
+        if entry.get("type") == "function" and isinstance(entry.get("function"), Mapping):
+            normalized.append(copy.deepcopy(dict(entry)))
+        elif "name" in entry:
+            fn_spec = {str(k): copy.deepcopy(v) for k, v in entry.items() if k != "type"}
+            normalized.append({"type": "function", "function": fn_spec})
+    return normalized or None
+
+
+def build_effective_request_body(
+    *,
+    item: RouteItem,
+    tier: TierPricing,
+    sampling_params: Mapping[str, Any],
+    tier_sampling_params: Mapping[str, Any] | None = None,
+    default_body: Mapping[str, Any] | None = None,
+    seed: int | None = None,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
+    include_tools: bool = True,
+) -> dict[str, Any]:
+    """Build the single canonical chat-completion request body used for sending and v1 hashing."""
+    tier_defaults = deep_merge_dicts(default_body or {}, tier.extra_body)
+    exp_merged = deep_merge_dicts(tier_defaults, sampling_params)
+    tier_merged = deep_merge_dicts(exp_merged, tier_sampling_params or {})
+    merged_params = deep_merge_dicts(tier_merged, item.sampling_params)
+
+    body: dict[str, Any] = {
+        "model": tier.name,
+        "messages": [{"role": "user", "content": item.prompt}],
+        **merged_params,
+    }
+    if seed is not None and "seed" not in body:
+        body["seed"] = seed
+    if request_logprobs:
+        body.setdefault("logprobs", True)
+        body.setdefault("top_logprobs", top_logprobs)
+    if include_tools:
+        tools = extract_item_tools(item)
+        if tools:
+            body.setdefault("tools", tools)
+        if isinstance(item.agent_spec, Mapping) and "tool_choice" in item.agent_spec:
+            body.setdefault("tool_choice", copy.deepcopy(item.agent_spec["tool_choice"]))
+    return body
+
+
+def resolve_output_key(
+    *,
+    key_version: KeyVersion,
+    item: RouteItem,
+    tier: TierPricing,
+    model_revision: str,
+    sampling_params: Mapping[str, Any],
+    repeat_idx: int,
+    tier_sampling_params: Mapping[str, Any] | None = None,
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
+) -> str:
+    """Resolve the single store key for `key_version` without cross-version fallback."""
+    if key_version == "v0":
+        return compute_output_key_v0(
+            prompt=item.prompt,
+            model_revision=model_revision,
+            sampling_params=effective_sampling_params(
+                dict(sampling_params),
+                item,
+                dict(tier_sampling_params) if tier_sampling_params else None,
+            ),
+            repeat_idx=repeat_idx,
+        )
+    if key_version == "v1":
+        request_body = build_effective_request_body(
+            item=item,
+            tier=tier,
+            sampling_params=sampling_params,
+            tier_sampling_params=tier_sampling_params,
+            default_body=default_body,
+            seed=repeat_seed(base_seed, repeat_idx),
+            request_logprobs=request_logprobs,
+            top_logprobs=top_logprobs,
+            include_tools=True,
+        )
+        return compute_output_key_v1(
+            request_body=request_body,
+            model_revision=model_revision,
+            repeat_idx=repeat_idx,
+        )
+    msg = f"Unsupported key_version {key_version!r}; expected 'v0' or 'v1'."
+    raise ValueError(msg)
 
 
 def _str_mapping(value: object, what: str, config_path: Path) -> dict[str, Any]:
@@ -131,8 +256,17 @@ def load_route_items(data_path: Path) -> list[RouteItem]:
 
 
 def load_tier_pricing(models_yaml: Path) -> dict[str, TierPricing]:
-    """Load tier metadata and token pricing from `configs/models.yaml`."""
+    """Load tier metadata, token pricing, and merged `extra_body` from `configs/models.yaml`."""
     raw = load_yaml_config(models_yaml)
+    defaults_raw = raw.get("defaults", {})
+    defaults_extra_raw = (
+        defaults_raw.get("extra_body", {}) if isinstance(defaults_raw, dict) else {}
+    )
+    defaults_extra = (
+        {str(k): v for k, v in defaults_extra_raw.items()}
+        if isinstance(defaults_extra_raw, Mapping)
+        else {}
+    )
     tiers_raw = raw.get("tiers", {})
     if not isinstance(tiers_raw, dict):
         msg = f"Expected `tiers` mapping in {models_yaml}"
@@ -152,6 +286,12 @@ def load_tier_pricing(models_yaml: Path) -> dict[str, TierPricing]:
             revision = f"{name}@{source_model}"
         else:
             revision = raw_rev or "TODO(ölçülecek)"
+        tier_extra_raw = spec.get("extra_body", {})
+        tier_extra = (
+            {str(k): v for k, v in tier_extra_raw.items()}
+            if isinstance(tier_extra_raw, Mapping)
+            else {}
+        )
         tiers[str(tier_name)] = TierPricing(
             tier=str(tier_name),
             name=name,
@@ -160,6 +300,7 @@ def load_tier_pricing(models_yaml: Path) -> dict[str, TierPricing]:
             server=str(spec.get("server", "vllm")),
             price_per_1m_in_usd=float(spec.get("price_per_1m_in_usd", 0.0)),
             price_per_1m_out_usd=float(spec.get("price_per_1m_out_usd", 0.0)),
+            extra_body=deep_merge_dicts(defaults_extra, tier_extra),
         )
     return tiers
 
@@ -171,6 +312,11 @@ def simulate_b0_b1(
     *,
     sampling_params: dict[str, Any] | None = None,
     tier_sampling_params: dict[str, dict[str, Any]] | None = None,
+    key_version: KeyVersion = "v0",
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
 ) -> tuple[list[BaselineSummary], list[TelemetryRecord]]:
     """Simulate B0 (always-small) and B1 (always-large) offline from the immutable store.
 
@@ -197,13 +343,18 @@ def simulate_b0_b1(
         amo_values: list[float] = []
 
         for item in items:
-            key = compute_output_key(
-                prompt=item.prompt,
+            key = resolve_output_key(
+                key_version=key_version,
+                item=item,
+                tier=tier_info,
                 model_revision=tier_info.revision,
-                sampling_params=effective_sampling_params(
-                    base_params, item, per_tier.get(tier_name)
-                ),
+                sampling_params=base_params,
                 repeat_idx=item.repeat_idx,
+                tier_sampling_params=per_tier.get(tier_name),
+                default_body=default_body,
+                base_seed=base_seed,
+                request_logprobs=request_logprobs,
+                top_logprobs=top_logprobs,
             )
             output = store.get(key)
             if output is None:
@@ -347,6 +498,11 @@ def run_experiment_from_config(config_path: Path) -> Path:
     prompt_version = str(cfg.get("prompt_version", "v0.1"))
     scorer_version = str(cfg.get("scorer_version", "v0.1"))
     seed = int(cfg.get("seed", 42))
+    key_version = parse_key_version(cfg.get("key_version", "v0"))
+    raw_collect = cfg.get("collect") or {}
+    collect_cfg = raw_collect if isinstance(raw_collect, Mapping) else {}
+    request_logprobs = bool(collect_cfg.get("request_logprobs", True))
+    top_logprobs = int(collect_cfg.get("top_logprobs", 5))
 
     items = load_route_items(data_path)
     tiers = load_tier_pricing(models_path)
@@ -358,6 +514,10 @@ def run_experiment_from_config(config_path: Path) -> Path:
         tiers,
         sampling_params=sampling_params,
         tier_sampling_params=tier_sampling_params,
+        key_version=key_version,
+        base_seed=seed,
+        request_logprobs=request_logprobs,
+        top_logprobs=top_logprobs,
     )
 
     model_entries = [
@@ -367,6 +527,9 @@ def run_experiment_from_config(config_path: Path) -> Path:
             revision=t.revision,
             quantization=t.quantization,
             server=t.server,
+            price_per_1m_in_usd=t.price_per_1m_in_usd,
+            price_per_1m_out_usd=t.price_per_1m_out_usd,
+            currency="CR",
         )
         for t in tiers.values()
     ]
@@ -385,8 +548,11 @@ def run_experiment_from_config(config_path: Path) -> Path:
 
     prelim_manifest = create_manifest(
         config_path=config_path,
+        models_yaml_sha256=sha256_file(models_path),
         data_version=data_version,
         data_path=data_path,
+        key_version=key_version,
+        store_path=store_dir.as_posix(),
         models=model_entries,
         prompt_version=prompt_version,
         scorer_version=scorer_version,

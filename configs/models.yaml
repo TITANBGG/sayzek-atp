@@ -55,3 +55,6 @@ tiers:
     supports_structured_output: true
     price_per_1m_in_usd: 5.293
     price_per_1m_out_usd: 16.635
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: true

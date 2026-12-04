@@ -1,5 +1,7 @@
 """Typed configuration loading for SAYZEK-ATP."""
 
+import copy
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -63,3 +65,19 @@ def load_yaml_config(path: Path) -> dict[str, Any]:
         msg = f"Expected mapping in YAML config: {path}"
         raise TypeError(msg)
     return {str(key): value for key, value in loaded.items()}
+
+
+def deep_merge_dicts(
+    base: Mapping[str, Any],
+    override: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Recursively merge two mappings where `override` wins cleanly without aliasing inputs."""
+    merged: dict[str, Any] = {str(k): copy.deepcopy(v) for k, v in base.items()}
+    for raw_key, override_val in override.items():
+        key = str(raw_key)
+        base_val = merged.get(key)
+        if isinstance(base_val, Mapping) and isinstance(override_val, Mapping):
+            merged[key] = deep_merge_dicts(base_val, override_val)
+        else:
+            merged[key] = copy.deepcopy(override_val)
+    return merged

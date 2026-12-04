@@ -127,7 +127,12 @@ async def test_collect_applies_tier_overrides_and_simulator_finds_them(tmp_path:
         for name, tier in tiers.items()
     }
     summaries, _ = simulate_b0_b1(
-        [_item()], store, resolved, sampling_params=BASE, tier_sampling_params=per_tier
+        [_item()],
+        store,
+        resolved,
+        sampling_params=BASE,
+        tier_sampling_params=per_tier,
+        key_version="v1",
     )
     assert {s.baseline: s.mean_score for s in summaries} == {"B0": 0.0, "B1": 100.0}
 
@@ -138,6 +143,7 @@ async def test_collect_applies_tier_overrides_and_simulator_finds_them(tmp_path:
         ["small", "medium", "large"],
         sampling_params=BASE,
         tier_sampling_params=per_tier,
+        key_version="v1",
     )
     assert report.missing == 0
     assert report.items[0].label == "large"

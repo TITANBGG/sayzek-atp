@@ -99,6 +99,23 @@
         "server": {
           "title": "Server",
           "type": "string"
+        },
+        "price_per_1m_in_usd": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Price Per 1M In Usd",
+          "type": "number"
+        },
+        "price_per_1m_out_usd": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Price Per 1M Out Usd",
+          "type": "number"
+        },
+        "currency": {
+          "default": "CR",
+          "title": "Currency",
+          "type": "string"
         }
       },
       "required": [
@@ -144,6 +161,18 @@
       "title": "Config Sha256",
       "type": "string"
     },
+    "models_yaml_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Models Yaml Sha256"
+    },
     "data_version": {
       "title": "Data Version",
       "type": "string"
@@ -151,6 +180,27 @@
     "data_sha256": {
       "title": "Data Sha256",
       "type": "string"
+    },
+    "key_version": {
+      "default": "v0",
+      "enum": [
+        "v0",
+        "v1"
+      ],
+      "title": "Key Version",
+      "type": "string"
+    },
+    "store_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Store Path"
     },
     "models": {
       "items": {
