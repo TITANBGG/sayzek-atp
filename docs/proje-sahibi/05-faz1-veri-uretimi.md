@@ -24,3 +24,5 @@ Kabul kriteri, soruları üreten modelin cevaplayan katmanlardan (`gemma-4-31b`,
 - Sen: haftada ____ saat
 - D1: haftada ____ saat
 - D2: haftada ____ saat
+
+> **Araçlar hazır (`2026-12-04`):** `5.2` ve `5.3` yanıtlanır yanıtlanmaz 200 soruluk kör doğrulama paketi ve ADR-010 yargıç kalibrasyon formu `scripts/routebench_review.py` (`export-blind`, `score-kappa`, `export-judge-cal`) ile tek komutta üretilebilir durumdadır.

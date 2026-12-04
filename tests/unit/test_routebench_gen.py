@@ -1,14 +1,17 @@
 """Unit tests for the Faz 1.2 TR-RouteBench v1 generation and validation pipeline."""
 
+import argparse
 import gzip
 import hashlib
 import json
+import random
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
 import httpx
 import pytest
+import scripts.build_routebench as build_cli
 
 from sayzek.sim.b0_b1 import RouteItem
 from sayzek.sim.collect import RevisionDriftError
@@ -17,12 +20,20 @@ from sayzek.sim.routebench import (
     ComponentSlot,
     FormulaError,
     GenerationConfig,
+    GenerationResult,
+    NumericVariableSpec,
+    _load_valid_checkpoint,
+    _parse_json_object,
+    _record_capacity_outcome,
+    _RunState,
+    _sample_variable,
     build_component_plan,
     format_gold_number,
     format_tr_number,
     generate_routebench_draft,
     instantiate_numeric_items,
     render_datasheet,
+    resolve_evren_credentials,
     safe_eval_formula,
     scan_cross_component_near_duplicates,
     validate_agent_payload,
@@ -714,3 +725,342 @@ def test_write_daily_backup_creates_gzip_and_checksums(tmp_path: Path) -> None:
     sha_text = (backup_dir / "SHA256SUMS").read_text(encoding="utf-8")
     assert hashlib.sha256(draft.read_bytes()).hexdigest() in sha_text
     assert hashlib.sha256(specs.read_bytes()).hexdigest() in sha_text
+
+
+def test_parse_json_checkpoint_capacity_and_credentials(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Covers JSON fence stripping, checkpoint guards, capacity circuit-breaker, and env lookup."""
+    assert _parse_json_object('```json\n{"a": 1}\n```') == {"a": 1}
+    with pytest.raises(ValueError, match="JSON object"):
+        _parse_json_object("[1, 2, 3]")
+
+    slot = _sample_slot("extraction")
+    cp = tmp_path / "ext-001.json"
+    assert _load_valid_checkpoint(cp, slot) is None
+    cp.write_text("{corrupt", encoding="utf-8")
+    assert _load_valid_checkpoint(cp, slot) is None
+    cp.write_text('{"items": [1]}', encoding="utf-8")
+    assert _load_valid_checkpoint(cp, slot) is None
+
+    valid_items = validate_extraction_payload(_valid_extraction_payload(), slot, revision="ds")
+    wrong_tpl = [it.model_copy(update={"template_id": "other"}).model_dump() for it in valid_items]
+    cp.write_text(json.dumps({"items": wrong_tpl}), encoding="utf-8")
+    assert _load_valid_checkpoint(cp, slot) is None
+
+    cfg = GenerationConfig(
+        base_url="https://mock.evren/v1",
+        api_key="k",
+        out_path=tmp_path / "out.jsonl",
+        numeric_specs_path=tmp_path / "specs.jsonl",
+        checkpoint_dir=tmp_path / "cp",
+        backup_root=tmp_path / "bk",
+        datasheet_path=tmp_path / "DS.md",
+        capacity_window_size=10,
+        capacity_failure_rate_threshold=0.30,
+    )
+    state = _RunState()
+    for _ in range(10):
+        _record_capacity_outcome(state, succeeded=False, cfg=cfg)
+    assert state.stopped_for_capacity is True
+
+    monkeypatch.delenv("SAYZEK_UPSTREAM_BASE_URL", raising=False)
+    monkeypatch.delenv("SAYZEK_UPSTREAM_API_KEY", raising=False)
+    missing_env = tmp_path / "missing.env"
+    with pytest.raises(RuntimeError, match="Missing"):
+        resolve_evren_credentials(missing_env)
+
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "SAYZEK_UPSTREAM_BASE_URL=https://from.file/v1\nSAYZEK_UPSTREAM_API_KEY=file-key\n",
+        encoding="utf-8",
+    )
+    assert resolve_evren_credentials(env_file) == ("https://from.file/v1", "file-key")
+    monkeypatch.setenv("SAYZEK_UPSTREAM_API_KEY", "env-override")
+    assert resolve_evren_credentials(env_file) == ("https://from.file/v1", "env-override")
+
+
+def test_safe_eval_formula_extended_ast_and_sampling_errors() -> None:
+    """Covers remaining safe AST operators/errors and variable domain checks."""
+    assert (
+        safe_eval_formula("+a - (-b) + (c // d) + (c % d)", {"a": 1, "b": 2, "c": 7, "d": 3}) == 6
+    )
+    assert safe_eval_formula("max(a, b)", {"a": 2, "b": 9}) == pytest.approx(9.0)
+
+    for expr in (
+        "",
+        "1 +",
+        "~a",
+        "True",
+        "a & b",
+        "a // 0",
+        "a % 0",
+        "a ** 20",
+        "round(a, ndigits=1)",
+        "min()",
+        "1e13",
+    ):
+        with pytest.raises(FormulaError):
+            safe_eval_formula(expr, {"a": 4, "b": 2})
+
+    rng = random.Random(7)
+    dec_val, dec_places = _sample_variable(
+        NumericVariableSpec(type="decimal", min=1.0, max=2.5, step=0.25, decimals=2), rng
+    )
+    assert 1.0 <= dec_val <= 2.5 and dec_places == 2
+
+    ch_val, ch_dec = _sample_variable(NumericVariableSpec(type="choice", values=[0.25, 0.5]), rng)
+    assert ch_val in {0.25, 0.5} and ch_dec in {1, 2}
+
+    for bad_var in (
+        NumericVariableSpec(type="choice", values=[]),
+        NumericVariableSpec.model_construct(type="choice", decimals=0, values=[True]),
+        NumericVariableSpec(type="int", min=10, max=10),
+        NumericVariableSpec(type="int", min=1.2, max=1.5),
+        NumericVariableSpec(type="int", min=1, max=5, step=10),
+        NumericVariableSpec(type="decimal", min=1.0, max=1.1, step=1.0, decimals=1),
+    ):
+        with pytest.raises(ValueError):
+            _sample_variable(bad_var, rng)
+
+
+def test_package_validators_reject_malformed_inputs() -> None:
+    """Exercises structural and semantic rejection paths across all five packages."""
+    ext_slot = _sample_slot("extraction")
+    for mutate in (
+        lambda p: p.update({"passage": "Çok kısa metin."}),
+        lambda p: p.update({"questions": p["questions"][:2]}),
+        lambda p: p["questions"][0].update({"difficulty": "extreme"}),
+        lambda p: p["questions"][1].update({"difficulty": "easy"}),
+        lambda p: p["questions"][1].update({"question": p["questions"][0]["question"]}),
+    ):
+        bad_ext = _valid_extraction_payload()
+        mutate(bad_ext)
+        with pytest.raises(ValueError):
+            validate_extraction_payload(bad_ext, ext_slot, revision="ds")
+
+    cmp_slot = _sample_slot("comparison")
+    for mutate in (
+        lambda p: p.update({"sources": p["sources"][:1]}),
+        lambda p: p["sources"][0].update({"text": "Kısa kaynak metni."}),
+        lambda p: p["sources"][1].update({"label": p["sources"][0]["label"]}),
+        lambda p: p.update({"questions": p["questions"][:2]}),
+        lambda p: p["questions"][0].update({"gold_answer": "yok"}),
+        lambda p: p["questions"][1].update({"question": p["questions"][0]["question"]}),
+        lambda p: p["questions"][0].update({"rubric": ["Tek kriter"]}),
+        lambda p: p["questions"][0].update({"rubric": ["Kısa", "Güney 510 paket belirtilir"]}),
+        lambda p: p["questions"][0].update(
+            {"rubric": ["Kuzey 420 paket belirtilir", "Kuzey 420 paket belirtilir"]}
+        ),
+    ):
+        bad_cmp = _valid_comparison_payload()
+        mutate(bad_cmp)
+        with pytest.raises(ValueError):
+            validate_comparison_payload(bad_cmp, cmp_slot, revision="ds")
+
+    bad_num = _valid_numeric_spec()
+    bad_num["variants"][1]["difficulty"] = "easy"
+    with pytest.raises(ValueError, match="one easy/medium/hard"):
+        validate_numeric_spec(bad_num)
+
+    bad_num2 = _valid_numeric_spec()
+    bad_num2["variants"][0]["prompt_template"] = "Bu soruda hiç değişken yok ama yeterli uzun."
+    with pytest.raises(ValueError, match="placeholders"):
+        validate_numeric_spec(bad_num2)
+
+    bad_num3 = _valid_numeric_spec()
+    bad_num3["variants"][0]["variables"]["extra"] = {"type": "int", "min": 1, "max": 5}
+    with pytest.raises(ValueError, match="declared variables"):
+        validate_numeric_spec(bad_num3)
+
+    # Always-negative formula triggers numeric instantiation failure guard.
+    neg_spec_raw = _valid_numeric_spec()
+    neg_spec_raw["variants"][0]["formula"] = "0 - (kasa * adet)"
+    neg_spec = validate_numeric_spec(neg_spec_raw)
+    with pytest.raises(ValueError, match="non-negative"):
+        instantiate_numeric_items(neg_spec, _sample_slot("numeric", cluster_size=8), revision="ds")
+
+    cls_slot = _sample_slot("classification")
+    for mutate in (
+        lambda p: p.update({"labels": ["bir", "iki"]}),
+        lambda p: p.update({"labels": ["bir", "BİR", "üç"]}),
+        lambda p: p.update({"items": p["items"][:2]}),
+        lambda p: p["items"][0].update({"text": "Kısa"}),
+        lambda p: p["items"][1].update({"text": p["items"][0]["text"]}),
+        lambda p: [it.update({"gold_answer": p["labels"][0]}) for it in p["items"]],
+    ):
+        bad_cls = _valid_classification_payload()
+        mutate(bad_cls)
+        with pytest.raises(ValueError):
+            validate_classification_payload(bad_cls, cls_slot, revision="ds")
+
+    agn_slot = _sample_slot("agent")
+    for mutate in (
+        lambda p: p.update({"tools": p["tools"][:2]}),
+        lambda p: p["tools"][1].update({"name": p["tools"][0]["name"]}),
+        lambda p: p["tools"][0].update({"parameters": {"type": "array"}}),
+        lambda p: p["tools"][0]["parameters"].update({"required": [123]}),
+        lambda p: p.update({"tasks": p["tasks"][:2]}),
+        lambda p: p["tasks"][1].update({"prompt": p["tasks"][0]["prompt"]}),
+        lambda p: p["tasks"][0].update({"initial_state": {}}),
+        lambda p: p["tasks"][0].update(
+            {"expected_tool_trace": p["tasks"][0]["expected_tool_trace"][:1]}
+        ),
+        lambda p: p["tasks"][0]["expected_tool_trace"][0].update({"name": "olmayan_arac"}),
+    ):
+        bad_agn = _valid_agent_payload()
+        mutate(bad_agn)
+        with pytest.raises(ValueError):
+            validate_agent_payload(bad_agn, agn_slot, revision="ds")
+
+
+async def test_generate_retries_repair_round_and_capacity_stop(tmp_path: Path) -> None:
+    """Covers empty-200 retry, validation retry, duplicate repair round, and failure/stop paths."""
+    calls_by_prompt: dict[str, int] = {}
+
+    def repair_handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        user_msg = body["messages"][-1]["content"]
+        calls_by_prompt[user_msg] = calls_by_prompt.get(user_msg, 0) + 1
+        call_idx = sum(calls_by_prompt.values())
+        if call_idx == 1:
+            return httpx.Response(200, json={"choices": [{"message": {"content": "  "}}]})
+        if call_idx == 2:
+            return httpx.Response(
+                200,
+                json={"choices": [{"message": {"content": '{"bad": "schema"}'}}]},
+            )
+        payload = _valid_classification_payload()
+        if "tamamen farklı kurgu" in user_msg:
+            payload = {
+                "task_instruction": "Farklı alan için kütüphane talebini etiketle.",
+                "labels": ["üyelik", "katalog", "salon"],
+                "items": [
+                    {
+                        "text": "Kütüphane kartımın yenilenmesi için hangi belge gerekiyor?",
+                        "gold_answer": "üyelik",
+                        "difficulty": "easy",
+                    },
+                    {
+                        "text": "Sessiz okuma odasındaki prizlerin bir kısmı çalışmıyor.",
+                        "gold_answer": "salon",
+                        "difficulty": "medium",
+                    },
+                    {
+                        "text": "Aradığım dergi arşivde görünüyor ama rafta bulunamadı.",
+                        "gold_answer": "katalog",
+                        "difficulty": "hard",
+                    },
+                    {
+                        "text": "Kartım aktif görünse de çevrimiçi veritabanına bağlanamıyorum.",
+                        "gold_answer": "üyelik",
+                        "difficulty": "hard",
+                    },
+                ],
+            }
+        return httpx.Response(
+            200,
+            json={
+                "model": "deepseek-v4.1-flash",
+                "choices": [{"message": {"content": json.dumps(payload, ensure_ascii=False)}}],
+                "usage": {"prompt_tokens": 20, "completion_tokens": 30},
+            },
+        )
+
+    cfg = GenerationConfig(
+        base_url="https://mock.evren/v1",
+        api_key="k",
+        out_path=tmp_path / "v1_draft.jsonl",
+        numeric_specs_path=tmp_path / "specs.jsonl",
+        checkpoint_dir=tmp_path / "cp",
+        backup_root=tmp_path / "bk",
+        datasheet_path=tmp_path / "DS.md",
+        packages=("classification",),
+        limit_per_package=2,
+        concurrency=1,
+        base_delay_s=0.0,
+        max_delay_s=0.0,
+        max_dup_repair_rounds=1,
+    )
+    async with httpx.AsyncClient(transport=httpx.MockTransport(repair_handler)) as client:
+        res = await generate_routebench_draft(cfg, client=client)
+
+    assert res.completed_components == 2
+    assert res.retries == 1
+    assert res.validation_retries == 1
+    assert res.near_duplicate_pairs_remaining == 0
+
+    # Non-retryable 400 + ConnectError exhaustion triggers failure + capacity stop cleanly.
+    def fail_handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("offline", request=request)
+
+    fail_cfg = GenerationConfig(
+        base_url="https://mock.evren/v1",
+        api_key="k",
+        out_path=tmp_path / "fail_out.jsonl",
+        numeric_specs_path=tmp_path / "fail_specs.jsonl",
+        checkpoint_dir=tmp_path / "fail_cp",
+        backup_root=tmp_path / "fail_bk",
+        datasheet_path=tmp_path / "FAIL_DS.md",
+        packages=("classification",),
+        limit_per_package=15,
+        concurrency=1,
+        max_retries=1,
+        max_validation_retries=1,
+        base_delay_s=0.0,
+        max_delay_s=0.0,
+        capacity_window_size=10,
+        capacity_failure_rate_threshold=0.50,
+    )
+    async with httpx.AsyncClient(transport=httpx.MockTransport(fail_handler)) as client:
+        fail_res = await generate_routebench_draft(fail_cfg, client=client)
+
+    assert fail_res.stopped_for_capacity is True
+    assert fail_res.failed_components >= 5
+    assert fail_res.failures
+
+
+def test_build_routebench_cli_parse_and_exit_codes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Tests scripts/build_routebench.py argument parsing and exit status handling."""
+    assert build_cli._parse_packages(None) is None
+    assert build_cli._parse_packages(["agent", "numeric", "agent"]) == ("agent", "numeric")
+    with pytest.raises(argparse.ArgumentTypeError):
+        build_cli._parse_packages(["unknown_pkg"])
+
+    monkeypatch.setattr(build_cli, "resolve_evren_credentials", lambda _env: ("https://u", "key"))
+
+    ok_result = GenerationResult(
+        model="deepseek-v4.1-flash",
+        observed_revision="deepseek-v4.1-flash",
+        planned_components=1,
+        completed_components=1,
+        resumed_components=0,
+        generated_components=1,
+        failed_components=0,
+        total_items=4,
+        retries=0,
+        validation_retries=0,
+        tokens_in=10,
+        tokens_out=20,
+        cached_tokens_in=0,
+        credits_charged=0.001,
+        stopped_for_capacity=False,
+        near_duplicate_pairs_remaining=0,
+        draft_sha256="a" * 64,
+        numeric_specs_sha256="b" * 64,
+        backup_dir=str(tmp_path),
+    )
+
+    async def _fake_ok(_cfg: GenerationConfig) -> GenerationResult:
+        return ok_result
+
+    monkeypatch.setattr(build_cli, "generate_routebench_draft", _fake_ok)
+    assert build_cli.main(["--packages", "classification", "--limit-per-package", "1"]) == 0
+
+    async def _fake_stop(_cfg: GenerationConfig) -> GenerationResult:
+        return ok_result.model_copy(update={"stopped_for_capacity": True, "failed_components": 1})
+
+    monkeypatch.setattr(build_cli, "generate_routebench_draft", _fake_stop)
+    assert build_cli.main(["--packages", "classification"]) == 1

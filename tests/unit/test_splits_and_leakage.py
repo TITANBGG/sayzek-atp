@@ -6,6 +6,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+import scripts.audit_splits as audit_cli
 from pydantic import ValidationError
 from scripts.audit_splits import evren_embed_texts
 from scripts.audit_splits import main as audit_cli_main
@@ -466,3 +467,74 @@ def test_evren_embed_texts_batches_sorts_and_retries() -> None:
 
     assert calls == 3  # batch 1 failed once + retried, batch 2 once
     assert vectors == [[3.0, 1.0], [4.0, 2.0], [4.0, 1.0]]
+
+
+def test_audit_splits_cli_embed_evren_and_error_paths(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Tests missing split files, HTTP error/400/mismatch handling, and --embed-evren CLI."""
+    assert audit_cli._load_split_if_exists(tmp_path / "does_not_exist.jsonl") == []
+
+    # Network error triggers retry and recovers on second attempt.
+    net_calls = 0
+
+    def net_retry_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal net_calls
+        net_calls += 1
+        if net_calls == 1:
+            raise httpx.ConnectError("transient", request=request)
+        return httpx.Response(200, json={"data": [{"index": 0, "embedding": [1.0, 0.0]}]})
+
+    with httpx.Client(transport=httpx.MockTransport(net_retry_handler)) as client:
+        vecs = evren_embed_texts(
+            ["deneme"],
+            base_url="https://mock.evren/v1",
+            api_key="k",
+            client=client,
+            sleep_fn=lambda _: None,
+        )
+    assert net_calls == 2 and vecs == [[1.0, 0.0]]
+
+    # Immediate 400 error and mismatched response count both raise RuntimeError.
+    with (
+        httpx.Client(
+            transport=httpx.MockTransport(lambda _r: httpx.Response(400, text="bad request"))
+        ) as client,
+        pytest.raises(RuntimeError, match="HTTP 400"),
+    ):
+        evren_embed_texts(["a"], base_url="https://u", api_key="k", client=client)
+
+    with (
+        httpx.Client(
+            transport=httpx.MockTransport(lambda _r: httpx.Response(200, json={"data": []}))
+        ) as client,
+        pytest.raises(RuntimeError, match="Expected 1 embeddings"),
+    ):
+        evren_embed_texts(["a"], base_url="https://u", api_key="k", client=client)
+
+    # Full CLI run with --embed-evren over existing split dir (monkeypatched EVREN client).
+    prompts = _distinct_topics()
+    items = [
+        _make_item(f"it-{i}", prompt=prompts[i], template_id=f"t-{i}", source_group_id=f"g-{i}")
+        for i in range(6)
+    ]
+    ds = split_route_items(items, seed=42)
+    split_dir = tmp_path / "splits"
+    split_dir.mkdir()
+    for name, lst in (("train", ds.train), ("val", ds.val), ("test", ds.test)):
+        (split_dir / f"{name}.jsonl").write_text(
+            "".join(it.model_dump_json() + "\n" for it in lst), encoding="utf-8"
+        )
+
+    monkeypatch.setattr(audit_cli, "resolve_evren_credentials", lambda _env: ("https://u", "k"))
+    monkeypatch.setattr(
+        audit_cli,
+        "evren_embed_texts",
+        lambda texts, **_kw: [
+            [float(i == j) for j in range(len(texts))] for i in range(len(texts))
+        ],
+    )
+    rc = audit_cli_main(["--audit-dir", str(split_dir), "--mode", "pilot", "--embed-evren"])
+    assert rc == 0
+    rep = json.loads((split_dir / "split_audit_report.json").read_text(encoding="utf-8"))
+    assert rep["embedding_near_duplicates"] == []

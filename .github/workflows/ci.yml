@@ -5,6 +5,7 @@ on:
     branches: ["main"]
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
 
 jobs:
   check:
@@ -41,10 +42,13 @@ jobs:
       - name: T03 split & leakage audit (pilot)
         run: uv run python scripts/audit_splits.py --split-input data/pilot/route_pilot.jsonl --out-dir "${RUNNER_TEMP:-/tmp}/sayzek-t03-pilot" --seed 42 --mode pilot
 
+      - name: T03 split & leakage audit (TR-RouteBench v1 draft, strict)
+        run: uv run python scripts/audit_splits.py --split-input data/routebench/v1_draft.jsonl --out-dir "${RUNNER_TEMP:-/tmp}/sayzek-t03-routebench-v1" --seed 42 --mode strict
+
       - name: Secret scan (gitleaks)
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Phase 1+: expand T03 leakage check to frozen TR-RouteBench v1 (`--mode strict`) and add `make reproduce` L1 smoke run here.
+      # Phase 1+: TR-RouteBench v1 draft (`--mode strict`) is active above; switch to frozen v1 and add `make reproduce` L1 smoke run once frozen.
       # Release tags (`v*`): Trivy + SBOM workflow will be added in Phase 4 (v1.0).
