@@ -11,8 +11,8 @@ istek → normalleştirici → [önbellek + guard] → yönlendirici → model k
 
 ## Komutlar
 - `make setup`: `uv` ile Python 3.12 sanal ortamını ve geliştirme bağımlılıklarını kurar.
-- `make check`: `lint` + `typecheck` + `test` + `test-contract` çalıştırır.
-- `make test`: GPU ve ağ gerektirmeyen tüm birim, özellik, altın ve güvenlik testlerini çalıştırır (`-m "not contract and not pilot"`).
+- `make check`: `lint` + `typecheck` + `test` + `test-contract` + `test-pilot` çalıştırır.
+- `make test`: GPU ve ağ gerektirmeyen tüm birim, özellik, altın ve güvenlik testlerini çalıştırır (`-m "not contract and not pilot"`); çekirdek modüllerde (`gateway`, `normalize`, `telemetry`, `store`, `stats`, `scoring`, `manifest`) dosya başına dal kapsamı `≥ %85` olmalıdır (`scripts/check_coverage.py`).
 - `make dev`: `uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000` çalıştırır (ağ geçidini `127.0.0.1:8000` üzerinde başlatır; birincil upstream EVREN API'sidir, anahtar `SAYZEK_UPSTREAM_API_KEY` ortam değişkeninden okunur).
 - `make reproduce`: L1 tekrarlanabilirlik — değişmez çıktı deposundan ve JSONL telemetriden tüm tabloları GPU'suz üretir (`uv run python scripts/reproduce.py`, ≤ 15 dk).
 - **Windows (PowerShell) kullanıcıları:** Bu ortamda `make` kurulu değildir; doğrulama ve geliştirme için her zaman doğrudan şu `uv run` eşdeğerlerini kullanın:
@@ -20,9 +20,10 @@ istek → normalleştirici → [önbellek + guard] → yönlendirici → model k
   - `uv run ruff format --check src tests scripts`
   - `uv run mypy src/sayzek`
   - `uv run mypy --strict --explicit-package-bases scripts`
-  - `uv run pytest -m "not contract and not pilot" -q`
+  - `uv run pytest -m "not contract and not pilot" -q --cov-branch --cov-fail-under=85 --cov-report=json:coverage.json`
+  - `uv run python scripts/check_coverage.py coverage.json`
   - `uv run pytest tests/contract -q`
-  - `uv run pytest -m pilot --no-cov -q`
+  - `$env:SAYZEK_REQUIRE_PILOT='1'; uv run pytest -m pilot --no-cov -q -rs` (pilot ekleri `uv sync --all-groups --extra pilot` ve `zeyrek` için `uv run python -m nltk.downloader punkt_tab` ile kurulur; atlanan pilot testi hata sayılır)
   - `uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000`
   - `uv run python scripts/reproduce.py`
 

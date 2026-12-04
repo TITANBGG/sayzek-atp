@@ -25,7 +25,8 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: uv sync --python 3.12 --all-groups --frozen
+        # The pilot extra (zeyrek/zemberek) is installed so `pytest -m pilot` cannot skip (AUD-TST-01).
+        run: uv sync --python 3.12 --all-groups --extra pilot --frozen
 
       - name: Lint
         run: make lint
@@ -33,11 +34,19 @@ jobs:
       - name: Typecheck
         run: make typecheck
 
-      - name: Test (CPU / mock provider)
+      - name: Test (CPU / mock provider, core branch coverage >= 85%)
         run: make test
 
       - name: Test (OpenAI SDK contract)
         run: make test-contract
+
+      - name: Download NLTK punkt_tab (zeyrek tokenizer data)
+        run: uv run python -m nltk.downloader -d "$HOME/nltk_data" punkt_tab
+
+      - name: Test (pilot NLP extras, skip = failure)
+        env:
+          SAYZEK_REQUIRE_PILOT: "1"
+        run: uv run pytest -m pilot --no-cov -q -rs
 
       - name: T03 split & leakage audit (pilot)
         run: uv run python scripts/audit_splits.py --split-input data/pilot/route_pilot.jsonl --out-dir "${RUNNER_TEMP:-/tmp}/sayzek-t03-pilot" --seed 42 --mode pilot

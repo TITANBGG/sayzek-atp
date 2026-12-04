@@ -13,6 +13,7 @@ build/
 .ruff_cache/
 .coverage
 coverage.xml
+coverage.json
 htmlcov/
 
 # Environment & secrets

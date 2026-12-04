@@ -10,6 +10,9 @@ from __future__ import annotations
 import ast
 import asyncio
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -588,26 +591,87 @@ def test_aud_eng_08_stats_mcnemar_overflow_and_sparse_cosine_pruning() -> None:
     assert 0.0 <= res.p_value <= 1.0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-TST-01: CI installs --all-groups without --extra pilot and skips pytest -m pilot",
-)
-def test_aud_tst_01_ci_runs_pilot_tests() -> None:
-    """CI workflow must install pilot extras and execute `pytest -m pilot` instead of skipping."""
-    ci_text = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    assert "--extra pilot" in ci_text
-    assert "-m pilot" in ci_text
+_PILOT_SKIP_PROBE = """
+import pytest
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-TST-02: Neither pyproject.toml nor ci.yml enforces >= 85% coverage floor",
-)
-def test_aud_tst_02_ci_enforces_coverage_floor() -> None:
-    """Project pytest or CI config must enforce the PLAN.md 85% coverage threshold."""
-    pyproject_text = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    ci_text = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    assert "--cov-fail-under=85" in pyproject_text or "--cov-fail-under=85" in ci_text
+@pytest.mark.pilot
+def test_probe() -> None:
+    pytest.importorskip("sayzek_missing_pilot_extra")
+"""
+
+
+def _run_pilot_probe(tmp_path: Path, *, require: bool) -> int:
+    probe = tmp_path / "test_probe.py"
+    probe.write_text(_PILOT_SKIP_PROBE, encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "SAYZEK_REQUIRE_PILOT"}
+    if require:
+        env["SAYZEK_REQUIRE_PILOT"] = "1"
+    env["PYTHONPATH"] = str(REPO_ROOT)
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-p",
+            "tests.conftest",
+            "-p",
+            "no:cacheprovider",
+            "-o",
+            "addopts=",
+            "-o",
+            "markers=pilot: probe",
+            "--rootdir",
+            str(tmp_path),
+            "-q",
+            str(probe),
+        ],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    return proc.returncode
+
+
+def test_aud_tst_01_pilot_skip_fails_when_pilot_is_required(tmp_path: Path) -> None:
+    """A skipped pilot test fails under SAYZEK_REQUIRE_PILOT=1 and CI runs pilot that way."""
+    assert _run_pilot_probe(tmp_path, require=False) == 0
+    assert _run_pilot_probe(tmp_path, require=True) == 1
+
+    ci = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text("utf-8"))
+    steps = ci["jobs"]["check"]["steps"]
+    install = next(st["run"] for st in steps if st.get("name") == "Install dependencies")
+    assert "--extra pilot" in install
+    pilot_step = next(st for st in steps if "-m pilot" in str(st.get("run", "")))
+    assert pilot_step.get("env", {}).get("SAYZEK_REQUIRE_PILOT") == "1"
+
+
+def test_aud_tst_02_core_coverage_floor_is_enforced() -> None:
+    """The coverage gate rejects a core file under 85% and CI's test step runs it."""
+    from scripts.check_coverage import core_coverage_violations
+
+    def _report(percent: float, path: str) -> dict[str, Any]:
+        return {
+            "meta": {"branch_coverage": True},
+            "files": {path: {"summary": {"percent_covered": percent}}},
+        }
+
+    weak = "src/sayzek/telemetry/writer.py"
+    assert core_coverage_violations(_report(84.9, weak)) == [(weak, 84.9)]
+    assert core_coverage_violations(_report(85.0, weak)) == []
+    with pytest.raises(ValueError, match="no core-module"):
+        core_coverage_violations(_report(10.0, "scripts/foo.py"))
+    with pytest.raises(ValueError, match="branch"):
+        core_coverage_violations({"meta": {"branch_coverage": False}, "files": {}})
+
+    makefile = (REPO_ROOT / "Makefile").read_text(encoding="utf-8")
+    test_recipe = makefile.split("\ntest:", 1)[1].split("\n\n", 1)[0]
+    assert "--cov-branch" in test_recipe
+    assert "--cov-fail-under=85" in test_recipe
+    assert "scripts/check_coverage.py" in test_recipe
 
 
 # Ensure BaseRouter import stays exercised for typing cleanly.

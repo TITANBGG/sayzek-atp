@@ -1,0 +1,42 @@
+"""Pinned SHA-256 digests of hashed datasets (AUD-TST-02) and LF line endings (AUD-RES-07)."""
+
+from __future__ import annotations
+
+import hashlib
+import subprocess
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+# Each digest is quoted from the document that pins it; a mismatch means the data changed.
+PINNED_SHA256 = {
+    # data/routebench/DATASHEET.md ("Taslak SHA-256")
+    "data/routebench/v1_draft.jsonl": (
+        "21a291e3304a6a099b112048f492b3515f74d602bf6c42319199c8924732c725"
+    ),
+    # PREREG.md (cache evaluation input record)
+    "data/cache_eval/pairs_v1.jsonl": (
+        "79bc786f258931f8a12bb2675277d2854c3460472451c213e8858de6b9230454"
+    ),
+}
+
+
+@pytest.mark.parametrize(("rel_path", "expected"), sorted(PINNED_SHA256.items()))
+def test_pinned_dataset_sha256(rel_path: str, expected: str) -> None:
+    data = (REPO_ROOT / rel_path).read_bytes()
+    assert hashlib.sha256(data).hexdigest() == expected
+
+
+def test_tracked_jsonl_files_use_lf_line_endings() -> None:
+    tracked = subprocess.run(
+        ["git", "ls-files", "-z", "--", "*.jsonl"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        check=True,
+    ).stdout.split(b"\0")
+    paths = [REPO_ROOT / p.decode("utf-8") for p in tracked if p]
+    assert paths, "no tracked JSONL files found"
+    crlf = [str(p.relative_to(REPO_ROOT)) for p in paths if b"\r\n" in p.read_bytes()]
+    assert crlf == []
