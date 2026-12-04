@@ -88,7 +88,10 @@ def test_aud_eng_01_rulerouter_turkish_diacritics_and_currency() -> None:
 
 @pytest.mark.xfail(
     strict=True,
-    reason="AUD-RES-01: score_item raises NotImplementedError on rubric & state_match (33.3% v1)",
+    reason=(
+        "AUD-RES-01 (PLANNED, ADR-010): score_item rubric/state_match awaits ADR-010; "
+        "collection/store/B4 logprobs fixed in PR-A"
+    ),
 )
 def test_aud_res_01_score_item_rubric_and_state_match() -> None:
     """Offline score_item must score real comparison (rubric) and agent (state_match) items."""
@@ -319,10 +322,6 @@ def test_aud_eng_03_cascade_missing_usage_sets_error_label(tmp_path: Path) -> No
     assert line["error"] == "upstream_usage_missing"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-ENG-04: load_runtime_config ignores gateway.yaml cascade/port/timeout settings",
-)
 def test_aud_eng_04_load_runtime_config_reads_cascade_and_timeout(tmp_path: Path) -> None:
     """load_runtime_config must load cascade, port, and upstream_timeout_s from gateway.yaml."""
     gw_yaml = tmp_path / "gateway.yaml"
@@ -367,10 +366,6 @@ def test_aud_eng_05_base_router_extra_tier_no_keyerror() -> None:
     assert dist.selected_tier in tiers
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-RES-02: oracle_label misses 3-tier non-monotonic cases (False, True, False)",
-)
 def test_aud_res_02_oracle_label_three_tier_non_monotonic() -> None:
     """Three-tier oracle_label must flag medium=True, large=False as non_monotonic=True."""
     out = oracle_label(
@@ -508,10 +503,6 @@ def test_aud_res_05_reproduce_handles_gateway_telemetry(tmp_path: Path) -> None:
     assert rc == 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-RES-06: RunManifest.ModelEntry lacks prices and extra_body omitted from key",
-)
 def test_aud_res_06_manifest_tracks_model_prices() -> None:
     """ModelEntry must record unit token prices to isolate cost from models.yaml edits."""
     fields = set(ModelEntry.model_fields)

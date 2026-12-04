@@ -5,13 +5,18 @@ import hashlib
 import json
 import os
 import uuid
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 from pydantic import BaseModel, Field
+
+KeyVersion = Literal["v0", "v1"]
+LEGACY_V0_STORE_DIR = Path("runs/store")
+DEFAULT_V1_STORE_DIR = Path("runs/store-v1")
 
 
 class ImmutableWriteError(RuntimeError):
@@ -39,6 +44,11 @@ class OutputRecord(BaseModel):
     gpu_seconds_isolated: float | None = Field(default=None, ge=0.0)
     gpu_seconds_amortized: float | None = Field(default=None, ge=0.0)
     upstream_fingerprint: str | None = None
+    schema_version: int = Field(default=2, ge=1)
+    logprobs_json: str | None = None
+    tool_calls_json: str | None = None
+    cached_tokens_in: int | None = Field(default=None, ge=0)
+    finish_reason: str | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     record_sha256: str | None = None
 
@@ -59,14 +69,19 @@ _PARQUET_SCHEMA = pa.schema(
         ("gpu_seconds_isolated", pa.float64()),
         ("gpu_seconds_amortized", pa.float64()),
         ("upstream_fingerprint", pa.string()),
+        ("schema_version", pa.int64()),
+        ("logprobs_json", pa.string()),
+        ("tool_calls_json", pa.string()),
+        ("cached_tokens_in", pa.int64()),
+        ("finish_reason", pa.string()),
         ("created_at", pa.string()),
         ("record_sha256", pa.string()),
     ]
 )
 
 
-def compute_record_sha256(record: OutputRecord) -> str:
-    """Compute a deterministic SHA-256 checksum over an OutputRecord's payload fields."""
+def _compute_record_sha256_v1(record: OutputRecord) -> str:
+    """Compute legacy schema v1 SHA-256 checksum over the original 14 payload fields."""
     canonical = json.dumps(
         {
             "content_hash": record.content_hash,
@@ -83,6 +98,39 @@ def compute_record_sha256(record: OutputRecord) -> str:
             "gpu_seconds_isolated": record.gpu_seconds_isolated,
             "gpu_seconds_amortized": record.gpu_seconds_amortized,
             "upstream_fingerprint": record.upstream_fingerprint,
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def compute_record_sha256(record: OutputRecord) -> str:
+    """Compute a deterministic SHA-256 checksum over an OutputRecord's payload fields."""
+    if record.schema_version == 1:
+        return _compute_record_sha256_v1(record)
+    canonical = json.dumps(
+        {
+            "content_hash": record.content_hash,
+            "item_id": record.item_id,
+            "tier": record.tier,
+            "model_name": record.model_name,
+            "model_revision": record.model_revision,
+            "sampling_params_json": record.sampling_params_json,
+            "repeat_idx": record.repeat_idx,
+            "response_text": record.response_text,
+            "tokens_in": record.tokens_in,
+            "tokens_out": record.tokens_out,
+            "latency_ms": record.latency_ms,
+            "gpu_seconds_isolated": record.gpu_seconds_isolated,
+            "gpu_seconds_amortized": record.gpu_seconds_amortized,
+            "upstream_fingerprint": record.upstream_fingerprint,
+            "schema_version": record.schema_version,
+            "logprobs_json": record.logprobs_json,
+            "tool_calls_json": record.tool_calls_json,
+            "cached_tokens_in": record.cached_tokens_in,
+            "finish_reason": record.finish_reason,
         },
         sort_keys=True,
         ensure_ascii=False,
@@ -110,14 +158,14 @@ def _validate_loaded_record(record: OutputRecord, expected_hash: str) -> OutputR
     return record
 
 
-def compute_output_key(
+def compute_output_key_v0(
     *,
     prompt: str,
     model_revision: str,
     sampling_params: dict[str, Any],
     repeat_idx: int,
 ) -> str:
-    """Compute a deterministic SHA-256 content hash for a model output record."""
+    """Compute frozen legacy (v0) SHA-256 content hash for an output record."""
     canonical = json.dumps(
         {
             "prompt": prompt,
@@ -130,6 +178,38 @@ def compute_output_key(
         separators=(",", ":"),
     )
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def compute_output_key_v1(
+    *,
+    request_body: Mapping[str, Any],
+    model_revision: str,
+    repeat_idx: int,
+) -> str:
+    """Compute versioned (v1) SHA-256 key over the effective request body."""
+    canonical = json.dumps(
+        {
+            "key_version": "v1",
+            "model_revision": model_revision,
+            "request_body": dict(request_body),
+            "repeat_idx": repeat_idx,
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+# Frozen legacy default; new collection runs select v1 explicitly via compute_output_key_v1.
+compute_output_key = compute_output_key_v0
+
+
+def _row_to_record(row: dict[str, Any], expected_hash: str) -> OutputRecord:
+    """Normalize legacy rows missing `schema_version` to schema v1 and validate integrity."""
+    normalized = row if row.get("schema_version") is not None else {**row, "schema_version": 1}
+    loaded = OutputRecord.model_validate(normalized)
+    return _validate_loaded_record(loaded, expected_hash)
 
 
 class ImmutableParquetStore:
@@ -151,6 +231,21 @@ class ImmutableParquetStore:
     def exists(self, content_hash: str) -> bool:
         """Return True if a record with `content_hash` already exists."""
         return self._record_path(content_hash).exists()
+
+    def has_legacy_schema_records(self) -> bool:
+        """Return True if the store contains any schema_version=1 (or unversioned) Parquet rows."""
+        if not self._root_dir.exists():
+            return False
+        for parquet_path in sorted(self._root_dir.glob("*/*.parquet")):
+            schema = pq.read_schema(parquet_path)
+            if "schema_version" not in schema.names:
+                return True
+            versions = pq.read_table(parquet_path, columns=["schema_version"]).column(
+                "schema_version"
+            )
+            if any(v is None or v == 1 for v in versions.to_pylist()):
+                return True
+        return False
 
     def put(self, record: OutputRecord) -> Path:
         """Write an OutputRecord as an immutable Parquet file; fail if key already exists."""
@@ -176,6 +271,11 @@ class ImmutableParquetStore:
             "gpu_seconds_isolated": record.gpu_seconds_isolated,
             "gpu_seconds_amortized": record.gpu_seconds_amortized,
             "upstream_fingerprint": record.upstream_fingerprint,
+            "schema_version": record.schema_version,
+            "logprobs_json": record.logprobs_json,
+            "tool_calls_json": record.tool_calls_json,
+            "cached_tokens_in": record.cached_tokens_in,
+            "finish_reason": record.finish_reason,
             "created_at": record.created_at.astimezone(UTC).isoformat(),
             "record_sha256": digest,
         }
@@ -211,8 +311,7 @@ class ImmutableParquetStore:
         rows = table.to_pylist()
         if not rows:
             return None
-        loaded = OutputRecord.model_validate(rows[0])
-        return _validate_loaded_record(loaded, content_hash)
+        return _row_to_record(rows[0], content_hash)
 
     def iter_all(self) -> list[OutputRecord]:
         """Return all stored OutputRecord entries sorted deterministically by content_hash."""
@@ -223,7 +322,31 @@ class ImmutableParquetStore:
             expected_hash = parquet_path.stem
             table = pq.read_table(parquet_path)
             for row in table.to_pylist():
-                loaded = OutputRecord.model_validate(row)
-                records.append(_validate_loaded_record(loaded, expected_hash))
+                records.append(_row_to_record(row, expected_hash))
         records.sort(key=lambda rec: rec.content_hash)
         return records
+
+
+def ensure_store_compatible_with_key_version(
+    store: ImmutableParquetStore,
+    key_version: KeyVersion,
+) -> None:
+    """Forbid mixing v1 effective-body keys into `runs/store` or legacy v1-schema stores."""
+    if key_version != "v1":
+        return
+    resolved = store.root_dir.resolve()
+    if (
+        store.root_dir.as_posix().rstrip("/") == "runs/store"
+        or resolved == (Path.cwd() / LEGACY_V0_STORE_DIR).resolve()
+    ):
+        msg = (
+            "Refusing to write key_version='v1' records into legacy store 'runs/store'; "
+            f"use '{DEFAULT_V1_STORE_DIR.as_posix()}'."
+        )
+        raise ImmutableWriteError(msg)
+    if store.has_legacy_schema_records():
+        msg = (
+            "Refusing to write key_version='v1' records into a store containing legacy "
+            "schema_version=1 records; use a dedicated v1 store directory."
+        )
+        raise ImmutableWriteError(msg)

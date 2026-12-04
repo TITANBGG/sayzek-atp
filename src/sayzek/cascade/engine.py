@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from sayzek.cascade.confidence import extract_logprob_confidence
 from sayzek.cascade.tools import validate_tool_calls_against_schema
+from sayzek.config import deep_merge_dicts
 from sayzek.telemetry import extract_cached_input_tokens
 
 
@@ -42,6 +43,7 @@ class CascadeTierModel(BaseModel):
     revision: str = "unknown"
     price_per_1m_in_usd: float = Field(default=0.0, ge=0.0)
     price_per_1m_out_usd: float = Field(default=0.0, ge=0.0)
+    extra_body: dict[str, Any] = Field(default_factory=dict)
 
 
 class CascadeConfig(BaseModel):
@@ -209,9 +211,11 @@ class CascadeEngine:
         *,
         tier_models: Mapping[str, TierModelLike],
         config: CascadeConfig,
+        default_body: Mapping[str, Any] | None = None,
     ) -> None:
         self.tier_models: dict[str, TierModelLike] = dict(tier_models)
         self.config = config
+        self.default_body: dict[str, Any] = dict(default_body) if default_body else {}
         self._active_tiers = [t for t in config.tier_order if t in self.tier_models]
         if not self._active_tiers:
             msg = f"No configured tiers {config.tier_order!r} exist in tier_models"
@@ -273,7 +277,13 @@ class CascadeEngine:
 
         for hop_idx, tier_name in enumerate(chain):
             tier_model = self.tier_models[tier_name]
-            hop_payload = dict(payload)
+            tier_extra = getattr(tier_model, "extra_body", None)
+            tier_defaults = (
+                deep_merge_dicts(self.default_body, tier_extra)
+                if isinstance(tier_extra, Mapping)
+                else dict(self.default_body)
+            )
+            hop_payload = deep_merge_dicts(tier_defaults, payload)
             hop_payload["model"] = tier_model.id
             hop_payload["stream"] = False
             hop_payload.pop("stream_options", None)

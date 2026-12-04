@@ -8,7 +8,7 @@ import platform
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -25,6 +25,9 @@ class ModelEntry(BaseModel):
     revision: str
     quantization: str
     server: str
+    price_per_1m_in_usd: float = Field(default=0.0, ge=0.0)
+    price_per_1m_out_usd: float = Field(default=0.0, ge=0.0)
+    currency: str = "CR"
 
 
 class HardwareInfo(BaseModel):
@@ -58,8 +61,11 @@ class RunManifest(BaseModel):
     git_dirty: bool
     config_path: str
     config_sha256: str
+    models_yaml_sha256: str | None = None
     data_version: str
     data_sha256: str
+    key_version: Literal["v0", "v1"] = "v0"
+    store_path: str | None = None
     models: list[ModelEntry]
     prompt_version: str
     scorer_version: str
@@ -130,6 +136,9 @@ def create_manifest(
     git_commit: str | None = None,
     git_dirty: bool | None = None,
     created_at: datetime | None = None,
+    models_yaml_sha256: str | None = None,
+    key_version: Literal["v0", "v1"] = "v0",
+    store_path: str | None = None,
 ) -> RunManifest:
     """Create a validated T05 RunManifest and warn if the working tree is dirty."""
     resolved_ts = created_at or datetime.now(UTC)
@@ -157,8 +166,11 @@ def create_manifest(
         git_dirty=resolved_dirty,
         config_path=config_path.as_posix(),
         config_sha256=config_sha256,
+        models_yaml_sha256=models_yaml_sha256,
         data_version=data_version,
         data_sha256=data_sha256,
+        key_version=key_version,
+        store_path=store_path,
         models=models,
         prompt_version=prompt_version,
         scorer_version=scorer_version,

@@ -43,11 +43,14 @@ def test_oracle_label_is_cheapest_sufficient_tier() -> None:
 
 
 def test_oracle_label_flags_non_monotonic_items() -> None:
-    """Small sufficient but medium not → non-monotonic flag (label stays small)."""
-    result = oracle_label({"small": True, "medium": False, "large": True}, TIERS)
-    assert result.label == "small"
+    """Any cheaper sufficient tier followed by a failed costlier tier sets non_monotonic."""
+    result = oracle_label({"small": False, "medium": True, "large": False}, TIERS)
+    assert result.label == "medium"
     assert result.non_monotonic
-    assert not oracle_label({"small": False, "medium": True, "large": False}, TIERS).non_monotonic
+    small_only = oracle_label({"small": True, "medium": False, "large": True}, TIERS)
+    assert small_only.label == "small"
+    assert small_only.non_monotonic
+    assert not oracle_label({"small": False, "medium": True, "large": True}, TIERS).non_monotonic
 
 
 def test_oracle_label_requires_every_tier() -> None:

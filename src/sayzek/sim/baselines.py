@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import random
 from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
@@ -9,6 +10,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from sayzek.cascade.confidence import extract_logprob_confidence
 from sayzek.router.routers import KnnEmbeddingRouter
 from sayzek.router.types import DEFAULT_TIER_ORDER, BaseRouter, RoutingContext
 from sayzek.scoring.oracle import (
@@ -21,10 +23,10 @@ from sayzek.scoring.oracle import (
 from sayzek.sim.b0_b1 import (
     RouteItem,
     TierPricing,
-    effective_sampling_params,
+    resolve_output_key,
     score_item,
 )
-from sayzek.store import ImmutableParquetStore, OutputRecord, compute_output_key
+from sayzek.store import ImmutableParquetStore, KeyVersion, OutputRecord
 
 ScoreOverrides = Mapping[tuple[str, str, int], float]
 ConfidenceFn = Callable[[RouteItem, str, OutputRecord], float]
@@ -118,6 +120,28 @@ def quality_cost_auc(points: Sequence[OfflineEvalResult]) -> float:
     return area / span
 
 
+def logprob_confidence_from_record(
+    _item: RouteItem,
+    _tier: str,
+    record: OutputRecord,
+    *,
+    temperature: float = 1.0,
+    missing_fallback: float = 0.0,
+) -> float:
+    """Compute B4 cascade confidence from stored Schema v2 `OutputRecord.logprobs_json`."""
+    if not record.logprobs_json:
+        return missing_fallback
+    try:
+        parsed = json.loads(record.logprobs_json)
+    except ValueError:
+        return missing_fallback
+    synthetic_response: dict[str, Any] = {"choices": [{"logprobs": parsed}]}
+    info = extract_logprob_confidence(synthetic_response, temperature=temperature)
+    if info.n_tokens == 0:
+        return missing_fallback
+    return info.confidence
+
+
 def _lookup_record(
     item: RouteItem,
     tier_name: str,
@@ -127,24 +151,35 @@ def _lookup_record(
     tiers: Mapping[str, TierPricing],
     sampling_params: dict[str, Any],
     tier_sampling_params: Mapping[str, dict[str, Any]],
+    key_version: KeyVersion = "v0",
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
 ) -> OutputRecord:
     tier_info = tiers.get(tier_name)
     if tier_info is None:
         msg = f"Missing registered tier pricing for {tier_name!r}"
         raise KeyError(msg)
-    key = compute_output_key(
-        prompt=item.prompt,
+    key = resolve_output_key(
+        key_version=key_version,
+        item=item,
+        tier=tier_info,
         model_revision=tier_info.revision,
-        sampling_params=effective_sampling_params(
-            sampling_params, item, tier_sampling_params.get(tier_name)
-        ),
+        sampling_params=sampling_params,
         repeat_idx=repeat_idx,
+        tier_sampling_params=tier_sampling_params.get(tier_name),
+        default_body=default_body,
+        base_seed=base_seed,
+        request_logprobs=request_logprobs,
+        top_logprobs=top_logprobs,
     )
     record = store.get(key)
     if record is None:
         msg = (
             f"Missing immutable store entry for item={item.item_id!r}, "
-            f"tier={tier_name!r}, repeat={repeat_idx}, revision={tier_info.revision!r}"
+            f"tier={tier_name!r}, repeat={repeat_idx}, revision={tier_info.revision!r}, "
+            f"key_version={key_version!r}"
         )
         raise KeyError(msg)
     return record
@@ -181,6 +216,11 @@ def compute_oracle_table(
     tier_order: Sequence[str] = DEFAULT_TIER_ORDER,
     score_overrides: ScoreOverrides | None = None,
     scorer_thresholds: Mapping[str, float] | None = None,
+    key_version: KeyVersion = "v0",
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
 ) -> dict[str, OracleLabel]:
     """Compute per-item 2/3 oracle labels across tiers from immutable store repeats."""
     per_tier = tier_sampling_params or {}
@@ -199,6 +239,11 @@ def compute_oracle_table(
                     tiers=tiers,
                     sampling_params=sampling_params,
                     tier_sampling_params=per_tier,
+                    key_version=key_version,
+                    default_body=default_body,
+                    base_seed=base_seed,
+                    request_logprobs=request_logprobs,
+                    top_logprobs=top_logprobs,
                 )
                 rep_scores.append(_score_for_item(item, tier_name, rep, rec, score_overrides))
             sufficient[tier_name] = is_sufficient(rep_scores, correct_threshold=thresh)
@@ -256,6 +301,11 @@ def evaluate_routed_policy(
     small_sufficiency_scores: Sequence[float] | None = None,
     oracle_table: Mapping[str, OracleLabel] | None = None,
     small_tier_name: str = "small",
+    key_version: KeyVersion = "v0",
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
 ) -> OfflineEvalResult:
     """Evaluate a deterministic single-tier routing policy over the immutable store."""
     per_tier = tier_sampling_params or {}
@@ -279,6 +329,11 @@ def evaluate_routed_policy(
             tiers=tiers,
             sampling_params=sampling_params,
             tier_sampling_params=per_tier,
+            key_version=key_version,
+            default_body=default_body,
+            base_seed=base_seed,
+            request_logprobs=request_logprobs,
+            top_logprobs=top_logprobs,
         )
         sc = _score_for_item(item, tier_name, item.repeat_idx, rec, score_overrides)
         scores.append(sc)
@@ -323,6 +378,11 @@ def evaluate_cascade_b4(
     tier_order: Sequence[str] = DEFAULT_TIER_ORDER,
     score_overrides: ScoreOverrides | None = None,
     name: str | None = None,
+    key_version: KeyVersion = "v0",
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
 ) -> OfflineEvalResult:
     """Evaluate FrugalGPT-style cascade, summing token and GPU-second cost across retries."""
     if not tier_order:
@@ -357,6 +417,11 @@ def evaluate_cascade_b4(
                 tiers=tiers,
                 sampling_params=sampling_params,
                 tier_sampling_params=per_tier,
+                key_version=key_version,
+                default_body=default_body,
+                base_seed=base_seed,
+                request_logprobs=request_logprobs,
+                top_logprobs=top_logprobs,
             )
             total_in += rec.tokens_in
             total_out += rec.tokens_out
@@ -411,6 +476,11 @@ def run_offline_baselines(
     score_overrides: ScoreOverrides | None = None,
     scorer_thresholds: Mapping[str, float] | None = None,
     seed: int = 42,
+    key_version: KeyVersion = "v0",
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
 ) -> BaselineComparisonReport:
     """Execute offline comparison across B0, B1, B2, B3a/B3b routers, B4 cascade, and B6."""
     if not tier_order:
@@ -429,6 +499,11 @@ def run_offline_baselines(
         tier_order=tier_order,
         score_overrides=score_overrides,
         scorer_thresholds=scorer_thresholds,
+        key_version=key_version,
+        default_body=default_body,
+        base_seed=base_seed,
+        request_logprobs=request_logprobs,
+        top_logprobs=top_logprobs,
     )
 
     raw_results: list[OfflineEvalResult] = []
@@ -441,6 +516,11 @@ def run_offline_baselines(
         sampling_params=sampling_params,
         tier_sampling_params=tier_sampling_params,
         score_overrides=score_overrides,
+        key_version=key_version,
+        default_body=default_body,
+        base_seed=base_seed,
+        request_logprobs=request_logprobs,
+        top_logprobs=top_logprobs,
     )
     b1 = evaluate_routed_policy(
         name="B1_large",
@@ -451,6 +531,11 @@ def run_offline_baselines(
         sampling_params=sampling_params,
         tier_sampling_params=tier_sampling_params,
         score_overrides=score_overrides,
+        key_version=key_version,
+        default_body=default_body,
+        base_seed=base_seed,
+        request_logprobs=request_logprobs,
+        top_logprobs=top_logprobs,
     )
     raw_results.extend([b0, b1])
 
@@ -493,6 +578,11 @@ def run_offline_baselines(
             sampling_params=sampling_params,
             tier_sampling_params=tier_sampling_params,
             score_overrides=score_overrides,
+            key_version=key_version,
+            default_body=default_body,
+            base_seed=base_seed,
+            request_logprobs=request_logprobs,
+            top_logprobs=top_logprobs,
         )
     )
 
@@ -513,6 +603,11 @@ def run_offline_baselines(
                 small_sufficiency_scores=suff_scores,
                 oracle_table=oracle_table,
                 small_tier_name=small_tier,
+                key_version=key_version,
+                default_body=default_body,
+                base_seed=base_seed,
+                request_logprobs=request_logprobs,
+                top_logprobs=top_logprobs,
             )
         )
 
@@ -529,6 +624,11 @@ def run_offline_baselines(
                     threshold=thresh,
                     tier_order=tier_order,
                     score_overrides=score_overrides,
+                    key_version=key_version,
+                    default_body=default_body,
+                    base_seed=base_seed,
+                    request_logprobs=request_logprobs,
+                    top_logprobs=top_logprobs,
                 )
             )
 
@@ -546,6 +646,11 @@ def run_offline_baselines(
             sampling_params=sampling_params,
             tier_sampling_params=tier_sampling_params,
             score_overrides=score_overrides,
+            key_version=key_version,
+            default_body=default_body,
+            base_seed=base_seed,
+            request_logprobs=request_logprobs,
+            top_logprobs=top_logprobs,
         )
     )
 
