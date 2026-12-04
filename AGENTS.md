@@ -32,7 +32,7 @@ istek → normalleştirici → [önbellek + guard] → yönlendirici → model k
 
 ## Dizin Haritası ("Her Şey Nereye Gider")
 - `src/sayzek/`: Çekirdek paket (`config.py`, `manifest.py`, `cli.py`, `gateway/`, `normalize/`, `telemetry/`, `store/`, `sim/`, `scoring/`, `stats/`).
-  - **Önemli (modül açılış kapıları):** `router/` ve `cascade/` Faz 1'de açıktır (`ADR-004` kabul edildi); `cache/` ve `guard/` `ADR-006` kabulü ve Sert Kapı 6 (bağımsız test negatiflerinin hash'i sabitlenmesi) olmadan açılmaz; `agent/` T09 kapısı (`ADR-008`) geçilmeden açılmaz.
+  - **Önemli (modül açılış kapıları):** `router/` ve `cascade/` Faz 1'de açıktır (`ADR-004` kabul edildi); `cache/` `ADR-006` kabul edildiği için (`2026-12-04`, Sert Kapı 2) açıktır; `guard/` Sert Kapı 6 (bağımsız test negatiflerinin hash'inin sabitlenmesi, `scripts/independent_negatives.py check`) geçilmeden açılmaz; `agent/` T09 kapısı (`ADR-008`) geçilmeden açılmaz.
 - `configs/`: Model katmanı kaydı (`models.yaml`), ağ geçidi (`gateway.yaml`) ve deney YAML'ları (`experiments/`).
 - `tests/`: `unit/`, `property/`, `contract/`, `golden/`, `security/`, `fixtures/`.
 - `scripts/`: Yalnızca analiz ve L1/L2 yeniden üretim betikleri (`reproduce.py`).
