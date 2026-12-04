@@ -72,6 +72,7 @@ L1–L9'un her biri tablodaki adla `tests/unit/test_cache_lifecycle.py` içinde 
 
 ## Sonuçlar
 - Yaşam döngüsü ve izolasyon kurallarının her biri Faz 2'de otomatik birim ve güvenlik testine (T01, T04) bağlanır.
+- T04 (Faz 2.8, `2026-12-04`): `tests/security/test_cache_security.py` şu tehditleri test ediyor: başka kullanıcıya, kiracıya veya role sızıntı; yetkisiz parafraz; istek alanı ya da başlıkla kapsam seçme; yazma politikasını atlatarak zehirleme (bitmemiş yanıt, küçük katman, `tool_calls`, akış, çok turlu, `tools`, `n > 1`, istemci kopması); enjeksiyonlu yanıtın kapsam dışına çıkması. Embedder her metni aynı vektöre eşliyor, böylece testler izolasyonun benzerlik eşiğinden değil kapsam anahtarından geldiğini gösteriyor.
 - Faz 1.10'da somut kategori TTL değerleri eklendi (`2026-12-04`, yukarıda). Proje sahibi `2026-12-04`'te kabul etti; Sert Kapı 2 açıldı.
 - **Kalan risk:** `zamana_duyarli` tespiti kural tabanlıdır; listede olmayan bir zaman ifadesi `genel` sayılır ve 30 gün boyunca bayat yanıt dönebilir. Kaçan örnekler Faz 2 dev kümesinde ölçülür: `TODO(ölçülecek)`.
 
