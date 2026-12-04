@@ -8,5 +8,6 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 2 | [02-kapsam-sorulari.md](02-kapsam-sorulari.md) | Faz 0.1'deki 6 kısa soruyu yanıtla *(2.1–2.4 tamam; 2.5 ve 2.6 bekliyor)* | 10 dk | [ ] |
 | 3 | [03-embedding-karari.md](03-embedding-karari.md) | 0.8 ölçümünün nerede ve hangi modelle yapılacağına karar ver | 5 dk | [x] |
 | 4 | [05-faz1-veri-uretimi.md](05-faz1-veri-uretimi.md) | Faz 1.2 için soru üretici modeli seç; D1/D2 onayı ve etiketleme saatleri (2.5, 2.6) | 5 dk | [ ] |
+| 5 | [06-bagimsiz-negatifler.md](06-bagimsiz-negatifler.md) | ADR-006'yı kabul et; D1/D2'ye bağımsız önbellek negatifleri yazdır ve hash'i sen sabitle | 15 dk (+ onların ~1–1,5 saati) | [ ] |
 
 Bunlar bitince Faz 0'ı benim tarafımda nasıl kapatacağımı [04-faz0-kapanis-plani.md](04-faz0-kapanis-plani.md) dosyasında yazdım; orada senden ayrıca bir şey istemiyorum, yalnızca takip için.

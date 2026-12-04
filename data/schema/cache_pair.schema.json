@@ -26,12 +26,21 @@
         "person",
         "tense_mood",
         "ability_permission",
-        "question"
+        "question",
+        "entity",
+        "numeric",
+        "direction",
+        "constraint",
+        "time_sensitive",
+        "other"
       ]
     },
     "label": {
       "type": "string",
-      "enum": ["positive", "hard_negative"]
+      "enum": [
+        "positive",
+        "hard_negative"
+      ]
     },
     "query_a": {
       "type": "string",
@@ -48,6 +57,20 @@
     "source_group_id": {
       "type": "string",
       "minLength": 1
+    },
+    "author": {
+      "type": "string",
+      "pattern": "^D[0-9]+$"
+    },
+    "provenance": {
+      "type": "string",
+      "enum": [
+        "insan_yazimi",
+        "llm_taslak"
+      ]
+    },
+    "independent": {
+      "type": "boolean"
     }
   },
   "additionalProperties": false
