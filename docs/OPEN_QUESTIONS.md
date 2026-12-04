@@ -4,15 +4,13 @@ Plan v3 (s. 24) kapsamındaki açık sorular ile geliştirme ortamına özgü te
 
 ## 1. Proje Kapsamı, Donanım ve Ekip (Plan v3 Açık Sorular)
 
-- [ ] **Konu alanı ve ham veri (K1, `2026-12-03`):** Mentor süreci tamamen proje sahibine devretmiştir (`K1`). Alan: genel Türkçe; alan paketi `K6` ile kapsamdan çıkarıldı. Hazır ham veri durumu `docs/scope.md` §1 altında `TODO(proje sahibi)` olarak yanıt beklemektedir.
-  - *Varsayılan:* Alan hazır verisi yoksa Türkçe açık/sentetik görev paketleriyle ilerlenir (`docs/scope.md`).
+- [x] **Konu alanı ve ham veri (K1, K6, K9 — `2026-12-03`):** Mentor süreci tamamen proje sahibine devretmiştir (`K1`). Alan: genel Türkçe; alan paketi `K6` ile kapsamdan çıkarıldı. Hazır ham veri yok, kurumsal/gizli veri yok; tüm paketler sentetik ve açık kaynak veriyle üretilir (`K9`, `docs/scope.md` §1).
 - [x] **Fikri mülkiyet ve yayın izni (K8, `2026-12-03`):** Depo, `TR-RouteBench`/`TR-CacheBench` ve model çıktıları tamamen açık kaynak yayımlanacak; EVREN'de tam kullanım izni var. Lisans: kod `Apache-2.0`, veri `CC BY 4.0`. Değerlendirici yayın onayı `docs/scope.md` §3 altında `TODO(proje sahibi)`.
   - *Varsayılan:* Yazılı karar verilene kadar depo/veri yayını kapalı tutulur.
-- [ ] **Ağ erişimi:** Harici API'lere ve Hugging Face indirmelerine izin var mı, yoksa tamamen kapalı ağ mı?
-  - *Varsayılan:* Yerel öncelikli mimari; kapalı ağ şartında yerel model ve wheel aynası esas alınır.
+- [x] **Ağ erişimi (K9, `2026-12-03`):** Kapalı ağ şartı yok; EVREN ve GitHub dışında harici API kısıtı yok, Hugging Face indirmeleri serbest (`docs/scope.md` §2).
 - [x] **Hesaplama ortamı (2026-12-02):** Yerel donanım kullanılmaz. Birincil EVREN API (günlük 10M token), yedek Kaggle 2× T4 (ADR-004).
 - [x] **EVREN API ayrıntıları (`2026-12-03`, ADR-004 kabul edildi):** OpenAI uyumluluğu (SSE, `tools`, `usage`), `logprobs` desteği, model katalogu ve revizyon sabitleme, kota sıfırlama saati ve dakikalık hız limiti.
-  - *Varsayılan:* Doğrulanana kadar `configs/models.yaml` alanları `TODO(ölçülecek)`; ADR-004 `Önerilen` kalır ve cascade kodu yazılmaz.
+  - *Sonuç:* Doğrulama tamamlandı; ADR-004 `Kabul Edildi`, Sert Kapı 1 açıldı ve cascade kodu Faz 1.5'te yazıldı.
 - [x] **GPU-saniye görünümü (RQ1 — Onaylı 4A, 2026-12-02):** EVREN API üzerinde birincil RQ1 maliyet görünümü `$/1M` token/`CR` olarak sabitlendi; izole ve amorti GPU-saniye görünümleri Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme koşusuyla ölçülecek (`PREREG.md` §1, ADR-005).
 - [x] **Ekip ve bağımsız değerlendiriciler (K5, `2026-12-03`):** Faz 0.12 ve Faz 1 Görev C için iki bağımsız değerlendirici (`D1`, `D2` anonim kodlarıyla) belirlendi; her biri 60 çift yazıp diğerinin çiftlerini kör etiketleyecek (`PREREG.md` §6). Faz 1–2 ek haftalık saat/kapsam durumu `docs/scope.md` §4 altında `TODO(proje sahibi)` olarak açıktır.
 - [x] **Tipik istek karışımı (K2, `2026-12-03`):** Proje sahibi kararıyla `5B` orantılı görev karışımı korundu; `K6` ile alan paketi çıkarılıp 5 paket yeniden normalize edildi (`250 / 200 / 200 / 150 / 100` = `900`, `PREREG.md` §3).

@@ -31,7 +31,7 @@ Taban URL: `https://evren-llmapi.ssyz.org.tr/v1` (anahtarsız istek OpenAI biçi
 
 - [x] **OpenAI uyumluluğu:** `/v1/models`, `/v1/chat/completions`, SSE, `stream_options.include_usage`, `tools` → `tool_calls` doğrulandı. Arka uç vLLM (`system_fingerprint`, ör. `vllm-0.28.0-tp2-…`).
 - [x] **`logprobs` / `top_logprobs`:** Dört sohbet modelinde de dönüyor → ADR-007 tek geçişli güven sinyali mümkün.
-- [x] **Düşünme (reasoning) modu:** Modeller varsayılan olarak düşünme token'ı üretir. `chat_template_kwargs: {"enable_thinking": false}` dört modelde de düşünmeyi kapattı; deneylerde bu ayar sabitlenir. `reasoning_effort` her modelde desteklenmez (`gemma-4-31b` 400 döndürür).
+- [x] **Düşünme (reasoning) modu:** Modeller varsayılan olarak düşünme token'ı üretir. `chat_template_kwargs: {"enable_thinking": false}` dört modelde de düşünmeyi kapattı. Deneylerdeki katman başına ayar aşağıda §Katman eşlemesi'ndedir (`2A` / `K4`: `small`/`medium` kapalı, `large` açık). `reasoning_effort` her modelde desteklenmez (`gemma-4-31b` 400 döndürür).
 - [x] **Revizyon sabitleme (pilot koşusunda ölçüldü):** EVREN aynı modeli birden çok kopyadan (replica) sunar; `system_fingerprint` istekten isteğe değişir (ör. `gemma-4-31b` için `vllm-0.28.0-tp2-5ac704fc` ve `vllm-0.28.0-1bc396dd`). Bu nedenle sürüm kimliği `<model>@<usage.evren.routed_model>` (ör. `gemma-4-31b@google/gemma-4-31b`) olarak sabitlenir; kopya imzası her çıktıyla birlikte depoya (`upstream_fingerprint`) yazılır ve dağılımı raporlanır. `routed_model` değişirse koşu durur ve yeni deney açılır (Sert Kapı 8). **Kısıt:** Kopyalar arası küçük sayısal farklar (ör. farklı tensor-parallel ayarı) kontrol edilemez; raporda belirtilir.
 - [x] **Kota/kredi bilgisi:** Her yanıtta `usage.evren` (`credits_charged_cr`, `credits_remaining_cr`, `quota_weight`). Hafta içi 09:00–18:00 (Europe/Istanbul) fiyat çarpanı **×2**; büyük koşular bu saatlerin dışında planlanır.
 - [x] **Kapasite ve yeniden deneme politikası (`2026-12-03` güncellendi):** `glm-5.3` ölçüm sırasında `503 model_capacity_exhausted` (`resets_at` alanıyla) döndürdü ve thinking açık Koşu 2'de (`185839`) `21` çağrı `503`/`429` nedeniyle düştü (`19` eksik öğe). Bunu yönetmek için toplayıcıya (`src/sayzek/sim/collect.py`, `gateway/`) şu politika eklenmiştir:
@@ -65,9 +65,9 @@ Taban URL: `https://evren-llmapi.ssyz.org.tr/v1` (anahtarsız istek OpenAI biçi
 - **Ticari bulut API'leri:** Veri yurt dışına çıkar ve maliyet doğurur; EVREN veri egemenliği açısından tercih edilir.
 
 ## Sonuçlar
-- **Maliyet raporlaması (ADR-005):** EVREN API üzerinden yalnızca token bazlı (`$/1M` veya kredi) maliyet ölçülebilir; **GPU-saniye ölçülemez**. `PREREG.md` RQ1 hedefi GPU-saniye görünümünü de istediğinden bu görünümün nasıl elde edileceği (Kaggle'da vLLM ile ayrı ölçüm veya PREREG kuralına uygun güncelleme) `docs/OPEN_QUESTIONS.md` altında açık soru olarak bekler.
+- **Maliyet raporlaması (ADR-005):** EVREN API üzerinden yalnızca token bazlı (`$/1M` veya kredi) maliyet ölçülebilir; **GPU-saniye ölçülemez**. `PREREG.md` RQ1 hedefi GPU-saniye görünümünü de istediğinden bu görünüm, proje sahibi kararı `4A` (`2026-12-02`) ile Kaggle 2× T4 (vLLM) üzerinde ayrı profilleme koşusuyla ölçülür; birincil RQ1 maliyet görünümü EVREN'de `$/1M` token / `CR`'dir (`PREREG.md` §1, ADR-005, `docs/OPEN_QUESTIONS.md`).
 - **Gecikme:** Paylaşımlı uzak altyapıda gecikme ağ ve yük gürültüsü içerir; gecikme raporları tekrarlı koşu ve aralıklarla verilir, mutlak donanım iddiası yapılmaz.
-- **Bütçe:** Günlük 10M token sınırı PREREG durdurma kuralına ve ~9.900 oracle çağrısı planına girdi olur (Faz 0.15).
+- **Bütçe:** Günlük 10M token sınırı PREREG durdurma kuralına ve oracle çağrı planına girdi olur. Faz 0.15'teki ilk tahmin `~9.900` çağrıydı; güncel plan `K3` planlama boyutuyla `2.930 × 3 katman × 3 tekrar = 26.370` çağrıdır ve nihai sayı `ICC_val` ölçümünden sonra sabitlenir (`PREREG.md` §4b).
 - **Tekrarlanabilirlik:** Koşu manifesti upstream sağlayıcıyı (`evren` / `kaggle-vllm`), model adını ve bilinen revizyonu kaydeder; revizyon değişirse yeni deney açılır (Sert Kapı 8).
 
 ## Durum
