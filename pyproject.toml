@@ -27,6 +27,8 @@ dependencies = [
   "duckdb>=1.1",
   # Read and write the immutable content-hashed Parquet output store.
   "pyarrow>=18.0",
+  # Exact in-process cosine search over cache embeddings within an ADR-006 scope (ADR-002).
+  "numpy>=1.26",
 ]
 
 [project.scripts]

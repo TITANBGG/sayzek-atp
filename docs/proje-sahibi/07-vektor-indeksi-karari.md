@@ -1,6 +1,6 @@
 # 07 — ADR-002: Önbellek İçin Vektör İndeksi
 
-> **Durum (`2026-12-04`):** Seçenekler ve ölçümler hazır. Faz 2.2 (önbellek çekirdeği) bu karar olmadan başlayamaz. Acil değil; Faz 2 başlangıcı 27 Şubat.
+> **Tamamlandı (`2026-12-04`).** Seçimin A oldu; ADR-002 `Kabul Edildi` ve `numpy` bağımlılığı eklendi. Senden bu dosyada başka bir şey beklemiyorum.
 
 ## Ne seçiyoruz
 Önbellek her istekte sorgunun embedding'ini (EVREN `qwen3-embedding-8b`, **4096 boyut**, `2026-12-04`'te tek çağrıyla doğrulandı) daha önce yanıtlanmış sorguların embedding'leriyle karşılaştırıp en yakınını bulacak. Bu aramayı yapan parçaya "vektör indeksi" deniyor.
@@ -45,7 +45,7 @@ B de makul bir ikinci seçenek: daha az kod gerektiriyor ama 1.0 öncesi bir sü
 
 ## Senden şunu yapmanı istiyorum
 Birini işaretle (ya da bana yaz):
-- [ ] **A** — numpy tam arama + SQLite **(önerilen)**
+- [x] **A** — numpy tam arama + SQLite **(önerilen)**
 - [ ] **B** — sqlite-vec
 - [ ] **C** — FAISS
 - [ ] **D** — Qdrant yerel mod

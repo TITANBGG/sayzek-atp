@@ -5,7 +5,7 @@ Her önemli mimari veya deneysel karar burada belgelenir. Yeni ADR açmak için 
 | No | Başlık | Durum | Tarih | Kritik Bağımlılık |
 | :--- | :--- | :--- | :--- | :--- |
 | [ADR-001](0001-openai-compatible-gateway.md) | Neden OpenAI uyumlu ağ geçidi, neden kütüphane değil? | Kabul Edildi | 2026-12-03 | Denetim: Faz 1.0 |
-| [ADR-002](0002-vector-index.md) | Vektör indeksi seçimi | Önerilen | 2026-12-02 | Faz 2 önbellek |
+| [ADR-002](0002-vector-index.md) | Vektör indeksi seçimi | Kabul Edildi (numpy tam arama + SQLite) | 2026-12-04 | Faz 2 önbellek |
 | [ADR-003](0003-embedding-model.md) | Embedding modeli seçimi | Kabul Edildi (EVREN `qwen3-embedding-8b`, bütçe 730 ms) | 2026-12-03 | Doğruluk: Faz 2 |
 | [ADR-004](0004-model-server.md) | Model sunucusu ve hesaplama ortamı (EVREN birincil, Kaggle yedek) | Kabul Edildi | 2026-12-03 | **Sert Kapı 1 açıldı** (cascade kodu yazılabilir) |
 | [ADR-005](0005-token-cost-and-gpu-seconds.md) | Token bazlı maliyet modeli ve iki GPU-saniye görünümü | Taslak | 2026-12-02 | – |
