@@ -3,9 +3,9 @@
 - **Görev:** Faz 1.2 (`TR-RouteBench v1`, `K2+K6+K3` planlama boyutu)
 - **Taslak üretici model / revizyon:** `deepseek-v4.1-flash@deepseek/deepseek-v4.1-flash` (`K10`, değerlendirilen `gemma-4-31b`, `qwen3.8-flash-next`, `glm-5.3` katmanlarından farklı aile)
 - **Toplam öğe / bağımsız bileşen:** `2944` öğe / `654` bileşen
-- **Taslak SHA-256 (`v1_draft.jsonl`):** `18b4e3b25ccf16837b2ba0235f1bbfe3a442498764cf4d5ba847bfa4ccd7a3f7`
-- **Sayısal şablon özeti (`numeric_specs_v1.jsonl`):** `0a617f9a02d6e5a2d4d14e6ba6578b8583ea192222e916bfeed489a204fb1053`
-- **Üretim maliyeti (taslak koşusu):** `328,069` girdi / `856,979` çıktı token (`2.1128` CR)
+- **Taslak SHA-256 (`v1_draft.jsonl`):** `21a291e3304a6a099b112048f492b3515f74d602bf6c42319199c8924732c725`
+- **Sayısal şablon özeti (`numeric_specs_v1.jsonl`):** `ef19f3c8b21f0374cd56abb26087144ee39f57f0c71cde5992f655344216e5e7`
+- **Üretim maliyeti (taslak koşusu):** `332,311` girdi / `872,429` çıktı token (`2.1487` CR)
 - **Şema:** [`data/schema/route_item.schema.json`](../schema/route_item.schema.json) (`template_id` ve `source_group_id` zorunlu, Sert Kapı 4)
 - **İnceleme durumu:** `draft` *(Altın cevap insan doğrulaması ve `κ ≥ 0,80` / 200 kör çift ölçümü `docs/proje-sahibi/05-faz1-veri-uretimi.md` 5.2–5.3 sonrası tamamlanır.)*
 
@@ -21,7 +21,7 @@
 ## Altın Cevap Kaynağı ve Doğrulama
 - **`numeric` (`m = 8`):** Taslak üretici yalnızca parametrik problem şablonu ve formül üretir; somut sayılar ve altın cevaplar AST-kısıtlı güvenli hesaplayıcı (`safe_eval_formula`) ile kodda deterministik hesaplanır (`numeric_specs_v1.jsonl`). Binlik ayırıcısız yazılır (`PREREG.md` §2b).
 - **`extraction` (`em_f1`):** Her altın cevabın kurgusal metin içinde birebir (verbatim) geçtiği otomatik doğrulanır.
-- **`comparison` (`rubric`):** Her soru 3–6 atomik olgusal rubrik maddesi içerir; uzunluğu ödüllendiren rubrik ifadeleri otomatik reddedilir (`ADR-010`).
+- **`comparison` (`rubric`):** Her soru 2–6 atomik olgusal rubrik maddesi içerir; uzunluğu ödüllendiren rubrik ifadeleri otomatik reddedilir (`ADR-010`).
 - **`classification` (`label`):** Kapalı Türkçe etiket kümesi doğrulamalıdır.
 - **`agent` (`state_match`):** OpenAI uyumlu araç şeması ve zorunlu argüman kapsamı doğrulanır (`ADR-008`).
 

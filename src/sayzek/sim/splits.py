@@ -334,7 +334,10 @@ def _l2_normalize(vec: Sequence[float]) -> list[float]:
 
 
 def _cosine_dense(vec_a: Sequence[float], vec_b: Sequence[float]) -> float:
-    return sum(a * b for a, b in zip(vec_a, vec_b, strict=True))
+    if len(vec_a) != len(vec_b):
+        msg = f"Dense vector length mismatch: {len(vec_a)} != {len(vec_b)}"
+        raise ValueError(msg)
+    return float(math.sumprod(vec_a, vec_b))
 
 
 def audit_splits(

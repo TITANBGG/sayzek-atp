@@ -127,21 +127,57 @@ _PACKAGE_ARCHETYPES: dict[PackageName, tuple[str, ...]] = {
     ),
     "numeric": (
         "kademeli indirim, vergi veya birim maliyet hesabı",
-        "hız, süre, mola veya kapasite planlama problemi",
-        "üretim hızı, fire oranı ve net çıktı hesabı",
-        "ters yüzde, karışım veya tarife farkı problemi",
+        "araç hız, mola süresi ve varış zamanı planlaması",
+        "güneş/enerji kilovatsaat kademeli tarife ve puant saat faturası",
+        "ters yüzde, karışım derişimi veya tarife farkı problemi",
+        "depo raf hacmi, koli sığdırma ve doluluk oranı hesabı",
+        "vardiya iş yükü, ekip paylaşımı ve tamamlanma süresi",
+        "kur dönüşümü, komisyon kesintisi ve net tutar hesabı",
+        "basınç, debi veya pompa dolum/boşaltma süresi hesabı",
+        "malzeme fire payı, kesim artığı ve ek sipariş adedi",
+        "bilet/abonelik kademeli tarife, ek kota ve aşım ücreti",
+        "ilaç/çözelti seyreltme, oran orantı ve dozaj hesabı",
+        "taşıt yakıt tüketimi, yük ağırlığı etkisi ve menzil hesabı",
+        "proje adam-gün bütçesi, gecikme cezası ve erken prim hesabı",
+        "gümrük/navlun sigorta bedeli, ardiye günü ve toplam maliyet",
+        "palet/konteyner ağırlık sınırı, yük bölme ve navlun ek ücreti",
+        "stok devir hızı, güvenlik stoğu ve yeniden sipariş noktası",
     ),
     "classification": (
-        "kısa müşteri geri bildirimi ve duygu/talep ayrımı",
-        "dolaylı ifade veya olumsuzlama içeren destek kaydı",
-        "haber/duyuru başlığı ve birim yönlendirme metni",
-        "sözleşme/denetim notu uygunluk sınıflandırması",
+        "kısa müşteri geri bildirimi ve duygu ayrımı",
+        "dolaylı ifade veya ironi içeren destek kaydı",
+        "kurumsal duyuru başlığı ve ilgili birim etiketi",
+        "denetim bulgusu risk şiddeti sınıflandırması",
+        "saha olay bildirimi aciliyet derecelendirmesi",
+        "fatura/ödeme itiraz nedeni kategorizasyonu",
+        "tedarikçi performans değerlendirme notu tonu",
+        "eğitim/sınav başvuru karar gerekçesi ayrımı",
+        "lojistik gecikme kök neden etiketi",
+        "garanti/hasar kaydı sorumluluk sınıflandırması",
+        "iç yazışma gizlilik ve erişim düzeyi etiketi",
+        "kalibrasyon sapma kaydı müdahale türü",
+        "enerji tüketim anomalisi uyarı sınıfı",
+        "gümrük belge eksikliği işlem yönlendirmesi",
+        "personel nöbet/izin talebi onay sınıfı",
+        "atık ayrıştırma ve geri dönüşüm uyum etiketi",
     ),
     "agent": (
-        "stok sorgulama, koşullu aktarım ve bildirim akışı",
+        "depo stok sorgulama, koşullu aktarım ve bildirim akışı",
         "sipariş iptali, iade kontrolü ve ücret iadesi akışı",
-        "bakım talebi, teknisyen ataması ve parça rezervasyonu",
-        "abone doğrulama, tarife güncelleme ve onay kaydı",
+        "ekipman arıza kaydı, saha ekibi yönlendirme ve parça tahsisi",
+        "kurumsal sözleşme doğrulama, ek protokol tanımlama ve onay kaydı",
+        "gümrük beyanname kontrolü, eksik evrak talebi ve sevkiyat izni",
+        "laboratuvar numune kabul, analiz başlatma ve sonuç arşivleme",
+        "soğuk zincir sıcaklık ihlali tespiti, karantina ve alarm bildirimi",
+        "fatura mutabakat kontrolü, kesinti hesaplama ve ödeme emri",
+        "sınav salonu kapasite denetimi, gözetmen atama ve oturum kilidi",
+        "turizm rezervasyon değişikliği, oda yükseltme ve kupon tanımlama",
+        "liman yanaşma sırası kontrolü, kılavuz kaptan atama ve rıhtım onayı",
+        "şantiye iş güvenliği ihlal kaydı, durdurma emri ve denetim planı",
+        "kütüphane nadir eser ödünç kontrolü, süre uzatma ve ceza tahsilatı",
+        "yenilenebilir santral invertör sıfırlama, güç ölçümü ve raporlama",
+        "tekstil parti kalite örneklemesi, iade etiketi ve tedarikçi puanlama",
+        "tehlikeli atık çıkış izni, taşıyıcı lisans kontrolü ve manifest kaydı",
     ),
 }
 
@@ -491,9 +527,12 @@ def validate_extraction_payload(
     items: list[RouteItem] = []
     for idx, q in enumerate(q_dicts, start=1):
         question = _as_nonempty_str(q.get("question"), "question")
+        if "sırasıyla" in normalize_turkish(question):
+            msg = "Extraction questions must ask a single fact (no 'sırasıyla')"
+            raise ValueError(msg)
         gold = _as_nonempty_str(q.get("gold_answer"), "gold_answer")
-        if len(gold) > 100:
-            msg = f"Extraction gold_answer too long ({len(gold)} chars > 100)"
+        if len(gold) > 100 or len(gold.split()) > 10:
+            msg = f"Extraction gold_answer too long ({len(gold)} chars / {len(gold.split())} words)"
             raise ValueError(msg)
         norm_q = _normalize_for_dedup(question)
         if norm_q in seen_questions:
@@ -997,7 +1036,9 @@ def build_generation_prompt(slot: ComponentSlot, *, extra_note: str | None = Non
             "`{degisken}` yer tutucuları kullan; tüm yer tutucuları `variables` içinde tanımla "
             "(`type`: `int`, `choice` veya `decimal`). `formula` yalnızca saf Python aritmetiği "
             "(`+ - * / // % ** round abs min max`) içermeli, sonucu daima pozitif üretmeli ve "
-            "sıfıra bölme riski taşımamalıdır. Temiz sayılar için gerekirse `choice` kullan.\n"
+            "sıfıra bölme riski taşımamalıdır. Temiz sayılar için gerekirse `choice` kullan. "
+            "Genel 'fabrika saatlik üretim hızı ve fire oranı' kalıbını tekrarlama; verilen "
+            "alana ve senaryo tipine özgü somut değişkenler kur.\n"
             'JSON şeması: {"variants": [{"difficulty": "easy|medium|hard", '
             '"prompt_template": "...", '
             '"variables": {"x": {"type": "int", "min": 10, "max": 90, "step": 5}}, '
@@ -1005,21 +1046,27 @@ def build_generation_prompt(slot: ComponentSlot, *, extra_note: str | None = Non
         )
     elif slot.package == "classification":
         body = (
-            "Bu alan için 3 ile 6 arasında kapalı tek kelimelik/kısa Türkçe sınıf etiketi "
-            "(`labels`), görev yönergesi (`task_instruction`) ve 4 örnek metin (`items`: "
-            "1 `easy`, 1 `medium`, 2 `hard`) üret. Zor örnekler olumsuzlama, karşıt bağlaç "
-            "('ama/rağmen'), ironi veya ince ayrım içersin. En az 2 farklı etiket kullanılsın ve "
-            "her `gold_answer` `labels` listesinde birebir yer alsın.\n"
+            f"'{slot.domain} / {slot.subtopic}' bağlamına tamamen özgü, 3 ile 6 arasında kapalı "
+            "Türkçe sınıf etiketi (`labels`), tek cümlelik kısa bir görev yönergesi "
+            "(`task_instruction`) ve 4 özgün örnek metin (`items`: 1 `easy`, 1 `medium`, 2 `hard`) "
+            "üret. `task_instruction` içinde etiket adlarını ASLA sıralama ve genel "
+            "'Uygun/Uygun Değil' veya 'Vardiya Devri/Görev Yönlendirme' kalıplarını kullanma. "
+            "Zor örnekler olumsuzlama, karşıt bağlaç ('ama/rağmen'), ironi veya ince ayrım "
+            "içersin; en az 2 farklı etiket kullanılsın ve her `gold_answer` `labels` listesinde "
+            "birebir yer alsın.\n"
             'JSON şeması: {"task_instruction": "...", "labels": ["...", "..."], '
             '"items": [{"text": "...", "gold_answer": "...", "difficulty": "easy|medium|hard"}]}'
         )
     else:
+        prefix_code = slot.component_id.upper()
         body = (
             "Bu alan için 3-5 adet OpenAI uyumlu araç tanımı (`tools`) ve 4 çok adımlı ajan "
             "görevi (`tasks`: 1 `easy`, 1 `medium`, 2 `hard`) üret. Açıklamaları ve state "
             "sözlüklerini kısa tut (her araç açıklaması 1 kısa cümle; `initial_state` ve "
             "`expected_final_state` 2-4 alanlı, asla boş olmayan JSON nesneleri olsun). "
-            "Her araçta geçerli İngilizce/ASCII snake_case `name`, Türkçe `description`, "
+            f"Kayıt/işlem kodlarında yalnızca '{prefix_code}' veya bu alana özgü özgün ön ekler "
+            "kullan; genel 'REQ-1001', 'TECH-05', 'PART-123', 'AB-1024' kodlarını ASLA kullanma. "
+            "Her araçta alana özgü İngilizce/ASCII snake_case `name`, Türkçe `description`, "
             "`parameters` (`type`: 'object', `properties`, `required`) bulunsun. Her görevde "
             "2-5 adımlı `expected_tool_trace` (her çağrıdaki `name` tanımlı araçlardan biri ve "
             "`required` anahtarları tam olmalı) bulunsun.\n"
@@ -1159,7 +1206,7 @@ def render_datasheet(
         "Binlik ayırıcısız yazılır (`PREREG.md` §2b).\n"
         "- **`extraction` (`em_f1`):** Her altın cevabın kurgusal metin içinde birebir (verbatim) "
         "geçtiği otomatik doğrulanır.\n"
-        "- **`comparison` (`rubric`):** Her soru 3–6 atomik olgusal rubrik maddesi içerir; "
+        "- **`comparison` (`rubric`):** Her soru 2–6 atomik olgusal rubrik maddesi içerir; "
         "uzunluğu ödüllendiren rubrik ifadeleri otomatik reddedilir (`ADR-010`).\n"
         "- **`classification` (`label`):** Kapalı Türkçe etiket kümesi doğrulamalıdır.\n"
         "- **`agent` (`state_match`):** OpenAI uyumlu araç şeması ve zorunlu argüman kapsamı "

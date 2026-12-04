@@ -177,6 +177,19 @@ def test_extraction_validator_accepts_verbatim_and_rejects_ungrounded() -> None:
     with pytest.raises(ValueError, match="verbatim"):
         validate_extraction_payload(bad, slot, revision="ds@v4.1")
 
+    bad_multipart = _valid_extraction_payload()
+    bad_multipart["questions"][0]["question"] = "İsim ve tarih sırasıyla nedir?"
+    with pytest.raises(ValueError, match="single fact"):
+        validate_extraction_payload(bad_multipart, slot, revision="ds@v4.1")
+
+    long_span = (
+        "Selin Aydın günlük nem ölçüm kayıtlarını tutarken kalite denetimini başlangıçta Emre"
+    )
+    bad_long_gold = _valid_extraction_payload()
+    bad_long_gold["questions"][0]["gold_answer"] = long_span
+    with pytest.raises(ValueError, match="words"):
+        validate_extraction_payload(bad_long_gold, slot, revision="ds@v4.1")
+
 
 def _valid_comparison_payload() -> dict[str, Any]:
     return {

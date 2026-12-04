@@ -4,8 +4,10 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
+import httpx
 import pytest
 from pydantic import ValidationError
+from scripts.audit_splits import evren_embed_texts
 from scripts.audit_splits import main as audit_cli_main
 
 from sayzek.sim import (
@@ -18,6 +20,7 @@ from sayzek.sim import (
 )
 from sayzek.sim.splits import (
     _char_ngram_tfidf_vectors,
+    _cosine_dense,
     _normalize_for_dedup,
     find_sparse_cosine_pairs,
 )
@@ -423,3 +426,43 @@ def test_find_sparse_cosine_pairs_matches_brute_force_exactly() -> None:
             vecs, group_keys=groups, threshold=threshold, skip_pairs=skip
         )
         assert actual == expected, f"Mismatch at threshold={threshold}"
+
+
+def test_cosine_dense_checks_equal_length_and_computes_dot() -> None:
+    """_cosine_dense validates vector length and matches exact sum of products."""
+    assert _cosine_dense([0.6, 0.8], [0.6, 0.8]) == pytest.approx(1.0)
+    with pytest.raises(ValueError, match="length"):
+        _cosine_dense([1.0, 0.0], [1.0])
+
+
+def test_evren_embed_texts_batches_sorts_and_retries() -> None:
+    """evren_embed_texts retries transient 503s, batches requests, and restores index order."""
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        body = json.loads(request.content.decode("utf-8"))
+        batch = body["input"]
+        if calls == 1:
+            return httpx.Response(503, json={"error": {"message": "busy"}})
+        # Return reverse index order to verify sorting by `index`.
+        data = [
+            {"index": i, "embedding": [float(len(text)), float(i + 1)]}
+            for i, text in reversed(list(enumerate(batch)))
+        ]
+        return httpx.Response(200, json={"data": data})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        vectors = evren_embed_texts(
+            ["bir", "iki2", "üç33"],
+            base_url="https://mock.evren/v1",
+            api_key="secret",
+            model="qwen3-embedding-8b",
+            batch_size=2,
+            client=client,
+            sleep_fn=lambda _: None,
+        )
+
+    assert calls == 3  # batch 1 failed once + retried, batch 2 once
+    assert vectors == [[3.0, 1.0], [4.0, 2.0], [4.0, 1.0]]
