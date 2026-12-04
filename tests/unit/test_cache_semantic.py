@@ -72,7 +72,12 @@ def _body(text: str = "Türkiye'nin başkenti neresidir?", **extra: Any) -> dict
 
 
 def _config(**overrides: Any) -> CacheConfig:
-    base: dict[str, Any] = {"enabled": True, "similarity_threshold": 0.9, "embed_timeout_ms": 200}
+    base: dict[str, Any] = {
+        "enabled": True,
+        "similarity_threshold": 0.9,
+        "embed_timeout_ms": 200,
+        "store_timeout_ms": 5000,
+    }
     base.update(overrides)
     return CacheConfig(**base)
 
