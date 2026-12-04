@@ -104,8 +104,8 @@ async def test_y3_split_sse_usage_event_is_counted_for_cost_and_budget(tmp_path:
         )
 
     telemetry_path = tmp_path / "y3-telemetry.jsonl"
-    # 60 tokens * 1000 USD / 1M = 0.06 USD > 0.05 budget: the next request must be refused.
-    config = _make_config(telemetry_path, daily_budget_usd=0.05)
+    # 60 tokens * 1000 USD / 1M = 0.06 USD > 0.055 budget: the next request must be refused.
+    config = _make_config(telemetry_path, daily_budget_usd=0.055)
     upstream = UpstreamClient(
         base_url="http://mock-upstream/v1", transport=httpx.MockTransport(handler)
     )
@@ -113,8 +113,9 @@ async def test_y3_split_sse_usage_event_is_counted_for_cost_and_budget(tmp_path:
     body = {
         "model": "mock-small",
         "stream": True,
-        # max_tokens=20 -> S4 reservation 16 est. input + 20 output tokens = $0.036 < $0.05.
-        "max_tokens": 20,
+        # max_tokens=10 -> S4 reservation 40 est. input + 10 output tokens = $0.05 < $0.055
+        # (Faz 1.6 estimate: ceil(chars/2) + 16); the mock still reports 20 output tokens.
+        "max_tokens": 10,
         "messages": [{"role": "user", "content": "bolunmus usage"}],
     }
 

@@ -95,17 +95,18 @@ async def test_rate_limit_enforced_with_429(tmp_path: Path) -> None:
 async def test_daily_budget_exceeded_returns_429(tmp_path: Path) -> None:
     """Once daily spend reaches daily_budget_usd, subsequent requests get 429."""
     # Mock response returns 15 prompt + 8 completion tokens.
-    # At $1000/1M tokens, 23 tokens = $0.023 > $0.02 budget after first call.
+    # At $1000/1M tokens, 23 tokens = $0.023; $0.023 + $0.042 reservation > $0.05 budget.
     client, _ = _make_sec_client(
         tmp_path,
         rpm_limit=50,
-        daily_budget_usd=0.02,
+        daily_budget_usd=0.05,
         price_per_1m_in=1000.0,
         price_per_1m_out=1000.0,
     )
     headers = {"Authorization": f"Bearer {VALID_KEY}"}
-    # max_tokens=4 -> S4 reservation 15 est. input + 4 output tokens = $0.019 <= $0.02;
-    # after $0.023 spend the next reservation no longer fits.
+    # max_tokens=4 -> S4 reservation 38 est. input + 4 output tokens = $0.042 <= $0.05
+    # (Faz 1.6 estimate: ceil(chars/2) + 16); after $0.023 spend the next reservation
+    # no longer fits.
     payload = {
         "model": "mock-small",
         "max_tokens": 4,

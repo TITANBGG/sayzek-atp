@@ -92,6 +92,7 @@ module = [
   "sayzek.sim.*",
   "sayzek.manifest",
   "sayzek.config",
+  "sayzek.tokens",
   "sayzek.cli",
 ]
 strict = true

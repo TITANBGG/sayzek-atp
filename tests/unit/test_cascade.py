@@ -714,7 +714,8 @@ async def test_cascade_disconnect_during_hop2_records_hop1_spend_and_tokens(
     tel_path = tmp_path / "disconnect_cascade_tel.jsonl"
     cfg = GatewayRuntimeConfig(
         telemetry_path=tel_path,
-        api_keys=[ApiKeyPolicy(key="sk-disc", tenant="t1", rpm_limit=60, daily_budget_usd=0.11)],
+        # Worst chain: 3 x (333 est. input x $100/1M + 50 x $200/1M) = $0.13 (Faz 1.6 estimate).
+        api_keys=[ApiKeyPolicy(key="sk-disc", tenant="t1", rpm_limit=60, daily_budget_usd=0.15)],
         models=models,
         upstream_api_key=SecretStr("up"),
         cascade=CascadeConfig(enabled=True, confidence_threshold=0.80, max_escalations=2),

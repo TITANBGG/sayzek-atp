@@ -76,8 +76,9 @@ async def test_g4_non_streaming_client_disconnect_cancels_upstream_and_logs_tele
         )
 
     telemetry_path = tmp_path / "g4-telemetry.jsonl"
-    # S4 reservation: 18 est. input + 10 output tokens = $0.028 <= $0.03 (AUD-SEC-02).
-    config = _make_config(telemetry_path, daily_budget_usd=0.03)
+    # S4 reservation: 43 est. input + 10 output tokens = $0.053 <= $0.06 (AUD-SEC-02)
+    # (Faz 1.6 estimate: ceil(chars/2) + 16).
+    config = _make_config(telemetry_path, daily_budget_usd=0.06)
     upstream = UpstreamClient(
         base_url="http://mock-upstream/v1",
         transport=httpx.MockTransport(slow_handler),
@@ -157,9 +158,10 @@ async def test_g5_upstream_mid_stream_drop_and_silent_truncation_emit_error(
         )
 
     telemetry_path = tmp_path / "g5-telemetry.jsonl"
-    # S4 reservation: 15 est. input + 10 output tokens = $0.025 <= $0.03. Charging the first
-    # failed stream its reservation would make the second request a 429 (AUD-SEC-02).
-    config = _make_config(telemetry_path, daily_budget_usd=0.03)
+    # S4 reservation: 39 est. input + 10 output tokens = $0.049 <= $0.06 (Faz 1.6 estimate:
+    # ceil(chars/2) + 16). Charging the first failed stream its reservation would make the
+    # second request a 429 (AUD-SEC-02).
+    config = _make_config(telemetry_path, daily_budget_usd=0.06)
     upstream = UpstreamClient(
         base_url="http://mock-upstream/v1",
         transport=httpx.MockTransport(handler),
@@ -234,9 +236,10 @@ async def test_g1_g2_sse_disconnect_cancels_upstream_and_marks_telemetry_cancell
         )
 
     telemetry_path = tmp_path / "g1-g2-telemetry.jsonl"
-    # S4 reservations: stream 16 + 10 tokens = $0.026, follow-up 13 + 10 tokens = $0.023.
-    # Each fits $0.03 alone, but not together: charging the cancelled stream would 429.
-    config = _make_config(telemetry_path, daily_budget_usd=0.03)
+    # S4 reservations: stream 40 + 10 tokens = $0.050, follow-up 35 + 10 tokens = $0.045
+    # (Faz 1.6 estimate: ceil(chars/2) + 16). Each fits $0.06 alone, but not together:
+    # charging the cancelled stream would 429.
+    config = _make_config(telemetry_path, daily_budget_usd=0.06)
     upstream = UpstreamClient(
         base_url="http://mock-upstream/v1",
         transport=httpx.MockTransport(handler),
