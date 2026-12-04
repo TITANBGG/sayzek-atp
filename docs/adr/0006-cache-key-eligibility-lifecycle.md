@@ -48,14 +48,14 @@ Kategori kayıt yazılırken bir kez belirlenir ve kayda yazılır. Süre dolan 
 
 ## Sonuçlar
 - Yaşam döngüsü ve izolasyon kurallarının her biri Faz 2'de otomatik birim ve güvenlik testine (T01, T04) bağlanır.
-- Faz 1.10'da somut kategori TTL değerleri eklendi (`2026-12-04`, yukarıda). Kabul kararı proje sahibinindir; kabul Sert Kapı 2'yi açar.
+- Faz 1.10'da somut kategori TTL değerleri eklendi (`2026-12-04`, yukarıda). Proje sahibi `2026-12-04`'te kabul etti; Sert Kapı 2 açıldı.
 - **Kalan risk:** `zamana_duyarli` tespiti kural tabanlıdır; listede olmayan bir zaman ifadesi `genel` sayılır ve 30 gün boyunca bayat yanıt dönebilir. Kaçan örnekler Faz 2 dev kümesinde ölçülür: `TODO(ölçülecek)`.
 
 ## Durum
-Önerilen — Faz 1.10 kuralları ve TTL değerleri yazıldı; kabul proje sahibinin kararını bekliyor.
+Kabul Edildi — **Sert Kapı 2 açıldı:** Faz 2 önbellek kodu (`src/sayzek/cache/`) yazılabilir. Guard kodu (`src/sayzek/guard/`) Sert Kapı 6'ya bağlı olarak kapalı kalır.
 
 ## Tarih
-2026-12-02 (taslak); 2026-12-04 (yaşam döngüsü kuralları ve TTL, Faz 1.10)
+2026-12-02 (taslak); 2026-12-04 (yaşam döngüsü kuralları ve TTL, Faz 1.10; aynı gün kabul)
 
 ## Bağlantılar
 - [docs/phases/faz-1.md](../phases/faz-1.md) (Görev 1.10)

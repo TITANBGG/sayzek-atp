@@ -10,7 +10,7 @@ Guard kurallarını (Faz 2.4) muhtemelen ben yazacağım. Kuralların yakalayaca
 ### 6.1 ADR-006'yı kabul et (5 dk)
 TTL kararını (zamana duyarlı: önbellek yok · belgeli: 7 gün · genel: 30 gün) ve yaşam döngüsü kurallarını [ADR-006](../adr/0006-cache-key-eligibility-lifecycle.md)'ya yazdım; durumu `Önerilen`. Kabul edersen bana "ADR-006'yı kabul ediyorum" de. Kabul, Faz 2 önbellek kodunu açar (Sert Kapı 2).
 
-- [ ] ADR-006 kabul edildi
+- [x] ADR-006 kabul edildi (`2026-12-04`)
 
 ### 6.2 D1 ve D2'ye negatif yazdır (onların ~1–1,5 saati)
 Her birine şunları gönder:
