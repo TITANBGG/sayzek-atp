@@ -448,6 +448,32 @@ def _extract_sse_usage(lines: Iterable[str]) -> tuple[int, int, int] | None:
     return found
 
 
+_TOKEN_DELTA_KEYS = ("content", "reasoning_content", "tool_calls")
+
+
+def _line_has_token(line: str) -> bool:
+    """Return True if a complete SSE data line carries generated output (for TTFT, Y5).
+
+    A chunk counts when any choice's `delta` has non-empty `content`, `reasoning_content` or
+    `tool_calls`; a role-only opening chunk does not.
+    """
+    stripped = line.strip()
+    if not stripped.startswith("data:"):
+        return False
+    try:
+        parsed = json.loads(stripped[5:].strip())
+    except json.JSONDecodeError:
+        return False
+    choices = parsed.get("choices") if isinstance(parsed, dict) else None
+    if not isinstance(choices, list):
+        return False
+    for choice in choices:
+        delta = choice.get("delta") if isinstance(choice, dict) else None
+        if isinstance(delta, dict) and any(delta.get(key) for key in _TOKEN_DELTA_KEYS):
+            return True
+    return False
+
+
 _ZERO_USAGE: dict[str, int] = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 CACHE_HEADER = "X-Sayzek-Cache"
 
@@ -942,6 +968,9 @@ async def _handle_streaming_completion(
     hook = hook or _CacheHook()
     settled = False
     record_written = False
+    # Y5: time spent awaiting upstream chunks only, and time to the first generated output.
+    upstream_wait_ms = 0.0
+    ttft_ms: float | None = None
     # Streamed pass-through answers are not assembled, so they are never written (Faz 2.2).
     hook.skip_write("stream_pass_through")
 
@@ -965,6 +994,8 @@ async def _handle_streaming_completion(
         timings = timer.to_stage_timings()
         hook.fill_timings(timings)
         timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
+        timings.upstream_wait = upstream_wait_ms
+        timings.ttft = ttft_ms
         return TelemetryRecord(
             request_id=request_id,
             tenant=policy.tenant,
@@ -986,16 +1017,21 @@ async def _handle_streaming_completion(
         )
 
     stream_iter = upstream.stream_chat_completion(payload)
+    wait_start = time.perf_counter()
     try:
         with timer.stage("upstream"):
             first_chunk, disconnected = await _prime_first_chunk(request, stream_iter)
+        first_arrival = time.perf_counter()
+        upstream_wait_ms = (first_arrival - wait_start) * 1000.0
     except GatewayError as exc:
+        upstream_wait_ms = (time.perf_counter() - wait_start) * 1000.0
         settle(0.0)
         emit(build_record(0, 0, 0, exc.code or exc.error_type))
         raise
     except asyncio.CancelledError:
         # The request task itself was cancelled (e.g. shutdown): upstream is already cancelled
         # inside the generator; still log exactly one record, synchronously, before re-raising.
+        upstream_wait_ms = (time.perf_counter() - wait_start) * 1000.0
         settle(0.0)
         emit(build_record(0, 0, 0, "client_disconnected"))
         raise
@@ -1015,6 +1051,7 @@ async def _handle_streaming_completion(
         )
 
     async def event_stream() -> AsyncGenerator[bytes, None]:
+        nonlocal upstream_wait_ms, ttft_ms
         tokens_in = 0
         tokens_out = 0
         cached_tokens_in = 0
@@ -1030,11 +1067,16 @@ async def _handle_streaming_completion(
                 while first_chunk is not None:
                     if pending is not None:
                         chunk, pending = pending, None
+                        arrived = first_arrival
                     else:
+                        wait_start = time.perf_counter()
                         try:
                             chunk = await anext(stream_iter)
                         except StopAsyncIteration:
                             break
+                        finally:
+                            arrived = time.perf_counter()
+                            upstream_wait_ms += (arrived - wait_start) * 1000.0
                     if await request.is_disconnected():
                         error_label = "client_disconnected"
                         await stream_iter.aclose()
@@ -1050,6 +1092,8 @@ async def _handle_streaming_completion(
                         tokens_in, tokens_out, cached_tokens_in = usage
                     if any(_line_is_done(line) for line in lines):
                         saw_done = True
+                    if ttft_ms is None and any(_line_has_token(line) for line in lines):
+                        ttft_ms = (arrived - req_start) * 1000.0
                     yield chunk
                 sse_tail += decoder.decode(b"", final=True)
                 if sse_tail:

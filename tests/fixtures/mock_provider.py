@@ -16,6 +16,7 @@ class MockProviderState:
     requests: list[dict[str, Any]] = field(default_factory=list)
     stream_cancelled: asyncio.Event = field(default_factory=asyncio.Event)
     mode: str = "ok"
+    stream_chunk_delay_s: float = 0.0
 
 
 class _SseStream(httpx.AsyncByteStream):
@@ -277,7 +278,23 @@ def build_mock_transport(state: MockProviderState) -> httpx.MockTransport:
             )
 
         if body.get("stream"):
-            chunks = [
+            role_only = _sse_event(
+                {
+                    "id": "chatcmpl-stream-1",
+                    "object": "chat.completion.chunk",
+                    "created": 1733140000,
+                    "model": model,
+                    "choices": [
+                        {
+                            "index": 0,
+                            "delta": {"role": "assistant", "content": ""},
+                            "finish_reason": None,
+                        }
+                    ],
+                }
+            )
+            chunks = [role_only] if state.mode == "role_first_stream" else []
+            chunks += [
                 _sse_event(
                     {
                         "id": "chatcmpl-stream-1",
@@ -313,7 +330,7 @@ def build_mock_transport(state: MockProviderState) -> httpx.MockTransport:
             ]
             return httpx.Response(
                 200,
-                stream=_SseStream(chunks, state),
+                stream=_SseStream(chunks, state, chunk_delay_s=state.stream_chunk_delay_s),
                 headers={"content-type": "text/event-stream"},
             )
 
