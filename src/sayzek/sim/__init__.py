@@ -41,6 +41,16 @@ from sayzek.sim.collect import (
     next_evren_quota_reset,
     resolve_run_token_cap,
 )
+from sayzek.sim.cost import (
+    PREREG_TRAFFIC_WEIGHTS,
+    CallCost,
+    ItemCost,
+    MixSummary,
+    SensitivityPoint,
+    TokenPrice,
+    mix_summary,
+    price_ratio_curve,
+)
 from sayzek.sim.splits import (
     AuditMode,
     LeakageAuditReport,
@@ -53,6 +63,14 @@ from sayzek.sim.splits import (
 )
 
 __all__ = [
+    "PREREG_TRAFFIC_WEIGHTS",
+    "CallCost",
+    "ItemCost",
+    "MixSummary",
+    "SensitivityPoint",
+    "TokenPrice",
+    "mix_summary",
+    "price_ratio_curve",
     "BaselineComparisonReport",
     "BaselineSummary",
     "CollectError",
