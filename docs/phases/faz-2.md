@@ -17,7 +17,7 @@ TR-CacheBench v1'i (500 pozitif, 500 sert negatif) tamamlamak, ADR-006 kabulü s
 | 2.6 | **T08** Parametrik iş yükü üreteci (tekrar, parafraz, Zipf, zamana duyarlı oran; tohumlu) | Üretilen akışın ölçülen istatistikleri giriş parametreleriyle uyuşuyor | 2.1 | [ ] |
 | 2.7 | **T03 (CacheBench)** şablon/kaynak bölünmesi ve anlamsal yakın kopya sızıntı denetimi | Bölünme bütünlük raporu (`0` kopya) ve CI testi yeşil | 2.1 | [ ] |
 | 2.8 | **T04** İzolasyon ve zehirlenme testleri CI'da (kullanıcı A→B `%0`, yazma politikası, enjeksiyonlu yanıt, yetkisiz parafraz) | Tüm güvenlik test paketi CI'da geçiyor *(`2026-12-04`: `tests/security/test_cache_security.py`, `make test` ile CI'da. En kötü durum embedder'ı (her metin aynı vektör) ile izolasyonun yalnızca kapsam anahtarından geldiği gösterildi. Testler mutasyonla doğrulandı: kiracı/kullanıcı/rol anahtardan çıkarılınca 11, `finish_reason` kontrolü kaldırılınca 2 test kırıldı)* | 2.2, 2.3 | [x] |
-| 2.9 | **T10** Tek sayfalık tehdit modeli (`docs/threat-model.md`) | Her tehdit için bir kontrol ve bir test adı eşleşmiş | 2.8 | [ ] |
+| 2.9 | **T10** Tek sayfalık tehdit modeli (`docs/threat-model.md`) | Her tehdit için bir kontrol ve bir test adı eşleşmiş *(`2026-12-04`: 22 tehdit (ağ geçidi, cascade, önbellek, telemetri); her satırın test başvurusu `tests/unit/test_threat_model.py` ile `make test` içinde denetleniyor. T20 (anlamsal yanlış isabet) bugün "önbellek kapalı + eşik zorunlu" ile kontrol ediliyor; guard 2.4'te eklenecek)* | 2.8 | [x] |
 | 2.10 | CacheBench test dondurma, RQ2 tek koşu, `v0.1` etiketi | Yanlış isabet tek yönlü %95 üst sınır `≤ %2`, parafraz isabeti `≥ %60`, `v0.1` etiketli | 2.4, 2.5, 2.7, 2.8 | [ ] |
 
 ## Kapı (Mart Sonu)
