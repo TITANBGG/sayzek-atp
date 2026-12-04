@@ -18,9 +18,10 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_FLOOR = 85.0
 # Core modules named in AGENTS.md (mypy --strict set): gateway, normalize, telemetry, store,
-# stats, scoring, manifest.
+# stats, scoring, manifest; plus cache (Faz 2.2), which runs inside every gateway request.
 CORE_PREFIXES: tuple[str, ...] = (
     "src/sayzek/gateway/",
+    "src/sayzek/cache/",
     "src/sayzek/normalize/",
     "src/sayzek/telemetry/",
     "src/sayzek/store/",
