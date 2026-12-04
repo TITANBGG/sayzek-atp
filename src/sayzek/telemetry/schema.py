@@ -6,7 +6,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
-TELEMETRY_SCHEMA_VERSION = "1.0"
+TELEMETRY_SCHEMA_VERSION = "1.1"  # 1.1: `stage_ms.upstream_wait` and `stage_ms.ttft` (Y5)
 
 
 def hash_text(text: str) -> str:
@@ -44,6 +44,12 @@ class StageTimings(BaseModel):
     guard: float | None = Field(default=None, ge=0.0)
     route: float | None = Field(default=None, ge=0.0)
     upstream: float | None = Field(default=None, ge=0.0)
+    # Streamed pass-through only (schema 1.1, audit Y5); `upstream` there also includes the
+    # time the client spends consuming chunks.
+    upstream_wait: float | None = Field(default=None, ge=0.0)
+    """Sum of time spent awaiting the next upstream chunk; excludes client consumption."""
+    ttft: float | None = Field(default=None, ge=0.0)
+    """From request receipt to the first upstream chunk carrying content or tool calls."""
     total: float = Field(default=0.0, ge=0.0)
 
 

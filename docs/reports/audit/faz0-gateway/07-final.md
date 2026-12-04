@@ -103,7 +103,7 @@ Ayrıca bulgu olmayan ama bilinmesi gereken sınırlar:
 ## 6. Öneriler
 
 1. **`PR #1`'in `main`'e birleştirilmesi** (proje sahibi kararı). Faz 1 veri üretimi (1.2–1.3) değişmez depo ve toplayıcıyı kullanacağından D3/D4/R1 düzeltmeleri bundan önce `main`'de olmalı.
-2. **Y5 kararı Faz 1 gecikme ölçümünden önce verilmeli.** Aksi halde katman gecikmeleri istemci hızına bağlı olarak raporlanır.
+2. **Y5 kararı Faz 1 gecikme ölçümünden önce verilmeli.** Aksi halde katman gecikmeleri istemci hızına bağlı olarak raporlanır. *(`2026-12-05` güncellemesi: ölçüm kararı verildi (Seçenek A, `docs/superpowers/specs/2026-12-05-y5-stream-timing-design.md`). Telemetri şeması `1.1`: akışlı saf geçiş isteklerinde `stage_ms.upstream_wait` (yalnız upstream chunk bekleme süresi) ve `stage_ms.ttft` (istek girişinden ilk içerik/araç çağrısı taşıyan chunk'a) yazılıyor; `upstream`'in anlamı değişmedi. Testler `tests/unit/test_gateway_stream_timing.py`. Chunk başına `is_disconnected()` önerisi açık kalıyor.)*
 3. **S4, cascade (1.5) tasarımına girdi olmalı.** Cascade isteği başına birden fazla upstream çağrısı yapacağından eşzamanlı bütçe aşımı orada büyür.
 
 - **Ek kapatılan boşluklar (`2026-12-03`):** `test_d3_os_link_fallback_and_concurrent_race` (`os.link` desteklenmeyen dosya sistemi ve eşzamanlı varlık yarışları → `parquet_store.py` %100) ile `test_g1_g4_real_uvicorn_tcp_disconnect_cancels_upstream` (gerçek `127.0.0.1` `uvicorn` TCP soket kopmasında SSE ve akışsız upstream iptali) eklendi ve `make test-pilot` (`3 passed`) doğrulandı.
