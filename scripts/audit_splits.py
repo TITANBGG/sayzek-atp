@@ -1,6 +1,7 @@
 """CLI for T03 50/10/40 group-aware splitting and automated leakage auditing."""
 
 import argparse
+import hashlib
 import logging
 import time
 from collections.abc import Callable, Sequence
@@ -20,6 +21,7 @@ from sayzek.sim import (
 from sayzek.sim.b0_b1 import load_route_items
 from sayzek.sim.collect import RETRYABLE_STATUS, _parse_retry_hint
 from sayzek.sim.routebench import resolve_evren_credentials
+from sayzek.sim.splits import build_split_manifest
 
 logger = logging.getLogger(__name__)
 
@@ -181,6 +183,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         _write_jsonl(out_dir / "train.jsonl", splits.train)
         _write_jsonl(out_dir / "val.jsonl", splits.val)
         _write_jsonl(out_dir / "test.jsonl", splits.test)
+        manifest = build_split_manifest(
+            splits,
+            seed=args.seed,
+            dataset_sha256=hashlib.sha256(args.split_input.read_bytes()).hexdigest(),
+        )
+        (out_dir / "split_manifest.json").write_text(
+            manifest.model_dump_json(indent=2) + "\n", encoding="utf-8"
+        )
     else:
         audit_dir: Path = args.audit_dir
         out_dir = args.out_dir or audit_dir
