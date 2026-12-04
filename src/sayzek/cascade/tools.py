@@ -226,9 +226,10 @@ def validate_tool_calls_against_schema(
             )
 
         raw_args = fn.get("arguments")
-        if isinstance(raw_args, Mapping):
-            parsed_args: Any = raw_args
-        elif isinstance(raw_args, str):
+        # OpenAI requires `function.arguments` to be a JSON-encoded string; an already-decoded
+        # object is a schema violation and must escalate instead of passing through (AUD-SEC-03).
+        parsed_args: Any
+        if isinstance(raw_args, str):
             try:
                 parsed_args = json.loads(raw_args)
             except json.JSONDecodeError as exc:

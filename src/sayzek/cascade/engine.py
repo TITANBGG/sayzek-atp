@@ -73,6 +73,7 @@ class CascadeAttempt(BaseModel):
     confidence: float = Field(ge=0.0, le=1.0)
     tool_valid: bool = True
     escalation_reason: str | None = None
+    usage_missing: bool = False
 
 
 @dataclass
@@ -104,6 +105,11 @@ class CascadeResult(BaseModel):
     total_cost_usd: float = Field(ge=0.0)
     budget_capped: bool = False
 
+    @property
+    def usage_missing(self) -> bool:
+        """True when any hop returned no `usage`, so `total_cost_usd` is a lower bound (Y8)."""
+        return any(attempt.usage_missing for attempt in self.attempts)
+
 
 class InvalidToolCallsError(RuntimeError):
     """Raised when every cascade attempt produces invalid `tool_calls` (never leaked)."""
@@ -131,6 +137,27 @@ class InvalidToolCallsError(RuntimeError):
         self.total_cost_usd = total_cost_usd
         self.last_tier = last_tier
         self.last_revision = last_revision
+
+
+DEFAULT_OUTPUT_TOKEN_CAP = 256
+"""Fallback output cap when neither the request nor the tier sets one (ADR-004 small/medium)."""
+
+
+def output_token_cap(payload: Mapping[str, Any], model: TierModelLike) -> int:
+    """Return the output-token bound used for budget estimates of one hop.
+
+    The client's `max_tokens` / `max_completion_tokens` wins; otherwise the tier's
+    `max_output_tokens` from `configs/models.yaml`; otherwise `DEFAULT_OUTPUT_TOKEN_CAP`.
+    Non-positive or non-integer values are ignored (the gateway rejects them with 400).
+    """
+    for key in ("max_tokens", "max_completion_tokens"):
+        value = payload.get(key)
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 1:
+            return value
+    tier_cap = getattr(model, "max_output_tokens", None)
+    if isinstance(tier_cap, int) and not isinstance(tier_cap, bool) and tier_cap >= 1:
+        return tier_cap
+    return DEFAULT_OUTPUT_TOKEN_CAP
 
 
 def _attempt_cost_usd(model: TierModelLike, tokens_in: int, tokens_out: int) -> float:
@@ -238,14 +265,23 @@ class CascadeEngine:
         *,
         start_tier: str | None = None,
         estimated_input_tokens: int,
-        max_output_tokens: int,
+        max_output_tokens: int | None = None,
+        payload: Mapping[str, Any] | None = None,
     ) -> float:
-        """Estimate worst-case cumulative cost across all hops from `start_tier`."""
+        """Estimate worst-case cumulative cost across all hops from `start_tier`.
+
+        With `payload`, each hop uses `output_token_cap(payload, model)` so a missing
+        `max_tokens` reserves each tier's own cap (e.g. 4096 for `large`), not a global 256.
+        """
         in_tok = max(0, int(estimated_input_tokens))
-        out_tok = max(0, int(max_output_tokens))
-        return sum(
-            _attempt_cost_usd(model, in_tok, out_tok) for model in self.chain_models(start_tier)
-        )
+        total = 0.0
+        for model in self.chain_models(start_tier):
+            if payload is not None:
+                out_tok = output_token_cap(payload, model)
+            else:
+                out_tok = max(0, int(max_output_tokens or 0))
+            total += _attempt_cost_usd(model, in_tok, out_tok)
+        return total
 
     async def execute(
         self,
@@ -293,6 +329,7 @@ class CascadeEngine:
 
             response_json = await call_fn(hop_payload)
             usage = response_json.get("usage")
+            usage_missing = not isinstance(usage, Mapping)
             u_in = int(usage.get("prompt_tokens", 0)) if isinstance(usage, Mapping) else 0
             u_out = int(usage.get("completion_tokens", 0)) if isinstance(usage, Mapping) else 0
             u_cached = extract_cached_input_tokens(dict(usage)) if isinstance(usage, Mapping) else 0
@@ -333,7 +370,7 @@ class CascadeEngine:
             budget_blocks_escalation = False
             if wants_escalation and not is_last and effective_cap is not None:
                 next_model = self.tier_models[chain[hop_idx + 1]]
-                max_out = int(payload.get("max_tokens") or 256)
+                max_out = output_token_cap(payload, next_model)
                 est_next_cost = _attempt_cost_usd(next_model, u_in, max_out)
                 if total_usd + est_next_cost > effective_cap and (
                     total_usd > 0.0 or est_next_cost > 0.0
@@ -351,6 +388,7 @@ class CascadeEngine:
                 confidence=confidence,
                 tool_valid=tool_valid,
                 escalation_reason=reason if (wants_escalation and not is_last) else None,
+                usage_missing=usage_missing,
             )
             attempts.append(attempt)
             if progress is not None:

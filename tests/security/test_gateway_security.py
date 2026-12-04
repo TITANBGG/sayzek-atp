@@ -104,7 +104,13 @@ async def test_daily_budget_exceeded_returns_429(tmp_path: Path) -> None:
         price_per_1m_out=1000.0,
     )
     headers = {"Authorization": f"Bearer {VALID_KEY}"}
-    payload = {"model": "mock-small", "messages": [{"role": "user", "content": "bütçe testi"}]}
+    # max_tokens=4 -> S4 reservation 15 est. input + 4 output tokens = $0.019 <= $0.02;
+    # after $0.023 spend the next reservation no longer fits.
+    payload = {
+        "model": "mock-small",
+        "max_tokens": 4,
+        "messages": [{"role": "user", "content": "bütçe testi"}],
+    }
     async with client:
         first = await client.post("/v1/chat/completions", headers=headers, json=payload)
         second = await client.post("/v1/chat/completions", headers=headers, json=payload)

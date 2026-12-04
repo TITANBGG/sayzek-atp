@@ -113,6 +113,8 @@ async def test_y3_split_sse_usage_event_is_counted_for_cost_and_budget(tmp_path:
     body = {
         "model": "mock-small",
         "stream": True,
+        # max_tokens=20 -> S4 reservation 16 est. input + 20 output tokens = $0.036 < $0.05.
+        "max_tokens": 20,
         "messages": [{"role": "user", "content": "bolunmus usage"}],
     }
 

@@ -27,6 +27,8 @@ tiers:
     supports_structured_output: true
     price_per_1m_in_usd: 0.378
     price_per_1m_out_usd: 1.285
+    # S4 reservation output cap when the client omits max_tokens (ADR-004 / PREREG §2).
+    max_output_tokens: 256
 
   medium:
     name: "qwen3.8-flash-next"
@@ -41,6 +43,8 @@ tiers:
     supports_structured_output: true
     price_per_1m_in_usd: 0.567
     price_per_1m_out_usd: 1.776
+    # S4 reservation output cap when the client omits max_tokens (ADR-004 / PREREG §2).
+    max_output_tokens: 256
 
   large:
     name: "glm-5.3"
@@ -55,6 +59,8 @@ tiers:
     supports_structured_output: true
     price_per_1m_in_usd: 5.293
     price_per_1m_out_usd: 16.635
+    # S4 reservation output cap when the client omits max_tokens (ADR-004 / PREREG §2).
+    max_output_tokens: 4096
     extra_body:
       chat_template_kwargs:
         enable_thinking: true
