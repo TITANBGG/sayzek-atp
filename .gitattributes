@@ -1,2 +1,5 @@
+# JSONL data is hashed (DATASHEET, PREREG): keep LF on every OS so SHA-256 matches (AUD-RES-07).
+*.jsonl text eol=lf
+
 # Evaluator data is hashed byte-for-byte (PROVENANCE.md, PREREG §6): never convert line endings.
 data/cache_eval/** -text
