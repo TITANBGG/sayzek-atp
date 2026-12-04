@@ -4,7 +4,10 @@ Used wherever an *upper bound* matters: the S4 budget reservation and the ADR-00
 document limit. Measured on the pilot (`scripts/token_counts.py`, 2026-12-04): the former
 `ceil(chars / 3)` undercounted EVREN `prompt_tokens` in 173/300 (item, tier) pairs, up to 1.45x;
 `ceil(chars / 2) + 16` undercounted none (max measured/estimate 0.89). Pilot prompts are short
-(142-478 characters) and carry no `tools`; longer documents and tool schemas are not yet measured.
+(142-478 characters) and carry no `tools`. Re-checked 2026-12-05 on 240 requests with tool
+schemas or long documents (1,552-3,457 characters, `scripts/measure_token_estimate.py`): no
+undercount, max measured/estimate 0.899 (`medium`, tools). Requests above ~3,500 characters are
+not yet measured.
 """
 
 import json

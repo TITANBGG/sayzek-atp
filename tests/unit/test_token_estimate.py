@@ -37,6 +37,23 @@ def test_upper_estimate_never_undercounts_measured_pilot_tokens() -> None:
     assert under == []
 
 
+TOOLS_LONG_FIXTURE = FIXTURE.parent / "tools_long_prompt_token_counts.json"
+
+
+def test_request_estimate_never_undercounts_tools_and_long_documents() -> None:
+    """Measured by `scripts/measure_token_estimate.py` (RouteBench train, 2026-12-05)."""
+    rows: list[dict[str, Any]] = json.loads(TOOLS_LONG_FIXTURE.read_text(encoding="utf-8"))
+    assert {r["tier"] for r in rows} == {"small", "medium", "large"}
+    assert {r["package"] for r in rows} == {"agent", "comparison"}
+    assert all(r["tools_chars"] > 0 for r in rows if r["package"] == "agent")
+    under = [
+        (r["item_id"], r["tier"], r["prompt_tokens"], r["estimate"])
+        for r in rows
+        if int(r["estimate"]) < int(r["prompt_tokens"])
+    ]
+    assert under == []
+
+
 def test_upper_estimate_is_monotone_and_has_template_overhead() -> None:
     assert upper_token_estimate("") == upper_token_estimate("") > 0
     assert upper_token_estimate("ab") <= upper_token_estimate("abc")
