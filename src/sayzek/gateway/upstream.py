@@ -79,6 +79,16 @@ def _raise_for_upstream_status(
     )
 
 
+def _pool_exhausted_error() -> GatewayError:
+    """The gateway's own connection pool stayed full: not an upstream timeout (audit Y6)."""
+    return GatewayError(
+        status_code=503,
+        message="Gateway upstream connection pool is exhausted; retry after a short delay.",
+        error_type="service_unavailable_error",
+        code="gateway_pool_exhausted",
+    )
+
+
 class UpstreamClient:
     """Forward non-streaming and SSE chat completion requests to an upstream server."""
 
@@ -89,17 +99,33 @@ class UpstreamClient:
         api_key: str | None = None,
         timeout_s: float = 60.0,
         transport: httpx.AsyncBaseTransport | None = None,
+        max_connections: int = 100,
+        pool_timeout_s: float | None = None,
     ) -> None:
         """Configure the async httpx client pointing at the upstream base URL.
 
         `api_key` is sent as a Bearer token for remote providers (e.g. EVREN, ADR-004).
+        `max_connections` caps the connection pool; a request waits at most `pool_timeout_s`
+        (default `timeout_s`) for a free connection and then fails as `gateway_pool_exhausted`.
         """
+        if max_connections < 1:
+            msg = f"max_connections must be >= 1, got {max_connections}"
+            raise ValueError(msg)
+        if pool_timeout_s is not None and pool_timeout_s <= 0.0:
+            msg = f"pool_timeout_s must be > 0, got {pool_timeout_s}"
+            raise ValueError(msg)
         normalized = base_url.rstrip("/")
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else None
         self._client = httpx.AsyncClient(
             base_url=normalized,
             headers=headers,
-            timeout=httpx.Timeout(timeout_s),
+            timeout=httpx.Timeout(
+                timeout_s, pool=pool_timeout_s if pool_timeout_s is not None else timeout_s
+            ),
+            limits=httpx.Limits(
+                max_connections=max_connections,
+                max_keepalive_connections=min(20, max_connections),
+            ),
             transport=transport,
         )
 
@@ -119,6 +145,8 @@ class UpstreamClient:
         """POST `payload` to `path`, map HTTP/transport errors and return the JSON object."""
         try:
             response = await self._client.post(path, json=payload)
+        except httpx.PoolTimeout as exc:
+            raise _pool_exhausted_error() from exc
         except httpx.TimeoutException as exc:
             raise GatewayError(
                 status_code=504,
@@ -176,6 +204,8 @@ class UpstreamClient:
                     yield chunk
         except asyncio.CancelledError:
             raise
+        except httpx.PoolTimeout as exc:
+            raise _pool_exhausted_error() from exc
         except httpx.TimeoutException as exc:
             raise GatewayError(
                 status_code=504,

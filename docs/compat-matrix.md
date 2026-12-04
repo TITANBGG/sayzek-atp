@@ -39,6 +39,7 @@ Tüm hatalar `{"error": {"message": ..., "type": ..., "param": ..., "code": ...}
 | `429` | Anahtar bazlı RPM limiti, UTC günlük bütçe aşımı veya upstream `429` (EVREN hız/token kotası) | `rate_limit_error` | `rate_limit_exceeded`, `daily_budget_exceeded`, `upstream_rate_limited` |
 | `502` | Upstream `5xx`, bağlantı hatası, bozuk JSON yanıtı veya upstream `401/403` (ağ geçidinin upstream anahtarı geçersiz) | `bad_gateway_error` | `upstream_error`, `upstream_connection_error`, `upstream_invalid_json`, `upstream_auth_error`, `invalid_tool_calls` (yalnız cascade) |
 | `503` | Upstream model kapasitesi dolu (EVREN `model_capacity_exhausted`); istemci kısa süre sonra yeniden denemeli | `service_unavailable_error` | `upstream_overloaded` |
+| `503` | Gateway'in kendi upstream bağlantı havuzu dolu (`upstream_max_connections`), `upstream_pool_timeout_s` içinde boş bağlantı çıkmadı; upstream'e istek gitmedi (denetim Y6) | `service_unavailable_error` | `gateway_pool_exhausted` |
 | `504` | Upstream zaman aşımı (`httpx.TimeoutException`) | `timeout_error` | `upstream_timeout` |
 
 Not: İstemci yanıt tamamlanmadan koparsa upstream iptal edilir ve telemetriye `499 client_disconnected` yazılır; bu kod istemciye ulaşmaz.

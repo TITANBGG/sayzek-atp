@@ -95,6 +95,8 @@ class GatewayRuntimeConfig(BaseModel):
     upstream_base_url: str = "http://127.0.0.1:11434/v1"
     upstream_api_key: SecretStr | None = None
     upstream_timeout_s: float = 60.0
+    upstream_max_connections: int = Field(default=100, ge=1)
+    upstream_pool_timeout_s: float | None = Field(default=None, gt=0.0)
     telemetry_path: Path = Path("runs/gateway-telemetry.jsonl")
     api_keys: list[ApiKeyPolicy] = Field(default_factory=list)
     models: list[ModelInfo] = Field(default_factory=list)
@@ -126,6 +128,8 @@ def load_runtime_config(
     telemetry_path = Path("runs/gateway-telemetry.jsonl")
     redact_payloads = settings.redact_payloads
     max_request_bytes = DEFAULT_MAX_REQUEST_BYTES
+    upstream_max_connections = 100
+    upstream_pool_timeout_s: float | None = None
 
     if gateway_yaml.exists():
         gw_cfg = load_yaml_config(gateway_yaml)
@@ -137,6 +141,10 @@ def load_runtime_config(
             port = int(gw_cfg["port"])
         if "upstream_timeout_s" in gw_cfg and "SAYZEK_UPSTREAM_TIMEOUT_S" not in os.environ:
             upstream_timeout_s = float(gw_cfg["upstream_timeout_s"])
+        if "upstream_max_connections" in gw_cfg:
+            upstream_max_connections = int(gw_cfg["upstream_max_connections"])
+        if gw_cfg.get("upstream_pool_timeout_s") is not None:
+            upstream_pool_timeout_s = float(gw_cfg["upstream_pool_timeout_s"])
         if isinstance(gw_cfg.get("cascade"), Mapping):
             cascade_config = CascadeConfig.model_validate(gw_cfg["cascade"])
         if isinstance(gw_cfg.get("cache"), Mapping):
@@ -198,6 +206,8 @@ def load_runtime_config(
         upstream_base_url=settings.upstream_base_url,
         upstream_api_key=settings.upstream_api_key,
         upstream_timeout_s=upstream_timeout_s,
+        upstream_max_connections=upstream_max_connections,
+        upstream_pool_timeout_s=upstream_pool_timeout_s,
         telemetry_path=telemetry_path,
         api_keys=api_keys,
         models=models,
@@ -582,6 +592,8 @@ def create_app(
             else None
         ),
         timeout_s=runtime.upstream_timeout_s,
+        max_connections=runtime.upstream_max_connections,
+        pool_timeout_s=runtime.upstream_pool_timeout_s,
     )
     model_map: dict[str, ModelInfo] = {m.id: m for m in runtime.models}
     cascade_engine: CascadeEngine | None = None

@@ -125,7 +125,7 @@ Ayrıca bulgu olmayan ama bilinmesi gereken sınırlar:
 
 ## Doğrulayamadıklarım
 - Gerçek `uvicorn` ve canlı ağ üzerinde ek yük performans ölçümü (`bench_gateway.py` Y1) yapılmadı; TCP soket kopma davranışı `test_g1_g4_real_uvicorn_tcp_disconnect_cancels_upstream` ile doğrulandı, gecikme ölçümü süreç içi ASGI üzerinden yapıldı.
-- `httpx` bağlantı havuzu zaman aşımı (Y6) henüz testle doğrulanmadı.
+- `httpx` bağlantı havuzu zaman aşımı (Y6) henüz testle doğrulanmadı. *(`2026-12-05`: kapatıldı. `configs/gateway.yaml` `upstream_max_connections` (varsayılan `100`) ve `upstream_pool_timeout_s` (varsayılan `upstream_timeout_s`); havuz dolu kalırsa `503 gateway_pool_exhausted`. Gerçek yerel TCP sunucusuyla test edildi: `tests/unit/test_upstream_pool.py`.)*
 - Y4'teki satır ezilmesi gözlenmedi; yalnızca iki yazımın aynı anda dosyada açık olabildiği kanıtlandı.
 - Gerçek EVREN API'sinin `stream=True` yanıtlarında `data: [DONE]` ve `usage` gönderdiği yalnızca `small` ve `medium` katmanlarında, birer çağrıda gözlendi (§7); `large` (`glm-5.3`) o sırada `503` döndürdüğü için gözlenemedi.
 - Y8 ile her akışa eklenen `stream_options.include_usage=true` alanını EVREN'in kabul ettiği canlı testte `small` katmanında bir çağrıyla gözlendi; diğer katmanlarda denenmedi.
