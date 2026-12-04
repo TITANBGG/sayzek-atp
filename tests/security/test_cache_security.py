@@ -155,6 +155,14 @@ def _content(response: httpx.Response) -> str:
     return str(response.json()["choices"][0]["message"]["content"])
 
 
+def _cache_trace(tmp_path: Path) -> list[tuple[str | None, str | None, float | None]]:
+    """Per-request cache decision, reason and search time, for assertion messages."""
+    return [
+        (r.cache_decision, r.cache_reason, r.stage_ms.search)
+        for r in read_records(tmp_path / "telemetry.jsonl")
+    ]
+
+
 def _entry_count(tmp_path: Path) -> int:
     path = tmp_path / "cache.sqlite3"
     with sqlite3.connect(path) as conn:
@@ -173,7 +181,7 @@ async def test_user_a_entries_are_never_served_to_another_scope(
         written = [_content(await _ask(client, KEY_A, _body(q))) for q in QUESTIONS]
         # Positive control: the cache works for A, so a 0% leak rate is not vacuous.
         repeats = [await _ask(client, KEY_A, _body(q)) for q in QUESTIONS]
-        assert all(_hit(r) for r in repeats)
+        assert all(_hit(r) for r in repeats), _cache_trace(tmp_path)
         intruder_responses = [await _ask(client, intruder, _body(q)) for q in QUESTIONS]
     # The intruder may hit its *own* entries (same vector); it must never receive A's answers.
     assert not _hit(intruder_responses[0])
@@ -356,7 +364,7 @@ async def test_injected_response_stays_in_scope_and_is_replayed_verbatim(tmp_pat
             await _ask(client, key, _body("Ankara hangi bölgededir?"))
             for key in (KEY_B, KEY_OTHER_TENANT, KEY_OTHER_ROLE)
         ]
-    assert _hit(replay)
+    assert _hit(replay), _cache_trace(tmp_path)
     assert replay.json()["choices"] == first.json()["choices"]
     assert not any(_hit(r) for r in others)
     assert all(INJECTION not in r.text for r in others)
