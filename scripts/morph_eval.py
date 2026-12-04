@@ -36,9 +36,9 @@ from scripts.bench_morph_analyzers import (  # noqa: E402
     _build_analyzer,
     _percentile,
     signatures_compatible,
-    wilson_ci,
 )
 
+from sayzek.stats import wilson_ci  # noqa: E402
 from sayzek.stats.tests import holm_correction, mcnemar_test  # noqa: E402
 
 logger = logging.getLogger(__name__)

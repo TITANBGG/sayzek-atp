@@ -288,7 +288,9 @@ def find_sparse_cosine_pairs(
             postings[gram].append(idx)
 
     skip = skip_pairs or set()
-    limit_sq = max(0.0, (threshold - 1e-6) ** 2) if threshold > 0.0 else 0.0
+    # Clamp before squaring: for threshold < 1e-6 squaring a negative margin would yield a
+    # positive bound and prune pairs that do reach the threshold (AUD-ENG-08).
+    limit_sq = max(0.0, threshold - 1e-6) ** 2
     matches: list[tuple[int, int, float]] = []
 
     for idx_a, vec_a in enumerate(vectors):

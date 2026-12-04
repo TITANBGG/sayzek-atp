@@ -146,8 +146,17 @@ def mcnemar_test(
 
     if n_disc < exact_threshold:
         k_max = min(b, c)
-        tail = sum(math.comb(n_disc, k) for k in range(k_max + 1)) * (0.5**n_disc)
-        p_val = min(1.0, 2.0 * tail)
+        # Sum the binomial tail in log space: `comb(n, k) * 0.5**n` overflows float for large
+        # `n` when `exact_threshold` is raised (AUD-ENG-08).
+        log_terms = [
+            math.lgamma(n_disc + 1) - math.lgamma(k + 1) - math.lgamma(n_disc - k + 1)
+            for k in range(k_max + 1)
+        ]
+        peak = max(log_terms)
+        log_tail = (
+            peak + math.log(sum(math.exp(t - peak) for t in log_terms)) + n_disc * math.log(0.5)
+        )
+        p_val = min(1.0, 2.0 * math.exp(log_tail))
         return McNemarResult(b=b, c=c, statistic=float(k_max), p_value=p_val, exact=True)
 
     diff = abs(b - c)

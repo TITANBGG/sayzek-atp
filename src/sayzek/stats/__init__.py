@@ -1,5 +1,6 @@
 """Statistical hypothesis testing and power analysis utilities."""
 
+from sayzek.stats.intervals import wilson_ci
 from sayzek.stats.power import (
     DeffBudgetRow,
     OracleBudgetEstimate,
@@ -32,4 +33,5 @@ __all__ = [
     "mcnemar_test",
     "paired_bootstrap_ci",
     "paired_non_inferiority_power",
+    "wilson_ci",
 ]
