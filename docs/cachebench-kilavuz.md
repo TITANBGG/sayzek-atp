@@ -63,7 +63,7 @@ Sayılar pilot sonrası ölçülen etiketleme hızına göre kalibre edilebilir;
 
 1. **Taslak:** LLM taslakları değerlendirilen katmanlardan (`gemma-4-31b`, `qwen3.8-flash-next`, `glm-5.3`) farklı bir modelle üretilir. Her öğe şablon ve kaynak kimliğini taşır (`provenance = llm_taslak`).
 2. **Onay:** Proje sahibi her öğeyi onaylar. Öğelerin `%20`'si ikinci kişi tarafından kör ve bağımsız etiketlenir; Cohen `κ ≥ 0,80` raporlanır. İkinci kişi bulunamazsa 200 öğelik kör çift etiketleme yapılır ve bu kısıt tezde yazılır.
-3. **Bölünme:** `dev / val / test = 50 / 10 / 40`, rastgele değil `template_id` + `source_group_id` bağlı bileşenlerine göre (Faz 2.7, `src/sayzek/sim/splits.py` ile aynı yöntem). Bölümler arasında birebir, char n-gram ve EVREN embedding yakın kopya taraması çalışır; bütünlük raporu yayımlanır.
+3. **Bölünme:** `dev / val / test = 50 / 10 / 40`, rastgele değil `template_id` + `source_group_id` bağlı bileşenlerine göre (Faz 2.7, `src/sayzek/sim/splits.py` ile aynı yöntem). Bölümler arasında birebir, char n-gram ve EVREN embedding yakın kopya taraması çalışır; bütünlük raporu yayımlanır. Komut: `uv run python scripts/audit_splits.py --kind cache --split-input <çiftler.jsonl> --out-dir <dizin> --seed 42 --mode strict [--embed-evren]`; rapor çift metni içermez, yalnızca `pair_id` ve taraf (`a`/`b`) yazar.
 4. **Dondurma:** Test kümesi Faz 2.10'da dondurulur, SHA-256'sı `README.md`'ye yazılır; eşikler yalnızca dev/val'de seçilir (Sert Kapı 7).
 
 ## 5. Bağımsız Test Negatifleri (Sert Kapı 6)

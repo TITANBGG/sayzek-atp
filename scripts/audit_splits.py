@@ -19,6 +19,15 @@ from sayzek.sim import (
     split_route_items,
 )
 from sayzek.sim.b0_b1 import load_route_items
+from sayzek.sim.cache_splits import (
+    CachePair,
+    CacheSplitDataset,
+    audit_cache_splits,
+    build_cache_split_manifest,
+    load_cache_pairs,
+    render_cache_audit_markdown,
+    split_cache_pairs,
+)
 from sayzek.sim.collect import RETRYABLE_STATUS, _parse_retry_hint
 from sayzek.sim.routebench import resolve_evren_credentials
 from sayzek.sim.splits import build_split_manifest
@@ -28,7 +37,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_EMBED_MODEL = "qwen3-embedding-8b"
 
 
-def _write_jsonl(path: Path, items: Sequence[RouteItem]) -> None:
+def _write_jsonl(path: Path, items: Sequence[RouteItem] | Sequence[CachePair]) -> None:
     content = "".join(item.model_dump_json() + "\n" for item in items)
     path.write_text(content, encoding="utf-8")
 
@@ -137,10 +146,75 @@ def evren_embed_texts(
     return all_vecs
 
 
+def _load_cache_split_if_exists(path: Path) -> list[CachePair]:
+    return load_cache_pairs(path) if path.exists() else []
+
+
+def _main_cache(
+    args: argparse.Namespace,
+    embed_fn: Callable[[Sequence[str]], Sequence[Sequence[float]]] | None,
+) -> int:
+    """CacheBench branch: split pairs into dev/val/test and/or audit them (Faz 2.7)."""
+    if args.split_input is not None:
+        split_input: Path = args.split_input
+        out_dir: Path = args.out_dir or (split_input.parent / "splits")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        splits = split_cache_pairs(load_cache_pairs(split_input), seed=args.seed)
+        for name, pairs in splits.by_name().items():
+            _write_jsonl(out_dir / f"{name}.jsonl", pairs)
+        manifest = build_cache_split_manifest(
+            splits,
+            seed=args.seed,
+            dataset_sha256=hashlib.sha256(split_input.read_bytes()).hexdigest(),
+        )
+        (out_dir / "split_manifest.json").write_text(
+            manifest.model_dump_json(indent=2) + "\n", encoding="utf-8"
+        )
+    else:
+        audit_dir: Path = args.audit_dir
+        out_dir = args.out_dir or audit_dir
+        out_dir.mkdir(parents=True, exist_ok=True)
+        splits = CacheSplitDataset(
+            dev=_load_cache_split_if_exists(audit_dir / "dev.jsonl"),
+            val=_load_cache_split_if_exists(audit_dir / "val.jsonl"),
+            test=_load_cache_split_if_exists(audit_dir / "test.jsonl"),
+        )
+
+    report = audit_cache_splits(
+        splits,
+        mode=args.mode,
+        max_ratio_deviation=args.max_ratio_deviation,
+        char_ngram_threshold=args.char_threshold,
+        embed_fn=embed_fn,
+        embedding_threshold=args.embedding_threshold,
+    )
+    (out_dir / "split_audit_report.json").write_text(
+        report.model_dump_json(indent=2) + "\n", encoding="utf-8"
+    )
+    (out_dir / "split_audit_report.md").write_text(
+        render_cache_audit_markdown(report), encoding="utf-8"
+    )
+    logger.info(
+        "T03 cache split audit mode=%s passed=%s counts=%s violations=%d warnings=%d",
+        report.mode,
+        report.passed,
+        report.counts,
+        len(report.balance_violations),
+        len(report.warnings),
+    )
+    return 0 if report.passed else 1
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Split a JSONL dataset or audit an existing split directory; exit 1 on any leakage."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(description="T03 50/10/40 splitter and leakage auditor.")
+    parser.add_argument(
+        "--kind",
+        choices=["route", "cache"],
+        default="route",
+        help="Dataset kind: RouteBench items (train/val/test) or CacheBench pairs (dev/val/test).",
+    )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument(
         "--split-input",
@@ -175,6 +249,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     args = parser.parse_args(argv)
 
+    embed_fn: Callable[[Sequence[str]], Sequence[Sequence[float]]] | None = None
+    if args.embed_evren:
+        base_url, api_key = resolve_evren_credentials(args.env_file)
+
+        def _run_embed(texts: Sequence[str]) -> Sequence[Sequence[float]]:
+            return evren_embed_texts(
+                texts,
+                base_url=base_url,
+                api_key=api_key,
+                model=args.embed_model,
+                batch_size=args.embed_batch_size,
+            )
+
+        embed_fn = _run_embed
+
+    if args.kind == "cache":
+        return _main_cache(args, embed_fn)
+
     if args.split_input is not None:
         out_dir = args.out_dir or (args.split_input.parent / "splits")
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -200,21 +292,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             val=_load_split_if_exists(audit_dir / "val.jsonl"),
             test=_load_split_if_exists(audit_dir / "test.jsonl"),
         )
-
-    embed_fn: Callable[[Sequence[str]], Sequence[Sequence[float]]] | None = None
-    if args.embed_evren:
-        base_url, api_key = resolve_evren_credentials(args.env_file)
-
-        def _run_embed(texts: Sequence[str]) -> Sequence[Sequence[float]]:
-            return evren_embed_texts(
-                texts,
-                base_url=base_url,
-                api_key=api_key,
-                model=args.embed_model,
-                batch_size=args.embed_batch_size,
-            )
-
-        embed_fn = _run_embed
 
     report = audit_splits(
         splits,
