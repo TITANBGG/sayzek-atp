@@ -89,7 +89,7 @@ def _answer(finish: str = "stop") -> dict[str, Any]:
 def _semantic(tmp_path: Path, embedder: Any = None) -> tuple[SemanticCache, VectorStore]:
     store = VectorStore(tmp_path / "c.sqlite3", policy_version=1)
     cache = SemanticCache(
-        config=CacheConfig(enabled=True, similarity_threshold=0.9),
+        config=CacheConfig(enabled=True, similarity_threshold=0.9, store_timeout_ms=5000),
         store=store,
         embedder=embedder or _VectorEmbedder(),
     )
@@ -140,6 +140,7 @@ def _gateway(
         cache=CacheConfig(
             enabled=True,
             similarity_threshold=0.95,
+            store_timeout_ms=5000,
             db_path=tmp_path / "cache.sqlite3",
             max_entries=max_entries,
         ),

@@ -102,6 +102,7 @@ def _gateway(
         cache=CacheConfig(
             enabled=cache_enabled,
             similarity_threshold=0.95 if cache_enabled else None,
+            store_timeout_ms=5000,
             db_path=tmp_path / "cache.sqlite3",
         ),
     )
@@ -377,7 +378,10 @@ async def test_role_is_part_of_the_scope(tmp_path: Path) -> None:
         ],
         models=[ModelInfo(id="m-medium", tier="medium", revision="m@1")],
         cache=CacheConfig(
-            enabled=True, similarity_threshold=0.95, db_path=tmp_path / "cache.sqlite3"
+            enabled=True,
+            similarity_threshold=0.95,
+            db_path=tmp_path / "cache.sqlite3",
+            store_timeout_ms=5000,
         ),
     )
     up = UpstreamClient(base_url="http://up/v1", transport=httpx.MockTransport(upstream.handler))

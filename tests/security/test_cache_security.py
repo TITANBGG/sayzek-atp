@@ -119,7 +119,11 @@ def _app(tmp_path: Path, upstream: LabelledUpstream) -> Any:
             ModelInfo(id="m-large", tier="large", revision="l@1"),
         ],
         cache=CacheConfig(
-            enabled=True, similarity_threshold=0.99, db_path=tmp_path / "cache.sqlite3"
+            enabled=True,
+            similarity_threshold=0.99,
+            db_path=tmp_path / "cache.sqlite3",
+            # Isolation, not latency, is under test: a slow CI disk must not fail open.
+            store_timeout_ms=5000,
         ),
     )
     up = UpstreamClient(base_url="http://up/v1", transport=httpx.MockTransport(upstream.handler))
