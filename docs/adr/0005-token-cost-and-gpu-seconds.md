@@ -27,7 +27,8 @@ Maliyet modeli token bazında ve **iki ayrı görünümle** raporlanır; bu iki 
 - **Bilinmeyen fiyat:** fiyatı `None` olan bileşenin (ör. `qwen3-embedding-8b`, `TODO(ölçülecek)`) maliyeti sıfır sayılmaz; özet `cost_complete = false` ve `unpriced_components` ile eksikliği bildirir.
 - **GPU-saniye:** izole ve amorti görünümler ayrı alanlardır ve dolar maliyetine eklenmez. Bir çağrının ölçümü eksikse ilgili görünüm `None` döner (kısmi toplam GPU süresini olduğundan az gösterirdi).
 - **Fiyat oranı duyarlılık eğrisi:** `price_ratio_curve`, oran `r` için `large` katman fiyatını `r × small` (girdi ve çıktı ayrı) yapar, diğer fiyatlar sabit kalır; politika ve taban (ör. B1) karışım maliyetini ve yüzde düşüşü verir.
-- **Kalan:** 1.3 sonrası offline değerlendiricinin öğe bazında çağrı listesini (`item_cost_from_records`) dışa vermesi ve tabloların üretimi; GPU-saniye değerleri Kaggle profilleme koşusuna kadar `None`.
+- **Offline değerlendirici bağlantısı (`2026-12-05`):** `OfflineEvalResult.item_costs` her politika için öğe başına çağrı listesini verir (B0–B3 tek çağrı, B4 cascade denenen her katman; bileşen adı katman adıdır). Alan serileştirmeden hariç tutulur, rapor JSON biçimi değişmez. Öğe listesinin token, dolar, GPU-saniye ve kalite toplamlarının mevcut toplu alanlarla birebir tuttuğu `tests/unit/test_baselines_offline.py` ile denetlenir.
+- **Kalan:** 1.3 sonrası tabloların üretimi; GPU-saniye değerleri Kaggle profilleme koşusuna kadar `None`.
 
 ## Durum
 Taslak

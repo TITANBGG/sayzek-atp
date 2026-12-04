@@ -26,6 +26,12 @@ from sayzek.sim import (
     quality_cost_auc,
     run_offline_baselines,
 )
+from sayzek.sim.cost import (
+    PREREG_TRAFFIC_WEIGHTS,
+    mix_summary,
+    prices_from_tiers,
+    restrict_weights,
+)
 from sayzek.store import ImmutableParquetStore, OutputRecord, compute_output_key
 
 
@@ -340,6 +346,42 @@ def test_offline_baselines_b0_b4_b6_over_immutable_store(tmp_path: Path) -> None
     assert report.oracle_reference is not None
     assert report.oracle_reference.name == "B6_oracle"
     assert "B6_oracle" not in {p.name for p in report.pareto_frontier}
+
+    # Faz 1.6: every policy exposes per-item call lists for the cost model, and they reconcile
+    # exactly with the aggregate totals (a cascade item lists every tier it tried).
+    prices = prices_from_tiers(pricing)
+    for res in report.results:
+        costs = res.item_costs
+        assert [c.item_id for c in costs] == [it.item_id for it in items], res.name
+        assert [c.package for c in costs] == [it.package for it in items]
+        calls = [call for c in costs for call in c.calls]
+        assert sum(call.tokens_in for call in calls) == res.total_tokens_in
+        assert sum(call.tokens_out for call in calls) == res.total_tokens_out
+        usd = sum(
+            (
+                call.tokens_in * prices[call.component].in_per_1m
+                + call.tokens_out * prices[call.component].out_per_1m
+            )
+            / 1_000_000.0
+            for call in calls
+        )
+        assert usd == pytest.approx(res.total_cost_usd)
+        assert sum(c.score for c in costs) / len(costs) == pytest.approx(res.mean_score)
+        assert sum(call.gpu_seconds_isolated or 0.0 for call in calls) == pytest.approx(
+            res.gpu_seconds_isolated
+        )
+        assert "item_costs" not in res.model_dump()  # report JSON shape unchanged
+
+    b4_tiers = {c.item_id: [call.component for call in c.calls] for c in b4.item_costs}
+    assert b4_tiers["i0"] == ["small"]
+    assert b4_tiers["i2"] == ["small", "medium"]
+    assert b4_tiers["i4"] == ["small", "medium", "large"]
+    assert all(len(c.calls) == 1 for c in by_name["B1_large"].item_costs)
+
+    weights = restrict_weights(PREREG_TRAFFIC_WEIGHTS, {it.package for it in items})
+    b4_mix = mix_summary(b4.item_costs, weights, prices)
+    b1_mix = mix_summary(by_name["B1_large"].item_costs, weights, prices)
+    assert b4_mix.cost_complete and b4_mix.cost_per_item_usd < b1_mix.cost_per_item_usd
 
     # Error handling checks for invalid store lookups and cascade params.
     with pytest.raises(ValueError, match="tier_order"):

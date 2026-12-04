@@ -26,6 +26,7 @@ from sayzek.sim.b0_b1 import (
     resolve_output_key,
     score_item,
 )
+from sayzek.sim.cost import CallCost, ItemCost
 from sayzek.store import ImmutableParquetStore, KeyVersion, OutputRecord
 
 ScoreOverrides = Mapping[tuple[str, str, int], float]
@@ -50,6 +51,11 @@ class OfflineEvalResult(BaseModel):
     auroc_small_sufficient: float | None = None
     quality_delta_vs_b1: float | None = None
     cost_reduction_pct_vs_b1: float | None = None
+    item_costs: list[ItemCost] = Field(default_factory=list, exclude=True, repr=False)
+    """Per-item call lists for the cost model (Faz 1.6); a cascade item lists every hop.
+
+    Excluded from serialization so report JSON keeps its shape.
+    """
 
 
 class BaselineComparisonReport(BaseModel):
@@ -216,6 +222,16 @@ def _score_for_item(
     return score_item(item, record.response_text)
 
 
+def _call_from_record(tier_name: str, record: OutputRecord) -> CallCost:
+    return CallCost(
+        component=tier_name,
+        tokens_in=record.tokens_in,
+        tokens_out=record.tokens_out,
+        gpu_seconds_isolated=record.gpu_seconds_isolated,
+        gpu_seconds_amortized=record.gpu_seconds_amortized,
+    )
+
+
 def _record_cost_usd(record: OutputRecord, tier_info: TierPricing) -> float:
     return (record.tokens_in / 1_000_000.0) * tier_info.price_per_1m_in_usd + (
         record.tokens_out / 1_000_000.0
@@ -279,6 +295,7 @@ def _build_eval_result(
     iso_values: Sequence[float],
     amo_values: Sequence[float],
     tier_counts: Counter[str],
+    item_costs: Sequence[ItemCost],
     escalation_rate: float = 0.0,
     auroc_small_sufficient: float | None = None,
 ) -> OfflineEvalResult:
@@ -302,6 +319,7 @@ def _build_eval_result(
         tier_counts=dict(sorted(tier_counts.items())),
         escalation_rate=escalation_rate,
         auroc_small_sufficient=auroc_small_sufficient,
+        item_costs=list(item_costs),
     )
 
 
@@ -334,6 +352,7 @@ def evaluate_routed_policy(
     iso_values: list[float] = []
     amo_values: list[float] = []
     tier_counts: Counter[str] = Counter()
+    item_costs: list[ItemCost] = []
 
     for item in items:
         tier_name = tier_selector(item)
@@ -355,6 +374,14 @@ def evaluate_routed_policy(
         sc = _score_for_item(item, tier_name, item.repeat_idx, rec, score_overrides)
         scores.append(sc)
         pkg_scores[item.package].append(sc)
+        item_costs.append(
+            ItemCost(
+                item_id=item.item_id,
+                package=item.package,
+                score=sc,
+                calls=(_call_from_record(tier_name, rec),),
+            )
+        )
         total_in += rec.tokens_in
         total_out += rec.tokens_out
         total_usd += _record_cost_usd(rec, tiers[tier_name])
@@ -378,6 +405,7 @@ def evaluate_routed_policy(
         iso_values=iso_values,
         amo_values=amo_values,
         tier_counts=tier_counts,
+        item_costs=item_costs,
         auroc_small_sufficient=auroc,
     )
 
@@ -420,10 +448,12 @@ def evaluate_cascade_b4(
     tier_counts: Counter[str] = Counter()
     escalated_items = 0
     max_step = min(max_escalations, len(tier_order) - 1)
+    item_costs: list[ItemCost] = []
 
     for item in items:
         final_tier = tier_order[0]
         final_rec: OutputRecord | None = None
+        hops: list[CallCost] = []
         for step_idx in range(max_step + 1):
             tier_name = tier_order[step_idx]
             rec = _lookup_record(
@@ -440,6 +470,7 @@ def evaluate_cascade_b4(
                 request_logprobs=request_logprobs,
                 top_logprobs=top_logprobs,
             )
+            hops.append(_call_from_record(tier_name, rec))
             total_in += rec.tokens_in
             total_out += rec.tokens_out
             total_usd += _record_cost_usd(rec, tiers[tier_name])
@@ -460,6 +491,9 @@ def evaluate_cascade_b4(
         sc = _score_for_item(item, final_tier, item.repeat_idx, final_rec, score_overrides)
         scores.append(sc)
         pkg_scores[item.package].append(sc)
+        item_costs.append(
+            ItemCost(item_id=item.item_id, package=item.package, score=sc, calls=tuple(hops))
+        )
 
     esc_rate = (escalated_items / len(items)) if items else 0.0
     return _build_eval_result(
@@ -472,6 +506,7 @@ def evaluate_cascade_b4(
         iso_values=iso_values,
         amo_values=amo_values,
         tier_counts=tier_counts,
+        item_costs=item_costs,
         escalation_rate=esc_rate,
     )
 
