@@ -12,6 +12,17 @@ from sayzek.sim.b0_b1 import (
     score_item,
     simulate_b0_b1,
 )
+from sayzek.sim.baselines import (
+    BaselineComparisonReport,
+    OfflineEvalResult,
+    binary_auroc,
+    compute_oracle_table,
+    evaluate_cascade_b4,
+    evaluate_routed_policy,
+    pareto_frontier,
+    quality_cost_auc,
+    run_offline_baselines,
+)
 from sayzek.sim.collect import (
     CollectError,
     CollectResult,
@@ -36,9 +47,18 @@ from sayzek.sim.splits import (
 )
 
 __all__ = [
+    "BaselineComparisonReport",
     "BaselineSummary",
     "CollectError",
     "CollectResult",
+    "OfflineEvalResult",
+    "binary_auroc",
+    "compute_oracle_table",
+    "evaluate_cascade_b4",
+    "evaluate_routed_policy",
+    "pareto_frontier",
+    "quality_cost_auc",
+    "run_offline_baselines",
     "QuotaPolicy",
     "RetryPolicy",
     "RevisionDriftError",

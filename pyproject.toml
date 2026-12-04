@@ -79,6 +79,7 @@ disallow_untyped_defs = true
 [[tool.mypy.overrides]]
 module = [
   "sayzek.gateway.*",
+  "sayzek.router.*",
   "sayzek.normalize.*",
   "sayzek.telemetry.*",
   "sayzek.store.*",
