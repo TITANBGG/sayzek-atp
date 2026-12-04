@@ -1,5 +1,6 @@
 """Unit and CI integrity tests for Faz 1.8 (T03) 50/10/40 group split and leakage audit."""
 
+import hashlib
 import json
 from collections.abc import Sequence
 from pathlib import Path
@@ -23,6 +24,7 @@ from sayzek.sim.splits import (
     _char_ngram_tfidf_vectors,
     _cosine_dense,
     _normalize_for_dedup,
+    build_split_manifest,
     find_sparse_cosine_pairs,
 )
 
@@ -538,3 +540,45 @@ def test_audit_splits_cli_embed_evren_and_error_paths(
     assert rc == 0
     rep = json.loads((split_dir / "split_audit_report.json").read_text(encoding="utf-8"))
     assert rep["embedding_near_duplicates"] == []
+
+
+def test_render_audit_markdown_marks_embedding_check_as_not_run() -> None:
+    """Regression: a skipped embedding audit must not be reported as `0` near-duplicates."""
+    splits = SplitDataset(train=[_make_item("a")], val=[_make_item("b")], test=[_make_item("c")])
+    skipped = render_audit_markdown(audit_splits(splits, mode="pilot"))
+    assert "Embedding yakın kopya: **koşulmadı**" in skipped
+
+    def _orthogonal(texts: Sequence[str]) -> list[list[float]]:
+        return [[1.0 if i == j else 0.0 for j in range(len(texts))] for i in range(len(texts))]
+
+    ran = render_audit_markdown(audit_splits(splits, mode="pilot", embed_fn=_orthogonal))
+    assert "Embedding yakın kopya (eşik `0.90`): **0**" in ran
+
+
+def test_build_split_manifest_pins_membership_independent_of_order() -> None:
+    a, b, c, d = (_make_item(x) for x in "abcd")
+    manifest = build_split_manifest(
+        SplitDataset(train=[a, b], val=[c], test=[d]), seed=7, dataset_sha256="ab" * 32
+    )
+    reordered = build_split_manifest(
+        SplitDataset(train=[b, a], val=[c], test=[d]), seed=7, dataset_sha256="ab" * 32
+    )
+    moved = build_split_manifest(
+        SplitDataset(train=[a], val=[c], test=[b, d]), seed=7, dataset_sha256="ab" * 32
+    )
+    assert manifest == reordered
+    assert manifest.counts == {"train": 2, "val": 1, "test": 1}
+    assert manifest.seed == 7
+    assert manifest.membership_sha256["val"] == moved.membership_sha256["val"]
+    assert manifest.membership_sha256["train"] != moved.membership_sha256["train"]
+    assert manifest.membership_sha256["test"] != moved.membership_sha256["test"]
+
+
+def test_split_cli_writes_manifest_with_input_digest(tmp_path: Path) -> None:
+    pilot_path = REPO_ROOT / "data" / "pilot" / "route_pilot.jsonl"
+    out_dir = tmp_path / "out"
+    audit_cli_main(["--split-input", str(pilot_path), "--out-dir", str(out_dir), "--mode", "pilot"])
+    manifest = json.loads((out_dir / "split_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["dataset_sha256"] == hashlib.sha256(pilot_path.read_bytes()).hexdigest()
+    assert manifest["seed"] == 42
+    assert sum(manifest["counts"].values()) == 100
