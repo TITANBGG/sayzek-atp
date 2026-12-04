@@ -19,10 +19,14 @@ from sayzek.router.types import (
 
 EmbedFn = Callable[[str], Sequence[float]]
 
+# Cue patterns run on an ASCII-folded copy of the normalized query (AUD-ENG-01):
+# `normalize_turkish` keeps Turkish letters and the casing of protected currency spans.
+_ASCII_FOLD = str.maketrans("çğıöşüâîûÇĞİÖŞÜÂÎÛ", "cgiosuaiuCGIOSUAIU")
 _SOURCE_MARKER_RE = re.compile(r"\[?\bkaynak\s+\d+\b")
 _NUMERIC_TOKEN_RE = re.compile(r"\b\d+(?:[.,]\d+)?\b")
 _PERCENT_CURRENCY_RE = re.compile(
-    r"(?:%|yuzde|yüzde|\btl\b|\busd\b|\beur\b|\bcr\b|kdv|faiz|indirim|fire|maliyet|fatura|kar|zarar)"
+    r"%|\b(?:yuzde|tl|usd|eur|cr|kar|fire)\b|\b(?:kdv|faiz|indirim|maliyet|fatura|zarar)\w*",
+    re.IGNORECASE,
 )
 _REASONING_CUE_RE = re.compile(
     r"\b(?:karsilastir|kiyasla|celiski|gerekce|neden|adim|varsayim|analiz|farklilik|ozetle|"
@@ -54,13 +58,18 @@ def _l2_normalize(vec: Sequence[float]) -> list[float]:
     return [float(v) / norm for v in vec]
 
 
+def _ascii_fold(text: str) -> str:
+    """Map Turkish letters to ASCII (`ç→c`, `ı→i`, `â→a`, ...) and lowercase the result."""
+    return text.translate(_ASCII_FOLD).lower()
+
+
 def extract_rule_features(query: str, context: RoutingContext) -> dict[str, float]:
     """Extract deterministic Turkish linguistic and constraint cues for rule-based routing."""
-    norm = normalize_turkish(query)
+    norm = _ascii_fold(normalize_turkish(query))
     words = norm.split()
     tokens = float(context.estimated_input_tokens or estimate_tokens(query))
     sentences = [s for s in _SENTENCE_SPLIT_RE.split(query) if s.strip()]
-    step_norm = normalize_turkish(context.agent_step or "")
+    step_norm = _ascii_fold(normalize_turkish(context.agent_step or ""))
     step_code = 0.0
     if "plan" in step_norm:
         step_code = 1.0
@@ -132,13 +141,20 @@ class RuleRouter(BaseRouter):
         tool_term = features["requires_tools"] * 0.25
         raw = tok_term + source_term + num_term + reason_term + contrast_term + tool_term
 
+        # Step hints clamp difficulty into the hinted tier's interval for any threshold pair
+        # (AUD-ENG-06); with the default thresholds the clamps equal the previous constants.
+        s_t, m_t = self.small_threshold, self.medium_threshold
         step_code = features["agent_step_code"]
         if step_code >= 0.9:
-            raw = max(raw, 0.82)
+            plan_floor = 0.82 if m_t < 0.82 else 0.5 * (m_t + 1.0)
+            raw = max(raw, plan_floor)
         elif step_code >= 0.4:
-            raw = max(min(raw, self.medium_threshold - 0.05), self.small_threshold + 0.08)
+            lo, hi = s_t + 0.08, m_t - 0.05
+            if lo > hi:
+                lo = hi = 0.5 * (s_t + m_t)
+            raw = max(min(raw, hi), lo)
         elif step_code > 0.0:
-            raw = min(raw, max(0.05, self.small_threshold * 0.6))
+            raw = min(raw, s_t, max(0.05, s_t * 0.6))
         return max(0.0, min(1.0, raw))
 
     def _raw_scores(
@@ -148,16 +164,20 @@ class RuleRouter(BaseRouter):
         difficulty = self._difficulty_score(features)
         features["difficulty"] = difficulty
 
-        centers = {
-            "small": 0.5 * self.small_threshold,
-            "medium": 0.5 * (self.small_threshold + self.medium_threshold),
-            "large": 0.5 * (self.medium_threshold + 1.0),
+        # Each tier owns a difficulty interval bounded by the configured thresholds and is scored
+        # by its distance to that interval, so the argmax switches exactly at the thresholds
+        # (AUD-ENG-06). A difficulty equal to a threshold ties and resolves to the lower tier.
+        intervals = {
+            "small": (0.0, self.small_threshold),
+            "medium": (self.small_threshold, self.medium_threshold),
+            "large": (self.medium_threshold, 1.0),
         }
         logits: list[float] = []
         for idx, tier_name in enumerate(self.tier_order):
             default_center = idx / max(1, len(self.tier_order) - 1)
-            center = centers.get(tier_name, default_center)
-            logits.append(-abs(difficulty - center) / self.temperature)
+            lo, hi = intervals.get(tier_name, (default_center, default_center))
+            distance = max(0.0, lo - difficulty, difficulty - hi)
+            logits.append(-distance / self.temperature)
 
         probs = _softmax(logits)
         raw_scores = dict(zip(self.tier_order, probs, strict=True))
