@@ -1068,7 +1068,9 @@ def build_generation_prompt(slot: ComponentSlot, *, extra_note: str | None = Non
             "Verilen senaryo için 3 zorluk varyantlı (`easy`, `medium`, `hard`) parametrik "
             "Türkçe sayısal problem şablonu üret (`variants`). Her `prompt_template` içinde "
             "`{degisken}` yer tutucuları kullan; tüm yer tutucuları `variables` içinde tanımla "
-            "(`type`: `int`, `choice` veya `decimal`). Tanımlanan HER değişken `formula` içinde "
+            "(`type`: `int`, `choice` veya `decimal`). Tüm değişkenler ve `choice` `values` "
+            "yalnızca sayı (`int`/`float`) olmalıdır; metin/isim değişkeni tanımlama. "
+            "Tanımlanan HER değişken `formula` içinde "
             "mutlaka kullanılmalıdır (hiçbir kullanılmayan değişken bırakma). "
             "`formula` yalnızca saf Python aritmetiği "
             "(`+ - * / // % ** round abs min max`) içermeli, sonucu sıfıra düşen veya belirsiz "
@@ -1299,6 +1301,26 @@ def _load_valid_checkpoint(path: Path, slot: ComponentSlot) -> dict[str, Any] | 
         items = [RouteItem.model_validate(item) for item in raw_items]
         if any(it.template_id != slot.template_id for it in items):
             return None
+        if slot.package == "numeric":
+            ns = data.get("numeric_spec")
+            if not isinstance(ns, dict) or "variants" not in ns:
+                return None
+            validate_numeric_spec({"variants": ns["variants"]})
+        elif slot.package == "agent":
+            for it in items:
+                spec = it.agent_spec
+                if not isinstance(spec, dict):
+                    return None
+                tools = spec.get("tools")
+                if not isinstance(tools, list) or not all(
+                    isinstance(t, dict)
+                    and t.get("type") == "function"
+                    and isinstance(t.get("function"), dict)
+                    for t in tools
+                ):
+                    return None
+                if spec.get("initial_state") == spec.get("expected_final_state"):
+                    return None
         return dict(data)
     except Exception:
         return None

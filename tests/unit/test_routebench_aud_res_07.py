@@ -15,6 +15,7 @@ from sayzek.sim.routebench import (
     ComponentSlot,
     GenerationConfig,
     PackageName,
+    _load_valid_checkpoint,
     build_component_plan,
     generate_routebench_draft,
     instantiate_numeric_items,
@@ -385,3 +386,52 @@ async def test_selective_regeneration_preserves_other_packages_verbatim(
         build_routebench.main(["--regen-packages", "numeric"])
     with pytest.raises(SystemExit):
         build_routebench.main(["--base-dataset", str(base_path)])
+
+
+def test_load_valid_checkpoint_rejects_unused_numeric_and_flat_or_noop_agent(
+    tmp_path: Path,
+) -> None:
+    """Checkpoint resume must reject legacy invalid numeric specs and flat/no-op agent rows."""
+    num_slot = _slot("numeric", index=1)
+    num_cp = tmp_path / "num-001.json"
+    bad_spec = _valid_numeric_payload(unused_in_easy=True)
+    num_items = instantiate_numeric_items(
+        validate_numeric_spec(_valid_numeric_payload(unused_in_easy=False)),
+        num_slot,
+        revision="ds",
+        seed=42,
+    )
+    num_cp.write_text(
+        json.dumps(
+            {
+                "component_id": num_slot.component_id,
+                "items": [it.model_dump() for it in num_items],
+                "numeric_spec": {"variants": bad_spec["variants"]},
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert _load_valid_checkpoint(num_cp, num_slot) is None
+
+    agn_slot = _slot("agent", index=1)
+    agn_items = validate_agent_payload(_valid_agent_payload(wrapped=True), agn_slot, revision="ds")
+    agn_cp = tmp_path / "agn-001.json"
+    flat_items = [it.model_dump() for it in agn_items]
+    flat_items[0]["agent_spec"]["tools"] = [
+        t["function"] for t in flat_items[0]["agent_spec"]["tools"]
+    ]
+    agn_cp.write_text(
+        json.dumps({"component_id": agn_slot.component_id, "items": flat_items}),
+        encoding="utf-8",
+    )
+    assert _load_valid_checkpoint(agn_cp, agn_slot) is None
+
+    noop_items = [it.model_dump() for it in agn_items]
+    noop_items[0]["agent_spec"]["expected_final_state"] = dict(
+        noop_items[0]["agent_spec"]["initial_state"]
+    )
+    agn_cp.write_text(
+        json.dumps({"component_id": agn_slot.component_id, "items": noop_items}),
+        encoding="utf-8",
+    )
+    assert _load_valid_checkpoint(agn_cp, agn_slot) is None
