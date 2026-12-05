@@ -4,7 +4,8 @@
   are skipped: tool requests never enter the cache (ADR-006 rule 1), and the generator only
   replays text.
 - CacheBench `dev` positives (`paraphrase`, `ascii_mixed`) become base queries whose
-  `query_b` is a known paraphrase; pairs sharing a `query_a` merge into one base query.
+  `query_b` is a known paraphrase; pairs whose `query_a` matches after Turkish casefold and
+  whitespace collapsing merge into one base query (first raw text kept).
 - CacheBench `dev` `time_sensitive` pairs fill the time-sensitive pool (both sides).
 - Other hard negatives are not used. Independent negatives (Hard Gate 6) are refused outright.
 
@@ -18,6 +19,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from sayzek.normalize import turkish_casefold
 from sayzek.sim.b0_b1 import RouteItem, extract_item_tools, load_route_items
 from sayzek.sim.cache_splits import CachePair, load_cache_pairs, split_cache_pairs
 from sayzek.sim.splits import split_route_items
@@ -56,10 +58,11 @@ def cache_pools(pairs: Sequence[CachePair]) -> tuple[list[BaseQuery], list[BaseQ
     time_pool: list[BaseQuery] = []
     for pair in ordered:
         if pair.category in POSITIVE_CATEGORIES:
-            text = pair.query_a.strip()
-            if text not in grouped:
-                grouped[text] = (pair.pair_id, text, [])
-            grouped[text][2].append(pair.query_b)
+            # Group on Turkish casefold + collapsed whitespace; keep the first raw text.
+            key = turkish_casefold(" ".join(pair.query_a.split()))
+            if key not in grouped:
+                grouped[key] = (pair.pair_id, pair.query_a.strip(), [])
+            grouped[key][2].append(pair.query_b)
         elif pair.category == TIME_SENSITIVE_CATEGORY:
             time_pool.append(BaseQuery(query_id=f"ts:{pair.pair_id}:a", text=pair.query_a))
             time_pool.append(BaseQuery(query_id=f"ts:{pair.pair_id}:b", text=pair.query_b))

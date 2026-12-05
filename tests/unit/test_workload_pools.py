@@ -83,6 +83,19 @@ def test_cache_pools_split_positives_and_time_sensitive() -> None:
     assert pairs[3].query_a not in all_texts  # hard negatives are not used
 
 
+def test_cache_pools_merge_turkish_case_and_whitespace_variants() -> None:
+    pairs = [
+        _pair("p1", "paraphrase", query_a="İstanbul kaçta?"),
+        _pair("p2", "paraphrase", query_a="  istanbul   kaçta? "),
+        _pair("p3", "paraphrase", query_a="Istanbul kaçta?"),  # dotless I -> ı: different query
+    ]
+    bases, _ = cache_pools(pairs)
+    merged = [b for b in bases if b.query_id == "cb:p1"]
+    assert len(bases) == 2 and len(merged) == 1
+    assert merged[0].text == "İstanbul kaçta?"  # first raw text kept, only stripped
+    assert merged[0].paraphrases == (pairs[0].query_b, pairs[1].query_b)
+
+
 def test_cache_pools_refuse_independent_negatives() -> None:
     with pytest.raises(ValueError, match="independent"):
         cache_pools([_pair("D1-n001", "other", independent=True)])
