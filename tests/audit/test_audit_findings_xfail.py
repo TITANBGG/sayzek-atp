@@ -496,10 +496,6 @@ def test_aud_res_06_manifest_tracks_model_prices() -> None:
     assert "models_yaml_sha256" in manifest_fields
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-RES-07: numeric_specs_v1.jsonl has 33/246 variants with unused variables",
-)
 def test_aud_res_07_routebench_numeric_specs_all_variables_used() -> None:
     """Every declared variable in numeric_specs_v1.jsonl variants must participate in formula."""
     specs_path = REPO_ROOT / "data" / "routebench" / "numeric_specs_v1.jsonl"
