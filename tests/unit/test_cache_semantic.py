@@ -3,6 +3,7 @@ single-flight (ADR-003, ADR-006)."""
 
 import asyncio
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -150,6 +151,56 @@ async def test_upstream_embedder_falls_back_to_response_model_revision() -> None
     result = await UpstreamEmbedder(upstream, model="m").embed("x")
     assert result.revision == "m@m-x"
     await upstream.aclose()
+
+
+async def test_upstream_embedder_logs_usage_and_handles_missing_usage(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    responses = [
+        {
+            "data": [{"embedding": [0.1, 0.2]}],
+            "model": "qwen3-embedding-8b",
+            "usage": {
+                "prompt_tokens": 17,
+                "total_tokens": 17,
+                "evren": {
+                    "routed_model": "qwen/qwen3-embedding-8b",
+                    "credits_charged_cr": 0.000123,
+                },
+            },
+        },
+        {
+            "data": [{"embedding": [0.3, 0.4]}],
+            "model": "qwen3-embedding-8b",
+            "usage": {"prompt_tokens": 9, "evren": {"credits_charged_cr": True}},
+        },
+        {
+            "data": [{"embedding": [0.5, 0.6]}],
+            "model": "qwen3-embedding-8b",
+        },
+    ]
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=responses.pop(0))
+
+    upstream = UpstreamClient(base_url="http://up/v1", transport=httpx.MockTransport(handler))
+    embedder = UpstreamEmbedder(upstream, model="qwen3-embedding-8b")
+    with caplog.at_level(logging.INFO, logger="sayzek.cache.embedder"):
+        await embedder.embed("bir")
+        await embedder.embed("iki")
+        await embedder.embed("uc")
+    await upstream.aclose()
+
+    usage_logs = [
+        rec.getMessage() for rec in caplog.records if "embedding_usage" in rec.getMessage()
+    ]
+    assert len(usage_logs) == 3
+    assert (
+        "model=qwen3-embedding-8b revision=qwen3-embedding-8b@qwen/qwen3-embedding-8b "
+        "prompt_tokens=17 total_tokens=17 credits_cr=0.000123"
+    ) in usage_logs[0]
+    assert "prompt_tokens=9 total_tokens=9 credits_cr=0.000000" in usage_logs[1]
+    assert "prompt_tokens=0 total_tokens=0 credits_cr=0.000000" in usage_logs[2]
 
 
 @pytest.mark.parametrize(

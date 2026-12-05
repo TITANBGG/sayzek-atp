@@ -1,8 +1,12 @@
 """Cache embedding client (ADR-003: EVREN `qwen3-embedding-8b` over the upstream connection)."""
 
+import logging
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -29,13 +33,40 @@ class EmbeddingsBackend(Protocol):
         ...
 
 
-def _routed_model(response: dict[str, Any]) -> str:
+def _routed_model(response: Mapping[str, Any]) -> str:
     usage = response.get("usage")
-    if isinstance(usage, dict) and isinstance(usage.get("evren"), dict):
+    if isinstance(usage, Mapping) and isinstance(usage.get("evren"), Mapping):
         routed = usage["evren"].get("routed_model")
         if routed:
             return str(routed)
     return str(response.get("model", "unknown"))
+
+
+def extract_embedding_usage(response: Mapping[str, Any]) -> tuple[int, int, float]:
+    """Return `(prompt_tokens, total_tokens, credits_cr)` safely from an `/embeddings` JSON body."""
+    usage = response.get("usage")
+    if not isinstance(usage, Mapping):
+        return 0, 0, 0.0
+    raw_prompt = usage.get("prompt_tokens")
+    prompt_tokens = (
+        int(raw_prompt)
+        if isinstance(raw_prompt, int | float) and not isinstance(raw_prompt, bool)
+        else 0
+    )
+    raw_total = usage.get("total_tokens")
+    total_tokens = (
+        int(raw_total)
+        if isinstance(raw_total, int | float) and not isinstance(raw_total, bool)
+        else prompt_tokens
+    )
+    evren = usage.get("evren")
+    raw_credits = evren.get("credits_charged_cr") if isinstance(evren, Mapping) else None
+    credits_cr = (
+        float(raw_credits)
+        if isinstance(raw_credits, int | float) and not isinstance(raw_credits, bool)
+        else 0.0
+    )
+    return max(0, prompt_tokens), max(0, total_tokens), max(0.0, credits_cr)
 
 
 class UpstreamEmbedder:
@@ -63,4 +94,14 @@ class UpstreamEmbedder:
         if not all(math.isfinite(x) for x in vector):
             msg = "Upstream embedding contains non-finite values"
             raise ValueError(msg)
-        return Embedding(vector=vector, revision=f"{self._model}@{_routed_model(response)}")
+        revision = f"{self._model}@{_routed_model(response)}"
+        prompt_tokens, total_tokens, credits_cr = extract_embedding_usage(response)
+        logger.info(
+            "embedding_usage model=%s revision=%s prompt_tokens=%d total_tokens=%d credits_cr=%.6f",
+            self._model,
+            revision,
+            prompt_tokens,
+            total_tokens,
+            credits_cr,
+        )
+        return Embedding(vector=vector, revision=revision)
