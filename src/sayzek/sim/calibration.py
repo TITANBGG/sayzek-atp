@@ -1,0 +1,416 @@
+"""Faz 1.4/1.5/1.6 dev-only temperature/threshold calibration and val cost evaluation."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+from sayzek.cascade.confidence import (
+    calibrate_temperature,
+    expected_calibration_error,
+    extract_logprob_confidence,
+)
+from sayzek.router import RuleRouter
+from sayzek.router.types import (
+    DEFAULT_TIER_ORDER,
+    RoutingContext,
+    estimate_tokens,
+    load_tier_capabilities,
+)
+from sayzek.scoring.oracle import threshold_for_scorer
+from sayzek.sim.b0_b1 import RouteItem, TierPricing
+from sayzek.sim.baselines import (
+    BaselineComparisonReport,
+    ScoreOverrides,
+    _lookup_record,
+    _score_for_item,
+    evaluate_cascade_b4,
+    evaluate_routed_policy,
+    logprob_confidence_from_record,
+    run_offline_baselines,
+)
+from sayzek.sim.cost import (
+    PREREG_TRAFFIC_WEIGHTS,
+    MixSummary,
+    SensitivityPoint,
+    mix_summary,
+    price_ratio_curve,
+    prices_from_tiers,
+    restrict_weights,
+)
+from sayzek.store import ImmutableParquetStore, KeyVersion
+
+_AUTO_SCORERS: frozenset[str] = frozenset({"numeric", "label", "em_f1"})
+
+
+class TierCalibrationReport(BaseModel):
+    """Logprob temperature calibration result computed strictly on `dev` / `train`."""
+
+    tier: str
+    n_total: int
+    n_calibrated: int
+    n_missing_logprobs: int = 0
+    n_deferred: int = 0
+    ece_before: float
+    ece_after: float
+    selected_temperature: float = Field(gt=0.0)
+
+
+class ThresholdPoint(BaseModel):
+    """Single point on the dev cascade confidence threshold sweep."""
+
+    threshold: float
+    mean_score: float
+    total_cost_usd: float
+    escalation_rate: float
+
+
+class CascadeThresholdSelection(BaseModel):
+    """Cascade threshold selected on `dev` to stay within `margin_points` of B1."""
+
+    b1_mean_score: float
+    b1_total_cost_usd: float
+    margin_points: float
+    temperature: float
+    selected_threshold: float
+    meets_margin: bool
+    sweep: list[ThresholdPoint] = Field(default_factory=list)
+
+
+class ValCalibrationReport(BaseModel):
+    """Offline B0-B6 comparison + traffic-mix cost & sensitivity evaluated on `val`."""
+
+    n_val_items: int
+    n_evaluated: int
+    n_deferred: int = 0
+    hard_gate_7_test_overlap: int = 0
+    selected_temperature: float
+    selected_threshold: float
+    comparison: BaselineComparisonReport
+    mix_summaries: dict[str, MixSummary] = Field(default_factory=dict)
+    price_ratio_curves: dict[str, list[SensitivityPoint]] = Field(default_factory=dict)
+
+
+def ensure_non_test_items(
+    candidate_items: Sequence[RouteItem],
+    test_items: Sequence[RouteItem],
+) -> None:
+    """Enforce Hard Gate 7: reject any item/template/source_group overlap with `test_items`."""
+    forbidden_ids = {it.item_id for it in test_items}
+    forbidden_tpls = {it.template_id for it in test_items}
+    forbidden_groups = {it.source_group_id for it in test_items}
+    for item in candidate_items:
+        if (
+            item.item_id in forbidden_ids
+            or item.template_id in forbidden_tpls
+            or item.source_group_id in forbidden_groups
+        ):
+            msg = (
+                f"Hard Gate 7 violation: candidate item {item.item_id!r} "
+                f"(template={item.template_id!r}, group={item.source_group_id!r}) "
+                "overlaps the frozen test split"
+            )
+            raise ValueError(msg)
+
+
+def _is_scorable(
+    item: RouteItem,
+    tier_name: str,
+    repeat_idx: int,
+    score_overrides: ScoreOverrides | None,
+) -> bool:
+    if item.scorer_type in _AUTO_SCORERS:
+        return True
+    return score_overrides is not None and (item.item_id, tier_name, repeat_idx) in score_overrides
+
+
+def _filter_scorable_for_tiers(
+    items: Sequence[RouteItem],
+    tiers_needed: Sequence[str],
+    score_overrides: ScoreOverrides | None,
+) -> tuple[list[RouteItem], int]:
+    kept: list[RouteItem] = []
+    deferred = 0
+    for item in items:
+        if all(_is_scorable(item, t, item.repeat_idx, score_overrides) for t in tiers_needed):
+            kept.append(item)
+        else:
+            deferred += 1
+    return kept, deferred
+
+
+def calibrate_tier_temperature(
+    dev_items: Sequence[RouteItem],
+    store: ImmutableParquetStore,
+    tiers: Mapping[str, TierPricing],
+    *,
+    tier_name: str = "small",
+    sampling_params: dict[str, Any],
+    tier_sampling_params: Mapping[str, dict[str, Any]] | None = None,
+    candidates: Sequence[float] = (0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0),
+    n_bins: int = 10,
+    score_overrides: ScoreOverrides | None = None,
+    scorer_thresholds: Mapping[str, float] | None = None,
+    key_version: KeyVersion = "v1",
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
+) -> TierCalibrationReport:
+    """Calibrate logprob temperature for `tier_name` on `dev_items` minimizing binary NLL."""
+    per_tier = tier_sampling_params or {}
+    logprobs: list[float] = []
+    accuracies: list[bool] = []
+    confs_before: list[float] = []
+    responses: list[dict[str, Any]] = []
+    n_missing = 0
+    n_deferred = 0
+
+    for item in dev_items:
+        rep = item.repeat_idx
+        if not _is_scorable(item, tier_name, rep, score_overrides):
+            n_deferred += 1
+            continue
+        rec = _lookup_record(
+            item,
+            tier_name,
+            rep,
+            store=store,
+            tiers=tiers,
+            sampling_params=sampling_params,
+            tier_sampling_params=per_tier,
+            key_version=key_version,
+            default_body=default_body,
+            base_seed=base_seed,
+            request_logprobs=request_logprobs,
+            top_logprobs=top_logprobs,
+        )
+        if not rec.logprobs_json:
+            n_missing += 1
+            continue
+        try:
+            parsed = json.loads(rec.logprobs_json)
+        except ValueError:
+            n_missing += 1
+            continue
+        resp_obj: dict[str, Any] = {"choices": [{"logprobs": parsed}]}
+        info = extract_logprob_confidence(resp_obj, temperature=1.0)
+        if info.mean_logprob is None or info.n_tokens == 0:
+            n_missing += 1
+            continue
+        sc = _score_for_item(item, tier_name, rep, rec, score_overrides)
+        thresh = threshold_for_scorer(item.scorer_type, scorer_thresholds)
+        logprobs.append(info.mean_logprob)
+        confs_before.append(info.confidence)
+        accuracies.append(sc >= thresh)
+        responses.append(resp_obj)
+
+    if not logprobs:
+        msg = f"No valid logprob/scorable items found for tier {tier_name!r} calibration"
+        raise ValueError(msg)
+
+    ece_before = expected_calibration_error(confs_before, accuracies, n_bins=n_bins)
+    selected_temp = calibrate_temperature(logprobs, accuracies, candidates=candidates)
+    confs_after = [
+        extract_logprob_confidence(resp, temperature=selected_temp).confidence for resp in responses
+    ]
+    ece_after = expected_calibration_error(confs_after, accuracies, n_bins=n_bins)
+
+    return TierCalibrationReport(
+        tier=tier_name,
+        n_total=len(dev_items),
+        n_calibrated=len(logprobs),
+        n_missing_logprobs=n_missing,
+        n_deferred=n_deferred,
+        ece_before=ece_before,
+        ece_after=ece_after,
+        selected_temperature=selected_temp,
+    )
+
+
+def select_cascade_threshold_on_dev(
+    dev_items: Sequence[RouteItem],
+    store: ImmutableParquetStore,
+    tiers: Mapping[str, TierPricing],
+    *,
+    sampling_params: dict[str, Any],
+    tier_sampling_params: Mapping[str, dict[str, Any]] | None = None,
+    temperature: float = 1.0,
+    thresholds: Sequence[float] = (0.50, 0.60, 0.70, 0.80, 0.90),
+    margin_points: float = 3.0,
+    max_escalations: int = 2,
+    tier_order: Sequence[str] = DEFAULT_TIER_ORDER,
+    score_overrides: ScoreOverrides | None = None,
+    key_version: KeyVersion = "v1",
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
+) -> CascadeThresholdSelection:
+    """Sweep confidence thresholds on `dev_items` and choose the cheapest meeting B1 - margin."""
+    if not thresholds:
+        msg = "thresholds must be non-empty"
+        raise ValueError(msg)
+    eval_items, _ = _filter_scorable_for_tiers(dev_items, tier_order, score_overrides)
+    if not eval_items:
+        msg = "No scorable items available on dev for cascade threshold selection"
+        raise ValueError(msg)
+
+    large_tier = tier_order[-1]
+    b1 = evaluate_routed_policy(
+        name="B1_large",
+        items=eval_items,
+        store=store,
+        tiers=tiers,
+        tier_selector=lambda _it: large_tier,
+        sampling_params=sampling_params,
+        tier_sampling_params=tier_sampling_params,
+        score_overrides=score_overrides,
+        key_version=key_version,
+        default_body=default_body,
+        base_seed=base_seed,
+        request_logprobs=request_logprobs,
+        top_logprobs=top_logprobs,
+    )
+
+    sweep: list[ThresholdPoint] = []
+    for thresh in thresholds:
+        res = evaluate_cascade_b4(
+            items=eval_items,
+            store=store,
+            tiers=tiers,
+            confidence_fn=lambda it, t, rec: logprob_confidence_from_record(
+                it, t, rec, temperature=temperature
+            ),
+            sampling_params=sampling_params,
+            tier_sampling_params=tier_sampling_params,
+            threshold=float(thresh),
+            max_escalations=max_escalations,
+            tier_order=tier_order,
+            score_overrides=score_overrides,
+            key_version=key_version,
+            default_body=default_body,
+            base_seed=base_seed,
+            request_logprobs=request_logprobs,
+            top_logprobs=top_logprobs,
+        )
+        sweep.append(
+            ThresholdPoint(
+                threshold=float(thresh),
+                mean_score=res.mean_score,
+                total_cost_usd=res.total_cost_usd,
+                escalation_rate=res.escalation_rate,
+            )
+        )
+
+    feasible = [pt for pt in sweep if pt.mean_score >= b1.mean_score - margin_points]
+    if feasible:
+        chosen = min(feasible, key=lambda pt: (pt.total_cost_usd, -pt.mean_score, pt.threshold))
+        meets_margin = True
+    else:
+        chosen = max(sweep, key=lambda pt: (pt.mean_score, -pt.total_cost_usd, pt.threshold))
+        meets_margin = False
+
+    return CascadeThresholdSelection(
+        b1_mean_score=b1.mean_score,
+        b1_total_cost_usd=b1.total_cost_usd,
+        margin_points=margin_points,
+        temperature=temperature,
+        selected_threshold=chosen.threshold,
+        meets_margin=meets_margin,
+        sweep=sweep,
+    )
+
+
+def _routing_context_for_item(item: RouteItem) -> RoutingContext:
+    has_tools = bool(isinstance(item.agent_spec, Mapping) and item.agent_spec.get("tools"))
+    return RoutingContext(
+        estimated_input_tokens=estimate_tokens(item.prompt),
+        requires_tools=has_tools,
+        requires_logprobs=True,
+    )
+
+
+def evaluate_val_with_cost_model(
+    val_items: Sequence[RouteItem],
+    store: ImmutableParquetStore,
+    tiers: Mapping[str, TierPricing],
+    *,
+    models_yaml: Path,
+    sampling_params: dict[str, Any],
+    tier_sampling_params: Mapping[str, dict[str, Any]] | None = None,
+    selected_temperature: float = 1.0,
+    selected_threshold: float = 0.70,
+    price_ratios: Sequence[float] = (1.0, 5.0, 14.0, 25.0),
+    tier_order: Sequence[str] = DEFAULT_TIER_ORDER,
+    score_overrides: ScoreOverrides | None = None,
+    key_version: KeyVersion = "v1",
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
+    test_overlap_count: int = 0,
+) -> ValCalibrationReport:
+    """Evaluate offline baselines and traffic-mix cost model on `val_items`."""
+    eval_items, n_deferred = _filter_scorable_for_tiers(val_items, tier_order, score_overrides)
+    if not eval_items:
+        msg = "No scorable val items available for evaluation"
+        raise ValueError(msg)
+
+    caps = load_tier_capabilities(models_yaml)
+    rule_router = RuleRouter(caps, tier_order=tier_order)
+    comparison = run_offline_baselines(
+        items=eval_items,
+        store=store,
+        tiers=tiers,
+        sampling_params=sampling_params,
+        tier_sampling_params=tier_sampling_params,
+        routers=[rule_router],
+        context_fn=_routing_context_for_item,
+        cascade_confidence_fn=lambda it, t, rec: logprob_confidence_from_record(
+            it, t, rec, temperature=selected_temperature
+        ),
+        cascade_thresholds=(selected_threshold,),
+        tier_order=tier_order,
+        score_overrides=score_overrides,
+        key_version=key_version,
+        default_body=default_body,
+        base_seed=base_seed,
+        request_logprobs=request_logprobs,
+        top_logprobs=top_logprobs,
+    )
+
+    prices = prices_from_tiers(tiers)
+    present_pkgs = {it.package for it in eval_items}
+    weights = restrict_weights(PREREG_TRAFFIC_WEIGHTS, present_pkgs)
+    mix_summaries: dict[str, MixSummary] = {}
+    curves: dict[str, list[SensitivityPoint]] = {}
+
+    b1_result = next(r for r in comparison.results if r.name == "B1_large")
+    for res in comparison.results:
+        policy_key = "B4_cascade" if res.name.startswith("B4_cascade@") else res.name
+        mix_summaries[policy_key] = mix_summary(res.item_costs, weights, prices)
+        if policy_key != "B1_large":
+            curves[policy_key] = price_ratio_curve(
+                res.item_costs,
+                b1_result.item_costs,
+                weights,
+                prices,
+                ratios=price_ratios,
+            )
+
+    return ValCalibrationReport(
+        n_val_items=len(val_items),
+        n_evaluated=len(eval_items),
+        n_deferred=n_deferred,
+        hard_gate_7_test_overlap=test_overlap_count,
+        selected_temperature=selected_temperature,
+        selected_threshold=selected_threshold,
+        comparison=comparison,
+        mix_summaries=mix_summaries,
+        price_ratio_curves=curves,
+    )
