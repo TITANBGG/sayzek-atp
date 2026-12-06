@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import logging
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -469,6 +470,56 @@ def test_evren_embed_texts_batches_sorts_and_retries() -> None:
 
     assert calls == 3  # batch 1 failed once + retried, batch 2 once
     assert vectors == [[3.0, 1.0], [4.0, 2.0], [4.0, 1.0]]
+
+
+def test_evren_embed_texts_logs_accumulated_token_and_credit_usage(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """evren_embed_texts sums prompt/total tokens and credits across batches and logs them."""
+    batch_responses = [
+        {
+            "data": [
+                {"index": 0, "embedding": [1.0, 0.0]},
+                {"index": 1, "embedding": [0.0, 1.0]},
+            ],
+            "usage": {
+                "prompt_tokens": 11,
+                "total_tokens": 11,
+                "evren": {"credits_charged_cr": 0.000050},
+            },
+        },
+        {
+            "data": [{"index": 0, "embedding": [0.5, 0.5]}],
+            "usage": {"prompt_tokens": 7, "evren": {"credits_charged_cr": 0.000025}},
+        },
+    ]
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=batch_responses.pop(0))
+
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        caplog.at_level(logging.INFO, logger="scripts.audit_splits"),
+    ):
+        vectors = evren_embed_texts(
+            ["a", "b", "c"],
+            base_url="https://mock.evren/v1",
+            api_key="secret",
+            model="qwen3-embedding-8b",
+            batch_size=2,
+            client=client,
+            sleep_fn=lambda _: None,
+        )
+
+    assert len(vectors) == 3
+    usage_logs = [
+        rec.getMessage() for rec in caplog.records if "evren_embed_usage" in rec.getMessage()
+    ]
+    assert len(usage_logs) == 1
+    assert (
+        "evren_embed_usage model=qwen3-embedding-8b texts=3 batches=2 "
+        "prompt_tokens=18 total_tokens=18 credits_cr=0.000075"
+    ) in usage_logs[0]
 
 
 def test_audit_splits_cli_embed_evren_and_error_paths(

@@ -452,6 +452,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             "transport_retries": remote.transport_retries,
             "query_prefix": "",
         }
+        logger.info(
+            "evren_embed_usage model=%s calls=%d prompt_tokens=%d credits_cr=%.6f",
+            args.remote_model,
+            remote.calls,
+            remote.prompt_tokens,
+            remote.credits,
+        )
 
     json_path, md_path = write_latency_report(report, args.out_dir)
     logger.info("Latency benchmark written to %s and %s", json_path, md_path)

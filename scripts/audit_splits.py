@@ -11,6 +11,7 @@ from typing import Any
 
 import httpx
 
+from sayzek.cache.embedder import extract_embedding_usage
 from sayzek.sim import (
     RouteItem,
     SplitDataset,
@@ -59,7 +60,7 @@ def _embed_single_batch(
     base_delay_s: float,
     timeout_s: float,
     sleep_fn: Callable[[float], None],
-) -> list[list[float]]:
+) -> tuple[list[list[float]], int, int, float]:
     payload: dict[str, Any] = {"model": model, "input": list(batch)}
     for attempt in range(max_retries + 1):
         try:
@@ -80,7 +81,9 @@ def _embed_single_batch(
                 )
                 raise RuntimeError(msg)
             ordered = sorted(raw_data, key=lambda row: int(row["index"]))
-            return [[float(x) for x in row["embedding"]] for row in ordered]
+            vectors = [[float(x) for x in row["embedding"]] for row in ordered]
+            prompt_tokens, total_tokens, credits_cr = extract_embedding_usage(body)
+            return vectors, prompt_tokens, total_tokens, credits_cr
 
         if resp.status_code in RETRYABLE_STATUS and attempt < max_retries:
             retry_after, _ = _parse_retry_hint(resp, datetime.now(UTC))
@@ -119,14 +122,17 @@ def evren_embed_texts(
     url = f"{base_url.rstrip('/')}/embeddings"
     headers = {"Authorization": f"Bearer {api_key}"}
     all_vecs: list[list[float]] = []
+    total_prompt_tokens = 0
+    total_total_tokens = 0
+    total_credits_cr = 0.0
 
     owns_client = client is None
     http_client = client or httpx.Client()
+    total_batches = (len(texts) + batch_size - 1) // batch_size
     try:
-        total_batches = (len(texts) + batch_size - 1) // batch_size
         for batch_idx, start in enumerate(range(0, len(texts), batch_size), start=1):
             batch = texts[start : start + batch_size]
-            vecs = _embed_single_batch(
+            vecs, p_tok, t_tok, credits = _embed_single_batch(
                 http_client,
                 url,
                 headers,
@@ -138,11 +144,30 @@ def evren_embed_texts(
                 sleep_fn=sleep_fn,
             )
             all_vecs.extend(vecs)
+            total_prompt_tokens += p_tok
+            total_total_tokens += t_tok
+            total_credits_cr += credits
             if batch_idx % 10 == 0 or batch_idx == total_batches:
-                logger.info("evren_embed_progress batches=%d/%d", batch_idx, total_batches)
+                logger.info(
+                    "evren_embed_progress batches=%d/%d prompt_tokens=%d credits_cr=%.6f",
+                    batch_idx,
+                    total_batches,
+                    total_prompt_tokens,
+                    total_credits_cr,
+                )
     finally:
         if owns_client:
             http_client.close()
+    logger.info(
+        "evren_embed_usage model=%s texts=%d batches=%d "
+        "prompt_tokens=%d total_tokens=%d credits_cr=%.6f",
+        model,
+        len(texts),
+        total_batches,
+        total_prompt_tokens,
+        total_total_tokens,
+        total_credits_cr,
+    )
     return all_vecs
 
 
