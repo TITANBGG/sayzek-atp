@@ -56,7 +56,7 @@ def test_normalizer_empty_whitespace_urls_and_option_flags() -> None:
         deasciifier=fail_if_called,
         stemmer=fail_if_called,
     )
-    assert normalize_turkish("İSTANBUL   100 TL", opts_off) == "istanbul 100 TL"
+    assert normalize_turkish("İSTANBUL   100 TL", opts_off) == "istanbul 100 tl"
 
     opts_preserve = NormalizeOptions(
         lowercase=False,

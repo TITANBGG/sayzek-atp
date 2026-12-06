@@ -148,6 +148,31 @@ def test_pareto_and_auc_skip_excluded_reference_points() -> None:
     frontier = pareto_frontier(points, exclude=("B6_oracle",))
     assert [p.name for p in frontier] == ["B0_small", "B1_large"]
     assert quality_cost_auc(points, exclude=("B6_oracle",)) == pytest.approx(70.0)
+    # Fixed [0, B1] reference range: [0, 1] has 0 area + [1, 10] has 9 * 70 = 630 -> 630 / 10 = 63.0
+    assert quality_cost_auc(
+        points, exclude=("B6_oracle",), max_cost_reference=10.0
+    ) == pytest.approx(63.0)
+    # Flat extension past last frontier point to ref=12.0: (630 + 90 * 2) / 12 = 810 / 12 = 67.5
+    assert quality_cost_auc(
+        points, exclude=("B6_oracle",), max_cost_reference=12.0
+    ) == pytest.approx(67.5)
+
+
+def test_source_marker_cue_removed_from_rule_router() -> None:
+    """AUD-RES-09b: synthetic `[Kaynak N]` tags must not boost RuleRouter difficulty."""
+    metin_q = "[Metin 1] [Metin 2] Sadece basit bir soru soruyorum."
+    kaynak_q = "[Kaynak 1] [Kaynak 2] Sadece basit bir soru soruyorum."
+    plain = extract_rule_features(metin_q, RoutingContext())
+    tagged = extract_rule_features(
+        kaynak_q,
+        RoutingContext(estimated_input_tokens=plain["estimated_tokens"]),
+    )
+    assert "source_marker_count" not in plain
+    assert "source_marker_count" not in tagged
+    r = RuleRouter(_caps())
+    d_plain = r.score(metin_q, RoutingContext(estimated_input_tokens=plain["estimated_tokens"]))
+    d_tagged = r.score(kaynak_q, RoutingContext(estimated_input_tokens=plain["estimated_tokens"]))
+    assert d_plain.features["difficulty"] == pytest.approx(d_tagged.features["difficulty"])
 
 
 # --- AUD-RES-04: per-scorer correctness thresholds and planned test size ------------------

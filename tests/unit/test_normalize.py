@@ -33,9 +33,10 @@ def test_preserves_numbers_dates_and_currency() -> None:
     )
     expected = (
         "18.12.2026 ve 2026-12-18 (02/12/2026) tarihinde "
-        "₺1.250,50, 100 TL, $49.99, 250 USD ve %40 (-12,5 / 3.14)."
+        "₺1.250,50, 100 tl, $49.99, 250 usd ve %40 (-12,5 / 3.14)."
     )
     assert normalize_turkish(raw) == expected
+    assert normalize_turkish("100 TL", NormalizeOptions(lowercase=False)) == "100 TL"
 
 
 def test_preserves_urls_code_and_json() -> None:
@@ -60,7 +61,7 @@ def test_deasciify_and_stem_are_off_by_default_and_ablation_only() -> None:
     assert defaults.stem is False
 
     raw = "Cicek siparisi 100 TL"
-    assert normalize_turkish(raw) == "cicek siparisi 100 TL"
+    assert normalize_turkish(raw) == "cicek siparisi 100 tl"
 
     ablation_opts = NormalizeOptions(
         deasciify=True,
@@ -68,4 +69,14 @@ def test_deasciify_and_stem_are_off_by_default_and_ablation_only() -> None:
         deasciifier=lambda s: s.replace("cicek", "çiçek").replace("siparisi", "siparişi"),
         stemmer=lambda s: s.replace("siparişi", "sipariş"),
     )
-    assert normalize_turkish(raw, ablation_opts) == "çiçek sipariş 100 TL"
+    assert normalize_turkish(raw, ablation_opts) == "çiçek sipariş 100 tl"
+
+
+def test_ablation_flags_without_callables_raise_value_error() -> None:
+    """Enabling deasciify/stem without a callable fails at options construction (AUD-ENG-07)."""
+    import pytest
+
+    with pytest.raises(ValueError, match="deasciifier"):
+        NormalizeOptions(deasciify=True)
+    with pytest.raises(ValueError, match="stemmer"):
+        NormalizeOptions(stem=True)

@@ -12,7 +12,7 @@ DEFAULT_SCORER_THRESHOLDS: dict[str, float] = {
     "label": 100.0,
     "em_f1": 80.0,
     "rubric": 80.0,
-    # TODO(karar): state_match threshold awaits ADR-010 (Faz 1.3); do not fabricate before T09.
+    "state_match": 100.0,
 }
 
 

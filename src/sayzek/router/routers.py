@@ -20,9 +20,9 @@ from sayzek.router.types import (
 EmbedFn = Callable[[str], Sequence[float]]
 
 # Cue patterns run on an ASCII-folded copy of the normalized query (AUD-ENG-01):
-# `normalize_turkish` keeps Turkish letters and the casing of protected currency spans.
+# `normalize_turkish` keeps Turkish letters and currency structure; synthetic `[Kaynak N]`
+# tags are intentionally NOT matched to prevent format leakage (AUD-RES-09b).
 _ASCII_FOLD = str.maketrans("çğıöşüâîûÇĞİÖŞÜÂÎÛ", "cgiosuaiuCGIOSUAIU")
-_SOURCE_MARKER_RE = re.compile(r"\[?\bkaynak\s+\d+\b")
 _NUMERIC_TOKEN_RE = re.compile(r"\b\d+(?:[.,]\d+)?\b")
 _PERCENT_CURRENCY_RE = re.compile(
     r"%|\b(?:yuzde|tl|usd|eur|cr|kar|fire)\b|\b(?:kdv|faiz|indirim|maliyet|fatura|zarar)\w*",
@@ -83,7 +83,6 @@ def extract_rule_features(query: str, context: RoutingContext) -> dict[str, floa
         "char_count": float(len(query)),
         "estimated_tokens": tokens,
         "sentence_count": float(len(sentences)),
-        "source_marker_count": float(len(_SOURCE_MARKER_RE.findall(norm))),
         "numeric_token_count": float(len(_NUMERIC_TOKEN_RE.findall(norm))),
         "percent_currency_hits": float(len(_PERCENT_CURRENCY_RE.findall(norm))),
         "reasoning_cue_count": float(len(_REASONING_CUE_RE.findall(norm))),
@@ -128,7 +127,6 @@ class RuleRouter(BaseRouter):
 
     def _difficulty_score(self, features: Mapping[str, float]) -> float:
         tok_term = min(1.0, features["estimated_tokens"] / 280.0) * 0.25
-        source_term = min(1.0, features["source_marker_count"] / 2.0) * 0.20
         num_term = (
             min(
                 1.0,
@@ -139,7 +137,7 @@ class RuleRouter(BaseRouter):
         reason_term = min(1.0, features["reasoning_cue_count"] / 3.0) * 0.18
         contrast_term = min(1.0, features["negation_contrast_count"] / 2.0) * 0.12
         tool_term = features["requires_tools"] * 0.25
-        raw = tok_term + source_term + num_term + reason_term + contrast_term + tool_term
+        raw = tok_term + num_term + reason_term + contrast_term + tool_term
 
         # Step hints clamp difficulty into the hinted tier's interval for any threshold pair
         # (AUD-ENG-06); with the default thresholds the clamps equal the previous constants.

@@ -12,7 +12,8 @@ _URL_RE = re.compile(r"https?://[^\s<>\"'`]+")
 _DATE_RE = re.compile(r"\b(?:\d{4}[-/]\d{2}[-/]\d{2}|\d{2}[./]\d{2}[./]\d{4})\b")
 _CURRENCY_RE = re.compile(
     r"(?:[₺$€]\s*-?\d+(?:[.,]\d+)*"
-    r"|-?\d+(?:[.,]\d+)*\s*(?:TL|USD|EUR|TRY|[₺$€])(?=\b|\s|$|[.,;:!?)\]}]))"
+    r"|-?\d+(?:[.,]\d+)*\s*(?:TL|USD|EUR|TRY|[₺$€])(?=\b|\s|$|[.,;:!?)\]}]))",
+    re.IGNORECASE,
 )
 _NUMBER_RE = re.compile(r"(?<!\w)[+-]?%?\d+(?:[.,]\d+)*%?(?!\w)")
 _WHITESPACE_RE = re.compile(r"\s+")
@@ -47,12 +48,20 @@ class NormalizeOptions:
     deasciifier: Callable[[str], str] | None = None
     stemmer: Callable[[str], str] | None = None
 
+    def __post_init__(self) -> None:
+        if self.deasciify and self.deasciifier is None:
+            msg = "NormalizeOptions(deasciify=True) requires a `deasciifier` callable"
+            raise ValueError(msg)
+        if self.stem and self.stemmer is None:
+            msg = "NormalizeOptions(stem=True) requires a `stemmer` callable"
+            raise ValueError(msg)
+
 
 def turkish_casefold(text: str) -> str:
     """Lowercase text according to Turkish `İ->i` and `I->ı` rules in NFC form."""
     nfc = unicodedata.normalize("NFC", text)
-    mapped = nfc.replace("İ", "i").replace("I", "ı")
-    return unicodedata.normalize("NFC", mapped.lower())
+    mapped = nfc.replace("İ", "i").replace("I", "ı").lower()
+    return unicodedata.normalize("NFC", mapped.replace("i\u0307", "i"))
 
 
 def _trim_url_span(text: str, start: int, end: int) -> int:
@@ -97,28 +106,33 @@ def _extract_json_spans(text: str, existing: list[tuple[int, int]]) -> list[tupl
     return found
 
 
-def _collect_protected_spans(text: str) -> list[tuple[int, int]]:
-    """Collect sorted, non-overlapping spans that must be preserved verbatim."""
+def _collect_protected_spans(text: str) -> list[tuple[int, int, bool]]:
+    """Collect sorted, non-overlapping protected spans `(start, end, is_currency)`."""
     spans: list[tuple[int, int]] = []
+    tagged: list[tuple[int, int, bool]] = []
 
-    def add_regex_spans(pattern: re.Pattern[str], *, is_url: bool = False) -> None:
+    def add_regex_spans(
+        pattern: re.Pattern[str], *, is_url: bool = False, is_currency: bool = False
+    ) -> None:
         for match in pattern.finditer(text):
             start, end = match.start(), match.end()
             if is_url:
                 end = _trim_url_span(text, start, end)
             if end > start and not _overlaps(spans, start, end):
                 spans.append((start, end))
+                tagged.append((start, end, is_currency))
 
     add_regex_spans(_FENCED_CODE_RE)
     add_regex_spans(_INLINE_CODE_RE)
-    _extract_json_spans(text, spans)
+    for j_start, j_end in _extract_json_spans(text, spans):
+        tagged.append((j_start, j_end, False))
     add_regex_spans(_URL_RE, is_url=True)
     add_regex_spans(_DATE_RE)
-    add_regex_spans(_CURRENCY_RE)
+    add_regex_spans(_CURRENCY_RE, is_currency=True)
     add_regex_spans(_NUMBER_RE)
 
-    spans.sort(key=lambda item: item[0])
-    return spans
+    tagged.sort(key=lambda item: item[0])
+    return tagged
 
 
 def _pick_sentinel(text: str) -> tuple[str, str]:
@@ -160,11 +174,14 @@ def normalize_turkish(text: str, options: NormalizeOptions | None = None) -> str
     out_parts: list[str] = []
     cursor = 0
 
-    for idx, (start, end) in enumerate(spans):
+    for idx, (start, end, is_currency) in enumerate(spans):
         if start > cursor:
             out_parts.append(_normalize_unprotected(text[cursor:start], opts))
         token = f"{prefix}{idx}{suffix}"
-        placeholders.append((token, text[start:end]))
+        span_text = text[start:end]
+        if is_currency and opts.lowercase:
+            span_text = turkish_casefold(span_text)
+        placeholders.append((token, span_text))
         out_parts.append(token)
         cursor = end
 

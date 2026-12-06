@@ -22,7 +22,7 @@ from sayzek.sim.calibration import (
     CascadeThresholdSelection,
     TierCalibrationReport,
     ValCalibrationReport,
-    calibrate_tier_temperature,
+    calibrate_non_large_temperatures,
     ensure_non_test_items,
     evaluate_val_with_cost_model,
     select_cascade_threshold_on_dev,
@@ -46,7 +46,7 @@ def _load_overrides(path: Path | None) -> ScoreOverrides | None:
 
 
 def _render_markdown(
-    temp_cal: TierCalibrationReport,
+    temp_cals: Mapping[str, TierCalibrationReport],
     thresh_sel: CascadeThresholdSelection,
     val_rep: ValCalibrationReport,
 ) -> str:
@@ -54,23 +54,28 @@ def _render_markdown(
         "# Faz 1.4–1.6 `dev` Kalibrasyon ve `val` Maliyet Modeli Raporu",
         "",
         f"- **Sert Kapı 7 doğrulaması (`test` çakışması):** `{val_rep.hard_gate_7_test_overlap}`",
-        (
-            f"- **Sıcaklık kalibrasyonu (`{temp_cal.tier}`, `n={temp_cal.n_calibrated}`, "
+    ]
+    for tier_name, temp_cal in temp_cals.items():
+        lines.append(
+            f"- **Sıcaklık kalibrasyonu (`{tier_name}`, `n={temp_cal.n_calibrated}`, "
             f"eksik logprob=`{temp_cal.n_missing_logprobs}`, ertelenen=`{temp_cal.n_deferred}`):** "
             f"`T = {temp_cal.selected_temperature}`, "
             f"ECE `{temp_cal.ece_before:.4f}` → `{temp_cal.ece_after:.4f}`"
-        ),
-        (
-            f"- **`dev` Cascade eşik seçimi (`δ_max = {thresh_sel.margin_points}`):** "
-            f"`τ = {thresh_sel.selected_threshold:.2f}` "
-            f"(`meets_margin={thresh_sel.meets_margin}`, B1=`{thresh_sel.b1_mean_score:.2f}`)"
-        ),
-        "",
-        "## `val` Politika Özeti (Trafik Ağırlıklı Karışım)",
-        "",
-        "| Politika | Ortalama Skor | Öğe Başı Maliyet (CR) | 1M Token Başı (CR) |",
-        "| :--- | ---: | ---: | ---: |",
-    ]
+        )
+    lines.extend(
+        [
+            (
+                f"- **`dev` Cascade eşik seçimi (`δ_max = {thresh_sel.margin_points}`):** "
+                f"`τ = {thresh_sel.selected_threshold:.2f}` "
+                f"(`meets_margin={thresh_sel.meets_margin}`, B1=`{thresh_sel.b1_mean_score:.2f}`)"
+            ),
+            "",
+            "## `val` Politika Özeti (Trafik Ağırlıklı Karışım)",
+            "",
+            "| Politika | Ortalama Skor | Öğe Başı Maliyet (CR) | 1M Token Başı (CR) |",
+            "| :--- | ---: | ---: | ---: |",
+        ]
+    )
     for name, mix in sorted(val_rep.mix_summaries.items()):
         lines.append(
             f"| `{name}` | {mix.mean_score:.2f} | {mix.cost_per_item_usd:.6f} | "
@@ -115,11 +120,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     ensure_non_test_items([*splits.train, *splits.val], splits.test)
     overrides = _load_overrides(args.score_overrides)
 
-    temp_cal = calibrate_tier_temperature(
+    temp_cals = calibrate_non_large_temperatures(
         splits.train,
         store,
         tiers,
-        tier_name="small",
         sampling_params=sampling_params,
         tier_sampling_params=tier_sampling_params,
         score_overrides=overrides,
@@ -128,20 +132,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         base_seed=seed,
         request_logprobs=request_logprobs,
         top_logprobs=top_logprobs,
+        test_items=splits.test,
     )
+    temps_by_tier = {t: rep.selected_temperature for t, rep in temp_cals.items()}
     thresh_sel = select_cascade_threshold_on_dev(
         splits.train,
         store,
         tiers,
         sampling_params=sampling_params,
         tier_sampling_params=tier_sampling_params,
-        temperature=temp_cal.selected_temperature,
+        temperatures_by_tier=temps_by_tier,
         score_overrides=overrides,
         key_version=key_version,
         default_body=runtime_cfg.default_body,
         base_seed=seed,
         request_logprobs=request_logprobs,
         top_logprobs=top_logprobs,
+        test_items=splits.test,
     )
     val_rep = evaluate_val_with_cost_model(
         splits.val,
@@ -150,7 +157,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         models_yaml=models_path,
         sampling_params=sampling_params,
         tier_sampling_params=tier_sampling_params,
-        selected_temperature=temp_cal.selected_temperature,
+        temperatures_by_tier=temps_by_tier,
         selected_threshold=thresh_sel.selected_threshold,
         score_overrides=overrides,
         key_version=key_version,
@@ -158,12 +165,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         base_seed=seed,
         request_logprobs=request_logprobs,
         top_logprobs=top_logprobs,
+        test_items=splits.test,
     )
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
+    primary_cal = next(iter(temp_cals.values()))
     payload = {
         "hard_gate_7_test_overlap": val_rep.hard_gate_7_test_overlap,
-        "temperature_calibration": temp_cal.model_dump(mode="json"),
+        "temperature_calibration": primary_cal.model_dump(mode="json"),
+        "temperature_calibrations": {
+            t: rep.model_dump(mode="json") for t, rep in temp_cals.items()
+        },
         "cascade_threshold_selection": thresh_sel.model_dump(mode="json"),
         "val_evaluation": val_rep.model_dump(mode="json"),
     }
@@ -174,7 +186,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     with (args.out_dir / "calibration_report.md").open(
         "w", encoding="utf-8", newline="\n"
     ) as handle:
-        handle.write(_render_markdown(temp_cal, thresh_sel, val_rep))
+        handle.write(_render_markdown(temp_cals, thresh_sel, val_rep))
     logger.info("Calibration report written to %s", args.out_dir)
     return 0
 

@@ -239,6 +239,22 @@ def test_calibrate_temperature_select_threshold_and_val_cost_model(tmp_path: Pat
         "large": {"max_tokens": 4096, "chat_template_kwargs": {"enable_thinking": True}}
     }
 
+    # Evaluate per-tier temperature calibration across non-large tiers (small + medium).
+    from sayzek.sim.calibration import calibrate_non_large_temperatures
+
+    per_tier_cals = calibrate_non_large_temperatures(
+        splits.train,
+        store,
+        tiers,
+        sampling_params=sampling,
+        tier_sampling_params=tier_sampling,
+        key_version="v1",
+        default_body=default_body,
+        test_items=splits.test,
+    )
+    assert set(per_tier_cals) == {"small", "medium"}
+    temps_by_tier = {t: r.selected_temperature for t, r in per_tier_cals.items()}
+
     # Include a deferred rubric item in a copy to test n_deferred handling in temperature cal.
     cal = calibrate_tier_temperature(
         splits.train,
@@ -249,6 +265,7 @@ def test_calibrate_temperature_select_threshold_and_val_cost_model(tmp_path: Pat
         tier_sampling_params=tier_sampling,
         key_version="v1",
         default_body=default_body,
+        test_items=splits.test,
     )
     assert cal.n_calibrated == len(splits.train) - 1  # pos == 1 has logprobs_json=None
     assert cal.n_missing_logprobs == 1
@@ -256,22 +273,50 @@ def test_calibrate_temperature_select_threshold_and_val_cost_model(tmp_path: Pat
     assert cal.ece_after <= cal.ece_before + 1e-12
     assert cal.selected_temperature > 0.0
 
-    # When calibration picks T, test threshold sweep on dev only.
+    # When calibration picks per-tier Ts, test threshold sweep on dev only + Hard Gate 7 check.
     sel = select_cascade_threshold_on_dev(
         splits.train,
         store,
         tiers,
         sampling_params=sampling,
         tier_sampling_params=tier_sampling,
-        temperature=cal.selected_temperature,
-        thresholds=(0.50, 0.75, 0.90, 0.99),
+        temperatures_by_tier=temps_by_tier,
         margin_points=3.0,
         key_version="v1",
         default_body=default_body,
+        test_items=splits.test,
     )
-    assert len(sel.sweep) == 4
+    assert len(sel.sweep) == 10
+    assert sel.temperatures_by_tier == temps_by_tier
     assert sel.meets_margin is True
-    assert sel.selected_threshold in (0.50, 0.75, 0.90, 0.99)
+    assert sel.selected_threshold in {round(0.50 + 0.05 * i, 2) for i in range(10)}
+
+    # Library-level Hard Gate 7 guard rejects test overlap directly inside calibration functions.
+    with pytest.raises(ValueError, match="Hard Gate 7"):
+        evaluate_val_with_cost_model(
+            splits.test[:1],
+            store,
+            tiers,
+            models_yaml=models_yaml,
+            sampling_params=sampling,
+            tier_sampling_params=tier_sampling,
+            test_items=splits.test,
+        )
+
+    # Without test_items, hard_gate_7_test_overlap is None (never silently claims 0).
+    unverified_val = evaluate_val_with_cost_model(
+        splits.val,
+        store,
+        tiers,
+        models_yaml=models_yaml,
+        sampling_params=sampling,
+        tier_sampling_params=tier_sampling,
+        temperatures_by_tier=temps_by_tier,
+        selected_threshold=sel.selected_threshold,
+        key_version="v1",
+        default_body=default_body,
+    )
+    assert unverified_val.hard_gate_7_test_overlap is None
 
     # Check graceful fallback when margin cannot be met (negative margin).
     impossible = select_cascade_threshold_on_dev(
@@ -284,6 +329,7 @@ def test_calibrate_temperature_select_threshold_and_val_cost_model(tmp_path: Pat
         margin_points=-10.0,
         key_version="v1",
         default_body=default_body,
+        test_items=splits.test,
     )
     assert impossible.meets_margin is False
     assert math.isfinite(impossible.b1_mean_score)
@@ -296,11 +342,14 @@ def test_calibrate_temperature_select_threshold_and_val_cost_model(tmp_path: Pat
         models_yaml=models_yaml,
         sampling_params=sampling,
         tier_sampling_params=tier_sampling,
-        selected_temperature=cal.selected_temperature,
+        temperatures_by_tier=temps_by_tier,
         selected_threshold=sel.selected_threshold,
         key_version="v1",
         default_body=default_body,
+        test_items=splits.test,
     )
+    assert val_rep.hard_gate_7_test_overlap == 0
+    assert val_rep.temperatures_by_tier == temps_by_tier
     assert "B0_small" in val_rep.mix_summaries
     assert "B1_large" in val_rep.mix_summaries
     assert "B4_cascade" in val_rep.mix_summaries
@@ -320,4 +369,5 @@ def test_calibrate_temperature_select_threshold_and_val_cost_model(tmp_path: Pat
     assert rc == 0
     rep_json = json.loads((out_dir / "calibration_report.json").read_text(encoding="utf-8"))
     assert rep_json["hard_gate_7_test_overlap"] == 0
+    assert set(rep_json["temperature_calibrations"]) == {"small", "medium"}
     assert (out_dir / "calibration_report.md").exists()

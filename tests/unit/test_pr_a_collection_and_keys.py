@@ -712,9 +712,9 @@ async def test_gateway_per_tier_extra_body_and_cascade_hop_precedence(tmp_path: 
     assert hop_bodies[1]["chat_template_kwargs"] == {"enable_thinking": True}
 
 
-def test_oracle_thresholds_do_not_fabricate_state_match() -> None:
-    """AUD-RES-02 fixes 3-tier monotonicity without fabricating an unapproved state_match cutoff."""
-    assert "state_match" not in DEFAULT_SCORER_THRESHOLDS
+def test_oracle_thresholds_and_three_tier_monotonicity() -> None:
+    """AUD-RES-02 fixes 3-tier monotonicity and locks approved state_match=100.0 threshold."""
+    assert DEFAULT_SCORER_THRESHOLDS["state_match"] == 100.0
     res = oracle_label(
         {"small": False, "medium": True, "large": False},
         ("small", "medium", "large"),

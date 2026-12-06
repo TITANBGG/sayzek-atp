@@ -26,7 +26,7 @@ from sayzek.sim.b0_b1 import (
     resolve_output_key,
     score_item,
 )
-from sayzek.sim.cost import CallCost, ItemCost
+from sayzek.sim.cost import PREREG_TRAFFIC_WEIGHTS, CallCost, ItemCost, restrict_weights
 from sayzek.store import ImmutableParquetStore, KeyVersion, OutputRecord
 
 ScoreOverrides = Mapping[tuple[str, str, int], float]
@@ -39,6 +39,7 @@ class OfflineEvalResult(BaseModel):
     name: str
     n_items: int
     mean_score: float
+    macro_mean_score: float | None = None
     per_package_scores: dict[str, float]
     total_tokens_in: int
     total_tokens_out: int
@@ -103,44 +104,85 @@ def binary_auroc(y_true: Sequence[bool], y_score: Sequence[float]) -> float | No
 ORACLE_REFERENCE_NAME = "B6_oracle"
 
 
+def _policy_score(point: OfflineEvalResult) -> float:
+    return point.macro_mean_score if point.macro_mean_score is not None else point.mean_score
+
+
 def pareto_frontier(
     points: Sequence[OfflineEvalResult], *, exclude: Sequence[str] = ()
 ) -> list[OfflineEvalResult]:
-    """Return non-dominated `(total_cost_usd, mean_score)` points sorted by ascending cost.
+    """Return non-dominated `(total_cost_usd, quality)` points sorted by ascending cost.
 
     Points named in `exclude` (non-causal references such as the oracle) are left out.
     """
     skip = set(exclude)
     ordered = sorted(
         (p for p in points if p.name not in skip),
-        key=lambda p: (p.total_cost_usd, -p.mean_score, p.name),
+        key=lambda p: (p.total_cost_usd, -_policy_score(p), p.name),
     )
     frontier: list[OfflineEvalResult] = []
     best_score = float("-inf")
     for point in ordered:
-        if point.mean_score > best_score:
+        score = _policy_score(point)
+        if score > best_score:
             frontier.append(point)
-            best_score = point.mean_score
+            best_score = score
     return frontier
 
 
-def quality_cost_auc(points: Sequence[OfflineEvalResult], *, exclude: Sequence[str] = ()) -> float:
-    """Normalized trapezoidal area under the Pareto frontier over `[min_cost, max_cost]`.
+def quality_cost_auc(
+    points: Sequence[OfflineEvalResult],
+    *,
+    exclude: Sequence[str] = (),
+    max_cost_reference: float | None = None,
+) -> float:
+    """Normalized trapezoidal area under the Pareto frontier.
 
-    TODO(karar): a fixed reference cost range and macro (per-package) weighting are open
-    PREREG decisions (AUD-RES-03); the span is still the frontier's own cost range.
+    When `max_cost_reference` (e.g. `B1` cost) is provided, integrates over the fixed
+    `[0, max_cost_reference]` cost interval (0 before the cheapest point, linear clipping at
+    `max_cost_reference`, flat extension after the last point). Otherwise integrates over the
+    frontier's own `[min_cost, max_cost]` range.
     """
     frontier = pareto_frontier(points, exclude=exclude)
-    if len(frontier) < 2:
+    if max_cost_reference is None:
+        if len(frontier) < 2:
+            return 0.0
+        span = frontier[-1].total_cost_usd - frontier[0].total_cost_usd
+        if span <= 0.0:
+            return 0.0
+        area = 0.0
+        for left, right in zip(frontier[:-1], frontier[1:], strict=True):
+            width = right.total_cost_usd - left.total_cost_usd
+            area += 0.5 * (_policy_score(left) + _policy_score(right)) * width
+        return area / span
+
+    ref = float(max_cost_reference)
+    if ref <= 0.0 or not frontier or frontier[0].total_cost_usd >= ref:
         return 0.0
-    span = frontier[-1].total_cost_usd - frontier[0].total_cost_usd
-    if span <= 0.0:
-        return 0.0
+
     area = 0.0
+    last_cost = frontier[0].total_cost_usd
+    last_score = _policy_score(frontier[0])
     for left, right in zip(frontier[:-1], frontier[1:], strict=True):
-        width = right.total_cost_usd - left.total_cost_usd
-        area += 0.5 * (left.mean_score + right.mean_score) * width
-    return area / span
+        c0 = left.total_cost_usd
+        c1 = right.total_cost_usd
+        s0 = _policy_score(left)
+        s1 = _policy_score(right)
+        if c0 >= ref:
+            break
+        if c1 <= ref:
+            area += 0.5 * (s0 + s1) * (c1 - c0)
+            last_cost, last_score = c1, s1
+        else:
+            frac = (ref - c0) / (c1 - c0)
+            s_ref = s0 + (s1 - s0) * frac
+            area += 0.5 * (s0 + s_ref) * (ref - c0)
+            last_cost, last_score = ref, s_ref
+            break
+
+    if last_cost < ref:
+        area += last_score * (ref - last_cost)
+    return area / ref
 
 
 def logprob_confidence_from_record(
@@ -305,10 +347,18 @@ def _build_eval_result(
     per_pkg = {
         pkg: (sum(vals) / len(vals) if vals else 0.0) for pkg, vals in sorted(pkg_scores.items())
     }
+    macro_score: float | None = None
+    if per_pkg:
+        if all(pkg in PREREG_TRAFFIC_WEIGHTS for pkg in per_pkg):
+            weights = restrict_weights(PREREG_TRAFFIC_WEIGHTS, per_pkg.keys())
+            macro_score = sum(weights[pkg] * score for pkg, score in per_pkg.items())
+        else:
+            macro_score = sum(per_pkg.values()) / len(per_pkg)
     return OfflineEvalResult(
         name=name,
         n_items=n_items,
         mean_score=(sum(scores) / n_items) if n_items > 0 else 0.0,
+        macro_mean_score=macro_score,
         per_package_scores=per_pkg,
         total_tokens_in=total_in,
         total_tokens_out=total_out,
@@ -727,7 +777,11 @@ def run_offline_baselines(
     # frontier point, so realizable routers stay visible on the Pareto plot (AUD-RES-03).
     oracle_excluded = (ORACLE_REFERENCE_NAME,)
     frontier = pareto_frontier(annotated, exclude=oracle_excluded)
-    auc = quality_cost_auc(annotated, exclude=oracle_excluded)
+    auc = quality_cost_auc(
+        annotated,
+        exclude=oracle_excluded,
+        max_cost_reference=b1.total_cost_usd if b1.total_cost_usd > 0.0 else None,
+    )
     oracle_ref = next((r for r in annotated if r.name == ORACLE_REFERENCE_NAME), None)
     oracle_counts = dict(sorted(Counter(v.label for v in oracle_table.values()).items()))
     non_mono = sum(1 for v in oracle_table.values() if v.non_monotonic)
