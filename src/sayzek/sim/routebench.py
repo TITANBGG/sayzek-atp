@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 
 from sayzek.config import load_env_file
 from sayzek.normalize import normalize_turkish
-from sayzek.sim.b0_b1 import RouteItem
+from sayzek.sim.b0_b1 import RouteItem, load_route_items
 from sayzek.sim.collect import (
     RETRYABLE_STATUS,
     TSI_TZ,
@@ -237,7 +237,18 @@ class GenerationConfig:
     datasheet_path: Path = Path("data/routebench/DATASHEET.md")
     limit_per_package: int | None = None
     packages: tuple[PackageName, ...] | None = None
+    base_dataset_path: Path | None = None
+    regen_packages: tuple[PackageName, ...] | None = None
     concurrency: int = 6
+
+    def __post_init__(self) -> None:
+        if (self.base_dataset_path is None) != (self.regen_packages is None):
+            msg = "base_dataset_path and regen_packages must either both be set or both be None"
+            raise ValueError(msg)
+        if self.regen_packages is not None and not self.regen_packages:
+            msg = "regen_packages must be non-empty when base_dataset_path is set"
+            raise ValueError(msg)
+
     temperature: float = 0.65
     max_tokens: int = 4096
     request_timeout_s: float = 120.0
@@ -737,6 +748,16 @@ def validate_numeric_spec(raw: object) -> NumericComponentSpec:
             )
             raise ValueError(msg)
 
+        tree = ast.parse(variant.formula.strip(), mode="eval")
+        used_names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
+        unused = sorted(set(variant.variables) - used_names)
+        if unused:
+            msg = (
+                f"Numeric formula for {variant.difficulty!r} must use every declared variable; "
+                f"unused: {unused}"
+            )
+            raise ValueError(msg)
+
         # Dry-test formula AST and variable sample.
         test_rng = random.Random(101)
         sample_env: dict[str, int | float] = {}
@@ -902,7 +923,11 @@ def validate_agent_payload(
     tool_map: dict[str, list[str]] = {}
     validated_tools: list[dict[str, Any]] = []
     for raw_tool in raw_tools:
-        tool = _as_dict(raw_tool, "tool")
+        tool_obj = _as_dict(raw_tool, "tool")
+        if tool_obj.get("type") == "function" and isinstance(tool_obj.get("function"), dict):
+            tool = _as_dict(tool_obj["function"], "tool.function")
+        else:
+            tool = tool_obj
         name = _as_nonempty_str(tool.get("name"), "tool.name")
         if _TOOL_NAME_RE.fullmatch(name) is None or name in tool_map:
             msg = f"Invalid or duplicate tool name: {name!r}"
@@ -917,7 +942,12 @@ def validate_agent_payload(
             msg = f"Tool {name!r} parameters.required must be a list of strings"
             raise ValueError(msg)
         tool_map[name] = list(raw_req)
-        validated_tools.append({"name": name, "description": desc, "parameters": params})
+        validated_tools.append(
+            {
+                "type": "function",
+                "function": {"name": name, "description": desc, "parameters": params},
+            }
+        )
 
     raw_tasks = data.get("tasks")
     if not isinstance(raw_tasks, list) or len(raw_tasks) != slot.cluster_size:
@@ -927,7 +957,8 @@ def validate_agent_payload(
     _validate_difficulty_mix(task_dicts, {"easy": 1, "medium": 1, "hard": 2})
 
     tool_summary = ", ".join(
-        f"{t['name']}({', '.join(tool_map[t['name']])})" for t in validated_tools
+        f"{t['function']['name']}({', '.join(tool_map[t['function']['name']])})"
+        for t in validated_tools
     )
     seen_prompts: set[str] = set()
     items: list[RouteItem] = []
@@ -944,6 +975,9 @@ def validate_agent_payload(
         final_state = _as_dict(task.get("expected_final_state"), "expected_final_state")
         if not init_state or not final_state:
             msg = "Agent initial_state and expected_final_state must be non-empty objects"
+            raise ValueError(msg)
+        if init_state == final_state:
+            msg = "Agent initial_state and expected_final_state must differ (no-op task rejected)"
             raise ValueError(msg)
 
         raw_trace = task.get("expected_tool_trace")
@@ -1034,9 +1068,14 @@ def build_generation_prompt(slot: ComponentSlot, *, extra_note: str | None = Non
             "Verilen senaryo için 3 zorluk varyantlı (`easy`, `medium`, `hard`) parametrik "
             "Türkçe sayısal problem şablonu üret (`variants`). Her `prompt_template` içinde "
             "`{degisken}` yer tutucuları kullan; tüm yer tutucuları `variables` içinde tanımla "
-            "(`type`: `int`, `choice` veya `decimal`). `formula` yalnızca saf Python aritmetiği "
-            "(`+ - * / // % ** round abs min max`) içermeli, sonucu daima pozitif üretmeli ve "
-            "sıfıra bölme riski taşımamalıdır. Temiz sayılar için gerekirse `choice` kullan. "
+            "(`type`: `int`, `choice` veya `decimal`). Tüm değişkenler ve `choice` `values` "
+            "yalnızca sayı (`int`/`float`) olmalıdır; metin/isim değişkeni tanımlama. "
+            "Tanımlanan HER değişken `formula` içinde "
+            "mutlaka kullanılmalıdır (hiçbir kullanılmayan değişken bırakma). "
+            "`formula` yalnızca saf Python aritmetiği "
+            "(`+ - * / // % ** round abs min max`) içermeli, sonucu sıfıra düşen veya belirsiz "
+            "durum bırakmadan kesin pozitif üretmeli ve sıfıra bölme riski taşımamalıdır. Temiz "
+            "sayılar için gerekirse `choice` kullan. "
             "Genel 'fabrika saatlik üretim hızı ve fire oranı' kalıbını tekrarlama; verilen "
             "alana ve senaryo tipine özgü somut değişkenler kur.\n"
             'JSON şeması: {"variants": [{"difficulty": "easy|medium|hard", '
@@ -1068,6 +1107,8 @@ def build_generation_prompt(slot: ComponentSlot, *, extra_note: str | None = Non
             "kullan; genel 'REQ-1001', 'TECH-05', 'PART-123', 'AB-1024' kodlarını ASLA kullanma. "
             "Her araçta alana özgü İngilizce/ASCII snake_case `name`, Türkçe `description`, "
             "`parameters` (`type`: 'object', `properties`, `required`) bulunsun. Her görevde "
+            "`expected_final_state` mutlaka `initial_state` durumundan farklı olmalıdır "
+            "(durumu değiştirmeyen no-op görev yazma) ve "
             "2-5 adımlı `expected_tool_trace` (her çağrıdaki `name` tanımlı araçlardan biri ve "
             "`required` anahtarları tam olmalı) bulunsun.\n"
             'JSON şeması: {"tools": [{"name": "...", "description": "...", '
@@ -1166,6 +1207,8 @@ def render_datasheet(
     tokens_in: int,
     tokens_out: int,
     credits_charged: float,
+    out_filename: str = "v1_draft.jsonl",
+    numeric_specs_filename: str = "numeric_specs_v1.jsonl",
 ) -> str:
     """Render the Turkish datasheet for TR-RouteBench v1 draft (`data/routebench/DATASHEET.md`)."""
     total_items = sum(package_items.values())
@@ -1182,13 +1225,13 @@ def render_datasheet(
         )
     table = "\n".join(rows)
     return (
-        "# Datasheet · TR-RouteBench v1 Taslak (`v1_draft.jsonl`)\n\n"
+        f"# Datasheet · TR-RouteBench v1 Taslak (`{out_filename}`)\n\n"
         "- **Görev:** Faz 1.2 (`TR-RouteBench v1`, `K2+K6+K3` planlama boyutu)\n"
         f"- **Taslak üretici model / revizyon:** `{generator_revision}` (`K10`, değerlendirilen "
         "`gemma-4-31b`, `qwen3.8-flash-next`, `glm-5.3` katmanlarından farklı aile)\n"
         f"- **Toplam öğe / bağımsız bileşen:** `{total_items}` öğe / `{total_comps}` bileşen\n"
-        f"- **Taslak SHA-256 (`v1_draft.jsonl`):** `{draft_sha256}`\n"
-        f"- **Sayısal şablon özeti (`numeric_specs_v1.jsonl`):** `{numeric_specs_sha256}`\n"
+        f"- **Taslak SHA-256 (`{out_filename}`):** `{draft_sha256}`\n"
+        f"- **Sayısal şablon özeti (`{numeric_specs_filename}`):** `{numeric_specs_sha256}`\n"
         f"- **Üretim maliyeti (taslak koşusu):** `{tokens_in:,}` girdi / `{tokens_out:,}` çıktı "
         f"token (`{credits_charged:.4f}` CR)\n"
         "- **Şema:** [`data/schema/route_item.schema.json`](../schema/route_item.schema.json) "
@@ -1258,6 +1301,26 @@ def _load_valid_checkpoint(path: Path, slot: ComponentSlot) -> dict[str, Any] | 
         items = [RouteItem.model_validate(item) for item in raw_items]
         if any(it.template_id != slot.template_id for it in items):
             return None
+        if slot.package == "numeric":
+            ns = data.get("numeric_spec")
+            if not isinstance(ns, dict) or "variants" not in ns:
+                return None
+            validate_numeric_spec({"variants": ns["variants"]})
+        elif slot.package == "agent":
+            for it in items:
+                spec = it.agent_spec
+                if not isinstance(spec, dict):
+                    return None
+                tools = spec.get("tools")
+                if not isinstance(tools, list) or not all(
+                    isinstance(t, dict)
+                    and t.get("type") == "function"
+                    and isinstance(t.get("function"), dict)
+                    for t in tools
+                ):
+                    return None
+                if spec.get("initial_state") == spec.get("expected_final_state"):
+                    return None
         return dict(data)
     except Exception:
         return None
@@ -1499,8 +1562,32 @@ async def generate_routebench_draft(
     state = _RunState(capacity_outcomes=deque(maxlen=cfg.capacity_window_size))
     loaded_records: dict[str, dict[str, Any]] = {}
     pending: list[ComponentSlot] = []
+    preserved_by_tid: dict[str, list[RouteItem]] = {}
+    regen_set: set[PackageName] | None = (
+        set(cfg.regen_packages) if cfg.regen_packages is not None else None
+    )
+    if cfg.base_dataset_path is not None:
+        for base_item in load_route_items(cfg.base_dataset_path):
+            preserved_by_tid.setdefault(base_item.template_id, []).append(base_item)
 
+    preserved_tids: set[str] = set()
     for slot in plan:
+        if regen_set is not None and slot.package not in regen_set:
+            preserved_items = preserved_by_tid.get(slot.template_id)
+            if not preserved_items or len(preserved_items) != slot.cluster_size:
+                msg = (
+                    f"Base dataset missing valid preserved component {slot.template_id!r} "
+                    f"(expected {slot.cluster_size} items)"
+                )
+                raise ValueError(msg)
+            loaded_records[slot.component_id] = {
+                "component_id": slot.component_id,
+                "package": slot.package,
+                "revision": preserved_items[0].generator_model or cfg.model,
+                "items": [it.model_dump() for it in preserved_items],
+            }
+            preserved_tids.add(slot.template_id)
+            continue
         cp = _load_valid_checkpoint(_checkpoint_path(cfg.checkpoint_dir, slot), slot)
         if cp is not None:
             loaded_records[slot.component_id] = cp
@@ -1578,16 +1665,13 @@ async def generate_routebench_draft(
             if round_idx == cfg.max_dup_repair_rounds:
                 needs_rescan = False
                 break
-            to_regen_ids = sorted({d.component_b for d in remaining_dups})
-            regen_slots: list[ComponentSlot] = []
-            for tid in to_regen_ids:
-                for slot in plan:
-                    if slot.template_id == tid:
-                        cp_path = _checkpoint_path(cfg.checkpoint_dir, slot)
-                        if cp_path.exists():
-                            cp_path.unlink()
-                        loaded_records.pop(slot.component_id, None)
-                        regen_slots.append(slot)
+            to_regen_tids: set[str] = set()
+            for dup in remaining_dups:
+                if dup.component_b not in preserved_tids:
+                    to_regen_tids.add(dup.component_b)
+                elif dup.component_a not in preserved_tids:
+                    to_regen_tids.add(dup.component_a)
+            regen_slots = [slot for slot in plan if slot.template_id in to_regen_tids]
             if not regen_slots:
                 needs_rescan = False
                 break
@@ -1648,6 +1732,8 @@ async def generate_routebench_draft(
         tokens_in=ds_in,
         tokens_out=ds_out,
         credits_charged=ds_cr,
+        out_filename=cfg.out_path.name,
+        numeric_specs_filename=cfg.numeric_specs_path.name,
     )
     _atomic_write_text(cfg.datasheet_path, datasheet_md)
 

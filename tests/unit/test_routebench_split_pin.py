@@ -9,8 +9,8 @@ from sayzek.sim.b0_b1 import load_route_items
 from sayzek.sim.splits import SplitManifest, build_split_manifest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DATASET = REPO_ROOT / "data" / "routebench" / "v1_draft.jsonl"
-PINNED_MANIFEST = REPO_ROOT / "data" / "routebench" / "split_manifest_v1_draft.json"
+DATASET = REPO_ROOT / "data" / "routebench" / "v1_draft2.jsonl"
+PINNED_MANIFEST = REPO_ROOT / "data" / "routebench" / "split_manifest_v1_draft2.json"
 
 
 def test_routebench_v1_split_matches_pinned_manifest() -> None:

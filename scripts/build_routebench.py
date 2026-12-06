@@ -63,14 +63,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--limit-per-package", type=int, default=None)
     parser.add_argument("--packages", nargs="+", default=None)
+    parser.add_argument("--base-dataset", type=Path, default=None)
+    parser.add_argument("--regen-packages", nargs="+", default=None)
     parser.add_argument("--concurrency", type=int, default=6)
     parser.add_argument("--temperature", type=float, default=0.65)
     parser.add_argument("--max-tokens", type=int, default=4096)
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     args = parser.parse_args(argv)
 
+    if (args.base_dataset is None) != (args.regen_packages is None):
+        parser.error("--base-dataset and --regen-packages must be provided together")
+
     base_url, api_key = resolve_evren_credentials(args.env_file)
     packages = _parse_packages(args.packages)
+    regen_packages = _parse_packages(args.regen_packages)
     cfg = GenerationConfig(
         base_url=base_url,
         api_key=api_key,
@@ -83,6 +89,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         datasheet_path=args.datasheet,
         limit_per_package=args.limit_per_package,
         packages=packages,
+        base_dataset_path=args.base_dataset,
+        regen_packages=regen_packages,
         concurrency=args.concurrency,
         temperature=args.temperature,
         max_tokens=args.max_tokens,
