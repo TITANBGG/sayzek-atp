@@ -51,6 +51,13 @@ from sayzek.sim.cost import (
     mix_summary,
     price_ratio_curve,
 )
+from sayzek.sim.oracle_pipeline import (
+    OracleItemLabel,
+    OracleTableSummary,
+    build_oracle_labels,
+    verify_store_overwrite_protection,
+    write_oracle_artifacts,
+)
 from sayzek.sim.splits import (
     AuditMode,
     LeakageAuditReport,
@@ -69,6 +76,11 @@ __all__ = [
     "MixSummary",
     "SensitivityPoint",
     "TokenPrice",
+    "OracleItemLabel",
+    "OracleTableSummary",
+    "build_oracle_labels",
+    "verify_store_overwrite_protection",
+    "write_oracle_artifacts",
     "mix_summary",
     "price_ratio_curve",
     "BaselineComparisonReport",
