@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
+import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -104,8 +106,49 @@ def test_resilient_wrapper_resets_backoff_and_stall_on_progress(tmp_path: Path) 
     assert sleeps == [10.0, 20.0, 10.0, 20.0]
 
 
-def test_resilient_wrapper_exponential_cap_and_stall_exit_code_2(tmp_path: Path) -> None:
-    """Exponential sleep is capped at `wrapper_max_wait_s` and exits 2 once stall budget is hit."""
+def test_resilient_wrapper_exponential_backoff_caps_at_max_wait(tmp_path: Path) -> None:
+    """Wrapper defaults to 1800s/21600s, grows sleeps as 2^k, and caps at `wrapper_max_wait_s`."""
+    from scripts.collect_resilient import (
+        compute_backoff_wait,
+        load_wrapper_config,
+        run_resilient_collection,
+    )
+
+    cfg_path, env_path, _, _, _ = _write_test_fixture(tmp_path)
+    default_cfg = load_wrapper_config(cfg_path)
+    assert default_cfg.max_wait_s == pytest.approx(1800.0)
+    assert default_cfg.max_stall_s == pytest.approx(21600.0)
+    assert compute_backoff_wait(10.0, 25.0, 0) == pytest.approx(10.0)
+    assert compute_backoff_wait(10.0, 25.0, 1) == pytest.approx(20.0)
+    assert compute_backoff_wait(10.0, 25.0, 2) == pytest.approx(25.0)
+
+    _set_wrapper_cfg(
+        cfg_path, wrapper_wait_s=10.0, wrapper_max_wait_s=25.0, wrapper_max_stall_s=60.0
+    )
+
+    def cap_runner(*_a: Any, **_kw: Any) -> Path:
+        raise CollectError("HTTP 503 upstream_overloaded", status_code=503, capacity_trip=True)
+
+    sleeps: list[float] = []
+    clock = [0.0]
+
+    def fake_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+        clock[0] += seconds
+
+    summary = run_resilient_collection(
+        cfg_path,
+        env_file=env_path,
+        runner=cap_runner,
+        sleep=fake_sleep,
+        monotonic=lambda: clock[0],
+    )
+    assert sleeps == [10.0, 20.0, 25.0]
+    assert summary.attempts == 4
+
+
+def test_resilient_wrapper_stall_timeout_exits_code_2(tmp_path: Path) -> None:
+    """Exceeding `wrapper_max_stall_s` without progress stops with exit code 2."""
     from scripts.collect_resilient import run_resilient_collection
 
     cfg_path, env_path, _, _, _ = _write_test_fixture(tmp_path)
@@ -255,11 +298,11 @@ def test_resilient_wrapper_wait_for_quota_reset_and_cli_flag(
 
 
 def test_two_processes_concurrent_quota_writes_no_lost_updates(tmp_path: Path) -> None:
-    """Two concurrent processes preserve every quota update via lockfile + `os.replace`."""
+    """Two concurrent processes write 1,000 updates each without losing any quota update."""
     quota_path = tmp_path / "evren-quota.json"
     go_flag = tmp_path / "go.flag"
-    n_updates = 40
-    per_update = 12.5
+    n_updates = 1000
+    per_update = 1.5
 
     worker_code = (
         "import time, sys\n"
@@ -308,8 +351,8 @@ def test_two_processes_concurrent_quota_writes_no_lost_updates(tmp_path: Path) -
         text=True,
     )
     go_flag.write_text("go", encoding="utf-8")
-    out1, err1 = p1.communicate(timeout=60)
-    out2, err2 = p2.communicate(timeout=60)
+    out1, err1 = p1.communicate(timeout=120)
+    out2, err2 = p2.communicate(timeout=120)
     assert p1.returncode == 0, f"p1 failed: {out1}\n{err1}"
     assert p2.returncode == 0, f"p2 failed: {out2}\n{err2}"
 
@@ -317,3 +360,25 @@ def test_two_processes_concurrent_quota_writes_no_lost_updates(tmp_path: Path) -
     assert payload["used_today_tokens"] == pytest.approx(2 * n_updates * per_update)
     leftover_locks = list(tmp_path.glob("*.lock")) + list(tmp_path.glob("*.tmp"))
     assert leftover_locks == []
+
+
+def test_quota_file_lock_breaks_stale_lock(tmp_path: Path) -> None:
+    """A stale `.lock` older than timeout is broken cleanly without losing updates."""
+    from sayzek.sim.collect import update_quota_state_file
+
+    quota_path = tmp_path / "evren-quota.json"
+    lock_path = quota_path.with_name(f"{quota_path.name}.lock")
+    lock_path.write_text("stale\n", encoding="utf-8")
+    old_mtime = time.time() - 120.0
+    os.utime(lock_path, (old_mtime, old_mtime))
+
+    total = update_quota_state_file(
+        quota_path,
+        window_start=FIXED_NOW,
+        add_tokens=42.5,
+    )
+    assert total == pytest.approx(42.5)
+    payload = json.loads(quota_path.read_text(encoding="utf-8"))
+    assert payload["used_today_tokens"] == pytest.approx(42.5)
+    assert not lock_path.exists()
+    assert list(tmp_path.glob("*.tmp")) == []

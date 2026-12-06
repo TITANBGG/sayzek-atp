@@ -385,7 +385,7 @@ def _acquire_lockfile(lock_path: Path, *, timeout_s: float, stale_lock_s: float)
     while True:
         try:
             fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-        except FileExistsError:
+        except (FileExistsError, PermissionError):
             try:
                 age_s = time.time() - lock_path.stat().st_mtime
                 if age_s > stale_lock_s:
@@ -433,7 +433,6 @@ def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
         with tmp_path.open("w", encoding="utf-8", newline="\n") as handle:
             handle.write(encoded)
             handle.flush()
-            os.fsync(handle.fileno())
         for attempt in range(5):
             try:
                 os.replace(tmp_path, path)
