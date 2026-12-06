@@ -17,7 +17,7 @@ import secrets
 import time
 import uuid
 from collections import deque
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -175,6 +175,39 @@ def compute_quota_weighted_tokens(
         + cached_input_weight * float(max(0, cached_tokens_in))
         + float(max(0, tokens_out))
     )
+
+
+def parse_tiers_arg(raw: str | None) -> tuple[str, ...] | None:
+    """Parse a comma-separated `--tiers` CLI flag into a deduplicated tuple of tier names."""
+    if raw is None:
+        return None
+    if not raw.strip():
+        msg = "Invalid --tiers value: expected non-empty comma-separated tier names"
+        raise ValueError(msg)
+    parts = [token.strip() for token in raw.split(",")]
+    if any(not token for token in parts):
+        msg = f"Invalid --tiers value {raw!r}: empty tier name between commas"
+        raise ValueError(msg)
+    return tuple(dict.fromkeys(parts))
+
+
+def filter_tiers(
+    available: Mapping[str, TierPricing],
+    selected: Sequence[str] | None,
+) -> dict[str, TierPricing]:
+    """Return `available` restricted to `selected` tiers in order, validating every name."""
+    if selected is None:
+        return dict(available)
+    if not selected:
+        msg = "tiers_filter must contain at least one tier name when provided"
+        raise ValueError(msg)
+    unknown = [name for name in selected if name not in available]
+    if unknown:
+        known = ", ".join(available)
+        bad = ", ".join(unknown)
+        msg = f"Unknown tier(s): {bad}; available: {known}"
+        raise ValueError(msg)
+    return {name: available[name] for name in dict.fromkeys(selected)}
 
 
 def resolve_run_token_cap(
@@ -579,7 +612,8 @@ async def collect_outputs(
     result = CollectResult(revisions={})
     per_tier = tier_sampling_params or {}
     active_retry = retry_policy or RetryPolicy(max_retries=max_retries)
-    max_tokens_cfg = _max_configured_tokens(sampling_params, per_tier)
+    active_tier_sampling = {k: v for k, v in per_tier.items() if k in tiers}
+    max_tokens_cfg = _max_configured_tokens(sampling_params, active_tier_sampling)
     active_quota = (
         _QuotaTracker(
             quota_policy,
@@ -908,6 +942,7 @@ def run_collection_from_config(
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     quota_used_today: int | None = None,
+    tiers_filter: Sequence[str] | None = None,
 ) -> Path:
     """Collect oracle outputs for an experiment config through the in-process gateway.
 
@@ -972,7 +1007,7 @@ def run_collection_from_config(
         per_item_token_cap=quota_policy.per_item_token_cap,
         per_run_token_cap=quota_policy.per_run_token_cap,
     )
-    tiers = load_tier_pricing(models_path)
+    tiers = filter_tiers(load_tier_pricing(models_path), tiers_filter)
     started_at = now()
     run_dir = runs_dir / f"collect-{build_run_id(started_at, sha256_file(config_path))}"
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -1060,6 +1095,7 @@ def run_collection_from_config(
         seed=seed,
         server_settings={
             "upstream_base_url": base_url,
+            "selected_tiers": list(tiers),
             "sampling_params": sampling_params,
             "tier_sampling_params": tier_sampling_params,
             "default_body": gateway_cfg.default_body,
