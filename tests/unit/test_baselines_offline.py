@@ -115,6 +115,13 @@ def test_binary_auroc_and_pareto_metrics() -> None:
     # Trapezoid over [1, 3] (avg 70, w=2 -> 140) + [3, 5] (avg 85, w=2 -> 170) = 310 / 4 = 77.5
     assert quality_cost_auc([p3, dominated, p2, p1]) == pytest.approx(77.5)
     assert quality_cost_auc([p1]) == 0.0
+    # Fixed [0, ref] clipping at ref=4.0:
+    # [0,1]->0, [1,3]->140, [3,4] interpolates p2(3,80)->p3(5,90) to (4,85):
+    # avg=82.5, w=1 -> 222.5/4=55.625
+    assert quality_cost_auc([p3, dominated, p2, p1], max_cost_reference=4.0) == pytest.approx(
+        55.625
+    )
+    assert quality_cost_auc([p1], max_cost_reference=0.0) == 0.0
 
 
 def test_offline_baselines_b0_b4_b6_over_immutable_store(tmp_path: Path) -> None:
@@ -341,6 +348,7 @@ def test_offline_baselines_b0_b4_b6_over_immutable_store(tmp_path: Path) -> None
     assert b4.total_tokens_in == (6 * 100 + 2 * 150 + 1 * 300)
     assert b4.gpu_seconds_isolated == pytest.approx(6 * 0.05 + 2 * 0.12 + 1 * 0.80)
     assert b4.mean_score == pytest.approx(b1.mean_score)
+    assert b4.macro_mean_score is not None
     assert report.pareto_frontier and report.pareto_auc > 0.0
     # B6 is a separate reference line, never a frontier point (AUD-RES-03).
     assert report.oracle_reference is not None

@@ -76,6 +76,7 @@ class CascadeThresholdSelection(BaseModel):
     b1_total_cost_usd: float
     margin_points: float
     temperature: float
+    temperatures_by_tier: dict[str, float] = Field(default_factory=dict)
     selected_threshold: float
     meets_margin: bool
     sweep: list[ThresholdPoint] = Field(default_factory=list)
@@ -87,8 +88,9 @@ class ValCalibrationReport(BaseModel):
     n_val_items: int
     n_evaluated: int
     n_deferred: int = 0
-    hard_gate_7_test_overlap: int = 0
+    hard_gate_7_test_overlap: int | None = None
     selected_temperature: float
+    temperatures_by_tier: dict[str, float] = Field(default_factory=dict)
     selected_threshold: float
     comparison: BaselineComparisonReport
     mix_summaries: dict[str, MixSummary] = Field(default_factory=dict)
@@ -160,8 +162,11 @@ def calibrate_tier_temperature(
     base_seed: int = 42,
     request_logprobs: bool = True,
     top_logprobs: int = 5,
+    test_items: Sequence[RouteItem] | None = None,
 ) -> TierCalibrationReport:
     """Calibrate logprob temperature for `tier_name` on `dev_items` minimizing binary NLL."""
+    if test_items is not None:
+        ensure_non_test_items(dev_items, test_items)
     per_tier = tier_sampling_params or {}
     logprobs: list[float] = []
     accuracies: list[bool] = []
@@ -232,6 +237,63 @@ def calibrate_tier_temperature(
     )
 
 
+def calibrate_non_large_temperatures(
+    dev_items: Sequence[RouteItem],
+    store: ImmutableParquetStore,
+    tiers: Mapping[str, TierPricing],
+    *,
+    tier_order: Sequence[str] = DEFAULT_TIER_ORDER,
+    sampling_params: dict[str, Any],
+    tier_sampling_params: Mapping[str, dict[str, Any]] | None = None,
+    candidates: Sequence[float] = (0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0),
+    n_bins: int = 10,
+    score_overrides: ScoreOverrides | None = None,
+    scorer_thresholds: Mapping[str, float] | None = None,
+    key_version: KeyVersion = "v1",
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
+    test_items: Sequence[RouteItem] | None = None,
+) -> dict[str, TierCalibrationReport]:
+    """Calibrate logprob temperature separately for every non-large tier in `tier_order`."""
+    if test_items is not None:
+        ensure_non_test_items(dev_items, test_items)
+    non_large = tier_order[:-1] if len(tier_order) > 1 else tier_order
+    return {
+        tier_name: calibrate_tier_temperature(
+            dev_items,
+            store,
+            tiers,
+            tier_name=tier_name,
+            sampling_params=sampling_params,
+            tier_sampling_params=tier_sampling_params,
+            candidates=candidates,
+            n_bins=n_bins,
+            score_overrides=score_overrides,
+            scorer_thresholds=scorer_thresholds,
+            key_version=key_version,
+            default_body=default_body,
+            base_seed=base_seed,
+            request_logprobs=request_logprobs,
+            top_logprobs=top_logprobs,
+        )
+        for tier_name in non_large
+    }
+
+
+def _resolve_temperatures(
+    tier_order: Sequence[str],
+    temperature: float,
+    temperatures_by_tier: Mapping[str, float] | None,
+) -> dict[str, float]:
+    resolved = {tier: float(temperature) for tier in tier_order}
+    if temperatures_by_tier is not None:
+        for tier, val in temperatures_by_tier.items():
+            resolved[tier] = float(val)
+    return resolved
+
+
 def select_cascade_threshold_on_dev(
     dev_items: Sequence[RouteItem],
     store: ImmutableParquetStore,
@@ -240,7 +302,19 @@ def select_cascade_threshold_on_dev(
     sampling_params: dict[str, Any],
     tier_sampling_params: Mapping[str, dict[str, Any]] | None = None,
     temperature: float = 1.0,
-    thresholds: Sequence[float] = (0.50, 0.60, 0.70, 0.80, 0.90),
+    temperatures_by_tier: Mapping[str, float] | None = None,
+    thresholds: Sequence[float] = (
+        0.50,
+        0.55,
+        0.60,
+        0.65,
+        0.70,
+        0.75,
+        0.80,
+        0.85,
+        0.90,
+        0.95,
+    ),
     margin_points: float = 3.0,
     max_escalations: int = 2,
     tier_order: Sequence[str] = DEFAULT_TIER_ORDER,
@@ -250,16 +324,20 @@ def select_cascade_threshold_on_dev(
     base_seed: int = 42,
     request_logprobs: bool = True,
     top_logprobs: int = 5,
+    test_items: Sequence[RouteItem] | None = None,
 ) -> CascadeThresholdSelection:
     """Sweep confidence thresholds on `dev_items` and choose the cheapest meeting B1 - margin."""
     if not thresholds:
         msg = "thresholds must be non-empty"
         raise ValueError(msg)
+    if test_items is not None:
+        ensure_non_test_items(dev_items, test_items)
     eval_items, _ = _filter_scorable_for_tiers(dev_items, tier_order, score_overrides)
     if not eval_items:
         msg = "No scorable items available on dev for cascade threshold selection"
         raise ValueError(msg)
 
+    temp_map = _resolve_temperatures(tier_order, temperature, temperatures_by_tier)
     large_tier = tier_order[-1]
     b1 = evaluate_routed_policy(
         name="B1_large",
@@ -276,6 +354,7 @@ def select_cascade_threshold_on_dev(
         request_logprobs=request_logprobs,
         top_logprobs=top_logprobs,
     )
+    b1_score = b1.macro_mean_score if b1.macro_mean_score is not None else b1.mean_score
 
     sweep: list[ThresholdPoint] = []
     for thresh in thresholds:
@@ -284,7 +363,7 @@ def select_cascade_threshold_on_dev(
             store=store,
             tiers=tiers,
             confidence_fn=lambda it, t, rec: logprob_confidence_from_record(
-                it, t, rec, temperature=temperature
+                it, t, rec, temperature=temp_map.get(t, temperature)
             ),
             sampling_params=sampling_params,
             tier_sampling_params=tier_sampling_params,
@@ -298,16 +377,17 @@ def select_cascade_threshold_on_dev(
             request_logprobs=request_logprobs,
             top_logprobs=top_logprobs,
         )
+        res_score = res.macro_mean_score if res.macro_mean_score is not None else res.mean_score
         sweep.append(
             ThresholdPoint(
                 threshold=float(thresh),
-                mean_score=res.mean_score,
+                mean_score=res_score,
                 total_cost_usd=res.total_cost_usd,
                 escalation_rate=res.escalation_rate,
             )
         )
 
-    feasible = [pt for pt in sweep if pt.mean_score >= b1.mean_score - margin_points]
+    feasible = [pt for pt in sweep if pt.mean_score >= b1_score - margin_points]
     if feasible:
         chosen = min(feasible, key=lambda pt: (pt.total_cost_usd, -pt.mean_score, pt.threshold))
         meets_margin = True
@@ -315,11 +395,17 @@ def select_cascade_threshold_on_dev(
         chosen = max(sweep, key=lambda pt: (pt.mean_score, -pt.total_cost_usd, pt.threshold))
         meets_margin = False
 
+    stored_temps = (
+        dict(temperatures_by_tier)
+        if temperatures_by_tier is not None
+        else {t: temp_map[t] for t in tier_order[:-1]}
+    )
     return CascadeThresholdSelection(
-        b1_mean_score=b1.mean_score,
+        b1_mean_score=b1_score,
         b1_total_cost_usd=b1.total_cost_usd,
         margin_points=margin_points,
-        temperature=temperature,
+        temperature=temp_map.get(tier_order[0], temperature),
+        temperatures_by_tier=stored_temps,
         selected_threshold=chosen.threshold,
         meets_margin=meets_margin,
         sweep=sweep,
@@ -344,6 +430,7 @@ def evaluate_val_with_cost_model(
     sampling_params: dict[str, Any],
     tier_sampling_params: Mapping[str, dict[str, Any]] | None = None,
     selected_temperature: float = 1.0,
+    temperatures_by_tier: Mapping[str, float] | None = None,
     selected_threshold: float = 0.70,
     price_ratios: Sequence[float] = (1.0, 5.0, 14.0, 25.0),
     tier_order: Sequence[str] = DEFAULT_TIER_ORDER,
@@ -353,14 +440,21 @@ def evaluate_val_with_cost_model(
     base_seed: int = 42,
     request_logprobs: bool = True,
     top_logprobs: int = 5,
-    test_overlap_count: int = 0,
+    test_items: Sequence[RouteItem] | None = None,
+    test_overlap_count: int | None = None,
 ) -> ValCalibrationReport:
     """Evaluate offline baselines and traffic-mix cost model on `val_items`."""
+    computed_overlap: int | None = test_overlap_count
+    if test_items is not None:
+        ensure_non_test_items(val_items, test_items)
+        computed_overlap = 0
+
     eval_items, n_deferred = _filter_scorable_for_tiers(val_items, tier_order, score_overrides)
     if not eval_items:
         msg = "No scorable val items available for evaluation"
         raise ValueError(msg)
 
+    temp_map = _resolve_temperatures(tier_order, selected_temperature, temperatures_by_tier)
     caps = load_tier_capabilities(models_yaml)
     rule_router = RuleRouter(caps, tier_order=tier_order)
     comparison = run_offline_baselines(
@@ -372,7 +466,7 @@ def evaluate_val_with_cost_model(
         routers=[rule_router],
         context_fn=_routing_context_for_item,
         cascade_confidence_fn=lambda it, t, rec: logprob_confidence_from_record(
-            it, t, rec, temperature=selected_temperature
+            it, t, rec, temperature=temp_map.get(t, selected_temperature)
         ),
         cascade_thresholds=(selected_threshold,),
         tier_order=tier_order,
@@ -403,12 +497,18 @@ def evaluate_val_with_cost_model(
                 ratios=price_ratios,
             )
 
+    stored_temps = (
+        dict(temperatures_by_tier)
+        if temperatures_by_tier is not None
+        else {t: temp_map[t] for t in tier_order[:-1]}
+    )
     return ValCalibrationReport(
         n_val_items=len(val_items),
         n_evaluated=len(eval_items),
         n_deferred=n_deferred,
-        hard_gate_7_test_overlap=test_overlap_count,
-        selected_temperature=selected_temperature,
+        hard_gate_7_test_overlap=computed_overlap,
+        selected_temperature=temp_map.get(tier_order[0], selected_temperature),
+        temperatures_by_tier=stored_temps,
         selected_threshold=selected_threshold,
         comparison=comparison,
         mix_summaries=mix_summaries,

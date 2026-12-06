@@ -59,7 +59,7 @@ def test_protected_spans_preserved_verbatim_and_idempotent(
     normalized = normalize_turkish(sentence)
     assert url in normalized
     assert date_str in normalized
-    assert currency in normalized
+    assert currency.lower() in normalized
     assert inline_code in normalized
     assert json_payload in normalized
     assert "istanbul ışık" in normalized

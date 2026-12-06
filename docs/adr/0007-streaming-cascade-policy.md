@@ -25,7 +25,7 @@ Ağ geçidi OpenAI uyumlu SSE streaming sunmak zorundadır. Ancak cascade açık
 - **Kalan risk:** Ağ geçidi istemci isteğine `max_tokens` enjekte etmez (saf geçiş ilkesi, ADR-001). Bu yüzden `max_tokens` vermeyen bir istemcide upstream katman tavanından uzun yanıt üretirse gerçek maliyet rezervasyonu aşabilir ve bütçe en fazla o farkla aşılabilir. Girdi tahmini (`len/3`) de tokenizer sayımı değildir. Bu aşım miktarı ölçülmedi: `TODO(ölçülecek)`.
 
 ## Durum
-Taslak
+Kabul Edildi (`2026-12-06`; eşikler `dev` kalibrasyonundan ayrı belirlenir)
 
 ## Tarih
 2026-12-02

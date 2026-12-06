@@ -79,10 +79,12 @@ def test_threshold_for_scorer_defaults_and_overrides() -> None:
         "label": 100.0,
         "em_f1": 80.0,
         "rubric": 80.0,
+        "state_match": 100.0,
     }
     assert threshold_for_scorer("numeric") == 100.0
     assert threshold_for_scorer("label") == 100.0
     assert threshold_for_scorer("em_f1") == 80.0
     assert threshold_for_scorer("rubric") == 80.0
+    assert threshold_for_scorer("state_match") == 100.0
     assert threshold_for_scorer("unknown") == 100.0
     assert threshold_for_scorer("em_f1", {"em_f1": 90.0}) == 90.0

@@ -557,10 +557,6 @@ def test_aud_eng_06_rulerouter_boundary_matches_thresholds() -> None:
     assert dist.selected_tier == "medium"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-ENG-07: normalize_turkish currency casing/spacing & U+0307 mismatch",
-)
 def test_aud_eng_07_normalize_turkish_currency_and_combining_dot() -> None:
     """normalize_turkish must canonicalize '100 TL' vs '100 tl' and clean U+0307 after i."""
     assert normalize_turkish("100 TL") == normalize_turkish("100 tl")
