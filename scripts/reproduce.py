@@ -2,8 +2,11 @@
 
 import argparse
 import csv
+import json
 import logging
+import re
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -11,17 +14,50 @@ import duckdb
 
 logger = logging.getLogger(__name__)
 
+_STRUCT_SCORE_RE = re.compile(r"\bscore\b", re.IGNORECASE)
 
-def _latest_run_dir(runs_dir: Path) -> Path:
-    """Find the most recent run directory containing `telemetry.jsonl`."""
+
+def _run_timestamp(run_dir: Path) -> float:
+    """Return `manifest.created_at` epoch seconds, falling back to telemetry mtime."""
+    manifest_path = run_dir / "manifest.json"
+    if manifest_path.exists():
+        try:
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            raw_created = data.get("created_at") if isinstance(data, dict) else None
+            if isinstance(raw_created, str) and raw_created.strip():
+                dt = datetime.fromisoformat(raw_created.replace("Z", "+00:00"))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=UTC)
+                return dt.timestamp()
+        except (OSError, json.JSONDecodeError, ValueError):
+            pass
+    return (run_dir / "telemetry.jsonl").stat().st_mtime
+
+
+def _latest_run_dir(runs_dir: Path) -> Path | None:
+    """Find the most recent run directory containing `telemetry.jsonl`, or None if empty."""
+    if not runs_dir.exists():
+        return None
     candidates = sorted(
         (p for p in runs_dir.iterdir() if p.is_dir() and (p / "telemetry.jsonl").exists()),
-        key=lambda p: p.name,
+        key=lambda p: (_run_timestamp(p), p.name),
     )
     if not candidates:
-        msg = f"No run directories with telemetry.jsonl found under {runs_dir}"
-        raise FileNotFoundError(msg)
+        return None
     return candidates[-1]
+
+
+def _score_select_expr(conn: duckdb.DuckDBPyConnection, telemetry_path: Path) -> str:
+    """Select `scores.score` only when DuckDB infers a STRUCT with a `score` field."""
+    columns = conn.execute(
+        "DESCRIBE SELECT * FROM read_json_auto(?)",
+        [str(telemetry_path)],
+    ).fetchall()
+    col_types = {str(col[0]): str(col[1]) for col in columns}
+    scores_type = col_types.get("scores", "")
+    if "STRUCT(" in scores_type.upper() and _STRUCT_SCORE_RE.search(scores_type):
+        return "AVG(TRY_CAST(scores.score AS DOUBLE))"
+    return "CAST(NULL AS DOUBLE)"
 
 
 def reproduce_run(run_dir: Path, out_dir: Path | None = None) -> tuple[Path, Path]:
@@ -38,12 +74,13 @@ def reproduce_run(run_dir: Path, out_dir: Path | None = None) -> tuple[Path, Pat
 
     conn = duckdb.connect(":memory:")
     try:
+        score_expr = _score_select_expr(conn, telemetry_path)
         rows: list[tuple[Any, ...]] = conn.execute(
-            """
+            f"""
             SELECT
                 route_decision AS baseline,
                 COUNT(*) AS n_items,
-                AVG(CAST(scores.score AS DOUBLE)) AS mean_score,
+                {score_expr} AS mean_score,
                 SUM(CAST(tokens_in AS BIGINT)) AS total_tokens_in,
                 SUM(CAST(tokens_out AS BIGINT)) AS total_tokens_out,
                 SUM(CAST(cost.usd AS DOUBLE)) AS total_cost_usd,
@@ -115,8 +152,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--runs-dir", type=Path, default=Path("runs"), help="Root runs directory.")
     args = parser.parse_args(argv)
 
+    run_dir: Path | None = args.run_dir
+    if run_dir is None:
+        run_dir = _latest_run_dir(args.runs_dir)
+        if run_dir is None:
+            logger.info("No telemetry runs found under %s; nothing to reproduce.", args.runs_dir)
+            return 0
+
     try:
-        run_dir = args.run_dir or _latest_run_dir(args.runs_dir)
         reproduce_run(run_dir, args.out_dir)
     except FileNotFoundError as exc:
         logger.error("L1 reproduce skipped/failed: %s", exc)
