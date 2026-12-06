@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 TIER_ORDER: tuple[str, ...] = ("small", "medium", "large")
 PREREG_WEIGHTED_TOKENS_PER_ITEM = 1480.0
 PREREG_PILOT_LARGE_SMALL_OUT_RATIO = 37.3
-AUTO_SCORABLE_TYPES: frozenset[str] = frozenset({"numeric", "label", "em_f1"})
+AUTO_SCORABLE_TYPES: frozenset[str] = frozenset({"numeric", "label", "em_f1", "state_match"})
 
 
 def _summarize_floats(values: list[float]) -> dict[str, Any]:
@@ -357,7 +357,10 @@ def _score_auto_subset(
             ("large_think", think_records["large"][item.item_id]),
             ("large_nothink", nothink_records["large"][item.item_id]),
         ):
-            scores = [score_item(item, rec.response_text) for rec in tier_recs]
+            scores = [
+                score_item(item, rec.response_text, tool_calls_json=rec.tool_calls_json)
+                for rec in tier_recs
+            ]
             mean_val = sum(scores) / len(scores) if scores else 0.0
             per_tier_scores[label].append(mean_val)
             pkg_scores[label].append(mean_val)
@@ -844,13 +847,13 @@ def render_smoke_markdown(summary: Mapping[str, Any]) -> str:
             ),
             (
                 f"- **Otomatik puanlanan alt küme (`{d09['auto_scorable_items']}/50` — "
-                f"`numeric`, `classification`, `extraction`):** "
+                f"`agent`, `classification`, `extraction`, `numeric`):** "
                 f"`small`: **{d09['mean_scores']['small']:.2f}**, "
                 f"`medium`: **{d09['mean_scores']['medium']:.2f}**, "
                 f"`large (on)`: **{d09['mean_scores']['large_think']:.2f}**, "
                 f"`large (off)`: **{d09['mean_scores']['large_nothink']:.2f}** "
-                f"*(kalan `{d09['excluded_items']}` `comparison`/`agent` öğesi "
-                "`ADR-010`/`state_match` nedeniyle kapsam dışı bırakıldı)*."
+                f"*(kalan `{d09['excluded_items']}` `comparison` öğesi "
+                "`ADR-010` nedeniyle kapsam dışı bırakıldı)*."
             ),
             (
                 f"- **Değişmez depo yeniden kullanımı:** İkinci koşuda `small` + `medium` "
@@ -994,8 +997,13 @@ def render_smoke_markdown(summary: Mapping[str, Any]) -> str:
             "### Uyarılar",
             (
                 "- Bu rapor `v1_draft2.jsonl` içindeki 50 öğelik `train` alt kümesi üzerindedir; "
-                "`comparison` (`rubric`) ve `agent` (`state_match`) kalite puanları henüz "
-                "`ADR-010` / Aşama 3 kapsama alınmadığından otomatik puanlanmamıştır."
+                "`comparison` (`rubric`) kalite puanları `ADR-010` nedeniyle kapsam dışıdır."
+            ),
+            (
+                "- `agent` (`state_match`, `scorer_version v1.1`) kayıtları `collect.py` "
+                "tarafından tek turlu toplandığı için ara araç çıktısı gerektiren çok adımlı "
+                "görevlerde tek turda eksik kalan çağrı izleri kesin eşleşme altında `0` puan "
+                "alır."
             ),
             "",
             "### Doğrulayamadıklarım",

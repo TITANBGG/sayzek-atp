@@ -10,7 +10,7 @@ Bu belge, deneylerde kullanılan puanlama metriklerini, oracle etiketleme kural�
 | Çok kaynaklı karşılaştırma | Madde listesi | Rubrik + insan kalibrasyonlu yargıç (ADR-010) | `0–100` ölçeği |
 | Sayısal akıl yürütme | Sayı | Sayısal tolerans `± %1` | İkili `0` / `100` |
 | Basit sohbet / sınıflandırma | Etiket | Tam etiket doğruluğu | İkili `0` / `100` |
-| Çok adımlı ajan görevi (RQ4) | Son durum + araç izi | Durum eşleşmesi | `0–100` ölçeği |
+| Çok adımlı ajan görevi (RQ4) | Son durum + araç izi | Şema doğrulamalı kesin durum/araç izi eşleşmesi (`state_match`, `scorer_version v1.1`) | İkili `0` / `100` |
 
 - **Toplam kalite skoru:** Önceden `PREREG.md`'de ilan edilen trafik karışımı ağırlıklarıyla **makro ortalama** + her görev paketi bazında ayrı raporlama.
 - **Sayısal ayrıştırıcı kuralı (`parse_turkish_number` — ilkesel sabit kural):**
@@ -20,7 +20,8 @@ Bu belge, deneylerde kullanılan puanlama metriklerini, oracle etiketleme kural�
 
 ## 2. Oracle Etiketleme Kuralı (Sabit — Onaylı 3A)
 - Her soru her model katmanına **3 kez** sorulur.
-- **Görev türüne göre doğruluk eşiği (`src/sayzek/scoring/oracle.py`):** İkili puanlayıcılarda (`numeric`, `label`) **`skor == 100`**, kısmi/sürekli puanlayıcılarda (`em_f1`, ADR-010 `rubric`) **`skor ≥ 80`**.
+- **Görev türüne göre doğruluk eşiği (`src/sayzek/scoring/oracle.py`):** İkili puanlayıcılarda (`numeric`, `label`, `state_match`) **`skor == 100`**, kısmi/sürekli puanlayıcılarda (`em_f1`, ADR-010 `rubric`) **`skor ≥ 80`**.
+- **`state_match` kuralı (`src/sayzek/scoring/state_match.py`, `scorer_version v1.1`):** `tool_calls` JSON Schema doğrulamasını geçemezse otomatik **`0`** alır; açık son durum JSON'u (`final_state`/`expected_final_state`) veya tek turlu `tool_calls` izi beklenenle anahtar/değer/sıra bakımından birebir örtüşürse **`100`**, kısmi eşleşmede **`0`** döner (`agent/` T09 kapısı öncesinde yalnızca çevrimdışı puanlama).
 - En az **2/3** doğru yanıt veren katman o soruda **yeterli** kabul edilir.
 - **Oracle etiketi:** Yeterli olan en ucuz katman (sıralı etiket).
 - Hiçbir katman yeterli değilse **"çözülemez"** (yönlendirici eğitiminden çıkarılır, testte ayrı raporlanır).

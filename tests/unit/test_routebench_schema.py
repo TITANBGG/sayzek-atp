@@ -101,18 +101,22 @@ def test_json_schema_declares_optional_routebench_fields() -> None:
     assert props["review_status"]["anyOf"] or props["review_status"].get("enum")
 
 
-def test_score_item_raises_not_implemented_for_rubric_and_state_match() -> None:
-    """score_item must refuse rubric and state_match instead of falling through to label."""
+def test_score_item_rubric_raises_and_state_match_scores_offline() -> None:
+    """score_item refuses rubric (ADR-010) and routes state_match to exact scorer (Kart B)."""
     cmp_item = RouteItem.model_validate(
         _base_item(package="comparison", scorer_type="rubric", gold_answer="aynı")
     )
     agn_item = RouteItem.model_validate(
-        _base_item(package="agent", scorer_type="state_match", gold_answer="tamam")
+        _base_item(
+            package="agent",
+            scorer_type="state_match",
+            gold_answer='{"expected_final_state": {"durum": "tamam"}}',
+        )
     )
     with pytest.raises(NotImplementedError):
         score_item(cmp_item, "aynı")
-    with pytest.raises(NotImplementedError):
-        score_item(agn_item, "tamam")
+    assert score_item(agn_item, "tamam") == 0.0
+    assert score_item(agn_item, '{"final_state": {"durum": "tamam"}}') == 100.0
 
 
 def test_hard_gate_4_and_invalid_scorer_rejected() -> None:

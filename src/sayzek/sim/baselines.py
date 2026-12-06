@@ -261,7 +261,7 @@ def _score_for_item(
         key = (item.item_id, tier_name, repeat_idx)
         if key in score_overrides:
             return float(score_overrides[key])
-    return score_item(item, record.response_text)
+    return score_item(item, record.response_text, tool_calls_json=record.tool_calls_json)
 
 
 def _call_from_record(tier_name: str, record: OutputRecord) -> CallCost:
