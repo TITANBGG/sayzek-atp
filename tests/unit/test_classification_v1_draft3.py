@@ -108,7 +108,8 @@ def test_v1_draft3_dataset_integrity_and_split_preservation() -> None:
     m3_path = REPO_ROOT / "data/routebench/split_manifest_v1_draft3.json"
     tv2_path = REPO_ROOT / "data/routebench/train_val_1768_v1_draft2.jsonl"
     tv3_path = REPO_ROOT / "data/routebench/train_val_1768_v1_draft3.jsonl"
-    cfg_path = REPO_ROOT / "configs/experiments/routebench-v1-draft2-trainval-think.yaml"
+    old_cfg_path = REPO_ROOT / "configs/experiments/routebench-v1-draft2-trainval-think.yaml"
+    cfg_path = REPO_ROOT / "configs/experiments/routebench-v1-draft3-trainval-think.yaml"
 
     assert hashlib.sha256(v2_path.read_bytes()).hexdigest() == V2_SHA256
     assert v3_path.exists()
@@ -165,6 +166,9 @@ def test_v1_draft3_dataset_integrity_and_split_preservation() -> None:
         assert sec_line.startswith("Seçenekler: 1) ")
         assert it["gold_answer"] in parse_numbered_options(sec_line)
 
+    assert not old_cfg_path.exists()
+    assert cfg_path.exists()
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    assert cfg["experiment_id"] == "routebench-v1-draft3-trainval-think"
     assert cfg["data_version"] == "tr-routebench-v1-draft3-trainval1768"
     assert cfg["data_path"] == "data/routebench/train_val_1768_v1_draft3.jsonl"

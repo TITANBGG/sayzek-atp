@@ -5,7 +5,7 @@
 # large max_tokens=4096 verified sufficient (5/150 truncations were thinking loops with empty text).
 schema_version: 1
 
-experiment_id: "routebench-v1-draft2-trainval-think"
+experiment_id: "routebench-v1-draft3-trainval-think"
 seed: 42
 key_version: "v1"
 data_version: "tr-routebench-v1-draft3-trainval1768"

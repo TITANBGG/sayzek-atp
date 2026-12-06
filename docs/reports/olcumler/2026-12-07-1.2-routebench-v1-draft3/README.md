@@ -1,4 +1,4 @@
-# TR-RouteBench `v1_draft3` — `classification` İstem Biçimi Düzeltmesi ve T03 Raporu (Kart F)
+# TR-RouteBench `v1_draft3` — `classification` İstem Biçimi Düzeltmesi ve T03 Raporu (Kart F / F2)
 
 - **Tarih:** 2026-12-07
 - **Kaynak arşiv (`v1_draft2.jsonl`, değiştirilmedi):** `3b465a0739aa1eb22452dd11cc312d7b0cc02827645af9883f3afca73f07a635`
@@ -58,7 +58,7 @@ Duman koşusundaki ölçülü `classification` paket ortalamalarına ([`2026-12-
 | **Toplam (Birincil `thinking-on`)** | **`90`** | **`4.194.72`** | **`~41.947`** | **`~28.2` dk** | Günlük `10M` EVREN kotasının **`~%0,42`'si** |
 | *(İsteğe bağlı) `AUD-RES-09d` (`large off`)* | *`30`* | *`472.40`* | *`~4.724`* | *`~0.5` dk* | Yalnızca thinking-off kıyas tablosu yenilenecekse |
 
-*Ek biçim farkı notu:* Numaralandırma (`1) ...  2) ...`) `classification` başına yaklaşık `~4–6` girdi tokenı ekler (`90` birincil çağrı için toplam `~+450` ham girdi tokenı; önbellek indirimi olmadan en fazla `~+%1,1` etki). Aşama 3 tam `train+val` (`1.768` öğe, `296` `classification`) koşusunda aynı `configs/experiments/routebench-v1-draft2-trainval-think.yaml` çalıştırıldığında bu `90` çağrı kendiliğinden yeni anahtarlarla toplanacaktır.
+*Ek biçim farkı notu:* Numaralandırma (`1) ...  2) ...`) `classification` başına yaklaşık `~4–6` girdi tokenı ekler (`90` birincil çağrı için toplam `~+450` ham girdi tokenı; önbellek indirimi olmadan en fazla `~+%1,1` etki). Aşama 3 tam `train+val` (`1.768` öğe, `296` `classification`) koşusunda `configs/experiments/routebench-v1-draft3-trainval-think.yaml` (`experiment_id: "routebench-v1-draft3-trainval-think"`, Kart F2 ile güncellendi) çalıştırıldığında bu `90` çağrı kendiliğinden yeni anahtarlarla toplanacaktır.
 
 ---
 
