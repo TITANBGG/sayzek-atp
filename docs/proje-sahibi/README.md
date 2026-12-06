@@ -10,5 +10,6 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 4 | [05-faz1-veri-uretimi.md](05-faz1-veri-uretimi.md) | Faz 1.2 için soru üretici modeli seç; D1/D2 onayı ve etiketleme saatleri (2.5, 2.6) | 5 dk | [ ] |
 | 5 | [06-bagimsiz-negatifler.md](06-bagimsiz-negatifler.md) | ADR-006'yı kabul et; D1/D2'ye bağımsız önbellek negatifleri yazdır ve hash'i sen sabitle | 15 dk (+ onların ~1–1,5 saati) | [ ] |
 | 6 | [07-vektor-indeksi-karari.md](07-vektor-indeksi-karari.md) | Önbellek için vektör indeksini seç (ADR-002) | 5 dk | [x] |
+| 7 | [08-gece-kararlari.md](08-gece-kararlari.md) | 2026-12-06 gece otonom çalışması sonrası PR birleştirme, Aşama 3, ADR ve `TODO(karar)` onayları | 10 dk | [ ] |
 
 Bunlar bitince Faz 0'ı benim tarafımda nasıl kapatacağımı [04-faz0-kapanis-plani.md](04-faz0-kapanis-plani.md) dosyasında yazdım; orada senden ayrıca bir şey istemiyorum, yalnızca takip için.
