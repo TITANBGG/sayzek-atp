@@ -148,3 +148,20 @@
     4. **Yeterlilik:** Seçilen analizörün tuzak yakalama oranının Wilson alt sınırı `< %80` ise ADR-009, "guard tek başına yetersiz" notuyla kabul edilir.
   - Kural, test sonucuna göre değiştirilmez.
 - **Tamamlanan tek seferlik test ölçümü (`2026-12-03`, `scripts/morph_eval.py --split test`, `data/cache_eval/reports/morph_test_v1.{json,md}`):** Önceden kayıtlı kural gereğince **`lightweight_rule` (imza `v2`)** seçildi (`60/60` tuzak yakalama `[%94,0; %100,0]`, `yazim_farki` yanlış veto `0/8`, `yeniden_ifade` yanlış veto `17/17`, `P95 = 0,18 ms`; `ADR-009` `Kabul Edildi`).
+
+## 7. RQ3 İş Yükü Parametreleri (T08 — Karar 2026-12-05, test öncesi sabit)
+RQ3 2×2 faktöriyel deneyinin (Faz 3.1; Önbellek+Guard `{açık, kapalı}` × Yönlendirici `{açık, kapalı}`, Cascade sabit) iş yükü parametreleri, deney koşulmadan önce tek set olarak sabitlenir. Üreteç `src/sayzek/sim/workload.py` (`generate_workload`), havuzlar `src/sayzek/sim/workload_pools.py` (`load_workload_pools`; yalnızca RouteBench `train` ve CacheBench `dev`).
+
+| Parametre | Değer | Anlamı |
+| :--- | :--- | :--- |
+| `repeat_rate` (3 düzey) | `0,20` (düşük), `0,40` (orta), `0,60` (yüksek) | Zamana duyarlı olmayan isteklerde daha önce görülen sorguya dönüş olasılığı |
+| `paraphrase_rate` | `0,50` | Tekrarların yarısı birebir, yarısı parafraz |
+| `zipf_s` | `1,0` | Tekrar edilen sorgu, ilk görülme sırasına göre `rank^-1` ağırlıkla seçilir |
+| `time_sensitive_rate` | `0,05` | Önbelleğin atlaması gereken istek oranı (ADR-006 L2) |
+| `n_requests` | `1.500` | Her tekrar düzeyinde akış uzunluğu |
+| `seed` | `42` | Üç düzeyin her biri bu tohumla üretilir |
+
+- **`n_requests` gerekçesi:** Taslak veride (`data/routebench/v1_draft.jsonl`, T03 `seed 42`) RouteBench `train` `1.456` öğe, bunların araçsız olanı `1.296` (`2026-12-05` ölçümü); CacheBench `dev` pozitif sayısı en fazla `≈ 250`. Temel sorgu sayısı `B ≤ ≈ 1.546`. En düşük düzeyde (`r = 0,20`, `t = 0,05`) beklenen yeni sorgu `(1 − 0,05)(1 − 0,20) × 1.500 = 1.140` (standart sapma `≈ 16,5`), yani havuz tükenmez.
+- **Tek düzeltme kuralı (`2.1` verisi gelince, test koşulmadan önce, bir kez):** Gerçek havuzla `B = len(load_workload_pools(..., seed=42).bases)` ölçülür. `0,76 × 1.500 ≤ 0,95 × B` (yani `B ≥ 1.200`) ise `n_requests = 1.500` kalır. Değilse `n_requests = 100 × ⌊0,95 × B / 76⌋` alınır (beklenen yeni sorgu havuzun `%95`'ini aşmaz) ve üç düzeyde de aynı değer kullanılır. Bu kural dışında hiçbir parametre değiştirilmez.
+- **Kabul ölçütü (T08):** Her düzeyde üretilen akışın `measure_workload` ile ölçülen oranları ve `zipf_s` kestirimi parametrelerle raporlanır. Akış dosyaları ve özetleri deneyden önce sabitlenir.
+- Bu bölüm, `§1`'deki RQ1/RQ2 hedeflerini ve önceki ön kayıt etiketlerini değiştirmez.
