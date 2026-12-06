@@ -18,7 +18,12 @@ from sayzek.manifest import (
     sha256_file,
     write_manifest,
 )
-from sayzek.scoring import exact_label_score, numeric_tolerance_score, turkish_token_f1
+from sayzek.scoring import (
+    SCORER_VERSION,
+    exact_label_score,
+    numeric_tolerance_score,
+    turkish_token_f1,
+)
 from sayzek.store import (
     ImmutableParquetStore,
     KeyVersion,
@@ -496,7 +501,7 @@ def run_experiment_from_config(config_path: Path) -> Path:
     runs_dir = Path(str(cfg.get("runs_dir", "runs")))
     data_version = str(cfg.get("data_version", "pilot-v0"))
     prompt_version = str(cfg.get("prompt_version", "v0.1"))
-    scorer_version = str(cfg.get("scorer_version", "v0.1"))
+    scorer_version = str(cfg.get("scorer_version", SCORER_VERSION))
     seed = int(cfg.get("seed", 42))
     key_version = parse_key_version(cfg.get("key_version", "v0"))
     raw_collect = cfg.get("collect") or {}

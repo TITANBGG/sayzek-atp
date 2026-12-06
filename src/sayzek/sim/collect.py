@@ -38,6 +38,7 @@ from sayzek.manifest import (
     sha256_file,
     write_manifest,
 )
+from sayzek.scoring import SCORER_VERSION
 from sayzek.sim.b0_b1 import (
     RouteItem,
     TierPricing,
@@ -1056,7 +1057,7 @@ def run_collection_from_config(
             for name, tier in tiers.items()
         ],
         prompt_version=str(cfg.get("prompt_version", "v0.1")),
-        scorer_version=str(cfg.get("scorer_version", "v0.1")),
+        scorer_version=str(cfg.get("scorer_version", SCORER_VERSION)),
         seed=seed,
         server_settings={
             "upstream_base_url": base_url,
