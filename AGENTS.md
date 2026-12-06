@@ -24,7 +24,7 @@ istek → normalleştirici → [önbellek + guard] → yönlendirici → model k
   - `uv run pytest -m "not contract and not pilot" -q --cov-branch --cov-fail-under=85 --cov-report=json:coverage.json`
   - `uv run python scripts/check_coverage.py coverage.json`
   - `uv run python scripts/audit_splits.py --split-input data/pilot/route_pilot.jsonl --out-dir $env:TEMP\sayzek-t03\pilot --seed 42 --mode pilot`
-  - `uv run python scripts/audit_splits.py --split-input data/routebench/v1_draft2.jsonl --out-dir $env:TEMP\sayzek-t03\routebench-v1 --seed 42 --mode strict`
+  - `uv run python scripts/audit_splits.py --split-input data/routebench/v1_draft3.jsonl --out-dir $env:TEMP\sayzek-t03\routebench-v1 --seed 42 --mode strict`
   - `uv run pytest tests/contract -q`
   - `$env:SAYZEK_REQUIRE_PILOT='1'; uv run pytest -m pilot --no-cov -q -rs` (pilot ekleri `uv sync --all-groups --extra pilot` ve `zeyrek` için `uv run python -m nltk.downloader punkt_tab` ile kurulur; atlanan pilot testi hata sayılır)
   - `uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000`
