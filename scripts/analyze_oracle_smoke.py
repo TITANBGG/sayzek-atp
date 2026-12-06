@@ -7,12 +7,11 @@ import hashlib
 import json
 import logging
 import math
+import sys
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
-
-from scripts.bench_latency import percentile
 
 from sayzek.config import load_yaml_config
 from sayzek.gateway.app import load_runtime_config
@@ -31,6 +30,12 @@ from sayzek.sim.b0_b1 import (
 from sayzek.sim.collect import compute_quota_weighted_tokens
 from sayzek.sim.splits import build_split_manifest
 from sayzek.store import ImmutableParquetStore, KeyVersion, OutputRecord
+
+_ROOT = Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from scripts.bench_latency import percentile  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -735,21 +740,35 @@ def render_smoke_markdown(summary: Mapping[str, Any]) -> str:
             f"{pnt['large']['length_count']}/{pnt['large']['n_calls']} "
             f"(`%{pnt['large']['length_pct']:.1f}`) |"
         )
+    large_len_think = int(tiers_t["large"]["finish_reason_counts"].get("length", 0))
+    large_len_nothink = int(tiers_nt["large"]["finish_reason_counts"].get("length", 0))
+    sm_calls = int(tiers_t["small"]["n_calls"]) + int(tiers_t["medium"]["n_calls"])
+    lt_calls = int(tiers_t["large"]["n_calls"])
+    ln_calls = int(tiers_nt["large"]["n_calls"])
     lines.extend(
         [
             "",
             (
                 f"- **`small` + `medium` (`max_tokens=256`) toplam `length` kesilmesi:** "
-                f"`{total_len_256}/300` (`%{100.0 * total_len_256 / 300.0:.1f}`)."
+                f"`{total_len_256}/{sm_calls}` (`%{100.0 * total_len_256 / sm_calls:.1f}`)."
+            ),
+            (
+                f"- **`large` (`thinking=on`, `max_tokens=4096`) `length` kesilmesi:** "
+                f"`{large_len_think}/{lt_calls}` (`%{100.0 * large_len_think / lt_calls:.1f}`)."
+            ),
+            (
+                f"- **`large` (`thinking=off`, `max_tokens=256`) `length` kesilmesi:** "
+                f"`{large_len_nothink}/{ln_calls}` (`%{100.0 * large_len_nothink / ln_calls:.1f}`)."
             ),
         ]
     )
-    if total_len_256 > 0 or tiers_t["large"]["finish_reason_counts"].get("length", 0) > 0:
+    if total_len_256 > 0 or large_len_think > 0 or large_len_nothink > 0:
         lines.append(
-            "- **Öneri (Sert Kapı 8):** Uzun paketlerde (`comparison`, `agent`, vb.) "
-            "`max_tokens=256` kesilmesine yol açan katmanlar için eski `runs/store-v1` "
-            "kayıtlarının üzerine yazmadan **yeni `experiment_id`** (ör. `small`/`medium` için "
-            "`max_tokens: 1024`) açılarak yeni anahtarla toplanması değerlendirilmelidir."
+            "- **Öneri (Sert Kapı 8):** `small` ve `medium` katmanlarında `max_tokens=256` "
+            "hiç kesilme üretmediyse (`0` vaka) mevcut `256` ayarı korunarak duman çıktıları "
+            "Aşama 3'te yeniden kullanılabilir; kesilme yaşanan katmanlarda (`large thinking=on` "
+            "veya `AUD-RES-09d` `large thinking=off`) `max_tokens` artırılmak istenirse eski "
+            "`runs/store-v1` kayıtlarının üzerine yazmadan **yeni `experiment_id`** açılmalıdır."
         )
     else:
         lines.append(
@@ -944,6 +963,31 @@ def render_smoke_markdown(summary: Mapping[str, Any]) -> str:
 
     lines.extend(
         [
+            "",
+            "---",
+            "",
+            "## 8. Aşama 3 İçin Önerilen Yapılandırma Özeti",
+            "",
+            (
+                f"- **Hedef kapsam:** `train + val` = `{proj['full_train_val_items']}` öğe "
+                f"(`{proj['full_train_val_calls']}` çağrı, `test` hariç) → tahmini "
+                f"`{_fmt_num(proj['full_train_val_weighted_tokens_pkg_weighted'], 0)}` "
+                "ağırlıklı token."
+            ),
+            (
+                f"- **Önerilen `per_item_token_cap` (`1,2×`):** "
+                f"`{proj['recommended_per_item_token_cap_1_2x']}` "
+                "(PREREG `1.776` pilot alt sınırı yerine)."
+            ),
+            (
+                f"- **Önerilen `concurrency`:** `1` (`0` hata, tahmini "
+                f"`{proj['pkg_weighted_hours_conc1']:.2f}` saat) veya dikkatli deneme olarak `2` "
+                f"(iyimser `{proj['pkg_weighted_hours_conc2_optimistic']:.2f}` saat, "
+                "`429 fair_share_limit_exceeded` riski izlenerek)."
+            ),
+            "- **Önerilen `max_tokens`:** `small`/`medium` için `256` korunabilir "
+            "(kesilme oranına göre); `large (thinking=on)` için `4096` korunursa duman "
+            "kayıtları yeniden kullanılır (değiştirilecekse yeni `experiment_id`).",
             "",
             "---",
             "",
