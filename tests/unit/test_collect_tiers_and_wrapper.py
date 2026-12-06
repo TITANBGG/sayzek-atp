@@ -547,24 +547,41 @@ def test_resilient_wrapper_handles_non_capacity_quota_exhaustion_and_cli(tmp_pat
     assert s_quota.stop_reason == "quota"
     assert s_quota.attempts == 1
 
-    # Persistent capacity 503 -> exhausts wrapper_max_attempts=3 with 2 sleeps.
+    # Persistent capacity 503 -> exponential backoff capped cleanly, exits 2 when stall budget hit.
+    stall_cfg = tmp_path / "stall.yaml"
+    stall_raw = yaml.safe_load(cfg_path.read_text("utf-8"))
+    stall_raw["collect"].pop("wrapper_max_attempts", None)
+    stall_raw["collect"]["wrapper_wait_s"] = 5.0
+    stall_raw["collect"]["wrapper_max_wait_s"] = 20.0
+    stall_raw["collect"]["wrapper_max_stall_s"] = 20.0
+    stall_cfg.write_text(yaml.safe_dump(stall_raw, sort_keys=False), encoding="utf-8")
+
     sleeps_2: list[float] = []
+    clock = [0.0]
+
+    def fake_sleep_2(sec: float) -> None:
+        sleeps_2.append(sec)
+        clock[0] += sec
 
     def cap_runner(*_a: Any, **_kw: Any) -> Path:
         raise CollectError("HTTP 503 capacity", status_code=503, capacity_trip=True)
 
     s_cap = run_resilient_collection(
-        cfg_path, env_file=env_path, runner=cap_runner, sleep=sleeps_2.append
+        stall_cfg,
+        env_file=env_path,
+        runner=cap_runner,
+        sleep=fake_sleep_2,
+        monotonic=lambda: clock[0],
     )
-    assert s_cap.exit_code != 0
-    assert s_cap.stop_reason == "capacity_retries_exhausted"
+    assert s_cap.exit_code == 2
+    assert s_cap.stop_reason == "capacity_stall_exceeded"
     assert s_cap.attempts == 3
-    assert sleeps_2 == [5.0, 5.0]
+    assert sleeps_2 == [5.0, 10.0]
 
-    # Invalid wrapper_max_attempts in config -> exit code 1 via CLI.
+    # Invalid wrapper parameters in config -> exit code 1 via CLI.
     bad_cfg = tmp_path / "bad.yaml"
     bad_raw = yaml.safe_load(cfg_path.read_text("utf-8"))
-    bad_raw["collect"]["wrapper_max_attempts"] = 0
+    bad_raw["collect"]["wrapper_max_stall_s"] = -1.0
     bad_cfg.write_text(yaml.safe_dump(bad_raw, sort_keys=False), encoding="utf-8")
     assert wrapper_main([str(bad_cfg)]) == 1
     assert wrapper_main([str(cfg_path), "--tiers", "small,,large"]) == 1

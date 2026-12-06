@@ -17,7 +17,8 @@ import secrets
 import time
 import uuid
 from collections import deque
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -378,6 +379,103 @@ class _CapacityCircuitBreaker:
                 )
 
 
+def _acquire_lockfile(lock_path: Path, *, timeout_s: float, stale_lock_s: float) -> None:
+    """Create `lock_path` via `O_EXCL`, breaking locks older than `stale_lock_s`."""
+    deadline = time.monotonic() + timeout_s
+    while True:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            try:
+                age_s = time.time() - lock_path.stat().st_mtime
+                if age_s > stale_lock_s:
+                    lock_path.unlink(missing_ok=True)
+                    continue
+            except OSError:
+                pass
+            if time.monotonic() >= deadline:
+                msg = f"Timed out waiting for quota state lock {lock_path}"
+                raise TimeoutError(msg) from None
+            time.sleep(0.005)
+        else:
+            try:
+                os.write(fd, f"{os.getpid()}\n".encode("ascii"))
+            finally:
+                os.close(fd)
+            return
+
+
+@contextmanager
+def _quota_file_lock(
+    quota_path: Path, *, timeout_s: float = 30.0, stale_lock_s: float = 60.0
+) -> Iterator[None]:
+    """Acquire an inter-process lockfile next to `quota_path`."""
+    quota_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = quota_path.with_name(f"{quota_path.name}.lock")
+    _acquire_lockfile(lock_path, timeout_s=timeout_s, stale_lock_s=stale_lock_s)
+    try:
+        yield
+    finally:
+        for _ in range(5):
+            try:
+                lock_path.unlink(missing_ok=True)
+                break
+            except PermissionError:
+                time.sleep(0.005)
+
+
+def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
+    """Atomically write JSON to `path` via sibling temp file + `os.replace`."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp")
+    encoded = json.dumps(payload, indent=2) + "\n"
+    try:
+        with tmp_path.open("w", encoding="utf-8", newline="\n") as handle:
+            handle.write(encoded)
+            handle.flush()
+            os.fsync(handle.fileno())
+        for attempt in range(5):
+            try:
+                os.replace(tmp_path, path)
+                return
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                time.sleep(0.005)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def update_quota_state_file(
+    path: Path,
+    *,
+    window_start: datetime,
+    add_tokens: float = 0.0,
+    floor_tokens: float = 0.0,
+) -> float:
+    """Safely read-modify-write `evren-quota.json` across processes and return `used_today`."""
+    window_iso = window_start.isoformat()
+    with _quota_file_lock(path):
+        disk_used = 0.0
+        if path.exists():
+            try:
+                saved = json.loads(path.read_text(encoding="utf-8"))
+                if saved.get("window_start") == window_iso:
+                    disk_used = max(0.0, float(saved.get("used_today_tokens", 0.0)))
+            except (OSError, json.JSONDecodeError, TypeError, ValueError):
+                logger.warning("Ignoring malformed quota state file %s", path)
+        new_used = max(disk_used, float(floor_tokens)) + float(add_tokens)
+        _atomic_write_json(
+            path,
+            {
+                "window_start": window_iso,
+                "used_today_tokens": new_used,
+            },
+        )
+        return new_used
+
+
 class _QuotaTracker:
     """Track daily EVREN token budget across TSİ 03:00 windows with in-flight stop reserve."""
 
@@ -404,44 +502,30 @@ class _QuotaTracker:
         self.observed_prompt_tokens = 0
         self.observed_calls = 0
         self.stopped_reason: str | None = None
-        if policy.quota_state_path is not None and policy.quota_state_path.exists():
-            try:
-                saved = json.loads(policy.quota_state_path.read_text(encoding="utf-8"))
-                saved_window = saved.get("window_start")
-                if saved_window == self.window_start.isoformat():
-                    self.used_today = max(
-                        self.used_today, float(saved.get("used_today_tokens", 0.0))
-                    )
-            except (OSError, json.JSONDecodeError, TypeError, ValueError):
-                logger.warning("Ignoring malformed quota state file %s", policy.quota_state_path)
-        self._save()
-
-    def _save(self) -> None:
-        path = self.policy.quota_state_path
-        if path is None:
-            return
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            json.dumps(
-                {
-                    "window_start": self.window_start.isoformat(),
-                    "used_today_tokens": self.used_today,
-                },
-                indent=2,
+        if policy.quota_state_path is not None:
+            self.used_today = update_quota_state_file(
+                policy.quota_state_path,
+                window_start=self.window_start,
+                add_tokens=0.0,
+                floor_tokens=self.used_today,
             )
-            + "\n",
-            encoding="utf-8",
-        )
 
     def refresh_window(self, now_utc: datetime) -> None:
         """Reset daily counters automatically once clock crosses TSİ 03:00."""
         current_start = evren_quota_window_start(now_utc)
         if current_start > self.window_start:
             self.window_start = current_start
-            self.used_today = 0.0
             self.run_used = 0.0
             self.stopped_reason = None
-            self._save()
+            if self.policy.quota_state_path is not None:
+                self.used_today = update_quota_state_file(
+                    self.policy.quota_state_path,
+                    window_start=self.window_start,
+                    add_tokens=0.0,
+                    floor_tokens=0.0,
+                )
+            else:
+                self.used_today = 0.0
 
     def remaining_daily(self) -> float:
         """Return remaining EVREN daily token budget."""
@@ -456,6 +540,13 @@ class _QuotaTracker:
     def can_start_call(self, now_utc: datetime) -> str | None:
         """Return stop reason if in-flight daily buffer or scaled run cap is exhausted."""
         self.refresh_window(now_utc)
+        if self.policy.quota_state_path is not None:
+            self.used_today = update_quota_state_file(
+                self.policy.quota_state_path,
+                window_start=self.window_start,
+                add_tokens=0.0,
+                floor_tokens=0.0,
+            )
         if self.stopped_reason is not None:
             return self.stopped_reason
         remaining = self.remaining_daily()
@@ -475,9 +566,15 @@ class _QuotaTracker:
         self.refresh_window(now_utc)
         self.observed_prompt_tokens += max(0, prompt_tokens)
         self.observed_calls += 1
-        self.used_today += effective_tokens
         self.run_used += effective_tokens
-        self._save()
+        if self.policy.quota_state_path is not None:
+            self.used_today = update_quota_state_file(
+                self.policy.quota_state_path,
+                window_start=self.window_start,
+                add_tokens=effective_tokens,
+            )
+        else:
+            self.used_today += effective_tokens
 
 
 async def _post_with_retry(

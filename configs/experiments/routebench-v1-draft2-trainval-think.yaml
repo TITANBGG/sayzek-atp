@@ -46,3 +46,5 @@ collect:
   per_item_token_cap: 5717
   wrapper_max_attempts: 6
   wrapper_wait_s: 300.0
+  wrapper_max_wait_s: 3600.0
+  wrapper_max_stall_s: 21600.0
