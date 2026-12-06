@@ -476,10 +476,6 @@ def test_aud_res_04_sizing_uses_per_scorer_threshold() -> None:
     assert dec.discordance_rate == 0.0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUD-RES-05: reproduce.py fails on gateway telemetry and exits 1 on clean repo",
-)
 def test_aud_res_05_reproduce_handles_gateway_telemetry(tmp_path: Path) -> None:
     """reproduce.py main() should handle empty runs cleanly and handle gateway telemetry rows."""
     import scripts.reproduce as reproduce
