@@ -15,7 +15,7 @@ from sayzek.sim.b0_b1 import load_route_items
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_DATASET = Path("data/routebench/v1_draft2.jsonl")
+DEFAULT_DATASET = Path("data/routebench/v1_draft3.jsonl")
 DEFAULT_REPORT = Path("docs/reports/olcumler/2026-12-07-comparison-rubrik-tutarlilik/README.md")
 
 _SPLITS: tuple[str, ...] = ("train", "val", "test")
@@ -518,7 +518,7 @@ def render_markdown_report(
             "## 4. `v1_draft4` İçin Düzeltme Önerisi (Veri Değiştirilmedi)",
             "",
             (
-                "- Bu taramada `data/routebench/v1_draft2.jsonl` verisi değiştirilmemiştir; "
+                "- Bu taramada `data/routebench/v1_draft3.jsonl` verisi değiştirilmemiştir; "
                 "tüm `test` ve `val`/`train` kayıtları korunmaktadır."
             ),
             "- Bulgular iki ayrı kök nedene ayrılmaktadır:",

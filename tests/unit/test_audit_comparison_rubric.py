@@ -20,7 +20,7 @@ from sayzek.sim import split_route_items
 from sayzek.sim.b0_b1 import RouteItem, load_route_items
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DATASET_PATH = REPO_ROOT / "data" / "routebench" / "v1_draft2.jsonl"
+DATASET_PATH = REPO_ROOT / "data" / "routebench" / "v1_draft3.jsonl"
 REPORT_PATH = (
     REPO_ROOT
     / "docs"
@@ -124,7 +124,7 @@ def test_real_dataset_652_items_audited_and_report_leaks_zero_test_ids() -> None
     )
 
     rendered = render_markdown_report(
-        report, dataset_path=Path("data/routebench/v1_draft2.jsonl"), max_examples=20
+        report, dataset_path=Path("data/routebench/v1_draft3.jsonl"), max_examples=20
     )
     committed = REPORT_PATH.read_text(encoding="utf-8")
     assert rendered == committed
@@ -137,6 +137,6 @@ def test_real_dataset_652_items_audited_and_report_leaks_zero_test_ids() -> None
 def test_audit_cli_generates_deterministic_report(tmp_path: Path) -> None:
     """CLI entrypoint reproduces the committed Kart M report byte-for-byte."""
     out_md = tmp_path / "kart_m_report.md"
-    rc = audit_main(["--dataset", "data/routebench/v1_draft2.jsonl", "--out", str(out_md)])
+    rc = audit_main(["--dataset", "data/routebench/v1_draft3.jsonl", "--out", str(out_md)])
     assert rc == 0
     assert out_md.read_text(encoding="utf-8") == REPORT_PATH.read_text(encoding="utf-8")

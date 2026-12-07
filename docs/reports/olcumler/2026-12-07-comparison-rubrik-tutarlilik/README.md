@@ -2,7 +2,7 @@
 
 ## 1. Kapsam ve Yöntem
 
-- **Veri kümesi:** `data/routebench/v1_draft2.jsonl` (değiştirilmedi; `0` EVREN API çağrısı).
+- **Veri kümesi:** `data/routebench/v1_draft3.jsonl` (değiştirilmedi; `0` EVREN API çağrısı).
 - **Taranan öğe sayısı:** **`652`** `comparison` öğesi (`seed=42` T03 bölünmesi).
 - **En az bir kuraldan bayrak alan benzersiz öğe:** **`95 / 652` (`%14.6`)**.
 - **Denetim kuralları:**
@@ -65,7 +65,7 @@
 
 ## 4. `v1_draft4` İçin Düzeltme Önerisi (Veri Değiştirilmedi)
 
-- Bu taramada `data/routebench/v1_draft2.jsonl` verisi değiştirilmemiştir; tüm `test` ve `val`/`train` kayıtları korunmaktadır.
+- Bu taramada `data/routebench/v1_draft3.jsonl` verisi değiştirilmemiştir; tüm `test` ve `val`/`train` kayıtları korunmaktadır.
 - Bulgular iki ayrı kök nedene ayrılmaktadır:
   1. **Doğrudan çelişki (`superlative_mismatch`):** Örn. `rb1-cmp-050-03` (`R4`: B'nin 7 iş gününü "en uzun" sayarken `gold_answer` A'nın 10 iş günü olduğunu yazıyor). Az sayıdaki gerçek çelişki mutlaka düzeltilmelidir.
   2. **Rubrik kapsam taşması (`missing_number` / `missing_entity`):** Özellikle `easy` öğelerde `gold_answer` yalnızca sorulan en iyi seçeneği (ör. `Teklif B: 11.500 TL` veya `2 yıl / 3 yıl`) içerirken, rubrik elenen seçeneklerin sayısını veya ara farkı (`Teklif A: 12.000 TL`, `1 yıl artış`, `Sürüm A: 30 dakika`) şart koşmaktadır.
