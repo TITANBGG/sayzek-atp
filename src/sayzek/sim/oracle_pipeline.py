@@ -21,10 +21,9 @@ from sayzek.sim.b0_b1 import RouteItem, TierPricing, resolve_output_key, score_i
 from sayzek.sim.baselines import ScoreOverrides, _lookup_record
 from sayzek.store import ImmutableParquetStore, ImmutableWriteError, KeyVersion, OutputRecord
 
-_AUTO_SCORER_TYPES: frozenset[str] = frozenset({"numeric", "label", "em_f1"})
+_AUTO_SCORER_TYPES: frozenset[str] = frozenset({"numeric", "label", "em_f1", "state_match"})
 _DEFER_REASON_BY_SCORER: Mapping[str, str] = {
     "rubric": "rubric_scorer_pending",
-    "state_match": "state_match_scorer_pending",
 }
 
 
@@ -181,7 +180,7 @@ def build_oracle_labels(
                 ):
                     sc = float(score_overrides[(item.item_id, tier_name, rep)])
                 else:
-                    sc = score_item(item, rec.response_text)
+                    sc = score_item(item, rec.response_text, tool_calls_json=rec.tool_calls_json)
                 tier_scores.append(sc)
             rep_scores_by_tier[tier_name] = tier_scores
             sufficient[tier_name] = is_sufficient(tier_scores, correct_threshold=thresh)
@@ -269,7 +268,7 @@ def render_oracle_summary_markdown(summary: OracleTableSummary) -> str:
         "# Faz 1.3 — Oracle Etiketleme Özeti",
         "",
         f"- **Toplam öğe:** `{summary.total_items}`",
-        f"- **Etiketlenen:** `{summary.labeled_items}` · **Ertelenen (`ADR-010`/`state_match`):** "
+        f"- **Etiketlenen:** `{summary.labeled_items}` · **Ertelenen (`ADR-010`):** "
         f"`{summary.deferred_items}`",
         f"- **Çözülemez (`unsolvable`):** `{summary.unsolvable_count}` · "
         f"**Monoton olmayan:** `{summary.non_monotonic_count}`",

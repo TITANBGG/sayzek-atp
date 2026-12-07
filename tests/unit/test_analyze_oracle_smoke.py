@@ -363,9 +363,11 @@ def test_analyze_oracle_smoke_computes_tokens_truncation_fingerprints_and_latenc
     # large think-on = 4.0s/call vs think-off = 0.5s/call
     assert summary["tiers_think"]["large"]["latency_s"]["mean"] == pytest.approx(4.0)
     assert summary["tiers_nothink"]["large"]["latency_s"]["mean"] == pytest.approx(0.5)
-    # Auto-scorable subset = 3 packages (numeric, classification, extraction).
-    assert summary["aud_res_09d"]["auto_scorable_items"] == 3
-    assert summary["aud_res_09d"]["excluded_items"] == 2
+    # Auto-scorable subset = 4 packages (agent, numeric, classification, extraction);
+    # only comparison is excluded.
+    assert summary["aud_res_09d"]["auto_scorable_items"] == 4
+    assert summary["aud_res_09d"]["excluded_items"] == 1
+    assert "agent" in summary["aud_res_09d"]["per_package_mean_scores"]
     assert (
         summary["aud_res_09d"]["large_think_mean_score"]
         > summary["aud_res_09d"]["large_nothink_mean_score"]
