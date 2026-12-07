@@ -37,7 +37,6 @@ def _set_wrapper_cfg(
     raw["collect"]["wrapper_wait_s"] = wrapper_wait_s
     raw["collect"]["wrapper_max_wait_s"] = wrapper_max_wait_s
     raw["collect"]["wrapper_max_stall_s"] = wrapper_max_stall_s
-    raw["collect"].pop("wrapper_max_attempts", None)
     cfg_path.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
 
 

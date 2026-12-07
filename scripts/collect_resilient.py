@@ -91,11 +91,6 @@ def load_wrapper_config(config_path: Path) -> WrapperConfig:
     if max_stall_s < 0.0:
         msg = f"collect.wrapper_max_stall_s must be >= 0, got {max_stall_s}"
         raise ValueError(msg)
-    if "wrapper_max_attempts" in collect_cfg and int(collect_cfg["wrapper_max_attempts"]) < 1:
-        msg = (
-            f"collect.wrapper_max_attempts must be >= 1, got {collect_cfg['wrapper_max_attempts']}"
-        )
-        raise ValueError(msg)
     return WrapperConfig(wait_s=wait_s, max_wait_s=max_wait_s, max_stall_s=max_stall_s)
 
 

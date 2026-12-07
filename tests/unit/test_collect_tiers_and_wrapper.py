@@ -35,7 +35,6 @@ def _write_test_fixture(
     *,
     n_items: int = 2,
     repeats: int = 1,
-    wrapper_max_attempts: int = 4,
     wrapper_wait_s: float = 12.5,
     max_total_wait_s: float = 1.0,
 ) -> tuple[Path, Path, Path, Path, Path]:
@@ -120,7 +119,6 @@ def _write_test_fixture(
                     "max_total_wait_s": max_total_wait_s,
                     "retry_jitter_ratio": 0.0,
                     "daily_token_quota": 1_000_000,
-                    "wrapper_max_attempts": wrapper_max_attempts,
                     "wrapper_wait_s": wrapper_wait_s,
                 },
             },
@@ -333,7 +331,7 @@ def test_resilient_wrapper_restarts_on_capacity_and_skips_existing(tmp_path: Pat
     from sayzek.sim.collect import run_collection_from_config
 
     cfg_path, env_path, _, _, store_dir = _write_test_fixture(
-        tmp_path, n_items=2, repeats=1, wrapper_max_attempts=3, wrapper_wait_s=42.0
+        tmp_path, n_items=2, repeats=1, wrapper_wait_s=42.0
     )
     attempt_counter = 0
     seen_prompts_per_attempt: dict[int, list[str]] = {}
@@ -419,7 +417,7 @@ def test_resilient_wrapper_restarts_on_probe_503_collect_error(tmp_path: Path) -
     from sayzek.sim.collect import run_collection_from_config
 
     cfg_path, env_path, _, _, store_dir = _write_test_fixture(
-        tmp_path, n_items=1, repeats=1, wrapper_max_attempts=3, wrapper_wait_s=15.0
+        tmp_path, n_items=1, repeats=1, wrapper_wait_s=15.0
     )
     attempt = 0
 
@@ -470,9 +468,7 @@ def test_resilient_wrapper_stops_immediately_on_revision_drift(
     """Wrapper MUST stop immediately on RevisionDriftError and log clear reason."""
     from scripts.collect_resilient import run_resilient_collection
 
-    cfg_path, env_path, _, _, _ = _write_test_fixture(
-        tmp_path, wrapper_max_attempts=5, wrapper_wait_s=10.0
-    )
+    cfg_path, env_path, _, _, _ = _write_test_fixture(tmp_path, wrapper_wait_s=10.0)
     calls = 0
 
     def runner(
@@ -507,13 +503,11 @@ def test_resilient_wrapper_stops_immediately_on_revision_drift(
 
 
 def test_resilient_wrapper_handles_non_capacity_quota_exhaustion_and_cli(tmp_path: Path) -> None:
-    """Wrapper stops on non-capacity/quota errors, honors max_attempts, and validates config."""
+    """Wrapper stops on non-capacity/quota errors, enforces stall budget, and validates config."""
     from scripts.collect_resilient import main as wrapper_main
     from scripts.collect_resilient import run_resilient_collection
 
-    cfg_path, env_path, _, _, _ = _write_test_fixture(
-        tmp_path, wrapper_max_attempts=3, wrapper_wait_s=5.0
-    )
+    cfg_path, env_path, _, _, _ = _write_test_fixture(tmp_path, wrapper_wait_s=5.0)
 
     # Non-capacity CollectError (e.g. HTTP 400) -> no retry.
     def err_runner(*_a: Any, **_kw: Any) -> Path:
@@ -550,7 +544,6 @@ def test_resilient_wrapper_handles_non_capacity_quota_exhaustion_and_cli(tmp_pat
     # Persistent capacity 503 -> exponential backoff capped cleanly, exits 2 when stall budget hit.
     stall_cfg = tmp_path / "stall.yaml"
     stall_raw = yaml.safe_load(cfg_path.read_text("utf-8"))
-    stall_raw["collect"].pop("wrapper_max_attempts", None)
     stall_raw["collect"]["wrapper_wait_s"] = 5.0
     stall_raw["collect"]["wrapper_max_wait_s"] = 20.0
     stall_raw["collect"]["wrapper_max_stall_s"] = 20.0
