@@ -1,0 +1,82 @@
+row_id,item_id,soru,kaynaklar,rubrik_maddeleri,yanit,R1,R2,R3,R4,R5,R6,genel_puan,not
+CAL-0001,rb1-cmp-003-04,"Yeni yönetmelikte garanti süresi boyunca yıllık bakım maliyetlerine ilişkin getirilen düzenleme nedir ve bu düzenleme eski yönetmelikte var mıdır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eski Yönetmelik: Rüzgar Türbinleri Garanti ve Değişim Usulleri (2020)]
+Rüzgar türbinlerinde garanti süresi, türbinin devreye alınmasından itibaren 2 yıl olarak uygulanır. Bu süre içinde meydana gelen arızalar, üretici firma tarafından ücretsiz onarılır veya değiştirilir. Değişim talebi için arızanın yetkili servis tarafından onaylanması ve 30 gün içinde yazılı başvuru yapılması gerekir. Kanat kırılması, dişli kutusu hasarı gibi büyük arızalar garanti kapsamındadır; ancak yıldırım düşmesi, sel gibi doğal afetler kapsam dışıdır. Bakım kayıtları düzenli tutulmazsa garanti geçersiz sayılabilir. Yedek parça temini için üreticiye 15 iş günü içinde bildirim yapılmalıdır.
+
+[Kaynak 2 — Yeni Yönetmelik: Yenilenebilir Enerji Santrallerinde Garanti ve Değişim Esasları (2025)]
+Yeni yönetmelikle birlikte rüzgar türbinlerinde garanti süresi 3 yıla çıkarılmıştır. Garanti, türbinin ilk senkronizasyon tarihinden itibaren başlar. Arıza bildirimi için 15 gün içinde dijital platform üzerinden başvuru zorunludur. Değişim kararı, bağımsız teknik heyet tarafından 45 gün içinde verilir. Doğal afetler (yıldırım, fırtına, sel) artık garanti kapsamına alınmıştır; ancak kullanıcı hatası ve bakım ihmalı kapsam dışıdır. Bakım kayıtlarının elektronik ortamda saklanması ve yıllık denetim yapılması şarttır. Yedek parça temini için 10 iş günü içinde bildirim yapılmalıdır. Ayrıca, garanti süresi boyunca yıllık bakım maliyetlerinin %50'si üretici tarafından karşılanır.
+
+[Kaynak 3 — Sektör Uygulama Notu: Garanti Değişim Süreçlerinde Karşılaştırma (2024)]
+Eski ve yeni yönetmelikler arasında geçiş döneminde, 2024 yılında yürürlüğe giren uygulama notu, garanti süresi ve değişim süreçlerinde farklılıkları ortaya koymaktadır. Eski yönetmelikte 2 yıl olan garanti, yeni yönetmelikte 3 yıla çıkarılmıştır. Değişim başvuru süresi eski yönetmelikte 30 gün iken yeni yönetmelikte 15 güne indirilmiştir. Doğal afetlerin kapsam durumu değişmiş; eski yönetmelikte kapsam dışı olan yıldırım ve sel gibi olaylar yeni yönetmelikte garanti kapsamına alınmıştır. Bakım kayıtlarının tutulması her iki yönetmelikte de zorunlu olmakla birlikte, yeni yönetmelikte elektronik kayıt ve yıllık denetim şartı getirilmiştir. Yedek parça bildirim süresi 15 iş gününden 10 iş gününe düşürülmüştür. Ayrıca yeni yönetmelik, yıllık bakım maliyetlerinin yarısının üretici tarafından karşılanmasını öngörmektedir.","1) Yeni yönetmelikte yıllık bakım maliyetlerinin %50'sinin üretici tarafından karşılandığı belirtilir.
+2) Eski yönetmelikte bakım maliyeti paylaşımına dair bir hüküm bulunmadığı belirtilir.
+3) Yeni düzenlemenin eski yönetmelikte olmadığı vurgulanır.","*   **Yeni Yönetmelik (2025):** Garanti süresi boyunca yıllık bakım maliyetlerinin %50'si üretici tarafından karşılanır.
+*   **Eski Yönetmelik (2020):** Yıllık bakım maliyetlerinin paylaşılmasına dair herhangi bir düzenleme bulunmamaktadır.",,,,N/A,N/A,N/A,,
+CAL-0002,rb1-cmp-003-04,"Yeni yönetmelikte garanti süresi boyunca yıllık bakım maliyetlerine ilişkin getirilen düzenleme nedir ve bu düzenleme eski yönetmelikte var mıdır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eski Yönetmelik: Rüzgar Türbinleri Garanti ve Değişim Usulleri (2020)]
+Rüzgar türbinlerinde garanti süresi, türbinin devreye alınmasından itibaren 2 yıl olarak uygulanır. Bu süre içinde meydana gelen arızalar, üretici firma tarafından ücretsiz onarılır veya değiştirilir. Değişim talebi için arızanın yetkili servis tarafından onaylanması ve 30 gün içinde yazılı başvuru yapılması gerekir. Kanat kırılması, dişli kutusu hasarı gibi büyük arızalar garanti kapsamındadır; ancak yıldırım düşmesi, sel gibi doğal afetler kapsam dışıdır. Bakım kayıtları düzenli tutulmazsa garanti geçersiz sayılabilir. Yedek parça temini için üreticiye 15 iş günü içinde bildirim yapılmalıdır.
+
+[Kaynak 2 — Yeni Yönetmelik: Yenilenebilir Enerji Santrallerinde Garanti ve Değişim Esasları (2025)]
+Yeni yönetmelikle birlikte rüzgar türbinlerinde garanti süresi 3 yıla çıkarılmıştır. Garanti, türbinin ilk senkronizasyon tarihinden itibaren başlar. Arıza bildirimi için 15 gün içinde dijital platform üzerinden başvuru zorunludur. Değişim kararı, bağımsız teknik heyet tarafından 45 gün içinde verilir. Doğal afetler (yıldırım, fırtına, sel) artık garanti kapsamına alınmıştır; ancak kullanıcı hatası ve bakım ihmalı kapsam dışıdır. Bakım kayıtlarının elektronik ortamda saklanması ve yıllık denetim yapılması şarttır. Yedek parça temini için 10 iş günü içinde bildirim yapılmalıdır. Ayrıca, garanti süresi boyunca yıllık bakım maliyetlerinin %50'si üretici tarafından karşılanır.
+
+[Kaynak 3 — Sektör Uygulama Notu: Garanti Değişim Süreçlerinde Karşılaştırma (2024)]
+Eski ve yeni yönetmelikler arasında geçiş döneminde, 2024 yılında yürürlüğe giren uygulama notu, garanti süresi ve değişim süreçlerinde farklılıkları ortaya koymaktadır. Eski yönetmelikte 2 yıl olan garanti, yeni yönetmelikte 3 yıla çıkarılmıştır. Değişim başvuru süresi eski yönetmelikte 30 gün iken yeni yönetmelikte 15 güne indirilmiştir. Doğal afetlerin kapsam durumu değişmiş; eski yönetmelikte kapsam dışı olan yıldırım ve sel gibi olaylar yeni yönetmelikte garanti kapsamına alınmıştır. Bakım kayıtlarının tutulması her iki yönetmelikte de zorunlu olmakla birlikte, yeni yönetmelikte elektronik kayıt ve yıllık denetim şartı getirilmiştir. Yedek parça bildirim süresi 15 iş gününden 10 iş gününe düşürülmüştür. Ayrıca yeni yönetmelik, yıllık bakım maliyetlerinin yarısının üretici tarafından karşılanmasını öngörmektedir.","1) Yeni yönetmelikte yıllık bakım maliyetlerinin %50'sinin üretici tarafından karşılandığı belirtilir.
+2) Eski yönetmelikte bakım maliyeti paylaşımına dair bir hüküm bulunmadığı belirtilir.
+3) Yeni düzenlemenin eski yönetmelikte olmadığı vurgulanır.","- **Yeni yönetmelikteki düzenleme:** Garanti süresi boyunca yıllık bakım maliyetlerinin **%50'si (yarısı) üretici tarafından karşılanır** (Kaynak 2; Kaynak 3'te de teyit edilmiştir).
+
+- **Eski yönetmelikteki durum:** Bu düzenleme **yoktur**; eski yönetmelikte bakım maliyetlerinin paylaşımına ilişkin herhangi bir hüküm bulunmamaktadır (Kaynak 1).
+
+- **Eski yönetmelikte bakımla ilgili tek kural:** Bakım kayıtlarının düzenli tutulması zorunludur; aksi halde garanti geçersiz sayılabilir (Kaynak 1).
+
+- **Sonuç:** Bakım maliyeti paylaşımı, yeni yönetmelikle getirilen **yeni bir hükümdür** ve eski yönetmelikte yer almaz.",,,,N/A,N/A,N/A,,
+CAL-0003,rb1-cmp-003-04,"Yeni yönetmelikte garanti süresi boyunca yıllık bakım maliyetlerine ilişkin getirilen düzenleme nedir ve bu düzenleme eski yönetmelikte var mıdır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eski Yönetmelik: Rüzgar Türbinleri Garanti ve Değişim Usulleri (2020)]
+Rüzgar türbinlerinde garanti süresi, türbinin devreye alınmasından itibaren 2 yıl olarak uygulanır. Bu süre içinde meydana gelen arızalar, üretici firma tarafından ücretsiz onarılır veya değiştirilir. Değişim talebi için arızanın yetkili servis tarafından onaylanması ve 30 gün içinde yazılı başvuru yapılması gerekir. Kanat kırılması, dişli kutusu hasarı gibi büyük arızalar garanti kapsamındadır; ancak yıldırım düşmesi, sel gibi doğal afetler kapsam dışıdır. Bakım kayıtları düzenli tutulmazsa garanti geçersiz sayılabilir. Yedek parça temini için üreticiye 15 iş günü içinde bildirim yapılmalıdır.
+
+[Kaynak 2 — Yeni Yönetmelik: Yenilenebilir Enerji Santrallerinde Garanti ve Değişim Esasları (2025)]
+Yeni yönetmelikle birlikte rüzgar türbinlerinde garanti süresi 3 yıla çıkarılmıştır. Garanti, türbinin ilk senkronizasyon tarihinden itibaren başlar. Arıza bildirimi için 15 gün içinde dijital platform üzerinden başvuru zorunludur. Değişim kararı, bağımsız teknik heyet tarafından 45 gün içinde verilir. Doğal afetler (yıldırım, fırtına, sel) artık garanti kapsamına alınmıştır; ancak kullanıcı hatası ve bakım ihmalı kapsam dışıdır. Bakım kayıtlarının elektronik ortamda saklanması ve yıllık denetim yapılması şarttır. Yedek parça temini için 10 iş günü içinde bildirim yapılmalıdır. Ayrıca, garanti süresi boyunca yıllık bakım maliyetlerinin %50'si üretici tarafından karşılanır.
+
+[Kaynak 3 — Sektör Uygulama Notu: Garanti Değişim Süreçlerinde Karşılaştırma (2024)]
+Eski ve yeni yönetmelikler arasında geçiş döneminde, 2024 yılında yürürlüğe giren uygulama notu, garanti süresi ve değişim süreçlerinde farklılıkları ortaya koymaktadır. Eski yönetmelikte 2 yıl olan garanti, yeni yönetmelikte 3 yıla çıkarılmıştır. Değişim başvuru süresi eski yönetmelikte 30 gün iken yeni yönetmelikte 15 güne indirilmiştir. Doğal afetlerin kapsam durumu değişmiş; eski yönetmelikte kapsam dışı olan yıldırım ve sel gibi olaylar yeni yönetmelikte garanti kapsamına alınmıştır. Bakım kayıtlarının tutulması her iki yönetmelikte de zorunlu olmakla birlikte, yeni yönetmelikte elektronik kayıt ve yıllık denetim şartı getirilmiştir. Yedek parça bildirim süresi 15 iş gününden 10 iş gününe düşürülmüştür. Ayrıca yeni yönetmelik, yıllık bakım maliyetlerinin yarısının üretici tarafından karşılanmasını öngörmektedir.","1) Yeni yönetmelikte yıllık bakım maliyetlerinin %50'sinin üretici tarafından karşılandığı belirtilir.
+2) Eski yönetmelikte bakım maliyeti paylaşımına dair bir hüküm bulunmadığı belirtilir.
+3) Yeni düzenlemenin eski yönetmelikte olmadığı vurgulanır.","* **Düzenleme:** Yıllık bakım maliyetlerinin %50'si üretici tarafından karşılanacaktır.
+* **Eski Yönetmelikteki Durumu:** Hayır, eski yönetmelikte böyle bir düzenleme bulunmamaktadır.",,,,N/A,N/A,N/A,,
+CAL-0004,rb1-cmp-108-03,"Geri dönüşüm oranları ve eğitim sıklığını birlikte değerlendirerek hangi kurumun daha etkin atık yönetimine sahip olduğunu gerekçelendirin.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Mavi Hastane Atık Denetim Raporu (2025)]
+Mavi Hastane'de yapılan denetimde tıbbi atık kutularının %18'inin etiketsiz olduğu saptandı. Laboratuvar biriminde kimyasal atıkların lavaboya döküldüğü gözlendi. Geri dönüşüm oranı %22 olarak ölçüldü. Atık ayrıştırma eğitimi son 6 ayda yalnızca bir kez verilmiş. Denetim raporu, acil eylem planı hazırlanmasını öneriyor.
+
+[Kaynak 2 — Yeşilvadi Sağlık Merkezi Atık Denetim Raporu (2025)]
+Yeşilvadi Sağlık Merkezi'nde tıbbi atık kutularının tamamı etiketli bulundu. Laboratuvar atıkları ayrı konteynerlerde toplanıyor ve lisanslı firmaya teslim ediliyor. Geri dönüşüm oranı %45. Personel her 3 ayda bir atık yönetimi eğitimi alıyor. Rapor, mevcut uygulamaların sürdürülmesini ve yıllık dış denetim yapılmasını öneriyor.","1) Mavi Hastane geri dönüşüm oranı %22'dir.
+2) Yeşilvadi geri dönüşüm oranı %45'tir.
+3) Mavi Hastane'de eğitim 6 ayda bir yapılır.
+4) Yeşilvadi'de eğitim 3 ayda bir yapılır.
+5) Yeşilvadi'nin daha etkin olduğu sonucuna varılır.","* **Geri Dönüşüm Oranları:** Yeşilvadi Sağlık Merkezi (%45), Mavi Hastane'ye (%22) kıyasla iki katından fazla geri dönüşüm yaparak daha yüksek performans sergilemiştir.
+* **Eğitim Sıklığı:** Yeşilvadi Sağlık Merkezi personeli her 3 ayda bir düzenli eğitim alırken, Mavi Hastane'de son 6 ayda sadece bir kez eğitim verilmiştir.
+* **Sonuç:** Hem daha yüksek geri dönüşüm oranı hem de daha sistematik eğitim süreci nedeniyle **Yeşilvadi Sağlık Merkezi** daha etkin bir atık yönetimine sahiptir.",,,,,,N/A,,
+CAL-0005,rb1-cmp-108-03,"Geri dönüşüm oranları ve eğitim sıklığını birlikte değerlendirerek hangi kurumun daha etkin atık yönetimine sahip olduğunu gerekçelendirin.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Mavi Hastane Atık Denetim Raporu (2025)]
+Mavi Hastane'de yapılan denetimde tıbbi atık kutularının %18'inin etiketsiz olduğu saptandı. Laboratuvar biriminde kimyasal atıkların lavaboya döküldüğü gözlendi. Geri dönüşüm oranı %22 olarak ölçüldü. Atık ayrıştırma eğitimi son 6 ayda yalnızca bir kez verilmiş. Denetim raporu, acil eylem planı hazırlanmasını öneriyor.
+
+[Kaynak 2 — Yeşilvadi Sağlık Merkezi Atık Denetim Raporu (2025)]
+Yeşilvadi Sağlık Merkezi'nde tıbbi atık kutularının tamamı etiketli bulundu. Laboratuvar atıkları ayrı konteynerlerde toplanıyor ve lisanslı firmaya teslim ediliyor. Geri dönüşüm oranı %45. Personel her 3 ayda bir atık yönetimi eğitimi alıyor. Rapor, mevcut uygulamaların sürdürülmesini ve yıllık dış denetim yapılmasını öneriyor.","1) Mavi Hastane geri dönüşüm oranı %22'dir.
+2) Yeşilvadi geri dönüşüm oranı %45'tir.
+3) Mavi Hastane'de eğitim 6 ayda bir yapılır.
+4) Yeşilvadi'de eğitim 3 ayda bir yapılır.
+5) Yeşilvadi'nin daha etkin olduğu sonucuna varılır.","*   **Geri Dönüşüm Etkinliği:** Yeşilvadi Sağlık Merkezi (%45), Mavi Hastane'ye (%22) kıyasla iki katından fazla geri dönüşüm oranına sahiptir.
+*   **Eğitim Sıklığı:** Yeşilvadi'de eğitimler her 3 ayda bir tekrarlanırken, Mavi Hastane'de son 6 ayda yalnızca bir kez verilmiştir; bu durum Yeşilvadi'deki bilincin daha sürekli ve güncel tutulduğunu gösterir.
+*   **Sonuç:** Daha yüksek geri dönüşüm oranı ve daha sık aralıklarla verilen eğitimler nedeniyle **Yeşilvadi Sağlık Merkezi** daha etkin atık yönetimine sahiptir.",,,,,,N/A,,
+CAL-0006,rb1-cmp-108-03,"Geri dönüşüm oranları ve eğitim sıklığını birlikte değerlendirerek hangi kurumun daha etkin atık yönetimine sahip olduğunu gerekçelendirin.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Mavi Hastane Atık Denetim Raporu (2025)]
+Mavi Hastane'de yapılan denetimde tıbbi atık kutularının %18'inin etiketsiz olduğu saptandı. Laboratuvar biriminde kimyasal atıkların lavaboya döküldüğü gözlendi. Geri dönüşüm oranı %22 olarak ölçüldü. Atık ayrıştırma eğitimi son 6 ayda yalnızca bir kez verilmiş. Denetim raporu, acil eylem planı hazırlanmasını öneriyor.
+
+[Kaynak 2 — Yeşilvadi Sağlık Merkezi Atık Denetim Raporu (2025)]
+Yeşilvadi Sağlık Merkezi'nde tıbbi atık kutularının tamamı etiketli bulundu. Laboratuvar atıkları ayrı konteynerlerde toplanıyor ve lisanslı firmaya teslim ediliyor. Geri dönüşüm oranı %45. Personel her 3 ayda bir atık yönetimi eğitimi alıyor. Rapor, mevcut uygulamaların sürdürülmesini ve yıllık dış denetim yapılmasını öneriyor.","1) Mavi Hastane geri dönüşüm oranı %22'dir.
+2) Yeşilvadi geri dönüşüm oranı %45'tir.
+3) Mavi Hastane'de eğitim 6 ayda bir yapılır.
+4) Yeşilvadi'de eğitim 3 ayda bir yapılır.
+5) Yeşilvadi'nin daha etkin olduğu sonucuna varılır.","**Sonuç: Yeşilvadi Sağlık Merkezi daha etkin atık yönetimine sahiptir.**
+
+- **Geri dönüşüm oranı:** Yeşilvadi %45 ile Mavi Hastane'nin %22 oranının iki katından fazlasına ulaşmış durumda.
+- **Eğitim sıklığı:** Yeşilvadi personeli düzenli aralıklarla (her 3 ayda bir) eğitim alırken, Mavi Hastane'de son 6 ayda yalnızca tek bir eğitim verilmiş.
+- **İki göstergenin ilişkisi:** Yeşilvadi'de yüksek geri dönüşüm oranı ile düzenli eğitim birlikte değerlendirildiğinde, eğitim sıklığının atık ayrıştırma başarısını desteklediği görülüyor.
+- **Mavi Hastane'deki tablo:** Düşük geri dönüşüm oranı (%22) ile seyrek eğitim arasında tutarlı bir zayıflık mevcut; denetim raporu da acil eylem planı gerekliliğini vurguluyor.
+- **Yeşilvadi'nin konumu:** Her iki göstergede de üstün performans sergileyen kurum, mevcut uygulamalarını sürdürmesi önerilen taraf konumundadır.",,,,,,N/A,,
