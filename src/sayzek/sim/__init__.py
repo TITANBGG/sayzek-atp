@@ -38,7 +38,9 @@ from sayzek.sim.collect import (
     collect_outputs,
     compute_daily_quota_buffer,
     compute_quota_weighted_tokens,
+    filter_tiers,
     next_evren_quota_reset,
+    parse_tiers_arg,
     resolve_run_token_cap,
 )
 from sayzek.sim.cost import (
@@ -107,7 +109,9 @@ __all__ = [
     "collect_outputs",
     "compute_daily_quota_buffer",
     "compute_quota_weighted_tokens",
+    "filter_tiers",
     "next_evren_quota_reset",
+    "parse_tiers_arg",
     "resolve_run_token_cap",
     "AuditMode",
     "LeakageAuditReport",
