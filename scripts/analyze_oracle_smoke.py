@@ -1000,7 +1000,7 @@ def render_smoke_markdown(summary: Mapping[str, Any]) -> str:
                 "`comparison` (`rubric`) kalite puanları `ADR-010` nedeniyle kapsam dışıdır."
             ),
             (
-                "- `agent` (`state_match`, `scorer_version v1.1`) kayıtları `collect.py` "
+                "- `agent` (`state_match`, `scorer_version v1.2`) kayıtları `collect.py` "
                 "tarafından tek turlu toplandığı için ara araç çıktısı gerektiren çok adımlı "
                 "görevlerde tek turda eksik kalan çağrı izleri kesin eşleşme altında `0` puan "
                 "alır."

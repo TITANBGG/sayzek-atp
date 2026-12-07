@@ -1,4 +1,4 @@
-"""Deterministic `state_match` scorer for the `agent` package (Kart B, scorer v1.1)."""
+"""Deterministic `state_match` scorer for the `agent` package (Kart B, scorer v1.2)."""
 
 from __future__ import annotations
 

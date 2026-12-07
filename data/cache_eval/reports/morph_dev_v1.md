@@ -1,5 +1,8 @@
 # ADR-009 analizör ölçümü — `dev` (31 çift)
 
+> [!NOTE]
+> **Normalleştirme notu (`2026-12-06`):** Bu `dev` ölçüm raporu (`2026-12-03`), `AUD-ENG-07` düzeltmesiyle normalleştirici `NORMALIZER_VERSION = "v1.1"` sürümüne geçmeden **önce** üretilmiştir; normalleştirme değiştiği için (`turkish_casefold` ve para birimi küçültme) mevcut kodla yeniden üretilecek `dev` sonuçları bu rapordaki değerlerle birebir karşılaştırılmadan önce bu sürüm farkı gözetilmelidir.
+
 | Analizör | Tuzak yakalama (%95 GA) | Yanlış veto, aynı anlam (%95 GA) | P50 ms | P95 ms |
 | :--- | ---: | ---: | ---: | ---: |
 | `lightweight_rule` | 20/20 (%100.0, [83.9, 100.0]) | 7/11 (%63.6, [35.4, 84.8]) | 0.0703 | 0.1107 |

@@ -14,7 +14,7 @@ from sayzek.scoring.state_match import (
     state_match_score,
 )
 
-SCORER_VERSION = "v1.1"
+SCORER_VERSION = "v1.2"
 
 __all__ = [
     "SCORER_VERSION",
