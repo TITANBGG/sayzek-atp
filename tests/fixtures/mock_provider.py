@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -17,6 +17,7 @@ class MockProviderState:
     stream_cancelled: asyncio.Event = field(default_factory=asyncio.Event)
     mode: str = "ok"
     stream_chunk_delay_s: float = 0.0
+    on_stream_chunk: Callable[[], None] | None = None
 
 
 class _SseStream(httpx.AsyncByteStream):
@@ -29,11 +30,13 @@ class _SseStream(httpx.AsyncByteStream):
         *,
         infinite_after: bool = False,
         chunk_delay_s: float = 0.0,
+        on_chunk: Callable[[], None] | None = None,
     ) -> None:
         self._chunks = chunks
         self._state = state
         self._infinite_after = infinite_after
         self._chunk_delay_s = chunk_delay_s
+        self._on_chunk = on_chunk
         self._closed = False
 
     async def __aiter__(self) -> AsyncIterator[bytes]:
@@ -43,6 +46,8 @@ class _SseStream(httpx.AsyncByteStream):
                     return
                 if self._chunk_delay_s > 0:
                     await asyncio.sleep(self._chunk_delay_s)
+                if self._on_chunk is not None:
+                    self._on_chunk()
                 yield chunk
             idx = 0
             while self._infinite_after and not self._closed:
@@ -330,7 +335,12 @@ def build_mock_transport(state: MockProviderState) -> httpx.MockTransport:
             ]
             return httpx.Response(
                 200,
-                stream=_SseStream(chunks, state, chunk_delay_s=state.stream_chunk_delay_s),
+                stream=_SseStream(
+                    chunks,
+                    state,
+                    chunk_delay_s=state.stream_chunk_delay_s,
+                    on_chunk=state.on_stream_chunk,
+                ),
                 headers={"content-type": "text/event-stream"},
             )
 

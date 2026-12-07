@@ -603,8 +603,10 @@ def create_app(
     config: GatewayRuntimeConfig | None = None,
     upstream_client: UpstreamClient | None = None,
     embedder: Embedder | None = None,
+    clock: Callable[[], float] | None = None,
 ) -> FastAPI:
     """Create the OpenAI-compatible gateway; `embedder` overrides the cache embedding client."""
+    now: Callable[[], float] = clock or time.perf_counter
     runtime = config or load_runtime_config()
     guard = AuthAndQuotaGuard(runtime.api_keys)
     writer = JsonlTelemetryWriter(runtime.telemetry_path)
@@ -691,7 +693,7 @@ def create_app(
         x_agent_step: str | None = Header(default=None),
     ) -> JSONResponse | StreamingResponse:
         request_id = f"req-{uuid.uuid4().hex[:12]}"
-        req_start = time.perf_counter()
+        req_start = now()
         policy = guard.authenticate(authorization)
         guard.check_and_consume_quota(policy)
         agent_step = _sanitize_agent_step(x_agent_step, request_id)
@@ -741,7 +743,7 @@ def create_app(
         prompt_text = None if runtime.redact_payloads else prompt_summary
         is_stream = bool(raw_body.get("stream", False))
         route_hint = f"passthrough:{agent_step}" if agent_step else "passthrough"
-        timer = StageTimer()
+        timer = StageTimer(clock=now)
         hook = _CacheHook()
 
         async def _serve_cache_hit(
@@ -749,7 +751,7 @@ def create_app(
         ) -> JSONResponse | StreamingResponse:
             timings = timer.to_stage_timings()
             hook.fill_timings(timings)
-            timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
+            timings.total = max(timings.total, (now() - req_start) * 1000.0)
             await _write_telemetry(
                 writer,
                 TelemetryRecord(
@@ -788,6 +790,7 @@ def create_app(
                     cascade_engine=cascade_engine,
                     redact_payloads=runtime.redact_payloads,
                     hook=hook,
+                    clock=now,
                 )
 
             effective_defaults = deep_merge_dicts(runtime.default_body, model_info.extra_body)
@@ -821,6 +824,7 @@ def create_app(
                     reservation_id=reservation_id,
                     reserve_usd=reserve_usd,
                     hook=hook,
+                    clock=now,
                 )
 
             tokens_in = 0
@@ -892,7 +896,7 @@ def create_app(
                 guard.settle_reservation(policy, reservation_id, charge_usd)
                 timings = timer.to_stage_timings()
                 hook.fill_timings(timings)
-                timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
+                timings.total = max(timings.total, (now() - req_start) * 1000.0)
                 cost_usd = _compute_token_cost(model_info, tokens_in, tokens_out)
                 record = TelemetryRecord(
                     request_id=request_id,
@@ -968,6 +972,7 @@ async def _handle_streaming_completion(
     reservation_id: str,
     reserve_usd: float,
     hook: _CacheHook | None = None,
+    clock: Callable[[], float] = time.perf_counter,
 ) -> StreamingResponse | JSONResponse:
     """Return an SSE StreamingResponse that cancels upstream and avoids partial caching.
 
@@ -1005,7 +1010,7 @@ async def _handle_streaming_completion(
     ) -> TelemetryRecord:
         timings = timer.to_stage_timings()
         hook.fill_timings(timings)
-        timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
+        timings.total = max(timings.total, (clock() - req_start) * 1000.0)
         timings.upstream_wait = upstream_wait_ms
         timings.ttft = ttft_ms
         return TelemetryRecord(
@@ -1029,21 +1034,21 @@ async def _handle_streaming_completion(
         )
 
     stream_iter = upstream.stream_chat_completion(payload)
-    wait_start = time.perf_counter()
+    wait_start = clock()
     try:
         with timer.stage("upstream"):
             first_chunk, disconnected = await _prime_first_chunk(request, stream_iter)
-        first_arrival = time.perf_counter()
+        first_arrival = clock()
         upstream_wait_ms = (first_arrival - wait_start) * 1000.0
     except GatewayError as exc:
-        upstream_wait_ms = (time.perf_counter() - wait_start) * 1000.0
+        upstream_wait_ms = (clock() - wait_start) * 1000.0
         settle(0.0)
         emit(build_record(0, 0, 0, exc.code or exc.error_type))
         raise
     except asyncio.CancelledError:
         # The request task itself was cancelled (e.g. shutdown): upstream is already cancelled
         # inside the generator; still log exactly one record, synchronously, before re-raising.
-        upstream_wait_ms = (time.perf_counter() - wait_start) * 1000.0
+        upstream_wait_ms = (clock() - wait_start) * 1000.0
         settle(0.0)
         emit(build_record(0, 0, 0, "client_disconnected"))
         raise
@@ -1081,13 +1086,13 @@ async def _handle_streaming_completion(
                         chunk, pending = pending, None
                         arrived = first_arrival
                     else:
-                        wait_start = time.perf_counter()
+                        wait_start = clock()
                         try:
                             chunk = await anext(stream_iter)
                         except StopAsyncIteration:
                             break
                         finally:
-                            arrived = time.perf_counter()
+                            arrived = clock()
                             upstream_wait_ms += (arrived - wait_start) * 1000.0
                     if await request.is_disconnected():
                         error_label = "client_disconnected"
@@ -1208,6 +1213,7 @@ async def _handle_cascade_completion(
     cascade_engine: CascadeEngine,
     redact_payloads: bool,
     hook: _CacheHook | None = None,
+    clock: Callable[[], float] = time.perf_counter,
 ) -> JSONResponse | StreamingResponse:
     """Execute buffered cascade (ADR-007), reserve S4 chain budget, and stream if requested."""
     hook = hook or _CacheHook()
@@ -1367,7 +1373,7 @@ async def _handle_cascade_completion(
         )
         timings = timer.to_stage_timings()
         hook.fill_timings(timings)
-        timings.total = max(timings.total, (time.perf_counter() - req_start) * 1000.0)
+        timings.total = max(timings.total, (clock() - req_start) * 1000.0)
         record = TelemetryRecord(
             request_id=request_id,
             tenant=policy.tenant,
