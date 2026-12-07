@@ -31,8 +31,8 @@ from sayzek.sim.b0_b1 import RouteItem, load_route_items
 from sayzek.store import ImmutableParquetStore, OutputRecord
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DATASET_PATH = REPO_ROOT / "data" / "routebench" / "v1_draft2.jsonl"
-MANIFEST_PATH = REPO_ROOT / "data" / "routebench" / "split_manifest_v1_draft2.json"
+DATASET_PATH = REPO_ROOT / "data" / "routebench" / "v1_draft3.jsonl"
+MANIFEST_PATH = REPO_ROOT / "data" / "routebench" / "split_manifest_v1_draft3.json"
 CALIBRATION_JSONL = REPO_ROOT / "data" / "routebench" / "calibration" / "comparison_cal100_v1.jsonl"
 CALIBRATION_SHA = REPO_ROOT / "data" / "routebench" / "calibration" / "comparison_cal100_v1.sha256"
 SMOKE_SAMPLE_CSV = (

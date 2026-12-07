@@ -17,8 +17,8 @@ from sayzek.sim.splits import build_split_manifest
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_DATASET = Path("data/routebench/v1_draft2.jsonl")
-DEFAULT_MANIFEST = Path("data/routebench/split_manifest_v1_draft2.json")
+DEFAULT_DATASET = Path("data/routebench/v1_draft3.jsonl")
+DEFAULT_MANIFEST = Path("data/routebench/split_manifest_v1_draft3.json")
 DEFAULT_OUT = Path("data/routebench/calibration/comparison_cal100_v1.jsonl")
 DEFAULT_DIFFICULTY_TARGETS: dict[str, int] = {"easy": 25, "medium": 25, "hard": 50}
 _DIFFICULTY_ORDER: tuple[str, ...] = ("easy", "medium", "hard")
