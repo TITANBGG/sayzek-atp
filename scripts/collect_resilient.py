@@ -1,4 +1,4 @@
-"""Capacity-resilient collection wrapper around `run_collection_from_config` (Kart A)."""
+"""Capacity-resilient collection wrapper around `run_collection_from_config` (Kart E)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import logging
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -14,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from sayzek.config import load_yaml_config
 from sayzek.sim import CollectError, CollectResult, RevisionDriftError, parse_tiers_arg
-from sayzek.sim.collect import run_collection_from_config
+from sayzek.sim.collect import next_evren_quota_reset, run_collection_from_config
 
 logger = logging.getLogger(__name__)
 
@@ -25,10 +26,14 @@ _CAPACITY_MARKERS: tuple[str, ...] = (
     "upstream_overloaded",
 )
 
+DEFAULT_WRAPPER_WAIT_S = 300.0
+DEFAULT_WRAPPER_MAX_WAIT_S = 1800.0
+DEFAULT_WRAPPER_MAX_STALL_S = 21600.0  # 6 hours
+
 StopReason = Literal[
     "complete",
     "revision_drift",
-    "capacity_retries_exhausted",
+    "capacity_stall_exceeded",
     "quota",
     "error",
 ]
@@ -51,8 +56,9 @@ class CollectionRunner(Protocol):
 class WrapperConfig:
     """Restart policy read from `collect.wrapper_*` fields in the experiment YAML."""
 
-    max_attempts: int = 5
-    wait_s: float = 300.0
+    wait_s: float = DEFAULT_WRAPPER_WAIT_S
+    max_wait_s: float = DEFAULT_WRAPPER_MAX_WAIT_S
+    max_stall_s: float = DEFAULT_WRAPPER_MAX_STALL_S
 
 
 class ResilientRunSummary(BaseModel):
@@ -66,19 +72,34 @@ class ResilientRunSummary(BaseModel):
 
 
 def load_wrapper_config(config_path: Path) -> WrapperConfig:
-    """Read and validate wrapper retry/wait parameters from `collect` in `config_path`."""
+    """Read and validate exponential backoff and stall settings from `config_path`."""
     cfg = load_yaml_config(config_path)
     raw_collect = cfg.get("collect")
     collect_cfg = raw_collect if isinstance(raw_collect, Mapping) else {}
-    max_attempts = int(collect_cfg.get("wrapper_max_attempts", 5))
-    wait_s = float(collect_cfg.get("wrapper_wait_s", 300.0))
-    if max_attempts < 1:
-        msg = f"collect.wrapper_max_attempts must be >= 1, got {max_attempts}"
-        raise ValueError(msg)
+    wait_s = float(collect_cfg.get("wrapper_wait_s", DEFAULT_WRAPPER_WAIT_S))
+    raw_max_wait = collect_cfg.get("wrapper_max_wait_s")
+    max_wait_s = (
+        float(raw_max_wait) if raw_max_wait is not None else max(wait_s, DEFAULT_WRAPPER_MAX_WAIT_S)
+    )
+    max_stall_s = float(collect_cfg.get("wrapper_max_stall_s", DEFAULT_WRAPPER_MAX_STALL_S))
     if wait_s < 0.0:
         msg = f"collect.wrapper_wait_s must be >= 0, got {wait_s}"
         raise ValueError(msg)
-    return WrapperConfig(max_attempts=max_attempts, wait_s=wait_s)
+    if max_wait_s < wait_s:
+        msg = f"collect.wrapper_max_wait_s ({max_wait_s}) must be >= wrapper_wait_s ({wait_s})"
+        raise ValueError(msg)
+    if max_stall_s < 0.0:
+        msg = f"collect.wrapper_max_stall_s must be >= 0, got {max_stall_s}"
+        raise ValueError(msg)
+    return WrapperConfig(wait_s=wait_s, max_wait_s=max_wait_s, max_stall_s=max_stall_s)
+
+
+def compute_backoff_wait(wait_s: float, max_wait_s: float, consecutive_no_progress: int) -> float:
+    """Compute bounded exponential sleep duration `min(wait_s * 2^k, max_wait_s)`."""
+    if consecutive_no_progress <= 0:
+        return min(wait_s, max_wait_s)
+    scaled = wait_s * (2.0**consecutive_no_progress)
+    return min(scaled, max_wait_s)
 
 
 def is_capacity_collect_error(exc: CollectError) -> bool:
@@ -122,37 +143,101 @@ def _invoke_runner(
     )
 
 
+def _parse_reset_datetime(raw_iso: str | None, now_utc: datetime) -> datetime:
+    if raw_iso:
+        try:
+            dt = datetime.fromisoformat(raw_iso.replace("Z", "+00:00"))
+            return dt if dt.tzinfo is not None else dt.replace(tzinfo=UTC)
+        except ValueError:
+            logger.warning("Invalid next_quota_reset_at %r; using TSİ 03:00 schedule", raw_iso)
+    return next_evren_quota_reset(now_utc)
+
+
 def run_resilient_collection(
     config_path: Path,
     *,
     env_file: Path = Path(".env"),
     quota_used_today: int | None = None,
     tiers_filter: Sequence[str] | None = None,
+    wait_for_quota_reset: bool = False,
     runner: CollectionRunner | None = None,
     sleep: Callable[[float], None] = time.sleep,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    monotonic: Callable[[], float] = time.monotonic,
 ) -> ResilientRunSummary:
-    """Restart collection on capacity stops while immediately halting on drift or fatal errors."""
+    """Restart collection on capacity stops with progress reset, backoff, and stall timeout."""
     wrapper_cfg = load_wrapper_config(config_path)
     active_runner: CollectionRunner = runner or run_collection_from_config
     run_dirs: list[Path] = []
+    attempts = 0
+    consecutive_no_progress = 0
+    last_progress_mono = monotonic()
+    slept_since_progress_s = 0.0
+    active_quota_used = quota_used_today
 
-    for attempt in range(1, wrapper_cfg.max_attempts + 1):
+    def handle_capacity_retry(*, reason: str, made_progress: bool) -> ResilientRunSummary | None:
+        nonlocal consecutive_no_progress, last_progress_mono, slept_since_progress_s
+        if made_progress:
+            consecutive_no_progress = 0
+            last_progress_mono = monotonic()
+            slept_since_progress_s = 0.0
+
+        delay = compute_backoff_wait(
+            wrapper_cfg.wait_s, wrapper_cfg.max_wait_s, consecutive_no_progress
+        )
+        stalled_s = max(max(0.0, monotonic() - last_progress_mono), slept_since_progress_s)
+        exceeds_stall = stalled_s >= wrapper_cfg.max_stall_s or (
+            stalled_s + delay > wrapper_cfg.max_stall_s
+        )
+        if exceeds_stall and (
+            not made_progress or wrapper_cfg.max_stall_s == 0.0 or delay > wrapper_cfg.max_stall_s
+        ):
+            logger.error(
+                "Aborting resilient collection after %.1fs without progress "
+                "(max_stall_s=%.1fs): %s",
+                stalled_s,
+                wrapper_cfg.max_stall_s,
+                reason,
+            )
+            return ResilientRunSummary(
+                attempts=attempts,
+                run_dirs=run_dirs,
+                stop_reason="capacity_stall_exceeded",
+                detail=reason,
+                exit_code=2,
+            )
+
+        logger.warning(
+            "Attempt %d stopped for capacity (%s, progress=%s, k=%d); sleeping %.1fs before resume",
+            attempts,
+            reason,
+            made_progress,
+            consecutive_no_progress,
+            delay,
+        )
+        sleep(delay)
+        slept_since_progress_s += delay
+        consecutive_no_progress += 1
+        return None
+
+    while True:
+        attempts += 1
         try:
             run_dir = _invoke_runner(
                 active_runner,
                 config_path,
                 env_file=env_file,
-                quota_used_today=quota_used_today,
+                quota_used_today=active_quota_used,
                 tiers_filter=tiers_filter,
             )
         except RevisionDriftError as exc:
             logger.error(
                 "Aborting resilient collection on revision drift (Hard Gate 8) at attempt %d: %s",
-                attempt,
+                attempts,
                 exc,
             )
             return ResilientRunSummary(
-                attempts=attempt,
+                attempts=attempts,
                 run_dirs=run_dirs,
                 stop_reason="revision_drift",
                 detail=str(exc),
@@ -160,44 +245,26 @@ def run_resilient_collection(
             )
         except CollectError as exc:
             if is_capacity_collect_error(exc):
-                if attempt < wrapper_cfg.max_attempts:
-                    logger.warning(
-                        "Attempt %d/%d stopped on capacity error (%s); sleeping %.1fs before retry",
-                        attempt,
-                        wrapper_cfg.max_attempts,
-                        exc,
-                        wrapper_cfg.wait_s,
-                    )
-                    sleep(wrapper_cfg.wait_s)
-                    continue
-                logger.error(
-                    "Capacity retries exhausted after %d attempt(s): %s",
-                    attempt,
-                    exc,
-                )
-                return ResilientRunSummary(
-                    attempts=attempt,
-                    run_dirs=run_dirs,
-                    stop_reason="capacity_retries_exhausted",
-                    detail=str(exc),
-                    exit_code=2,
-                )
+                halt = handle_capacity_retry(reason=str(exc), made_progress=False)
+                if halt is not None:
+                    return halt
+                continue
             logger.error(
                 "Aborting resilient collection on non-capacity error at attempt %d: %s",
-                attempt,
+                attempts,
                 exc,
             )
             return ResilientRunSummary(
-                attempts=attempt,
+                attempts=attempts,
                 run_dirs=run_dirs,
                 stop_reason="error",
                 detail=str(exc),
                 exit_code=1,
             )
         except (FileNotFoundError, KeyError, ValueError, OSError) as exc:
-            logger.error("Aborting resilient collection at attempt %d: %s", attempt, exc)
+            logger.error("Aborting resilient collection at attempt %d: %s", attempts, exc)
             return ResilientRunSummary(
-                attempts=attempt,
+                attempts=attempts,
                 run_dirs=run_dirs,
                 stop_reason="error",
                 detail=str(exc),
@@ -211,71 +278,64 @@ def run_resilient_collection(
         outcome, reason = classify_collect_result(result)
         if outcome == "complete":
             logger.info(
-                "Resilient collection completed on attempt %d/%d (written=%d, skipped=%d)",
-                attempt,
-                wrapper_cfg.max_attempts,
+                "Resilient collection completed on attempt %d (written=%d, skipped=%d)",
+                attempts,
                 result.written,
                 result.skipped,
             )
             return ResilientRunSummary(
-                attempts=attempt,
+                attempts=attempts,
                 run_dirs=run_dirs,
                 stop_reason="complete",
                 detail=None,
                 exit_code=0,
             )
         if outcome == "capacity":
-            if attempt < wrapper_cfg.max_attempts:
-                logger.warning(
-                    "Attempt %d/%d stopped for capacity (%s); sleeping %.1fs before resume",
-                    attempt,
-                    wrapper_cfg.max_attempts,
-                    reason,
-                    wrapper_cfg.wait_s,
-                )
-                sleep(wrapper_cfg.wait_s)
-                continue
-            logger.error(
-                "Capacity retries exhausted after %d attempt(s): %s",
-                attempt,
-                reason,
+            halt = handle_capacity_retry(
+                reason=reason or "stopped_for_capacity",
+                made_progress=result.written > 0,
             )
-            return ResilientRunSummary(
-                attempts=attempt,
-                run_dirs=run_dirs,
-                stop_reason="capacity_retries_exhausted",
-                detail=reason,
-                exit_code=2,
-            )
+            if halt is not None:
+                return halt
+            continue
         if outcome == "quota":
+            if not wait_for_quota_reset:
+                logger.warning(
+                    "Resilient collection stopped for quota (%s); next reset at %s",
+                    reason,
+                    result.next_quota_reset_at,
+                )
+                return ResilientRunSummary(
+                    attempts=attempts,
+                    run_dirs=run_dirs,
+                    stop_reason="quota",
+                    detail=reason,
+                    exit_code=4,
+                )
+            current_utc = now()
+            reset_dt = _parse_reset_datetime(result.next_quota_reset_at, current_utc)
+            wait_seconds = max(0.0, (reset_dt - current_utc).total_seconds())
             logger.warning(
-                "Resilient collection stopped for quota (%s); next reset at %s",
+                "Quota reached (%s); sleeping %.1fs until %s before resume",
                 reason,
-                result.next_quota_reset_at,
+                wait_seconds,
+                reset_dt.isoformat(),
             )
-            return ResilientRunSummary(
-                attempts=attempt,
-                run_dirs=run_dirs,
-                stop_reason="quota",
-                detail=reason,
-                exit_code=4,
-            )
+            sleep(wait_seconds)
+            consecutive_no_progress = 0
+            last_progress_mono = monotonic()
+            slept_since_progress_s = 0.0
+            active_quota_used = None
+            continue
+
         logger.error("Aborting resilient collection on non-capacity failure: %s", reason)
         return ResilientRunSummary(
-            attempts=attempt,
+            attempts=attempts,
             run_dirs=run_dirs,
             stop_reason="error",
             detail=reason,
             exit_code=1,
         )
-
-    return ResilientRunSummary(  # pragma: no cover
-        attempts=wrapper_cfg.max_attempts,
-        run_dirs=run_dirs,
-        stop_reason="capacity_retries_exhausted",
-        detail="max_attempts reached",
-        exit_code=2,
-    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -295,6 +355,11 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional comma-separated tier names to collect (e.g. small,medium).",
     )
+    parser.add_argument(
+        "--wait-for-quota-reset",
+        action="store_true",
+        help="Sleep until `next_quota_reset_at` (TSİ 03:00) and resume when daily quota is hit.",
+    )
     return parser
 
 
@@ -312,6 +377,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             env_file=args.env_file,
             quota_used_today=args.quota_used_today,
             tiers_filter=selected_tiers,
+            wait_for_quota_reset=args.wait_for_quota_reset,
         )
     except (FileNotFoundError, KeyError, ValueError) as exc:
         logger.error("Resilient collection failed before start: %s", exc)
