@@ -138,3 +138,19 @@ Mevcut `rubric` metinleri silinmeden korunur; her öğeye deterministik bir **`r
    - Önerilen deterministik `rubric_weights` kuralı veri üzerinde henüz uygulanmamış ve kör insan puanlaması (`D1`/`D2`) ile denenmemiştir.
 3. **Test edilmeyen varsayımlar:**
    - `v1_draft2` `train+val` içinde gözlenen B/C/D örüntülerinin görünmeyen `test` bölünmesinde ve gelecekte çalıştırılacak tam `100` kalibrasyon öğesinde de benzer oranda ortaya çıkacağı varsayılmıştır.
+
+---
+
+## 5. Kart N2 — Kör Etiket Sayfası ve Kural İsabeti Altyapısı (`v1_draft3`, Yalnız `train`)
+
+- **Betik ve testler:** `scripts/rubric_detail_bias_rule.py` ve `tests/unit/test_rubric_detail_bias_rule.py`.
+- **Uygulanan kural özeti (`train`, `n = 324` `comparison` öğesi):** Bölüm 3'teki üç deterministik koşul, soru metnindeki standart *"Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla."* alt satırı ayrıştırıldıktan sonra çalıştırıldığında `train` içinde **`32 / 324` bayraklı** (`15 easy`, `6 medium`, `11 hard`; kural dağılımı `unrequested_source_ref=19`, `eliminated_option_detail=8`, `unrequested_diff_or_period=6`) ve **`292 / 324` bayraksız** öğe üretmiştir.
+- **Kör etiketleme sayfası (`n = 60`, `seed = 42`):** [`n2_kor_etiketleme_sayfasi.csv`](n2_kor_etiketleme_sayfasi.csv)
+  - Yalnızca `train` bölünmesinden zorluk katmanlı **`30` bayraklı + `30` bayraksız = `60` öğe** seçilip karıştırılmıştır.
+  - Sayfada kural çıktısı (`rule_flagged`, `rubric_weights`, `rules_triggered`), zorluk ve model katmanı bilgisi **yer almaz**.
+  - Gizli eşleme ve 15 öğelik proje sahibi tekrar-etiketleme örneklemi (`owner_overlap=1`) git-dışı `runs/kart_n2_rubric_rule_key.csv` dosyasında saklanır (`_key.csv` commit edilmez).
+- **Etiketleme, tek revizyon ve kabul protokolü:**
+  1. Claude (inceleyici) 60 satırdaki `ayrinti_odulu_var` (`0`/`1`) sütununu doldurur; proje sahibi gizli anahtardaki 15 öğeyi bağımsız olarak tekrar etiketler.
+  2. `scripts/rubric_detail_bias_rule.py score` kesinlik, duyarlılık, F1, doğruluk ve 15 öğelik uyum oranını (`cohen_kappa`) hesaplar.
+  3. Yalnız `train` sonuçlarına bakılarak en fazla **bir** kural revizyonu yapılabilir; ardından donmuş kural `val`'deki `comparison` öğelerinde **tek seferlik** ölçülür (`eval-val --confirm-single-val-pass`).
+  4. **Kabul eşiği:** `TODO(proje sahibi)` *(öneri: kesinlik ≥ 0,80)*.
