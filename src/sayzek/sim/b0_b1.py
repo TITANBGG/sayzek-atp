@@ -22,6 +22,7 @@ from sayzek.scoring import (
     SCORER_VERSION,
     exact_label_score,
     numeric_tolerance_score,
+    state_match_score,
     turkish_token_f1,
 )
 from sayzek.store import (
@@ -234,7 +235,12 @@ def load_sampling_config(
     return base, per_tier
 
 
-def score_item(item: RouteItem, prediction: str) -> float:
+def score_item(
+    item: RouteItem,
+    prediction: str,
+    *,
+    tool_calls_json: str | None = None,
+) -> float:
     """Score a prediction against `item.gold_answer` on a 0–100 scale."""
     if item.scorer_type == "em_f1":
         return turkish_token_f1(prediction, item.gold_answer)
@@ -242,9 +248,16 @@ def score_item(item: RouteItem, prediction: str) -> float:
         return numeric_tolerance_score(prediction, item.gold_answer)
     if item.scorer_type == "label":
         return exact_label_score(prediction, item.gold_answer)
+    if item.scorer_type == "state_match":
+        return state_match_score(
+            prediction,
+            item.gold_answer,
+            tools=extract_item_tools(item),
+            tool_calls_json=tool_calls_json,
+        )
     msg = (
         f"Offline scorer for scorer_type={item.scorer_type!r} is not implemented "
-        "(requires Phase 1 rubric judge or agent state matcher)."
+        "(requires Phase 1 rubric judge)."
     )
     raise NotImplementedError(msg)
 
@@ -369,7 +382,9 @@ def simulate_b0_b1(
                 )
                 raise KeyError(msg)
 
-            item_score = score_item(item, output.response_text)
+            item_score = score_item(
+                item, output.response_text, tool_calls_json=output.tool_calls_json
+            )
             scores.append(item_score)
             total_in += output.tokens_in
             total_out += output.tokens_out

@@ -87,7 +87,14 @@ def _write_exp_yaml(
 
 
 def _make_record(
-    key: str, item: RouteItem, tier_name: str, rev: str, rep: int, text: str
+    key: str,
+    item: RouteItem,
+    tier_name: str,
+    rev: str,
+    rep: int,
+    text: str,
+    *,
+    tool_calls_json: str | None = None,
 ) -> OutputRecord:
     return OutputRecord(
         content_hash=key,
@@ -102,6 +109,7 @@ def _make_record(
         tokens_out=10,
         latency_ms=120.0,
         schema_version=2,
+        tool_calls_json=tool_calls_json,
         finish_reason="stop",
     )
 
@@ -243,7 +251,12 @@ def test_build_oracle_labels_covers_two_of_three_non_monotonic_and_deferred(tmp_
             item_id="agn-deferred",
             package="agent",
             prompt="kargo bul",
-            gold_answer="ok",
+            gold_answer=json.dumps(
+                {
+                    "expected_final_state": {"durum": "bulundu"},
+                    "expected_tool_trace": [{"name": "bul", "arguments": {}}],
+                }
+            ),
             scorer_type="state_match",
             agent_spec={
                 "tools": [
@@ -316,7 +329,24 @@ def test_build_oracle_labels_covers_two_of_three_non_monotonic_and_deferred(tmp_
                     request_logprobs=True,
                     top_logprobs=5,
                 )
-                store.put(_make_record(key, item, tier_name, tier.revision, rep, text))
+                tc_json = (
+                    json.dumps(
+                        [
+                            {
+                                "id": "c1",
+                                "type": "function",
+                                "function": {"name": "bul", "arguments": "{}"},
+                            }
+                        ]
+                    )
+                    if item.item_id == "agn-deferred" and tier_name == "large"
+                    else None
+                )
+                store.put(
+                    _make_record(
+                        key, item, tier_name, tier.revision, rep, text, tool_calls_json=tc_json
+                    )
+                )
 
     labels, summary = build_oracle_labels(
         items,
@@ -345,24 +375,21 @@ def test_build_oracle_labels_covers_two_of_three_non_monotonic_and_deferred(tmp_
 
     assert by_id["cmp-deferred"].status == "deferred"
     assert by_id["cmp-deferred"].defer_reason == "rubric_scorer_pending"
-    assert by_id["agn-deferred"].status == "deferred"
-    assert by_id["agn-deferred"].defer_reason == "state_match_scorer_pending"
+    assert by_id["agn-deferred"].status == "labeled"
+    assert by_id["agn-deferred"].oracle_label == "large"
 
     assert summary.total_items == 8
-    assert summary.labeled_items == 6
-    assert summary.deferred_items == 2
+    assert summary.labeled_items == 7
+    assert summary.deferred_items == 1
     assert summary.non_monotonic_count == 4
     assert summary.unsolvable_count == 1
-    assert summary.label_counts == {"medium": 2, "small": 3, "unsolvable": 1}
+    assert summary.label_counts == {"large": 1, "medium": 2, "small": 3, "unsolvable": 1}
 
-    # Providing score_overrides scores deferred items cleanly.
+    # Providing score_overrides scores deferred rubric items cleanly.
     overrides = (
         {("cmp-deferred", "small", r): 50.0 for r in range(3)}
         | {("cmp-deferred", "medium", r): 85.0 for r in range(3)}
         | {("cmp-deferred", "large", r): 95.0 for r in range(3)}
-        | {("agn-deferred", "small", r): 0.0 for r in range(3)}
-        | {("agn-deferred", "medium", r): 0.0 for r in range(3)}
-        | {("agn-deferred", "large", r): 100.0 for r in range(3)}
     )
     labels_ov, summary_ov = build_oracle_labels(
         items,

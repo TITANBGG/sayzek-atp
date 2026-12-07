@@ -13,18 +13,18 @@ from sayzek.sim.b0_b1 import load_tier_pricing
 
 
 def test_normalizer_and_scorer_version_constants() -> None:
-    """Normalizer and scorer expose explicit v1.1 version constants synced with config."""
+    """Normalizer (v1.1) and scorer (v1.2) expose explicit version constants synced with config."""
     from sayzek.normalize import NORMALIZER_VERSION
     from sayzek.normalize.turkish import NORMALIZER_VERSION as TURKISH_NORMALIZER_VERSION
     from sayzek.scoring import SCORER_VERSION
 
     assert NORMALIZER_VERSION == "v1.1"
     assert TURKISH_NORMALIZER_VERSION == "v1.1"
-    assert SCORER_VERSION == "v1.1"
+    assert SCORER_VERSION == "v1.2"
 
     cfg_path = Path("configs/experiments/routebench-v1-draft2-trainval-think.yaml")
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
-    assert cfg["scorer_version"] == "v1.1"
+    assert cfg["scorer_version"] == "v1.2"
 
 
 def test_calibration_functions_require_non_empty_test_items(tmp_path: Path) -> None:

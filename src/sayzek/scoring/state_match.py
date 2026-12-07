@@ -1,0 +1,276 @@
+"""Deterministic `state_match` scorer for the `agent` package (Kart B, scorer v1.2)."""
+
+from __future__ import annotations
+
+import json
+import math
+import unicodedata
+from collections.abc import Mapping, Sequence
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+from sayzek.cascade.tools import validate_tool_calls_against_schema
+
+
+class StateMatchResult(BaseModel):
+    """Structured `state_match` evaluation verdict for an `agent` item."""
+
+    score: float
+    matched: bool
+    mode: Literal["state", "tool_trace", "none"]
+    schema_valid: bool
+    reason: str
+    schema_errors: list[str] = Field(default_factory=list)
+
+
+def _json_exact_equal(actual: Any, expected: Any) -> bool:
+    """Compare decoded JSON values strictly (distinguishing bools from ints, NFC strings)."""
+    if isinstance(actual, bool) or isinstance(expected, bool):
+        return type(actual) is type(expected) and actual == expected
+    if isinstance(actual, (int, float)) and isinstance(expected, (int, float)):
+        return math.isclose(float(actual), float(expected), rel_tol=1e-9, abs_tol=1e-9)
+    if isinstance(actual, str) and isinstance(expected, str):
+        return unicodedata.normalize("NFC", actual.strip()) == unicodedata.normalize(
+            "NFC", expected.strip()
+        )
+    if isinstance(actual, list) and isinstance(expected, list):
+        if len(actual) != len(expected):
+            return False
+        return all(_json_exact_equal(a, e) for a, e in zip(actual, expected, strict=True))
+    if isinstance(actual, Mapping) and isinstance(expected, Mapping):
+        if set(actual.keys()) != set(expected.keys()):
+            return False
+        return all(_json_exact_equal(actual[k], expected[k]) for k in expected)
+    return actual is None and expected is None
+
+
+def _parse_json_mapping(raw: str | Mapping[str, Any]) -> Mapping[str, Any] | None:
+    if isinstance(raw, Mapping):
+        return raw
+    stripped = raw.strip()
+    if not stripped.startswith("{"):
+        return None
+    try:
+        parsed = json.loads(stripped)
+    except ValueError:
+        return None
+    return parsed if isinstance(parsed, Mapping) else None
+
+
+def _extract_expected_trace(raw_trace: Any) -> list[tuple[str, dict[str, Any]]] | None:
+    if not isinstance(raw_trace, list):
+        return None
+    steps: list[tuple[str, dict[str, Any]]] = []
+    for entry in raw_trace:
+        if not isinstance(entry, Mapping):
+            return None
+        name = entry.get("name")
+        args = entry.get("arguments")
+        if not isinstance(name, str) or not name or not isinstance(args, Mapping):
+            return None
+        steps.append((name, dict(args)))
+    return steps
+
+
+def _parse_reference(
+    reference: str | Mapping[str, Any],
+) -> tuple[Mapping[str, Any] | None, list[tuple[str, dict[str, Any]]] | None]:
+    ref_obj = _parse_json_mapping(reference)
+    if ref_obj is None:
+        return None, None
+    exp_state = ref_obj.get("expected_final_state")
+    state_map = exp_state if isinstance(exp_state, Mapping) else None
+    exp_trace = _extract_expected_trace(ref_obj.get("expected_tool_trace"))
+    return state_map, exp_trace
+
+
+def _parse_tool_calls_input(
+    tool_calls_json: str | Sequence[Mapping[str, Any]] | None,
+    pred_obj: Mapping[str, Any] | None,
+) -> tuple[list[Any] | None, bool]:
+    """Return `(raw_tool_calls, parse_ok)` from explicit `tool_calls_json` or embedded field."""
+    if tool_calls_json is not None:
+        if isinstance(tool_calls_json, str):
+            try:
+                parsed = json.loads(tool_calls_json)
+            except ValueError:
+                return None, False
+            if not isinstance(parsed, list):
+                return None, False
+            return parsed, True
+        return list(tool_calls_json), True
+    if pred_obj is not None and "tool_calls" in pred_obj:
+        embedded = pred_obj["tool_calls"]
+        if not isinstance(embedded, list):
+            return None, False
+        return embedded, True
+    return None, True
+
+
+def _extract_actual_trace(raw_calls: Sequence[Any]) -> list[tuple[str, dict[str, Any]]] | None:
+    """Decode OpenAI `tool_calls` entries, requiring valid function name and JSON object args."""
+    steps: list[tuple[str, dict[str, Any]]] = []
+    for call in raw_calls:
+        if not isinstance(call, Mapping):
+            return None
+        fn = call.get("function")
+        if not isinstance(fn, Mapping):
+            return None
+        name = fn.get("name")
+        raw_args = fn.get("arguments")
+        if not isinstance(name, str) or not name or not isinstance(raw_args, str):
+            return None
+        try:
+            args = json.loads(raw_args)
+        except ValueError:
+            return None
+        if not isinstance(args, Mapping):
+            return None
+        steps.append((name, dict(args)))
+    return steps
+
+
+def _traces_match(
+    actual: Sequence[tuple[str, dict[str, Any]]],
+    expected: Sequence[tuple[str, dict[str, Any]]],
+) -> bool:
+    if len(actual) != len(expected):
+        return False
+    return all(
+        a_name == e_name and _json_exact_equal(a_args, e_args)
+        for (a_name, a_args), (e_name, e_args) in zip(actual, expected, strict=True)
+    )
+
+
+def evaluate_state_match(
+    prediction: str | Mapping[str, Any],
+    reference: str | Mapping[str, Any],
+    *,
+    tools: Sequence[Mapping[str, Any]] | None = None,
+    tool_calls_json: str | Sequence[Mapping[str, Any]] | None = None,
+) -> StateMatchResult:
+    """Score an `agent` response deterministically (100.0 on exact match, else 0.0).
+
+    Enforces OpenAI `tool_calls` JSON Schema validation first when `tool_calls` are present:
+    any schema violation yields `0.0` even if `prediction` text carries a matching state.
+    """
+    exp_state, exp_trace = _parse_reference(reference)
+    if exp_state is None and not exp_trace:
+        return StateMatchResult(
+            score=0.0,
+            matched=False,
+            mode="none",
+            schema_valid=True,
+            reason="invalid_reference",
+        )
+
+    pred_obj = _parse_json_mapping(prediction)
+    raw_calls, calls_ok = _parse_tool_calls_input(tool_calls_json, pred_obj)
+    if not calls_ok:
+        return StateMatchResult(
+            score=0.0,
+            matched=False,
+            mode="tool_trace",
+            schema_valid=False,
+            reason="invalid_tool_calls_json",
+        )
+
+    if raw_calls:
+        if tools:
+            validation = validate_tool_calls_against_schema(
+                {"choices": [{"message": {"tool_calls": raw_calls}}]},
+                tools,
+            )
+            if not validation.valid:
+                return StateMatchResult(
+                    score=0.0,
+                    matched=False,
+                    mode="tool_trace",
+                    schema_valid=False,
+                    reason="tool_calls_schema_invalid",
+                    schema_errors=[err.reason for err in validation.errors],
+                )
+        parsed_trace = _extract_actual_trace(raw_calls)
+        if parsed_trace is None:
+            return StateMatchResult(
+                score=0.0,
+                matched=False,
+                mode="tool_trace",
+                schema_valid=False,
+                reason="tool_calls_schema_invalid",
+            )
+    else:
+        parsed_trace = None
+
+    if pred_obj is not None and exp_state is not None:
+        actual_state: Mapping[str, Any] | None = None
+        if isinstance(pred_obj.get("final_state"), Mapping):
+            actual_state = pred_obj["final_state"]
+        elif isinstance(pred_obj.get("expected_final_state"), Mapping):
+            actual_state = pred_obj["expected_final_state"]
+        elif "tool_calls" not in pred_obj and "expected_tool_trace" not in pred_obj:
+            actual_state = pred_obj
+
+        if actual_state is not None:
+            state_ok = _json_exact_equal(actual_state, exp_state)
+            trace_ok = True
+            if "expected_tool_trace" in pred_obj and exp_trace is not None:
+                pred_trace = _extract_expected_trace(pred_obj.get("expected_tool_trace"))
+                trace_ok = pred_trace is not None and _traces_match(pred_trace, exp_trace)
+            if state_ok and trace_ok:
+                return StateMatchResult(
+                    score=100.0,
+                    matched=True,
+                    mode="state",
+                    schema_valid=True,
+                    reason="exact_state_match",
+                )
+            return StateMatchResult(
+                score=0.0,
+                matched=False,
+                mode="state",
+                schema_valid=True,
+                reason="partial_state_match",
+            )
+
+    if parsed_trace is not None and exp_trace is not None:
+        if _traces_match(parsed_trace, exp_trace):
+            return StateMatchResult(
+                score=100.0,
+                matched=True,
+                mode="tool_trace",
+                schema_valid=True,
+                reason="exact_tool_trace_match",
+            )
+        return StateMatchResult(
+            score=0.0,
+            matched=False,
+            mode="tool_trace",
+            schema_valid=True,
+            reason="partial_or_mismatched_tool_trace",
+        )
+
+    return StateMatchResult(
+        score=0.0,
+        matched=False,
+        mode="none",
+        schema_valid=True,
+        reason="missing_tool_calls_and_state",
+    )
+
+
+def state_match_score(
+    prediction: str | Mapping[str, Any],
+    reference: str | Mapping[str, Any],
+    *,
+    tools: Sequence[Mapping[str, Any]] | None = None,
+    tool_calls_json: str | Sequence[Mapping[str, Any]] | None = None,
+) -> float:
+    """Return 100.0 on schema-valid exact state/trace match, else 0.0."""
+    return evaluate_state_match(
+        prediction,
+        reference,
+        tools=tools,
+        tool_calls_json=tool_calls_json,
+    ).score

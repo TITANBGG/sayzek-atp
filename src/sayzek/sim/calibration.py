@@ -44,7 +44,7 @@ from sayzek.sim.cost import (
 )
 from sayzek.store import ImmutableParquetStore, KeyVersion
 
-_AUTO_SCORERS: frozenset[str] = frozenset({"numeric", "label", "em_f1"})
+_AUTO_SCORERS: frozenset[str] = frozenset({"numeric", "label", "em_f1", "state_match"})
 
 
 class TierCalibrationReport(BaseModel):
