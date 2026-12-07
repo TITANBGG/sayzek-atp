@@ -1,5 +1,8 @@
 # Faz 1.3 — 50 Öğelik Oracle Duman Koşusu Raporu (`train`-only)
 
+> [!NOTE]
+> **Normalleştirme ve sürüm notu (`2026-12-06`):** Bu duman raporu ve bağlı `runs/store-v1` puanlamaları, `AUD-ENG-07` düzeltmesiyle normalleştirici (`NORMALIZER_VERSION = "v1.1"`) ve puanlayıcı (`SCORER_VERSION = "v1.1"`) güncellenmeden **önce** (`scorer_version: v1.0`) üretilmiştir; normalleştirme değiştiğinden (`lowercase=True` altında korunan para birimi simgelerinin küçültülmesi, `turkish_casefold` `i\u0307` temizliği) `v1.1` sonraki koşularla doğrudan karşılaştırmalarda bu fark dikkate alınmalıdır.
+
 ## 1. Koşu Özeti, Kapsam ve Kota Gerekçesi
 
 - **Örneklem:** `50` öğe (paket başına 10, `seed=42`, yalnız `train` bölünmesinden — `0 val`, `0 test`; dosya: `data/routebench/smoke_train_50_v1_draft2.jsonl`, `sha256: 4cd0229c971a9cf2...`).
@@ -87,11 +90,12 @@
 - **Boş `message.content` sayısı:** `thinking=on`: `5/150`, `thinking=off`: `7/150` (araç çağrılı `agent` yanıtlarında içerik boş, `tool_calls_json` dolu olur).
 - **`tool_calls_json` bulunan çağrı:** `thinking=on`: `29`, `thinking=off`: `30` (`small`: `30`, `medium`: `29`).
 - **`logprobs_json` bulunan çağrı:** `small`: `150/150`, `medium`: `150/150`, `large (on)`: `150/150`, `large (off)`: `150/150`.
-- **Otomatik puanlanan alt küme (`30/50` — `numeric`, `classification`, `extraction`):** `small`: **66.57**, `medium`: **56.35**, `large (on)`: **70.13**, `large (off)`: **51.05** *(kalan `20` `comparison`/`agent` öğesi `ADR-010`/`state_match` nedeniyle kapsam dışı bırakıldı)*.
+- **Otomatik puanlanan alt küme (`40/50` — `agent`, `classification`, `extraction`, `numeric`):** `small`: **52.43**, `medium`: **43.09**, `large (on)`: **55.10**, `large (off)`: **39.96** *(kalan `10` `comparison` öğesi `ADR-010` nedeniyle kapsam dışı bırakıldı)*.
 - **Değişmez depo yeniden kullanımı:** İkinci koşuda `small` + `medium` (`300` çağrı) `runs/store-v1`'den 0 EVREN çağrısıyla yeniden kullanıldı.
 
 | Otomatik Puanlı Paket (`n=10`) | `small` | `medium` | `large (on)` | `large (off)` |
 | :--- | ---: | ---: | ---: | ---: |
+| `agent` | 10.00 | 3.33 | 10.00 | 6.67 |
 | `classification` | 70.00 | 60.00 | 40.00 | 46.67 |
 | `extraction` | 83.05 | 82.37 | 80.40 | 83.15 |
 | `numeric` | 46.67 | 26.67 | 90.00 | 23.33 |
@@ -135,7 +139,8 @@
 ---
 
 ### Uyarılar
-- Bu rapor `v1_draft2.jsonl` içindeki 50 öğelik `train` alt kümesi üzerindedir; `comparison` (`rubric`) ve `agent` (`state_match`) kalite puanları henüz `ADR-010` / Aşama 3 kapsama alınmadığından otomatik puanlanmamıştır.
+- Bu rapor `v1_draft2.jsonl` içindeki 50 öğelik `train` alt kümesi üzerindedir; `comparison` (`rubric`) kalite puanları `ADR-010` nedeniyle kapsam dışıdır.
+- `agent` (`state_match`, `scorer_version v1.2`) kayıtları `collect.py` tarafından tek turlu toplandığı için ara araç çıktısı gerektiren çok adımlı görevlerde tek turda eksik kalan çağrı izleri kesin eşleşme altında `0` puan alır.
 
 ### Doğrulayamadıklarım
 - `val` ve `test` bölünmelerindeki gerçek token/gecikme dağılımı (Sert Kapı 7 gereği `test` gönderilmedi; `val` Aşama 3'te toplanacaktır).

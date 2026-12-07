@@ -16,9 +16,13 @@ PINNED_SHA256 = {
     "data/routebench/v1_draft.jsonl": (
         "21a291e3304a6a099b112048f492b3515f74d602bf6c42319199c8924732c725"
     ),
-    # data/routebench/DATASHEET.md ("Taslak SHA-256 (`v1_draft2.jsonl`)", AUD-RES-07 sonrası)
+    # data/routebench/DATASHEET.md ("Taslak SHA-256 (`v1_draft2.jsonl`)", arşivlenen önceki sürüm)
     "data/routebench/v1_draft2.jsonl": (
         "3b465a0739aa1eb22452dd11cc312d7b0cc02827645af9883f3afca73f07a635"
+    ),
+    # data/routebench/DATASHEET.md ("Taslak SHA-256 (`v1_draft3.jsonl`)", Kart F sonrası)
+    "data/routebench/v1_draft3.jsonl": (
+        "26989d6196e03b58018bb5d47418aa38cf2b78c9e98ab38ebdbfbc97863350c7"
     ),
     # PREREG.md (cache evaluation input record)
     "data/cache_eval/pairs_v1.jsonl": (

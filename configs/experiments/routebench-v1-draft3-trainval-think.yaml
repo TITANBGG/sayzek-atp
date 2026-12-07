@@ -1,15 +1,15 @@
 # Phase 1.3 full train+val oracle collection (Stage 3): 1,768 items (1,456 train + 312 val,
-# 0 test items — Hard Gate 7) from data/routebench/v1_draft2.jsonl, 3 tiers x 3 repeats.
-# Reuses the 50 smoke items (450 calls) already stored in runs/store-v1 (key_version=v1).
+# 0 test items — Hard Gate 7) from data/routebench/v1_draft3.jsonl, 3 tiers x 3 repeats.
+# Reuses stored outputs for unchanged packages in runs/store-v1 (key_version=v1).
 # collect.concurrency=1 due to EVREN 429 fair_share_limit_exceeded and fixed Semaphore(concurrency).
 # large max_tokens=4096 verified sufficient (5/150 truncations were thinking loops with empty text).
 schema_version: 1
 
-experiment_id: "routebench-v1-draft2-trainval-think"
+experiment_id: "routebench-v1-draft3-trainval-think"
 seed: 42
 key_version: "v1"
-data_version: "tr-routebench-v1-draft2-trainval1768"
-data_path: "data/routebench/train_val_1768_v1_draft2.jsonl"
+data_version: "tr-routebench-v1-draft3-trainval1768"
+data_path: "data/routebench/train_val_1768_v1_draft3.jsonl"
 models_config: "configs/models.yaml"
 output_store_dir: "runs/store-v1"
 runs_dir: "runs"
@@ -17,7 +17,7 @@ baselines:
   - "B0"
   - "B1"
 prompt_version: "v1.0"
-scorer_version: "v1.0"
+scorer_version: "v1.2"
 
 sampling_params:
   temperature: 0.7
@@ -44,3 +44,4 @@ collect:
   daily_token_quota: 10000000
   cached_input_weight: 0.03
   per_item_token_cap: 5717
+  wrapper_wait_s: 300.0

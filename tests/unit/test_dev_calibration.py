@@ -303,20 +303,20 @@ def test_calibrate_temperature_select_threshold_and_val_cost_model(tmp_path: Pat
             test_items=splits.test,
         )
 
-    # Without test_items, hard_gate_7_test_overlap is None (never silently claims 0).
-    unverified_val = evaluate_val_with_cost_model(
-        splits.val,
-        store,
-        tiers,
-        models_yaml=models_yaml,
-        sampling_params=sampling,
-        tier_sampling_params=tier_sampling,
-        temperatures_by_tier=temps_by_tier,
-        selected_threshold=sel.selected_threshold,
-        key_version="v1",
-        default_body=default_body,
-    )
-    assert unverified_val.hard_gate_7_test_overlap is None
+    # Omitting required `test_items` is rejected at call time (Hard Gate 7).
+    with pytest.raises(TypeError):
+        evaluate_val_with_cost_model(  # type: ignore[call-arg]
+            splits.val,
+            store,
+            tiers,
+            models_yaml=models_yaml,
+            sampling_params=sampling,
+            tier_sampling_params=tier_sampling,
+            temperatures_by_tier=temps_by_tier,
+            selected_threshold=sel.selected_threshold,
+            key_version="v1",
+            default_body=default_body,
+        )
 
     # Check graceful fallback when margin cannot be met (negative margin).
     impossible = select_cascade_threshold_on_dev(
