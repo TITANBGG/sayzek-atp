@@ -1,5 +1,8 @@
 # Faz 1.3 — 50 Öğelik Oracle Duman Koşusu Raporu (`train`-only)
 
+> [!NOTE]
+> **Normalleştirme ve sürüm notu (`2026-12-06`):** Bu duman raporu ve bağlı `runs/store-v1` puanlamaları, `AUD-ENG-07` düzeltmesiyle normalleştirici (`NORMALIZER_VERSION = "v1.1"`) ve puanlayıcı (`SCORER_VERSION = "v1.1"`) güncellenmeden **önce** (`scorer_version: v1.0`) üretilmiştir; normalleştirme değiştiğinden (`lowercase=True` altında korunan para birimi simgelerinin küçültülmesi, `turkish_casefold` `i\u0307` temizliği) `v1.1` sonraki koşularla doğrudan karşılaştırmalarda bu fark dikkate alınmalıdır.
+
 ## 1. Koşu Özeti, Kapsam ve Kota Gerekçesi
 
 - **Örneklem:** `50` öğe (paket başına 10, `seed=42`, yalnız `train` bölünmesinden — `0 val`, `0 test`; dosya: `data/routebench/smoke_train_50_v1_draft2.jsonl`, `sha256: 4cd0229c971a9cf2...`).
