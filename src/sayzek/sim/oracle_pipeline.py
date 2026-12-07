@@ -11,6 +11,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from sayzek.router.types import DEFAULT_TIER_ORDER
+from sayzek.scoring import SCORER_VERSION, AgentScoringMode
 from sayzek.scoring.oracle import (
     UNSOLVABLE,
     is_sufficient,
@@ -33,6 +34,8 @@ class OracleItemLabel(BaseModel):
     item_id: str
     package: str
     scorer_type: str
+    scorer_version: str = SCORER_VERSION
+    agent_scoring: AgentScoringMode = "first_step"
     status: Literal["labeled", "deferred"]
     oracle_label: str | None = None
     non_monotonic: bool | None = None
@@ -50,6 +53,8 @@ class OracleTableSummary(BaseModel):
     deferred_items: int = 0
     unsolvable_count: int = 0
     non_monotonic_count: int = 0
+    scorer_version: str = SCORER_VERSION
+    agent_scoring: AgentScoringMode = "first_step"
     overwrite_protection_verified: bool = False
     label_counts: dict[str, int] = Field(default_factory=dict)
     deferred_by_reason: dict[str, int] = Field(default_factory=dict)
@@ -109,6 +114,7 @@ def build_oracle_labels(
     request_logprobs: bool = True,
     top_logprobs: int = 5,
     verify_overwrite_guard: bool = True,
+    agent_scoring: AgentScoringMode = "first_step",
 ) -> tuple[list[OracleItemLabel], OracleTableSummary]:
     """Label items from immutable store repeats; defer pending scorers cleanly."""
     per_tier = tier_sampling_params or {}
@@ -162,6 +168,8 @@ def build_oracle_labels(
                     item_id=item.item_id,
                     package=item.package,
                     scorer_type=item.scorer_type,
+                    scorer_version=SCORER_VERSION,
+                    agent_scoring=agent_scoring,
                     status="deferred",
                     defer_reason=reason,
                     content_hashes_by_tier=hashes_by_tier,
@@ -180,7 +188,12 @@ def build_oracle_labels(
                 ):
                     sc = float(score_overrides[(item.item_id, tier_name, rep)])
                 else:
-                    sc = score_item(item, rec.response_text, tool_calls_json=rec.tool_calls_json)
+                    sc = score_item(
+                        item,
+                        rec.response_text,
+                        tool_calls_json=rec.tool_calls_json,
+                        agent_scoring=agent_scoring,
+                    )
                 tier_scores.append(sc)
             rep_scores_by_tier[tier_name] = tier_scores
             sufficient[tier_name] = is_sufficient(tier_scores, correct_threshold=thresh)
@@ -198,6 +211,8 @@ def build_oracle_labels(
                 item_id=item.item_id,
                 package=item.package,
                 scorer_type=item.scorer_type,
+                scorer_version=SCORER_VERSION,
+                agent_scoring=agent_scoring,
                 status="labeled",
                 oracle_label=verdict.label,
                 non_monotonic=verdict.non_monotonic,
@@ -220,6 +235,8 @@ def build_oracle_labels(
         deferred_items=sum(deferred_by_reason.values()),
         unsolvable_count=unsolvable_count,
         non_monotonic_count=non_monotonic_count,
+        scorer_version=SCORER_VERSION,
+        agent_scoring=agent_scoring,
         overwrite_protection_verified=overwrite_ok,
         label_counts=dict(sorted(label_counts.items())),
         deferred_by_reason=dict(sorted(deferred_by_reason.items())),
@@ -267,6 +284,8 @@ def render_oracle_summary_markdown(summary: OracleTableSummary) -> str:
     lines = [
         "# Faz 1.3 — Oracle Etiketleme Özeti",
         "",
+        f"- **Puanlayıcı sürümü:** `{summary.scorer_version}` · "
+        f"**Ajan puanlama modu:** `{summary.agent_scoring}`",
         f"- **Toplam öğe:** `{summary.total_items}`",
         f"- **Etiketlenen:** `{summary.labeled_items}` · **Ertelenen (`ADR-010`):** "
         f"`{summary.deferred_items}`",

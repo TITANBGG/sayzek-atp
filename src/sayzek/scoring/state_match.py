@@ -1,4 +1,4 @@
-"""Deterministic `state_match` scorer for the `agent` package (Kart B, scorer v1.2)."""
+"""Deterministic `state_match` and Phase 1 `first_step` scorers for `agent` (Kart B/G, v1.3)."""
 
 from __future__ import annotations
 
@@ -12,13 +12,15 @@ from pydantic import BaseModel, Field
 
 from sayzek.cascade.tools import validate_tool_calls_against_schema
 
+AgentScoringMode = Literal["first_step", "full_trace"]
+
 
 class StateMatchResult(BaseModel):
     """Structured `state_match` evaluation verdict for an `agent` item."""
 
     score: float
     matched: bool
-    mode: Literal["state", "tool_trace", "none"]
+    mode: Literal["state", "tool_trace", "first_step", "none"]
     schema_valid: bool
     reason: str
     schema_errors: list[str] = Field(default_factory=list)
@@ -269,6 +271,118 @@ def state_match_score(
 ) -> float:
     """Return 100.0 on schema-valid exact state/trace match, else 0.0."""
     return evaluate_state_match(
+        prediction,
+        reference,
+        tools=tools,
+        tool_calls_json=tool_calls_json,
+    ).score
+
+
+def evaluate_first_step_match(
+    prediction: str | Mapping[str, Any],
+    reference: str | Mapping[str, Any],
+    *,
+    tools: Sequence[Mapping[str, Any]] | None = None,
+    tool_calls_json: str | Sequence[Mapping[str, Any]] | None = None,
+) -> StateMatchResult:
+    """Score single-turn `agent` first-step `tool_calls` via strict prefix matching (Karar 2a).
+
+    Validates `tool_calls` against `tools` (when provided) and OpenAI call shape first.
+    Scores `100.0` iff non-empty `tool_calls` has length `k <= len(expected_tool_trace)`
+    and matches `expected_tool_trace[:k]` in tool name and exact arguments (`_json_exact_equal`).
+    """
+    _, exp_trace = _parse_reference(reference)
+    if not exp_trace:
+        return StateMatchResult(
+            score=0.0,
+            matched=False,
+            mode="none",
+            schema_valid=True,
+            reason="invalid_reference",
+        )
+
+    pred_obj = _parse_json_mapping(prediction)
+    raw_calls, calls_ok = _parse_tool_calls_input(tool_calls_json, pred_obj)
+    if not calls_ok:
+        return StateMatchResult(
+            score=0.0,
+            matched=False,
+            mode="first_step",
+            schema_valid=False,
+            reason="invalid_tool_calls_json",
+        )
+
+    if not raw_calls:
+        return StateMatchResult(
+            score=0.0,
+            matched=False,
+            mode="first_step",
+            schema_valid=True,
+            reason="missing_tool_calls",
+        )
+
+    if tools:
+        validation = validate_tool_calls_against_schema(
+            {"choices": [{"message": {"tool_calls": raw_calls}}]},
+            tools,
+        )
+        if not validation.valid:
+            return StateMatchResult(
+                score=0.0,
+                matched=False,
+                mode="first_step",
+                schema_valid=False,
+                reason="tool_calls_schema_invalid",
+                schema_errors=[err.reason for err in validation.errors],
+            )
+
+    parsed_trace = _extract_actual_trace(raw_calls)
+    if parsed_trace is None:
+        return StateMatchResult(
+            score=0.0,
+            matched=False,
+            mode="first_step",
+            schema_valid=False,
+            reason="tool_calls_schema_invalid",
+        )
+
+    k = len(parsed_trace)
+    if k > len(exp_trace):
+        return StateMatchResult(
+            score=0.0,
+            matched=False,
+            mode="first_step",
+            schema_valid=True,
+            reason="tool_calls_longer_than_expected",
+        )
+
+    if _traces_match(parsed_trace, exp_trace[:k]):
+        return StateMatchResult(
+            score=100.0,
+            matched=True,
+            mode="first_step",
+            schema_valid=True,
+            reason="exact_first_step_prefix_match",
+        )
+
+    return StateMatchResult(
+        score=0.0,
+        matched=False,
+        mode="first_step",
+        schema_valid=True,
+        reason="mismatched_first_step_prefix",
+    )
+
+
+def first_step_match_score(
+    prediction: str | Mapping[str, Any],
+    reference: str | Mapping[str, Any],
+    *,
+    tools: Sequence[Mapping[str, Any]] | None = None,
+    tool_calls_json: str | Sequence[Mapping[str, Any]] | None = None,
+) -> float:
+    """Return 100.0 on schema-valid exact first-step prefix `tool_calls` match, else 0.0."""
+    return evaluate_first_step_match(
         prediction,
         reference,
         tools=tools,

@@ -7,9 +7,11 @@ import json
 import logging
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import cast
 
 from sayzek.config import load_yaml_config
 from sayzek.gateway.app import load_runtime_config
+from sayzek.scoring import AgentScoringMode
 from sayzek.sim.b0_b1 import (
     load_route_items,
     load_sampling_config,
@@ -56,6 +58,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional JSON list of {item_id, tier, repeat_idx, score} overrides.",
     )
+    parser.add_argument(
+        "--agent-scoring",
+        choices=("first_step", "full_trace"),
+        default="first_step",
+        help="Agent (`state_match`) scoring mode: `first_step` (Phase 1 default) or `full_trace`.",
+    )
     return parser
 
 
@@ -86,6 +94,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     store = ImmutableParquetStore(store_dir)
     overrides = _load_score_overrides(args.score_overrides)
 
+    agent_scoring = cast(AgentScoringMode, args.agent_scoring)
     labels, summary = build_oracle_labels(
         items,
         store,
@@ -99,6 +108,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         base_seed=seed,
         request_logprobs=request_logprobs,
         top_logprobs=top_logprobs,
+        agent_scoring=agent_scoring,
     )
     labels_path, summary_json_path, summary_md_path = write_oracle_artifacts(
         labels, summary, args.out_dir
