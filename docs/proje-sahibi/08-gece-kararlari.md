@@ -14,6 +14,7 @@ Mevcut ve gece açılan PR'ların birleştirilmesini bekliyorum (hiçbiri ajan t
 - [x] **PR #36** (`feat/faz1-1.4-1.5-dev-calibration-harness`, **taslak**): Sert Kapı 7 korumalı `dev` kalibrasyon ve `val` maliyet değerlendirme donanımı (`scripts/calibrate_dev.py`, CI `SUCCESS`). *(Birleştirildi; inceleme düzeltmeleri uygulandı)*
 - [x] **PR #37** (`fix/aud-res-05-reproduce-l1`, **taslak**): `AUD-RES-05` (`scripts/reproduce.py` boş `runs/` + gateway `scores` + zaman damgası sırası). *(Birleştirildi)*
 - [x] **Gece günlüğü PR'ı** (`docs/gece-gunlugu-2026-12-06`, **taslak**): Bu karar belgesi ve `2026-12-06` gece günlüğü. *(PR #38 birleştirildi)*
+- [x] **`2026-12-07` Entegrasyon Paketi (PR #42, #40, #45, #43, #41, #44, #46, #47, #48, #49):** Tüm onaylı PR'lar sırayla `main`'e birleştirildi (`merge commit`); ayrıntılı kayıt ve `2026-12-07` kararları [11-kararlar-2026-12-07.md](11-kararlar-2026-12-07.md) içindedir.
 
 ### 8.2 Faz 1.3 Aşama 3 — Tam `train+val` oracle toplama onayı (`1.768` öğe)
 PR #34 duman raporuna (`docs/reports/olcumler/2026-12-06-1.3-oracle-duman/README.md`) göre tam `train+val` (`1.768` öğe = `15.912` çağrı) tahmini **`~8,42M` ağırlıklı token** sürmektedir. Başlatmam için şu 3 tercihi ve `"başla"` komutunu vermeni istiyorum:
