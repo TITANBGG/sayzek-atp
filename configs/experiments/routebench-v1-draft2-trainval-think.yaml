@@ -44,3 +44,4 @@ collect:
   daily_token_quota: 10000000
   cached_input_weight: 0.03
   per_item_token_cap: 5717
+  wrapper_wait_s: 300.0
