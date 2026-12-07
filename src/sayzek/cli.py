@@ -5,10 +5,16 @@ import logging
 import sqlite3
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 from sayzek import __version__
 from sayzek.cache.store import purge_false_hit_in_file
-from sayzek.sim import CollectError, RevisionDriftError, run_experiment_from_config
+from sayzek.sim import (
+    CollectError,
+    RevisionDriftError,
+    parse_tiers_arg,
+    run_experiment_from_config,
+)
 from sayzek.sim.collect import run_collection_from_config
 
 logger = logging.getLogger(__name__)
@@ -38,6 +44,12 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=None,
         help="Weighted EVREN tokens already consumed today (read from EVREN dashboard before run).",
+    )
+    collect_parser.add_argument(
+        "--tiers",
+        type=str,
+        default=None,
+        help="Optional comma-separated tier names to collect (e.g. small,medium).",
     )
 
     cache_parser = subparsers.add_parser("cache", help="Semantic cache maintenance (ADR-006).")
@@ -73,11 +85,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             logger.error("--quota-used-today must be >= 0 (got %s)", args.quota_used_today)
             return 1
         try:
-            run_dir = run_collection_from_config(
-                args.config,
-                env_file=args.env_file,
-                quota_used_today=args.quota_used_today,
-            )
+            selected_tiers = parse_tiers_arg(args.tiers)
+            collect_kwargs: dict[str, Any] = {
+                "env_file": args.env_file,
+                "quota_used_today": args.quota_used_today,
+            }
+            if selected_tiers is not None:
+                collect_kwargs["tiers_filter"] = selected_tiers
+            run_dir = run_collection_from_config(args.config, **collect_kwargs)
         except (FileNotFoundError, KeyError, ValueError, CollectError, RevisionDriftError) as exc:
             logger.error("Collection failed for %s: %s", args.config, exc)
             return 1

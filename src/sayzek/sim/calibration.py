@@ -44,7 +44,7 @@ from sayzek.sim.cost import (
 )
 from sayzek.store import ImmutableParquetStore, KeyVersion
 
-_AUTO_SCORERS: frozenset[str] = frozenset({"numeric", "label", "em_f1"})
+_AUTO_SCORERS: frozenset[str] = frozenset({"numeric", "label", "em_f1", "state_match"})
 
 
 class TierCalibrationReport(BaseModel):
@@ -88,7 +88,7 @@ class ValCalibrationReport(BaseModel):
     n_val_items: int
     n_evaluated: int
     n_deferred: int = 0
-    hard_gate_7_test_overlap: int | None = None
+    hard_gate_7_test_overlap: int = 0
     selected_temperature: float
     temperatures_by_tier: dict[str, float] = Field(default_factory=dict)
     selected_threshold: float
@@ -101,7 +101,10 @@ def ensure_non_test_items(
     candidate_items: Sequence[RouteItem],
     test_items: Sequence[RouteItem],
 ) -> None:
-    """Enforce Hard Gate 7: reject any item/template/source_group overlap with `test_items`."""
+    """Enforce Hard Gate 7: reject empty `test_items` or any overlap with `test_items`."""
+    if not test_items:
+        msg = "Hard Gate 7 violation: test_items must be non-empty"
+        raise ValueError(msg)
     forbidden_ids = {it.item_id for it in test_items}
     forbidden_tpls = {it.template_id for it in test_items}
     forbidden_groups = {it.source_group_id for it in test_items}
@@ -162,11 +165,10 @@ def calibrate_tier_temperature(
     base_seed: int = 42,
     request_logprobs: bool = True,
     top_logprobs: int = 5,
-    test_items: Sequence[RouteItem] | None = None,
+    test_items: Sequence[RouteItem],
 ) -> TierCalibrationReport:
     """Calibrate logprob temperature for `tier_name` on `dev_items` minimizing binary NLL."""
-    if test_items is not None:
-        ensure_non_test_items(dev_items, test_items)
+    ensure_non_test_items(dev_items, test_items)
     per_tier = tier_sampling_params or {}
     logprobs: list[float] = []
     accuracies: list[bool] = []
@@ -254,11 +256,10 @@ def calibrate_non_large_temperatures(
     base_seed: int = 42,
     request_logprobs: bool = True,
     top_logprobs: int = 5,
-    test_items: Sequence[RouteItem] | None = None,
+    test_items: Sequence[RouteItem],
 ) -> dict[str, TierCalibrationReport]:
     """Calibrate logprob temperature separately for every non-large tier in `tier_order`."""
-    if test_items is not None:
-        ensure_non_test_items(dev_items, test_items)
+    ensure_non_test_items(dev_items, test_items)
     non_large = tier_order[:-1] if len(tier_order) > 1 else tier_order
     return {
         tier_name: calibrate_tier_temperature(
@@ -277,6 +278,7 @@ def calibrate_non_large_temperatures(
             base_seed=base_seed,
             request_logprobs=request_logprobs,
             top_logprobs=top_logprobs,
+            test_items=test_items,
         )
         for tier_name in non_large
     }
@@ -324,14 +326,13 @@ def select_cascade_threshold_on_dev(
     base_seed: int = 42,
     request_logprobs: bool = True,
     top_logprobs: int = 5,
-    test_items: Sequence[RouteItem] | None = None,
+    test_items: Sequence[RouteItem],
 ) -> CascadeThresholdSelection:
     """Sweep confidence thresholds on `dev_items` and choose the cheapest meeting B1 - margin."""
     if not thresholds:
         msg = "thresholds must be non-empty"
         raise ValueError(msg)
-    if test_items is not None:
-        ensure_non_test_items(dev_items, test_items)
+    ensure_non_test_items(dev_items, test_items)
     eval_items, _ = _filter_scorable_for_tiers(dev_items, tier_order, score_overrides)
     if not eval_items:
         msg = "No scorable items available on dev for cascade threshold selection"
@@ -440,14 +441,11 @@ def evaluate_val_with_cost_model(
     base_seed: int = 42,
     request_logprobs: bool = True,
     top_logprobs: int = 5,
-    test_items: Sequence[RouteItem] | None = None,
-    test_overlap_count: int | None = None,
+    test_items: Sequence[RouteItem],
 ) -> ValCalibrationReport:
     """Evaluate offline baselines and traffic-mix cost model on `val_items`."""
-    computed_overlap: int | None = test_overlap_count
-    if test_items is not None:
-        ensure_non_test_items(val_items, test_items)
-        computed_overlap = 0
+    ensure_non_test_items(val_items, test_items)
+    computed_overlap = 0
 
     eval_items, n_deferred = _filter_scorable_for_tiers(val_items, tier_order, score_overrides)
     if not eval_items:
