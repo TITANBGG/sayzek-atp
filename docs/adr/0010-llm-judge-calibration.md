@@ -10,6 +10,8 @@ Faz 1 kalibrasyonunu bekliyor. Model katmanları kilitlendi (ADR-004, `2026-12-0
 
 **Seçim sırası (`2026-12-06` proje sahibi kararı):** Her iki durumda da önce **≥ 100 öğelik insan puanlı `comparison` kalibrasyon seti** oluşturulur; ardından ya `laya`/`clef` (decision puanlayıcı olarak) ya da harici/Kaggle bağımsız bir aday bu insan seti üzerinde sınanır (`κ ≥ 0,80` ve uzunluk yanlılığı kontrolü). Hiçbir bağımsız aday eşiği geçemezse `comparison` paketi yalnızca insan etiketiyle puanlanır. *(Sabit kurallar: Yargıç modeli değerlendirilen model katmanlarından ve rubrik/veri üreticiden bağımsız seçilir; toplam en az **100 öğelik** insan puanlı kalibrasyon seti üzerinde yargıç–insan uyumu ve uzunluk–skor korelasyonu raporlanır; rubrik yanıt uzunluğunu ödüllendirmeyecek şekilde yazılır.)*
 
+**Karar 4 = Seçenek 3 (`2026-12-07` proje sahibi kararı):** `comparison` paketi için **EVREN dışında bağımsız model ailesinden bir LLM yargıç** seçilir ve [`comparison_cal100_v1.jsonl`](../../data/routebench/calibration/comparison_cal100_v1.jsonl) (≥ 100 `train` öğesi) üzerinde insan puanlarıyla kalibre edilir (**`κ ≥ 0,80`** ve uzunluk yanlılığı raporu zorunludur). Bağımsız yargıç bu kalibrasyonu geçemezse geri dönüş planı **Seçenek 4a**'dır (`comparison` yanıtları toplanıp saklanır). Harici yargıç sağlayıcısı, model kimliği ve bütçe onayı `TODO(proje sahibi)` olarak açıktır; bu ADR'nin durumu kalibrasyon sonucu doğrulanana kadar `Önerilen` kalır.
+
 ## Alternatifler
 - **Değerlendirilen büyük katmanı yargıç yapma:** Kendi çıktılarını kayırma riski taşır (anti-hedef).
 - **Tamamen insan puanlaması:** ~2.930 soru × 3 katman × 3 tekrar (~26.000 çağrı; `PREREG.md` §4b `K3`) ölçeğinde pratik değildir.
