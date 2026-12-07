@@ -22,7 +22,7 @@ def test_normalizer_and_scorer_version_constants() -> None:
     assert TURKISH_NORMALIZER_VERSION == "v1.1"
     assert SCORER_VERSION == "v1.2"
 
-    cfg_path = Path("configs/experiments/routebench-v1-draft2-trainval-think.yaml")
+    cfg_path = Path("configs/experiments/routebench-v1-draft3-trainval-think.yaml")
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
     assert cfg["scorer_version"] == "v1.2"
 

@@ -26,7 +26,7 @@ test-pilot:
 T03_OUT ?= $(or $(RUNNER_TEMP),/tmp)/sayzek-t03
 test-leakage:
 	uv run python scripts/audit_splits.py --split-input data/pilot/route_pilot.jsonl --out-dir $(T03_OUT)/pilot --seed 42 --mode pilot
-	uv run python scripts/audit_splits.py --split-input data/routebench/v1_draft2.jsonl --out-dir $(T03_OUT)/routebench-v1 --seed 42 --mode strict
+	uv run python scripts/audit_splits.py --split-input data/routebench/v1_draft3.jsonl --out-dir $(T03_OUT)/routebench-v1 --seed 42 --mode strict
 
 check: lint typecheck test test-contract test-pilot test-leakage
 
