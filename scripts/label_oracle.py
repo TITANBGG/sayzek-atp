@@ -11,15 +11,23 @@ from typing import cast
 
 from sayzek.config import load_yaml_config
 from sayzek.gateway.app import load_runtime_config
+from sayzek.manifest import sha256_file
 from sayzek.scoring import AgentScoringMode
 from sayzek.sim.b0_b1 import (
+    RouteItem,
     load_route_items,
     load_sampling_config,
     load_tier_pricing,
     parse_key_version,
 )
 from sayzek.sim.baselines import ScoreOverrides
-from sayzek.sim.oracle_pipeline import build_oracle_labels, write_oracle_artifacts
+from sayzek.sim.oracle_pipeline import (
+    build_oracle_labels,
+    build_oracle_manifest,
+    load_route_items_non_test,
+    resolve_collection_scorer_version,
+    write_oracle_artifacts,
+)
 from sayzek.store import DEFAULT_V1_STORE_DIR, ImmutableParquetStore
 
 logger = logging.getLogger(__name__)
@@ -50,7 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--out-dir",
         type=Path,
         default=Path("runs/oracle-labels"),
-        help="Destination directory for oracle_labels.jsonl and summaries.",
+        help="Destination directory for oracle_labels.jsonl, oracle_manifest.json, and summaries.",
     )
     parser.add_argument(
         "--score-overrides",
@@ -64,6 +72,36 @@ def build_parser() -> argparse.ArgumentParser:
         default="first_step",
         help="Agent (`state_match`) scoring mode: `first_step` (Phase 1 default) or `full_trace`.",
     )
+    parser.add_argument(
+        "--allow-partial",
+        action="store_true",
+        help=(
+            "Allow partial store coverage by marking missing item×tier pairs as "
+            "`pending_collection` without touching store files."
+        ),
+    )
+    parser.add_argument(
+        "--store-dir",
+        type=Path,
+        default=None,
+        help="Optional read-only override for `output_store_dir` from the experiment config.",
+    )
+    parser.add_argument(
+        "--collection-manifest",
+        type=Path,
+        action="append",
+        default=None,
+        help=(
+            "Collection run manifest JSON path(s) for `collection_scorer_version` provenance. "
+            "If omitted, auto-discovers matching `collect-*/manifest.json` under `runs_dir`."
+        ),
+    )
+    parser.add_argument(
+        "--test-items",
+        type=Path,
+        default=None,
+        help="Optional frozen test split JSONL for Hard Gate 7 overlap rejection.",
+    )
     return parser
 
 
@@ -75,7 +113,12 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     data_path = Path(str(cfg["data_path"]))
     models_path = Path(str(cfg["models_config"]))
-    store_dir = Path(str(cfg.get("output_store_dir", DEFAULT_V1_STORE_DIR)))
+    store_dir = (
+        args.store_dir
+        if args.store_dir is not None
+        else Path(str(cfg.get("output_store_dir", DEFAULT_V1_STORE_DIR)))
+    )
+    runs_dir = Path(str(cfg.get("runs_dir", "runs")))
     key_version = parse_key_version(cfg.get("key_version", "v1"))
     seed = int(cfg.get("seed", 42))
     sampling_params, tier_sampling_params = load_sampling_config(cfg, args.config)
@@ -89,35 +132,66 @@ def main(argv: Sequence[str] | None = None) -> int:
         gateway_yaml=Path("no-gateway.yaml"),
         models_yaml=models_path,
     )
-    items = load_route_items(data_path)
     tiers = load_tier_pricing(models_path)
     store = ImmutableParquetStore(store_dir)
     overrides = _load_score_overrides(args.score_overrides)
-
     agent_scoring = cast(AgentScoringMode, args.agent_scoring)
-    labels, summary = build_oracle_labels(
-        items,
-        store,
-        tiers,
-        sampling_params=sampling_params,
-        tier_sampling_params=tier_sampling_params,
-        repeat_indices=tuple(range(repeats)),
-        score_overrides=overrides,
-        key_version=key_version,
-        default_body=runtime_cfg.default_body,
-        base_seed=seed,
-        request_logprobs=request_logprobs,
-        top_logprobs=top_logprobs,
+
+    try:
+        items, item_splits = load_route_items_non_test(data_path)
+        test_items: list[RouteItem] | None = (
+            load_route_items(args.test_items) if args.test_items is not None else None
+        )
+        raw_cfg_scorer = cfg.get("scorer_version")
+        cfg_scorer_ver = str(raw_cfg_scorer) if raw_cfg_scorer is not None else None
+        col_ver, col_src, col_paths = resolve_collection_scorer_version(
+            collection_manifest_paths=args.collection_manifest,
+            runs_dir=runs_dir,
+            data_sha256=sha256_file(data_path),
+            config_scorer_version=cfg_scorer_ver,
+        )
+        labels, summary = build_oracle_labels(
+            items,
+            store,
+            tiers,
+            sampling_params=sampling_params,
+            tier_sampling_params=tier_sampling_params,
+            repeat_indices=tuple(range(repeats)),
+            score_overrides=overrides,
+            key_version=key_version,
+            default_body=runtime_cfg.default_body,
+            base_seed=seed,
+            request_logprobs=request_logprobs,
+            top_logprobs=top_logprobs,
+            agent_scoring=agent_scoring,
+            allow_partial=bool(args.allow_partial),
+            test_items=test_items,
+            item_splits=item_splits,
+        )
+    except (KeyError, ValueError, FileNotFoundError) as exc:
+        logger.error("Oracle labeling failed: %s", exc)
+        return 1
+
+    manifest = build_oracle_manifest(
+        labels,
+        config_path=args.config,
+        data_path=data_path,
+        store_dir=store_dir,
         agent_scoring=agent_scoring,
+        collection_scorer_version=col_ver,
+        collection_scorer_version_source=col_src,
+        collection_manifest_paths=col_paths,
+        allow_partial=bool(args.allow_partial),
     )
     labels_path, summary_json_path, summary_md_path = write_oracle_artifacts(
-        labels, summary, args.out_dir
+        labels, summary, args.out_dir, manifest=manifest
     )
     logger.info(
-        "Oracle labeling done: total=%d labeled=%d deferred=%d overwrite_ok=%s -> %s",
+        "Oracle labeling done: total=%d labeled=%d deferred=%d pending=%d overwrite_ok=%s -> %s",
         summary.total_items,
         summary.labeled_items,
         summary.deferred_items,
+        summary.pending_collection_items,
         summary.overwrite_protection_verified,
         args.out_dir,
     )
