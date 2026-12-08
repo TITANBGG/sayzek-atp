@@ -272,8 +272,12 @@ def test_load_env_file_parses_and_keeps_existing(tmp_path: Path) -> None:
     assert load_env_file(tmp_path / "missing") == {}
 
 
-def test_run_collection_from_config_goes_through_gateway(tmp_path: Path) -> None:
+def test_run_collection_from_config_goes_through_gateway(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """End-to-end: config → in-process gateway → upstream; manifest, telemetry, store written."""
+    monkeypatch.delenv("SAYZEK_UPSTREAM_API_KEY", raising=False)
+    monkeypatch.delenv("SAYZEK_UPSTREAM_BASE_URL", raising=False)
     import yaml
 
     from sayzek.sim.collect import run_collection_from_config
