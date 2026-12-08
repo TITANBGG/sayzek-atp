@@ -8,6 +8,7 @@
 | Tarih | Aşama / Durum | `small` (Tamamlanan / Toplam) | `medium` (Tamamlanan / Toplam) | `large` (Tamamlanan / Toplam) | Günün Ağırlıklı Tokenı | `429` / Yeniden Deneme / Hata | `large` Boş `response_text` Oranı | Tahmini Bitiş (ETA) |
 | :--- | :--- | :---: | :---: | :---: | ---: | :---: | :---: | :--- |
 | `2026-12-07` | **3a aktif** (`small,medium`, arka plan; `3b` `large` sırada) | `286 / 5.304` *(120 duman + 166 yeni)* | `120 / 5.304` *(120 duman; `small` sonrası)* | `120 / 5.304` *(120 duman; `3b` bekliyor)* | `47.751,0` | `0 / 0 / 0` | `%1,7` (`2 / 120` duman; `3b` henüz başlamadı) | 3a kalan `~10.202` çağrı ≈ `~15,9` saat (`~5,6 s/çağrı` ilk `small` hızıyla); 3b `TODO(3a sonrası ölçülecek)` |
+| `2026-12-08` | **3a TAMAMLANDI (`0` hata); 3b başlatıldı** (`large`, arka plan) | **`5.304 / 5.304`** *(120 duman + 5.184 yeni)* | **`5.304 / 5.304`** *(120 duman + 5.184 yeni)* | `120 / 5.304` *(120 duman; `glm-5.3@zai/glm-5.3-fp8` sabitlendi)* | `306.253,0` *(03:00 TSİ penceresi; 3a toplamı `2.991.773,7`)* | `0` / `1` (`2,32 s`) / `0` *(3a toplamı)* | `%1,7` (`2 / 120` duman; `3b` yeni başladı) | 3a bitti (`~13,0` saat); 3b (`5.184` yeni çağrı) `TODO(3b ilk hızına göre)` |
 
 ---
 
