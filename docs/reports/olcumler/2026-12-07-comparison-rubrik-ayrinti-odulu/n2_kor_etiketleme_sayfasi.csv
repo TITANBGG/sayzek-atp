@@ -1,0 +1,766 @@
+row_id,item_id,soru,kaynaklar,rubrik_maddeleri,gold_answer,ayrinti_odulu_var,etkilenen_maddeler,not
+N2-001,rb1-cmp-043-02,"Yeni yönetmeliğin getirdiği, eski yönetmelikte bulunmayan iki yeniliği belirtiniz.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eski Yönetmelik: Turistik Tesislerde Müşteri Şikâyetleri ve Tazminat Usulü (2019)]
+Turistik tesis işletmeleri, müşteri şikâyetlerini yazılı olarak kayıt altına almak ve şikâyet tarihinden itibaren en geç otuz gün içinde yazılı cevap vermekle yükümlüdür. Tazminat talepleri, şikâyet konusunun tespitinden sonra on iş günü içinde işletme yönetimi tarafından değerlendirilir. Müşteri, tazminat talebini otel giriş tarihinden itibaren altmış gün içinde yazılı olarak iletmelidir. İşletme, tazminat kararını müşteriye yazılı olarak bildirmek zorundadır. Ayrıca, tazminat taleplerine ilişkin itirazlar, kararın tebliğinden itibaren on beş gün içinde bölge turizm müdürlüğüne yapılabilir.
+
+[Kaynak 2 — Yeni Yönetmelik: Konaklama İşletmelerinde Müşteri Hakları ve Tazminat Yönetmeliği (2024)]
+Konaklama işletmeleri, müşteri şikâyetlerini elektronik ortamda da kabul etmek ve şikâyet kaydını takiben en geç yirmi gün içinde yazılı veya elektronik cevap vermekle yükümlüdür. Tazminat talepleri, şikâyetin işletmeye ulaşmasından itibaren yedi iş günü içinde değerlendirilir. Müşteri, tazminat talebini konaklama tarihinden itibaren doksan gün içinde iletebilir. İşletme, tazminat kararını gerekçeli olarak müşteriye bildirir. Tazminat taleplerine ilişkin itirazlar, kararın tebliğinden itibaren otuz gün içinde Turizm Bakanlığı’na bağlı hakem heyetine yapılır. Ayrıca işletme, şikâyet ve tazminat süreçlerine ilişkin yıllık rapor hazırlamakla yükümlüdür.
+
+[Kaynak 3 — Uygulama Kılavuzu: Tazminat Süreçlerinde Değişiklikler (2023)]
+2019 yönetmeliğinde tazminat talebi için otel giriş tarihinden itibaren altmış günlük süre öngörülmüştü. 2024 yönetmeliği bu süreyi doksan güne çıkarmıştır. Şikâyetlere cevap süresi otuz günden yirmi güne indirilmiştir. Tazminat değerlendirme süresi on iş gününden yedi iş gününe düşürülmüştür. İtiraz mercii bölge turizm müdürlüğü iken yeni düzenlemede hakem heyeti olmuştur. Yeni yönetmelik, şikâyetlerin elektronik ortamda da alınmasını ve yıllık raporlama yapılmasını zorunlu kılmaktadır. Eski yönetmelikte yıllık raporlama şartı bulunmamaktadır.","1) Yeni yönetmelikte şikâyetlerin elektronik ortamda alınması zorunludur.
+2) Yeni yönetmelikte yıllık rapor hazırlama yükümlülüğü vardır.
+3) Eski yönetmelikte bu iki husus yer almamaktadır.","- Şikâyetlerin elektronik ortamda da kabul edilmesi
+- Yıllık raporlama zorunluluğu",,,
+N2-002,rb1-cmp-003-01,"Eski ve yeni yönetmeliklerde rüzgar türbinleri için garanti süresi kaçar yıldır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eski Yönetmelik: Rüzgar Türbinleri Garanti ve Değişim Usulleri (2020)]
+Rüzgar türbinlerinde garanti süresi, türbinin devreye alınmasından itibaren 2 yıl olarak uygulanır. Bu süre içinde meydana gelen arızalar, üretici firma tarafından ücretsiz onarılır veya değiştirilir. Değişim talebi için arızanın yetkili servis tarafından onaylanması ve 30 gün içinde yazılı başvuru yapılması gerekir. Kanat kırılması, dişli kutusu hasarı gibi büyük arızalar garanti kapsamındadır; ancak yıldırım düşmesi, sel gibi doğal afetler kapsam dışıdır. Bakım kayıtları düzenli tutulmazsa garanti geçersiz sayılabilir. Yedek parça temini için üreticiye 15 iş günü içinde bildirim yapılmalıdır.
+
+[Kaynak 2 — Yeni Yönetmelik: Yenilenebilir Enerji Santrallerinde Garanti ve Değişim Esasları (2025)]
+Yeni yönetmelikle birlikte rüzgar türbinlerinde garanti süresi 3 yıla çıkarılmıştır. Garanti, türbinin ilk senkronizasyon tarihinden itibaren başlar. Arıza bildirimi için 15 gün içinde dijital platform üzerinden başvuru zorunludur. Değişim kararı, bağımsız teknik heyet tarafından 45 gün içinde verilir. Doğal afetler (yıldırım, fırtına, sel) artık garanti kapsamına alınmıştır; ancak kullanıcı hatası ve bakım ihmalı kapsam dışıdır. Bakım kayıtlarının elektronik ortamda saklanması ve yıllık denetim yapılması şarttır. Yedek parça temini için 10 iş günü içinde bildirim yapılmalıdır. Ayrıca, garanti süresi boyunca yıllık bakım maliyetlerinin %50'si üretici tarafından karşılanır.
+
+[Kaynak 3 — Sektör Uygulama Notu: Garanti Değişim Süreçlerinde Karşılaştırma (2024)]
+Eski ve yeni yönetmelikler arasında geçiş döneminde, 2024 yılında yürürlüğe giren uygulama notu, garanti süresi ve değişim süreçlerinde farklılıkları ortaya koymaktadır. Eski yönetmelikte 2 yıl olan garanti, yeni yönetmelikte 3 yıla çıkarılmıştır. Değişim başvuru süresi eski yönetmelikte 30 gün iken yeni yönetmelikte 15 güne indirilmiştir. Doğal afetlerin kapsam durumu değişmiş; eski yönetmelikte kapsam dışı olan yıldırım ve sel gibi olaylar yeni yönetmelikte garanti kapsamına alınmıştır. Bakım kayıtlarının tutulması her iki yönetmelikte de zorunlu olmakla birlikte, yeni yönetmelikte elektronik kayıt ve yıllık denetim şartı getirilmiştir. Yedek parça bildirim süresi 15 iş gününden 10 iş gününe düşürülmüştür. Ayrıca yeni yönetmelik, yıllık bakım maliyetlerinin yarısının üretici tarafından karşılanmasını öngörmektedir.","1) Eski yönetmelikte garanti süresinin 2 yıl olduğu belirtilir.
+2) Yeni yönetmelikte garanti süresinin 3 yıl olduğu belirtilir.
+3) İki süre arasındaki fark (1 yıl artış) doğru verilir.","- Eski yönetmelik: 2 yıl
+- Yeni yönetmelik: 3 yıl",,,
+N2-003,rb1-cmp-144-02,"Üç raporu karşılaştırarak hasar bildirim süresi uygulamasındaki tutarsızlığın ne zaman giderildiğini ve bu süreçte kiralama kayıtlarındaki eksiklik oranının nasıl değiştiğini açıklayın.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Kütüphane Ekipman Kiralama ve Sigorta Denetim Raporu (Mart 2025)]
+Mart 2025 denetiminde, Merkez Kütüphane'deki 12 dizüstü bilgisayardan 4'ünün sigorta poliçesinin süresi dolmuştu. Ekipman kiralama sözleşmelerinde hasar bildirim süresi 48 saat olarak belirtilmiş ancak personel bu süreyi 72 saat olarak uygulamaktaydı. Ayrıca, kiralama kayıtlarının %30'unda teslim tarihi ve imza eksikti. Sigorta kapsamı dışında kalan ekipmanlar için herhangi bir yedek plan bulunmuyordu.
+
+[Kaynak 2 — Kütüphane Ekipman Kiralama ve Sigorta Denetim Raporu (Eylül 2025)]
+Eylül 2025 denetiminde, Merkez Kütüphane'deki 15 dizüstü bilgisayarın tamamının sigorta poliçesi günceldi. Ancak ekipman kiralama sözleşmelerinde hasar bildirim süresi hâlâ 48 saat olarak yazılı olmasına rağmen personel 72 saat uygulamasına devam ediyordu. Kiralama kayıtlarının %10'unda teslim tarihi ve imza eksikti. Sigorta kapsamı dışı ekipmanlar için yedek plan oluşturulmuştu.
+
+[Kaynak 3 — Kütüphane Ekipman Kiralama ve Sigorta Denetim Raporu (Ocak 2026)]
+Ocak 2026 denetiminde, Merkez Kütüphane'deki 18 dizüstü bilgisayarın tümü sigortalıydı. Hasar bildirim süresi sözleşmelerde 48 saat olarak belirtilmiş ve personel artık bu süreyi doğru uygulamaktaydı. Kiralama kayıtlarının yalnızca %5'inde teslim tarihi ve imza eksikti. Sigorta kapsamı dışı ekipmanlar için yedek plan mevcuttu ve yıllık olarak güncellenmekteydi.","1) Tutarsızlığın Ocak 2026'da giderildiği belirtilir.
+2) Mart 2025 kayıt eksikliği oranı %30 olarak verilir.
+3) Eylül 2025 kayıt eksikliği oranı %10 olarak verilir.
+4) Ocak 2026 kayıt eksikliği oranı %5 olarak verilir.","- Tutarsızlık Ocak 2026'da giderilmiştir.
+- Kayıt eksikliği: Mart %30, Eylül %10, Ocak %5.",,,
+N2-004,rb1-cmp-150-03,"Üç teklifi pilot dönem süresi ve hedefe ulaşılamaması durumundaki yaptırımlar açısından karşılaştırın.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Teklif A – Atık Yönetim Planı]
+Tedarikçi A, üretim atıklarının %70'ini geri dönüştürmeyi ve %20'sini enerji geri kazanımında kullanmayı taahhüt eder. Kalan %10 düzenli depolamaya gidecektir. Ayrıca tüm atık toplama süreçlerinde dijital takip sistemi sunar ve aylık raporlama yapar. Teklif, 12 aylık bir pilot dönem içerir ve bu dönemde hedeflere ulaşılamazsa cezai şart öngörür.
+
+[Kaynak 2 — Teklif B – Sürdürülebilirlik Taahhütleri]
+Tedarikçi B, atıkların %50'sini geri dönüştürür, %30'unu kompostlaştırır ve %20'sini yakma yoluyla bertaraf eder. Dijital takip sistemi yoktur; bunun yerine üç ayda bir manuel raporlama sağlar. Pilot dönem 6 aydır ve hedef sapmalarında sadece iyileştirme planı sunar, cezai şart içermez. Ayrıca yerel topluluk projelerine katkı taahhüdü verir.
+
+[Kaynak 3 — Teklif C – Döngüsel Ekonomi Yaklaşımı]
+Tedarikçi C, atıkların %65'ini geri dönüştürür, %25'ini yeniden kullanır ve %10'unu enerji geri kazanımına gönderir. Düzenli depolama öngörmez. Gerçek zamanlı dijital takip sistemi ve haftalık raporlama sunar. Pilot dönem 9 aydır ve hedeflere ulaşılamazsa sözleşme feshi ve tazminat öngörür. Ayrıca tedarik zinciri genelinde karbon ayak izi hesaplaması yapar.","1) Teklif A'nın pilot süresi 12 ay ve yaptırımı cezai şart olarak belirtilir.
+2) Teklif B'nin pilot süresi 6 ay ve yaptırımı iyileştirme planı olarak belirtilir; cezai şart olmadığı vurgulanır.
+3) Teklif C'nin pilot süresi 9 ay ve yaptırımı sözleşme feshi ve tazminat olarak belirtilir.
+4) Üç teklifin yaptırım türleri arasındaki fark açıkça ortaya konur.","- Teklif A: 12 ay pilot; cezai şart.
+- Teklif B: 6 ay pilot; sadece iyileştirme planı, cezai şart yok.
+- Teklif C: 9 ay pilot; sözleşme feshi ve tazminat.",,,
+N2-005,rb1-cmp-160-01,"Kaynak 1 ve Kaynak 2'ye göre kompresör kaçaklarıyla ilgili tespit ve önerilen tasarruf miktarı nedir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Saha Denetim Raporu A – Enerji Tüketimi]
+Denetim ekibi, 12-14 Mart tarihlerinde Lodos Enerji A.Ş. tesislerinde enerji tüketim ölçümleri gerçekleştirdi. Ana üretim hattında saatlik ortalama tüketim 420 kWh olarak kaydedildi; bu değer geçen yılın aynı dönemine göre %8 artış gösteriyor. Aydınlatma sistemlerinde LED dönüşümü tamamlanmış olsa da kompresör grubunda kaçak tespit edildi. Rapor, kaçakların giderilmesiyle yıllık 36.000 kWh tasarruf sağlanabileceğini öngörüyor. Ayrıca enerji izleme yazılımının aktif kullanılmadığı, verilerin manuel girildiği belirtildi.
+
+[Kaynak 2 — Saha Denetim Raporu B – Verimlilik Uygulamaları]
+Aynı tesiste 10-11 Nisan tarihlerinde yapılan ikinci denetimde, enerji yönetim sisteminin devreye alındığı ve otomatik veri toplamanın başladığı gözlendi. Kompresör kaçakları onarılmış, ancak yeni bir sorun olarak boyler dairesinde yalıtım eksikliği tespit edildi. Bu eksikliğin giderilmesi durumunda yıllık 18.000 kWh tasarruf bekleniyor. LED dönüşümü korunmuş; ek olarak hareket sensörleri monte edilmiş. Denetim ekibi, enerji izleme yazılımının artık aktif kullanıldığını ve aylık raporların otomatik oluşturulduğunu doğruladı.
+
+[Kaynak 3 — Saha Denetim Raporu C – Faturalama ve Tüketim İlişkisi]
+Mayıs ayında yapılan üçüncü denetimde, enerji tüketim verileri ile faturalar arasındaki uyum incelendi. İlk iki denetimde önerilen tasarruf önlemlerinin kısmen uygulandığı, ancak faturalama dönemlerinde kaymalar olduğu saptandı. Özellikle mart ve nisan faturalarında tüketim değerlerinin sayaç okumalarıyla eşleşmediği görüldü. Rapor, otomatik sayaç okuma sistemine geçilmesini ve faturalama periyotlarının standartlaştırılmasını öneriyor. Ayrıca enerji izleme yazılımından alınan raporların fatura kontrolünde kullanılmadığı belirtildi.","1) Kaynak 1'de kompresör kaçağı tespit edildiği belirtilir.
+2) Kaynak 1'de yıllık 36.000 kWh tasarruf öngörüsü yer alır.
+3) Kaynak 2'de kaçakların onarıldığı ifade edilir.","- Kaynak 1: Kompresör grubunda kaçak tespit edildi; yıllık 36.000 kWh tasarruf öngörülüyor.
+- Kaynak 2: Kaçaklar onarılmış; tasarruf miktarı belirtilmemiş.",,,
+N2-006,rb1-cmp-092-02,"İhale sözleşmesindeki teslimat süresi ile gerçekleşen teslimat süreleri arasındaki farklar ve alıcıya bildirim yapılıp yapılmadığı açısından üç kaynağı karşılaştırın.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Saha Denetim Raporu – Yeşilova Tarım Kooperatifi (Kurgusal)]
+Yeşilova Tarım Kooperatifi'nin soğuk zincir deposunda 12 Mart'ta yapılan denetimde, sıcaklık kayıt cihazlarının 3 tanesinin kalibrasyon tarihinin geçtiği tespit edildi. Ayrıca sevkiyat takviminde 5 ürün için teslimat süresi 48 saat yerine 72 saat olarak güncellenmiş, ancak alıcıya bildirim yapılmamış. Depo sorumlusu, yeni bir takip yazılımına geçiş nedeniyle kayıtların aksadığını belirtti. Denetim ekibi, ivedilikle düzeltici faaliyet planı hazırlanmasını ve 10 gün içinde tekrar denetim yapılmasını önerdi.
+
+[Kaynak 2 — Saha Denetim Raporu – Maviova Gıda Lojistik (Kurgusal)]
+Maviova Gıda Lojistik'in soğuk hava tesisinde 15 Mart'ta gerçekleştirilen denetimde, tüm sıcaklık sensörlerinin kalibrasyonunun güncel olduğu görüldü. Ancak ihale sözleşmesinde belirtilen teslimat süresi 48 saat iken, son iki sevkiyatta 60 saate çıkıldığı ve alıcıya yazılı bilgi verilmediği saptandı. Firma yetkilisi, artan talep nedeniyle geçici gecikmeler yaşandığını ve ek araç kiralayarak sorunu çözeceklerini ifade etti. Denetim raporunda, teslimat takvimine uyum için acil önlem planı talep edildi ve iki hafta içinde izleme denetimi önerildi.
+
+[Kaynak 3 — Saha Denetim Raporu – Kuzey Yıldızı Soğuk Zincir (Kurgusal)]
+Kuzey Yıldızı Soğuk Zincir firmasının 18 Mart denetiminde, sıcaklık izleme sisteminin düzenli çalıştığı ve kalibrasyonların tam olduğu belgelendi. Bununla birlikte, ihale kapsamındaki 8 üründen 3'ünün teslimatı, sözleşmede öngörülen 48 saatlik süreyi aşarak 66 saatte tamamlanmış; alıcıya herhangi bir bildirimde bulunulmamış. Firma, soğuk zincir aracının arızalanması nedeniyle gecikme yaşandığını, yedek araç temin edilemediğini açıkladı. Denetim ekibi, teslimat takibinin sıkılaştırılması ve alıcı bilgilendirme prosedürünün yazılı hale getirilmesi yönünde önerilerde bulundu.","1) Kaynak 1'de teslimat süresi 72 saate çıkarılmıştır.
+2) Kaynak 2'de teslimat 60 saatte tamamlanmıştır.
+3) Kaynak 3'te teslimat 66 saatte tamamlanmıştır.
+4) Her üç kaynakta da alıcıya bildirim yapılmamıştır.","- Kaynak 1: Sözleşmede 48 saat, güncellenen 72 saat; alıcıya bildirim yok.
+- Kaynak 2: Sözleşmede 48 saat, gerçekleşen 60 saat; alıcıya yazılı bilgi yok.
+- Kaynak 3: Sözleşmede 48 saat, gerçekleşen 66 saat; alıcıya bildirim yok.",,,
+N2-007,rb1-cmp-046-03,"Yağlı atık yönetimi ve çevre denetimi açısından üç teklifi karşılaştırın. Hangi tekliflerde yağlı atıklar için lisanslı bertaraf veya özel tank bulunuyor ve denetim sıklıkları nelerdir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Mavi Liman Atık Yönetim Teklifi]
+Mavi Liman Çevre Hizmetleri, liman atık yönetimi için üç aşamalı bir sistem öneriyor: kaynakta ayrıştırma, günlük toplama ve haftalık geri dönüşüm raporlaması. Teklifte, gemilerden gelen atıklar için ayrı konteynerler ve yağlı atık için özel tanklar bulunuyor. Geri dönüşüm oranı hedefi %65 olarak belirtilmiş. Ayrıca, atık kabul tesisinde 24 saat izleme ve aylık çevre denetimi taahhüt ediliyor. Fiyatlandırma, ton başına sabit ücret ve yıllık bakım bedeli içeriyor.
+
+[Kaynak 2 — YeşilDalga Liman Hizmetleri Teklifi]
+YeşilDalga, liman atık yönetiminde dijital takip sistemine odaklanıyor. Her atık konteynerine RFID etiketi ve sensör yerleştirilerek doluluk oranı anlık izleniyor. Toplama rotaları yazılım tarafından optimize ediliyor. Geri dönüşüm hedefi %70. Teklifte, atık ayrıştırma eğitimi ve personel sertifikasyonu da yer alıyor. Yağlı atıklar için lisanslı bertaraf firmasıyla anlaşma sağlanmış. Fiyatlandırma, yazılım aboneliği ve ton başına değişken ücretten oluşuyor; yıllık bakım bedeli yok.
+
+[Kaynak 3 — LimanKor Atık Çözümleri Teklifi]
+LimanKor, modüler ve düşük maliyetli bir yaklaşım sunuyor. Atık ayrıştırma için standart konteynerler kullanılıyor; ek sensör veya yazılım bulunmuyor. Toplama haftada üç gün yapılıyor. Geri dönüşüm hedefi %60. Yağlı atıklar için geçici depolama alanı ve iki haftada bir bertaraf hizmeti sağlanıyor. Çevre denetimi yılda iki kez. Fiyatlandırma, sabit aylık ücret ve ton başına ücret içeriyor; yazılım veya bakım bedeli yok. Personel eğitimi teklif kapsamında değil.","1) Mavi Liman'da yağlı atık için özel tank olduğu belirtilir.
+2) YeşilDalga'da lisanslı bertaraf firmasıyla anlaşma olduğu belirtilir.
+3) LimanKor'da geçici depolama ve iki haftada bir bertaraf olduğu belirtilir.
+4) Mavi Liman'da aylık denetim yapıldığı söylenir.
+5) LimanKor'da yılda iki kez denetim yapıldığı söylenir.","- Mavi Liman: Yağlı atık için özel tanklar; aylık çevre denetimi.
+- YeşilDalga: Lisanslı bertaraf firmasıyla anlaşma; denetim sıklığı belirtilmemiş.
+- LimanKor: Geçici depolama ve iki haftada bir bertaraf; yılda iki kez denetim.
+- Lisanslı bertaraf/özel tank: Mavi Liman ve YeşilDalga'da var; LimanKor'da geçici depolama var.",,,
+N2-008,rb1-cmp-104-03,"Kuzey ve Güney Bölge raporlarındaki bulguları birlikte değerlendirerek, soğuk zincir yönetiminde her iki bölge için önerilen çözümleri karşılaştırın.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Kuzey Bölge Denetim Raporu (Mart 2025)]
+Kuzey Bölge Tarım Denetim raporuna göre, 12 soğuk hava deposunun 8'inde sıcaklık kayıtlarında tutarsızlık saptandı. Özellikle Yıldız Çiftliği'ne ait 3 depoda sıcaklık 4°C'nin üzerine çıkmış. Raporda, stok takip sisteminin manuel yapıldığı ve raf ömrü uyarılarının çalışmadığı belirtiliyor. Denetçiler, acil bir dijital izleme sistemi kurulmasını öneriyor.
+
+[Kaynak 2 — Güney Bölge Denetim Raporu (Nisan 2025)]
+Güney Bölge'deki 15 soğuk hava deposunda yapılan denetimde, sıcaklık kayıtlarının düzenli olduğu ancak 5 depoda stok devir hızının düşük olduğu görüldü. Özellikle Deniz Tarım'a ait depolarda raf ömrü takibi için otomatik uyarı sistemi mevcut. Raporda, stok fazlası nedeniyle bazı ürünlerin raf ömrünü tamamladığı ve imha edildiği vurgulanıyor. Bölge müdürlüğü, stok optimizasyonu için eğitim planlıyor.","1) Kuzey Bölge için dijital izleme sistemi önerildiği belirtilir.
+2) Güney Bölge için stok optimizasyonu eğitimi planlandığı söylenir.
+3) Kuzey'in sıcaklık kontrolüne, Güney'in stok verimliliğine odaklandığı ifade edilir.","- Kuzey için dijital izleme sistemi kurulması önerilir.
+- Güney için stok optimizasyonu eğitimi planlanır.
+- Her iki bölge de farklı sorunlara odaklanır: Kuzey'de sıcaklık kontrolü, Güney'de stok verimliliği.",,,
+N2-009,rb1-cmp-018-04,"Değerlendirme yöntemleri ve sertifika geçerlilik süreleri bakımından hangi program diğerlerinden ayrışır? Gerekçelendiriniz.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Kütüphane Personeli Sertifika Programı Şartnamesi – Bilgi Erişim Uzmanlığı]
+Bilgi Erişim Uzmanlığı Sertifika Programı, kütüphane ve arşiv personelinin dijital kaynak yönetimi, kataloglama standartları ve kullanıcı hizmetleri konularında yetkinlik kazanmasını amaçlar. Program süresi 120 saat olup, 80 saat teorik ders ve 40 saat uygulamalı atölye çalışmasından oluşur. Eğitim sonunda yapılan değerlendirme sınavında 100 üzerinden en az 70 puan alan katılımcılar sertifika almaya hak kazanır. Sertifika geçerlilik süresi 3 yıldır ve yenileme için 30 saatlik güncelleme eğitimi zorunludur. Eğitimler yüz yüze ve çevrim içi karma modelle sunulur; çevrim içi oturumlara katılım oranı en az %80 olmalıdır. Ayrıca katılımcıların bir final projesi hazırlaması ve jüri önünde sunması gerekir. Program ücreti 6.500 TL olup, kurumsal indirim uygulanmaz.
+
+[Kaynak 2 — Arşiv Yönetimi ve Dijital Koruma Sertifikası – Eğitim Kataloğu]
+Arşiv Yönetimi ve Dijital Koruma Sertifikası, arşiv personeline elektronik belge yönetimi, dijital koruma stratejileri ve metadata standartları kazandırmayı hedefler. Toplam eğitim süresi 150 saattir: 90 saat teorik, 60 saat laboratuvar uygulaması. Değerlendirme, %40 ara sınav ve %60 final sınavı ağırlığıyla yapılır; geçme notu 100 üzerinden 65’tir. Sertifika 2 yıl geçerlidir ve yenileme için 40 saatlik ileri düzey eğitim gereklidir. Eğitim tamamen çevrim içi (asenkron) olarak sunulur; canlı ders yoktur. Katılımcıların bireysel bir dijital koruma projesi teslim etmesi zorunludur. Program ücreti 5.200 TL’dir; 5 kişi ve üzeri kurumsal kayıtlarda %15 indirim uygulanır.
+
+[Kaynak 3 — Kütüphane Hizmetleri Temel Sertifika Programı – Tanıtım Broşürü]
+Kütüphane Hizmetleri Temel Sertifika Programı, kütüphane personeline temel kütüphane işleyişi, okuyucu hizmetleri ve bilgi okuryazarlığı becerileri kazandırır. Eğitim süresi 100 saattir: 70 saat teorik, 30 saat saha gözlemi. Değerlendirme, iki ödev (%30) ve bir final sınavı (%70) ile yapılır; geçme notu 100 üzerinden 60’tır. Sertifika süresiz geçerlidir; ancak her 5 yılda bir 20 saatlik mesleki gelişim etkinliğine katılım beklenir. Eğitim yalnızca yüz yüze yürütülür. Katılımcıların bir kütüphane biriminde 20 saatlik staj yapması zorunludur. Program ücreti 4.000 TL olup, öğrencilere %25 indirim sağlanır.","1) Kaynak 1 değerlendirmesi tek sınav ve 70 puan olarak verilir.
+2) Kaynak 2 değerlendirmesi ara sınav %40 ve final %60 olarak verilir.
+3) Kaynak 3 değerlendirmesi ödev %30 ve final %70 olarak verilir.
+4) Sertifika geçerlilik süreleri (3 yıl, 2 yıl, süresiz) doğru belirtilir.
+5) K3'ün süresiz geçerlilik ve ödev+final yapısıyla ayrıştığı ifade edilir.","- Değerlendirme: K1 tek sınav (70 puan), K2 ara sınav %40 + final %60 (65 puan), K3 ödevler %30 + final %70 (60 puan).
+- Geçerlilik: K1 3 yıl, K2 2 yıl, K3 süresiz.
+- Ayrışan: K3, süresiz geçerlilik ve ödev+final değerlendirmesiyle diğerlerinden ayrılır.",,,
+N2-010,rb1-cmp-129-02,"İki şubenin kalite kontrol eğitimi tamamlama oranları aynı mıdır? Katılımcı sayılarındaki farkı da dikkate alarak kısaca açıklayın.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Kuzey Şube Çeyreklik Personel Sertifikasyon Raporu]
+Kuzey Şube, üçüncü çeyrekte 42 çalışanından 38'ini kaynak sertifikası programına dahil etti. Programı tamamlayan 30 kişi sertifika aldı. Kalite kontrol eğitimlerine 25 kişi katıldı, 20'si sınavı geçti. Toplam eğitim saati 480 olarak kaydedildi. Sertifikasyon oranı %71,4, eğitim tamamlama oranı %80 olarak raporlandı. Şube yönetimi, dördüncü çeyrekte tüm üretim hattı personelini kapsayan yeni bir izleme programı başlatmayı planlıyor.
+
+[Kaynak 2 — Güney Şube Çeyreklik Personel Sertifikasyon Raporu]
+Güney Şube, üçüncü çeyrekte 50 çalışanından 45'ini kaynak sertifikası programına aldı. Programı tamamlayan 36 kişi sertifika aldı. Kalite kontrol eğitimlerine 40 kişi katıldı, 32'si sınavı geçti. Toplam eğitim saati 600 olarak kaydedildi. Sertifikasyon oranı %72, eğitim tamamlama oranı %80 olarak raporlandı. Şube, dördüncü çeyrekte sertifikasyon oranını %80'e çıkarmayı hedefliyor.
+
+[Kaynak 3 — Merkez Ofis Karşılaştırmalı Değerlendirme Notu]
+Merkez Ofis, üçüncü çeyrek verilerini incelediğinde Kuzey ve Güney şubelerinin sertifikasyon oranlarının birbirine çok yakın olduğunu belirtti. Ancak Güney Şube'nin daha fazla çalışanı eğitime dahil ettiği ve toplam eğitim saatinin daha yüksek olduğu vurgulandı. Kalite kontrol eğitimi tamamlama oranlarının her iki şubede de aynı olduğu, ancak Güney'de sınava giren kişi sayısının daha fazla olduğu kaydedildi. Rapor, şubelerin eğitim programlarının içerik olarak benzer olduğunu ancak ölçek farkı bulunduğunu öne sürdü.","1) Her iki şubenin kalite kontrol eğitimi tamamlama oranı %80 olarak verilir.
+2) Kuzey'de 25 katılımcıdan 20'sinin geçtiği belirtilir.
+3) Güney'de 40 katılımcıdan 32'sinin geçtiği belirtilir.
+4) Oranlar aynı olsa da Güney'de katılımcı sayısının daha fazla olduğu ifade edilir.","- Her iki şubede de tamamlama oranı %80'dir.
+- Kuzey'de 25 katılımcıdan 20'si, Güney'de 40 katılımcıdan 32'si geçmiştir.
+- Oranlar aynı olsa da Güney'de sınava giren kişi sayısı daha fazladır.",,,
+N2-011,rb1-cmp-068-04,"Deniz Bölge raporundaki fazla mesai harcamalarına ilişkin bulgu ile Mavişehir raporundaki gözetmen ücretlerine ilişkin bulguyu karşılaştırın. Bu bulgular bütçe revizyonu için nasıl bir çelişki yaratmaktadır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Deniz Bölge Eğitim Müdürlüğü Bütçe Denetim Raporu (Mart 2025)]
+Deniz Bölge Eğitim Müdürlüğü'nün Mart 2025 denetiminde, sınav koordinasyonu bütçesinde %12 kesinti önerildi. Rapora göre, 2024'te sınav malzemelerine ayrılan 480 bin liranın 120 bini kullanılmadı. Denetçiler, bu tasarrufun sınav güvenliğini aksatmadan yapılabileceğini belirtti. Ayrıca, fazla mesai harcamalarının %20 azaltılabileceği vurgulandı. Rapor, kesintinin 2025 ikinci çeyreğinde uygulanmasını tavsiye ediyor.
+
+[Kaynak 2 — Mavişehir İlçe Milli Eğitim Müdürlüğü Denetim Bulguları (Nisan 2025)]
+Mavişehir İlçe Milli Eğitim Müdürlüğü'nün Nisan 2025 denetim raporunda, sınav koordinasyonu bütçesinin yetersiz olduğu ve %8 artırılması gerektiği ifade edildi. Rapora göre, 2024'te sınav güvenliği için harcanan 360 bin liranın tamamı kullanıldı ve ek ihtiyaçlar için 40 bin lira daha gerekti. Denetçiler, gözetmen ücretlerinin düşük olması nedeniyle nitelikli personel bulmakta zorluk çekildiğini belirtti. Artırımın 2025 üçüncü çeyreğinde yapılması öneriliyor.
+
+[Kaynak 3 — Bölgesel Eğitim Koordinasyon Kurulu Değerlendirme Notu (Mayıs 2025)]
+Bölgesel Eğitim Koordinasyon Kurulu, iki denetim raporunu karşılaştırarak ortak bir politika önerisi geliştirdi. Kurul, Deniz Bölge'deki %12 kesintinin uygulanabilir olduğunu, ancak Mavişehir'deki %8 artırımın da haklı gerekçelere dayandığını kabul etti. Kurul, bölgeler arası fon aktarımıyla her iki ihtiyacın dengelenebileceğini önerdi. Ayrıca, sınav malzemelerinde ortak satın alma ile %10 tasarruf sağlanabileceği belirtildi. Nihai kararın Haziran 2025'te verilmesi bekleniyor.","1) Deniz Bölge'de fazla mesai harcamalarının %20 azaltılabileceği belirtilmiştir.
+2) Mavişehir'de gözetmen ücretlerinin düşük olduğu belirtilmiştir.
+3) Mavişehir'de nitelikli personel bulmakta zorluk çekildiği ifade edilmiştir.
+4) Bu durum, bütçe revizyonunda zıt yönlü ihtiyaçlar yaratmaktadır.","- Deniz Bölge: Fazla mesai harcamaları %20 azaltılabilir (tasarruf mümkün).
+- Mavişehir: Gözetmen ücretleri düşük olduğu için nitelikli personel bulunamıyor (harcama artışı gerekli).
+- Çelişki: Aynı dönemde bir bölge tasarruf önerirken diğeri personel ücretlerinde artış ihtiyacı duymaktadır.",,,
+N2-012,rb1-cmp-144-01,"Mart 2025 ve Eylül 2025 raporlarına göre sigorta poliçesi süresi dolmuş dizüstü bilgisayar sayıları sırasıyla kaçtır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Kütüphane Ekipman Kiralama ve Sigorta Denetim Raporu (Mart 2025)]
+Mart 2025 denetiminde, Merkez Kütüphane'deki 12 dizüstü bilgisayardan 4'ünün sigorta poliçesinin süresi dolmuştu. Ekipman kiralama sözleşmelerinde hasar bildirim süresi 48 saat olarak belirtilmiş ancak personel bu süreyi 72 saat olarak uygulamaktaydı. Ayrıca, kiralama kayıtlarının %30'unda teslim tarihi ve imza eksikti. Sigorta kapsamı dışında kalan ekipmanlar için herhangi bir yedek plan bulunmuyordu.
+
+[Kaynak 2 — Kütüphane Ekipman Kiralama ve Sigorta Denetim Raporu (Eylül 2025)]
+Eylül 2025 denetiminde, Merkez Kütüphane'deki 15 dizüstü bilgisayarın tamamının sigorta poliçesi günceldi. Ancak ekipman kiralama sözleşmelerinde hasar bildirim süresi hâlâ 48 saat olarak yazılı olmasına rağmen personel 72 saat uygulamasına devam ediyordu. Kiralama kayıtlarının %10'unda teslim tarihi ve imza eksikti. Sigorta kapsamı dışı ekipmanlar için yedek plan oluşturulmuştu.
+
+[Kaynak 3 — Kütüphane Ekipman Kiralama ve Sigorta Denetim Raporu (Ocak 2026)]
+Ocak 2026 denetiminde, Merkez Kütüphane'deki 18 dizüstü bilgisayarın tümü sigortalıydı. Hasar bildirim süresi sözleşmelerde 48 saat olarak belirtilmiş ve personel artık bu süreyi doğru uygulamaktaydı. Kiralama kayıtlarının yalnızca %5'inde teslim tarihi ve imza eksikti. Sigorta kapsamı dışı ekipmanlar için yedek plan mevcuttu ve yıllık olarak güncellenmekteydi.","1) Mart 2025 için 4 sayısı verilir.
+2) Eylül 2025 için 0 (veya hiçbiri) ifadesi kullanılır.",Mart 2025: 4; Eylül 2025: 0,,,
+N2-013,rb1-cmp-142-01,"Hangi tedarikçi en kısa raf ömrü uyarı eşiğini önermektedir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Mavi Hat Tedarik Teklifi]
+Mavi Hat Tedarik, belediyenin stok ve raf ömrü takibi için üç yıllık teklifinde ilaç ve kimyasal stoklarında 90 günlük raf ömrü uyarı eşiği öneriyor. Sistem, son kullanma tarihine 90 gün kalan ürünleri otomatik olarak 'kritik' işaretler. Ayrıca aylık stok devir hızı raporu sunar. Teklif kapsamında iki adet el terminali ve temel eğitim verilir. Veri saklama süresi iki yıl olarak belirtilmiştir.
+
+[Kaynak 2 — Kuzey Lojistik Çözümleri Teklifi]
+Kuzey Lojistik Çözümleri, raf ömrü takibinde 60 günlük uyarı eşiği belirlemiş; ayrıca sıcaklık ve nem sensörleriyle entegre çalışan bir izleme modülü teklif etmiştir. Stok devir hızı raporu haftalık olarak alınabilir. Üç yıllık sözleşmede dört el terminali ve yerinde eğitim sağlanır. Veriler bulut ortamında beş yıl saklanır. Teklifte ayrıca acil durum stok seviyesi uyarısı bulunmaktadır.
+
+[Kaynak 3 — Güney Bilişim Sistemleri Teklifi]
+Güney Bilişim Sistemleri, stok ve raf ömrü takibi için 120 günlük uyarı eşiği önermektedir. Sistem, son kullanma tarihi yaklaşan ürünleri renk kodlarıyla gösterir ve otomatik sipariş önerisi oluşturur. Stok devir hızı raporu günlük olarak izlenebilir. Teklifte altı el terminali ve çevrimiçi eğitim yer alır. Veri saklama süresi üç yıldır. Ayrıca raf ömrü analitiği için yapay zeka destekli tahmin modülü sunulmaktadır.","1) Kuzey Lojistik Çözümleri'nin adı geçiyor.
+2) 60 gün ifadesi yer alıyor.
+3) Diğer tedarikçilerin eşik değerlerinden (90 ve 120 gün) bahsedilmiyor veya yanlış eşleştirilmiyor.","- Kuzey Lojistik Çözümleri
+- 60 gün",,,
+N2-014,rb1-cmp-012-04,"Bölge 7'deki vardiya devir teslim sürecinin iyileştirilmesi için iki rapor ve prosedür ışığında hangi somut adımlar önerilir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Gece Vardiyası Saha Denetim Raporu – Bölge 7]
+Bölge 7 gece vardiyası saha denetimi, 12-13 Mart tarihlerinde gerçekleştirildi. Denetimde üç ana bulgu öne çıktı: (1) Baz istasyonu BT-204'te yedek güç kaynağı (UPS) testi yapılmamış; acil durumda devreye girme süresi belirsiz. (2) Vardiya devir teslim formlarında saat ve imza eksiklikleri tespit edildi; 8 formdan 5'inde devreden teknisyen imzası yok. (3) Acil çağrı yönlendirme sunucusu ACS-12'nin günlük yedeklemesi son iki gündür başarısız. Denetçi, BT-204 için 48 saat içinde UPS testi, devir formları için standart bir kontrol listesi ve ACS-12 için yedekleme otomasyonu önerdi. Ayrıca vardiya amirlerine sözlü bilgilendirme yapıldı; yazılı düzeltici faaliyet planı talep edildi.
+
+[Kaynak 2 — Gündüz Vardiyası Saha Denetim Raporu – Bölge 7]
+Bölge 7 gündüz vardiyası saha denetimi, 14 Mart tarihinde yapıldı. Bulgular: (1) BT-204 baz istasyonunda UPS testi en son 10 Mart'ta yapılmış ve başarılı sonuçlanmış; ancak test kaydı forma işlenmemiş. (2) Vardiya devir teslim formlarının tamamı imzalı ve eksiksiz; ancak formlarda devir saatleri arasında 15-20 dakikalık tutarsızlıklar var. (3) ACS-12 sunucusunun yedeklemesi 14 Mart sabahı manuel olarak başarıyla tamamlanmış; otomatik yedekleme sorunu devam ediyor. Denetçi, UPS test kaydının forma işlenmesi, devir saatlerinin standartlaştırılması ve ACS-12 için otomasyon çözümünün ivedilikle devreye alınması önerilerinde bulundu. Ayrıca gece vardiyasındaki eksikliklerin gündüz vardiyasında tekrarlanmaması için vardiya amirleriyle toplantı yapıldı.
+
+[Kaynak 3 — Bölge 7 Vardiya Devir Teslim Prosedürü (Özet)]
+Bölge 7'de vardiya devir teslimi, yazılı form ve sözlü brifing ile yapılır. Prosedüre göre devreden teknisyen, formu doldurup imzalar; devralan teknisyen de kontrol edip imzalar. Formda devir saati, yapılan işlemler, açık arızalar ve alınan aksiyonlar belirtilir. UPS testleri ayda bir yapılmalı ve sonuç formda kayıtlı olmalıdır. ACS-12 yedeklemesi günlük otomatik olarak çalışmalı; manuel yedekleme yalnızca otomatik sistem arızalandığında yapılır ve bu durum formda not edilir. Denetimlerde form eksikliği veya test kaydı yokluğu uygunsuzluk olarak değerlendirilir. Vardiya amirleri, düzeltici faaliyetlerin takibinden sorumludur.","1) Standart kontrol listesi önerisi belirtilir.
+2) Devir saatlerinin standartlaştırılması önerisi belirtilir.
+3) İmza ve saat zorunluluğunun prosedüre uygun denetlenmesi belirtilir.
+4) Vardiya amirlerinin düzeltici faaliyet takibinden sorumlu olduğu belirtilir.","- Devir formları için standart kontrol listesi oluşturulmalı (gece raporu önerisi).
+- Devir saatleri standartlaştırılmalı (gündüz raporu önerisi).
+- Formlarda imza ve saat zorunluluğu prosedüre uygun denetlenmeli.
+- Vardiya amirleri düzeltici faaliyet takibini yapmalı (prosedür).",,,
+N2-015,rb1-cmp-150-02,"Teklif A ve Teklif B'yi atık bertaraf yöntemleri ve raporlama sıklığı açısından karşılaştırın.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Teklif A – Atık Yönetim Planı]
+Tedarikçi A, üretim atıklarının %70'ini geri dönüştürmeyi ve %20'sini enerji geri kazanımında kullanmayı taahhüt eder. Kalan %10 düzenli depolamaya gidecektir. Ayrıca tüm atık toplama süreçlerinde dijital takip sistemi sunar ve aylık raporlama yapar. Teklif, 12 aylık bir pilot dönem içerir ve bu dönemde hedeflere ulaşılamazsa cezai şart öngörür.
+
+[Kaynak 2 — Teklif B – Sürdürülebilirlik Taahhütleri]
+Tedarikçi B, atıkların %50'sini geri dönüştürür, %30'unu kompostlaştırır ve %20'sini yakma yoluyla bertaraf eder. Dijital takip sistemi yoktur; bunun yerine üç ayda bir manuel raporlama sağlar. Pilot dönem 6 aydır ve hedef sapmalarında sadece iyileştirme planı sunar, cezai şart içermez. Ayrıca yerel topluluk projelerine katkı taahhüdü verir.
+
+[Kaynak 3 — Teklif C – Döngüsel Ekonomi Yaklaşımı]
+Tedarikçi C, atıkların %65'ini geri dönüştürür, %25'ini yeniden kullanır ve %10'unu enerji geri kazanımına gönderir. Düzenli depolama öngörmez. Gerçek zamanlı dijital takip sistemi ve haftalık raporlama sunar. Pilot dönem 9 aydır ve hedeflere ulaşılamazsa sözleşme feshi ve tazminat öngörür. Ayrıca tedarik zinciri genelinde karbon ayak izi hesaplaması yapar.","1) Teklif A'nın atık oranları doğru verilir: %70 geri dönüşüm, %20 enerji geri kazanımı, %10 düzenli depolama.
+2) Teklif B'nin atık oranları doğru verilir: %50 geri dönüşüm, %30 kompostlaştırma, %20 yakma.
+3) Raporlama sıklıkları doğru karşılaştırılır: A aylık, B üç ayda bir.
+4) İki teklifin bertaraf yöntemleri arasındaki fark vurgulanır.","- Teklif A: %70 geri dönüşüm, %20 enerji geri kazanımı, %10 düzenli depolama; aylık raporlama.
+- Teklif B: %50 geri dönüşüm, %30 kompostlaştırma, %20 yakma; üç ayda bir manuel raporlama.",,,
+N2-016,rb1-cmp-027-01,"Eski yönetmelik ile yeni yönetmelik taslağı arasında sigorta poliçesi düzenleme zamanı açısından temel fark nedir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eski Yönetmelik: Tarım Ekipmanları Kiralama ve Sigorta Usulü (Mevcut)]
+Yürürlükteki Tarım Ekipmanları Kiralama ve Sigorta Usulü, kiralama işlemlerinde ekipmanın yaşına ve değerine göre teminat oranlarını belirler. Buna göre, on yaşından büyük traktör ve hasat makineleri için sigorta primi, ekipman değerinin en az yüzde ikisi kadar hesaplanır. Kiralama sözleşmelerinde kiracı, ekipmanı teslim aldığı tarihten itibaren on iş günü içinde sigorta poliçesi düzenlemekle yükümlüdür. Ayrıca, soğuk zincir taşıma ekipmanları için ayrı bir teminat şartı aranmaz; bu ekipmanlar genel tarım ekipmanı kapsamında değerlendirilir. Denetimler, Tarım Ekipmanları Denetim Kurumu tarafından yılda bir kez yapılır ve eksik sigortalı ekipmanlar için kiralama izni iptal edilebilir.
+
+[Kaynak 2 — Yeni Yönetmelik Taslağı: Tarım Ekipmanları Kiralama ve Sigorta Yönetmeliği (Önerilen)]
+Önerilen yeni yönetmelik taslağı, tarım ekipmanları kiralama ve sigortasında köklü değişiklikler getirmektedir. Taslağa göre, tüm kiralama işlemleri için sigorta poliçesi, ekipmanın kiracıya tesliminden önce düzenlenmiş olmalıdır. Ekipman yaşına bağlı prim oranları kaldırılmış; bunun yerine, ekipmanın kullanım amacı ve risk sınıfına göre prim belirlenmesi öngörülmüştür. Soğuk zincir taşıma ekipmanları için özel bir sigorta teminatı zorunlu hale getirilmiş ve bu ekipmanların sıcaklık izleme cihazlarıyla donatılması şart koşulmuştur. Denetimler, yılda iki kez ve habersiz olarak Tarım Ekipmanları Denetim Kurumu tarafından gerçekleştirilecektir. Ayrıca, sigortasız ekipman kiralamasına ağır idari para cezaları uygulanacaktır.
+
+[Kaynak 3 — Sektör Görüşü: Yeni Yönetmelik Taslağının Olası Etkileri]
+Tarım ekipmanları sektör temsilcileri, yeni yönetmelik taslağının kiralama ve sigorta süreçlerinde önemli etkiler yaratacağını belirtmektedir. Taslak, sigorta poliçesinin teslimattan önce düzenlenmesini zorunlu kılarak kiracıların işlem süresini kısaltmayı hedeflerken, soğuk zincir ekipmanları için getirilen özel teminat ve sıcaklık izleme cihazı şartı, bu alandaki sigorta maliyetlerini artırabilir. Sektör temsilcileri, yaş yerine risk sınıfına dayalı prim sisteminin daha adil olacağını savunmakla birlikte, denetim sayısının yılda ikiye çıkmasının ve habersiz denetimlerin idari yükü artıracağını ifade etmektedir. Ayrıca, ağır para cezalarının küçük işletmeler üzerinde caydırıcı olabileceği, ancak uyum maliyetlerini de yükseltebileceği vurgulanmaktadır.","1) Eski yönetmelikte poliçenin teslimden sonra 10 iş günü içinde düzenlendiği belirtilir.
+2) Yeni taslakta poliçenin teslimattan önce düzenlenmesi gerektiği belirtilir.
+3) İki düzenleme arasındaki zamanlama farkı açıkça karşılaştırılır.","- Eski yönetmelik: poliçe, teslimden itibaren 10 iş günü içinde düzenlenir.
+- Yeni taslak: poliçe, teslimattan önce düzenlenmiş olmalıdır.",,,
+N2-017,rb1-cmp-026-01,"Hangi kaynakta tazminat taleplerinin reddedilmesi durumunda gerekçeli yazılı bildirim zorunluluğu açıkça belirtilmiştir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Vektora Telekom Teknik Destek Şartnamesi]
+Vektora Telekom, müşteri şikâyetlerinin çözümü için üç aşamalı bir tazminat modeli öngörür. İlk aşamada, arıza bildiriminden itibaren 24 saat içinde müdahale edilmezse günlük 50 TL tazminat uygulanır. İkinci aşamada, 48 saatlik gecikmelerde tazminat 100 TL'ye çıkar. Üçüncü aşamada ise 72 saati aşan durumlarda aylık abonelik bedelinin %50'si iade edilir. Ayrıca, tazminat taleplerinin yazılı olarak iletilmesi ve 30 gün içinde sonuçlandırılması zorunludur. Şartname, tedarikçilerin çağrı merkezi performansını aylık raporlarla belgelemesini de şart koşar.
+
+[Kaynak 2 — NovaNet Müşteri Memnuniyeti Taahhütnamesi]
+NovaNet, teknik destek süreçlerinde müşteri şikâyetlerini iki kategoriye ayırır: kritik ve rutin. Kritik arızalarda 12 saat içinde ilk yanıt garantisi verilir; bu süre aşılırsa her saat için 30 TL tazminat ödenir. Rutin arızalarda ise 36 saatlik yanıt süresi tanınır ve gecikme başına 40 TL tazminat uygulanır. NovaNet, tazminat ödemelerini otomatik olarak müşterinin faturasına yansıtır ve itiraz sürecini 15 gün olarak belirler. Ayrıca, tedarikçinin saha ekibi sayısını ve ortalama çözüm süresini çeyreklik raporlarla bildirmesi beklenir.
+
+[Kaynak 3 — Telora İletişim Hizmet Seviyesi Anlaşması]
+Telora İletişim, şikâyet çözümünde kademeli bir yapı sunar: ilk 8 saat içinde yanıt verilmezse 20 TL, 24 saat içinde çözülmezse 60 TL, 48 saat içinde çözülmezse 120 TL tazminat ödenir. Tazminatlar yalnızca yazılı başvuru sonrası işleme alınır ve değerlendirme süresi 20 gündür. Telora, tedarikçilerden aylık çağrı merkezi raporu ve müşteri memnuniyet anketi sonuçlarını talep eder. Ayrıca, tazminat taleplerinin reddedilmesi durumunda müşteriye gerekçeli yazılı bildirim yapılması zorunludur.","1) Kaynak 3'te reddedilen tazminat talepleri için gerekçeli yazılı bildirim zorunluluğu belirtilmiştir.
+2) Kaynak 1'de yazılı başvuru ve 30 gün sonuçlandırma süresi vardır ancak red durumunda bildirimden söz edilmez.
+3) Kaynak 2'de itiraz süreci 15 gün olarak belirtilmiştir, red bildirimi yoktur.","- Telora İletişim (Kaynak 3)
+- Reddedilen taleplerde gerekçeli yazılı bildirim şartı vardır.",,,
+N2-018,rb1-cmp-111-04,"Üç kaynağı birlikte değerlendirerek yeni yönetmeliğin eski yönetmeliğe göre getirdiği temel yenilikleri ve olası uygulama zorluklarını belirtin.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eski Yönetmelik: Turizm Tesislerinde Bakım-Onarım ve Yedek Parça Usulü (2018)]
+Turizm tesislerinde asansör, jeneratör ve mutfak ekipmanlarının arıza bildirimi, tesis yöneticisinin onayıyla başlar. Yedek parça talepleri, merkezi depodan en geç 5 iş günü içinde karşılanır. Acil arızalar için 7/24 çağrı merkezi zorunludur. Bakım kayıtları kâğıt formda tutulur ve yıllık denetimde sunulur. Yedek parça stok seviyesi, tesis büyüklüğüne göre belirlenir; ancak asgari stok listesi yönetmelikte tanımlanmamıştır. Teknik personel sertifikası gerekliliği yoktur.
+
+[Kaynak 2 — Yeni Yönetmelik: Konaklama İşletmelerinde Teknik Bakım ve Yedek Parça Yönetimi (2024)]
+Yeni yönetmelik, arıza bildirimlerinin dijital platform üzerinden yapılmasını zorunlu kılar. Yedek parça talepleri, merkezi sistemde önceliklendirilir ve acil parçalar 48 saat, acil olmayanlar 10 iş günü içinde tedarik edilir. Asgari yedek parça stok listesi ekte tanımlanmıştır. Bakım kayıtları elektronik ortamda tutulur ve anlık izlenebilir. Teknik personelin mesleki yeterlilik belgesine sahip olması şarttır. Ayrıca yıllık bakım planı, bağımsız denetçi tarafından onaylanır.
+
+[Kaynak 3 — Sektör Bülteni: Yönetmelik Geçiş Süreci ve Uygulama Notları]
+Sektör temsilcileri, yeni yönetmeliğin dijital altyapı gerekliliklerinin küçük tesislerde maliyet artışına yol açacağını belirtiyor. Geçiş süreci 12 ay olarak öngörülmüş; bu sürede eski usul kayıtlar kabul edilecek. Ancak 2025 itibarıyla tüm tesislerde elektronik bakım kaydı zorunlu olacak. Yedek parça stok listesine uyum için tesislere 6 aylık uyum periyodu tanınmıştır. Teknik personel belgesi için ise 18 aylık geçiş süresi önerilmektedir. Bülten, denetimlerin risk bazlı yapılacağını da ekliyor.","1) Yeni yönetmelik dijital arıza bildirimini zorunlu kılar.
+2) Asgari yedek parça stok listesi yeni yönetmelikte tanımlanmıştır.
+3) Teknik personel için mesleki yeterlilik belgesi şartı getirilmiştir.
+4) Kaynak 3, küçük tesislerde maliyet artışı ve dijital altyapı ihtiyacına dikkat çeker.
+5) Geçiş süreçleri (12 ay genel, 6 ay stok, 18 ay personel) uygulama zorluğunu hafifletmeyi amaçlar.","- Yenilikler: dijital arıza bildirimi, asgari stok listesi, personel belgesi, elektronik kayıt, bağımsız denetim.
+- Zorluklar: küçük tesislerde maliyet artışı, dijital altyapı ihtiyacı, geçiş süreleri.",,,
+N2-019,rb1-cmp-105-01,"İkinci çeyrekte hangi şube daha fazla ihale süreci tamamlamıştır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Mavi Şube Çeyreklik İhale ve Teslimat Özeti]
+Mavi Şube, ikinci çeyrekte üç ihale süreci yürüttü. Bunlardan ikisi tamamlandı, biri iptal edildi. Toplam 12 teslimat planlandı; 9'u zamanında yapıldı, 2'si gecikmeli, 1'i henüz gerçekleşmedi. Tedarikçi anlaşmalarında ortalama onay süresi 8 gün olarak kaydedildi. Şube, üçüncü çeyrek için iki yeni ihale başlatmayı planlıyor.
+
+[Kaynak 2 — Lale Şube Çeyreklik İhale ve Teslimat Özeti]
+Lale Şube, ikinci çeyrekte dört ihale süreci yürüttü. Üçü tamamlandı, biri değerlendirme aşamasında. Toplam 15 teslimat planlandı; 12'si zamanında, 2'si gecikmeli, 1'i iptal edildi. Tedarikçi anlaşmalarında ortalama onay süresi 11 gün oldu. Şube, üçüncü çeyrekte ihale sayısını artırmayı hedefliyor.
+
+[Kaynak 3 — Koordinasyon Birimi Karşılaştırma Notu]
+Koordinasyon birimi, iki şubenin ikinci çeyrek verilerini karşılaştırdı. Mavi Şube'nin teslimat zamanında tamamlama oranı %75, Lale Şube'nin %80 olarak hesaplandı. İhale tamamlama sayılarında Mavi 2, Lale 3'tür. Tedarikçi onay sürelerinde Mavi Şube daha hızlı görünmektedir. Birim, üçüncü çeyrek planlamasında her iki şubenin hedeflerini ayrı ayrı izleyeceğini bildirdi.","1) Lale Şube'nin 3 ihale tamamladığı belirtilir.
+2) Mavi Şube'nin 2 ihale tamamladığı belirtilir.
+3) Lale Şube'nin daha fazla ihale tamamladığı ifade edilir.","- Lale Şube 3 ihale tamamlamıştır.
+- Mavi Şube 2 ihale tamamlamıştır.
+- Dolayısıyla Lale Şube daha fazladır.",,,
+N2-020,rb1-cmp-050-01,"Üç şartname sürümü arasında ilk müdahale süresi açısından en kısa ve en uzun taahhütler hangi sürümlerde belirtilmiştir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Acil Durum Müdahale Planı Şartnamesi – Sürüm A]
+Eğitim ve Sınav Koordinasyonu biriminin acil durum müdahale planı şartnamesi, tedarikçilerin yangın, deprem ve salgın durumlarında 30 dakika içinde ilk müdahaleyi başlatmasını zorunlu kılar. Plan kapsamında her tedarikçi, iki adet saha koordinatörü ve bir adet yedek koordinatör atamalıdır. Tatbikatlar yılda en az dört kez yapılmalı ve sonuç raporları on iş günü içinde teslim edilmelidir. Ayrıca tedarikçi, 7/24 erişilebilir bir çağrı merkezi işletmekle yükümlüdür. Şartname, tedarikçinin kendi personeline yönelik temel afet eğitimi vermesini de şart koşar; eğitim içeriği birim tarafından onaylanacaktır.
+
+[Kaynak 2 — Acil Durum Müdahale Planı Şartnamesi – Sürüm B]
+Sürüm B şartnamesi, tedarikçilerden acil durum müdahale planı için 45 dakika içinde ilk müdahale taahhüdü ister. Saha koordinatörü sayısı en az bir, yedek koordinatör ise isteğe bağlıdır. Tatbikat zorunluluğu yılda en az iki kez olup raporlar yedi iş günü içinde sunulmalıdır. Çağrı merkezi yerine, mesai saatleri içinde ulaşılabilir bir destek hattı yeterlidir. Personel eğitimi tedarikçinin sorumluluğundadır; ancak içerik onayı birime ait değildir. Ayrıca tedarikçi, müdahale ekipmanlarının bakım kayıtlarını aylık olarak paylaşmalıdır.
+
+[Kaynak 3 — Acil Durum Müdahale Planı Şartnamesi – Sürüm C]
+Sürüm C, ilk müdahale süresini 20 dakika olarak belirler ve tedarikçinin iki saha koordinatörü ile iki yedek koordinatör görevlendirmesini şart koşar. Tatbikatlar yılda en az altı kez yapılmalı, raporlar beş iş günü içinde teslim edilmelidir. Çağrı merkezi 7/24 hizmet vermeli ve ayrıca mobil uygulama üzerinden bildirim sistemi sunulmalıdır. Personel eğitimi hem temel afet bilgisi hem de psikolojik ilk yardım içermeli; eğitim içeriği birim tarafından onaylanmalıdır. Ek olarak tedarikçi, yıllık iki kez bağımsız denetim raporu sunmalıdır.","1) Sürüm C'de ilk müdahale süresinin 20 dakika olduğunu belirtir.
+2) Sürüm B'de ilk müdahale süresinin 45 dakika olduğunu belirtir.
+3) Sürüm A'nın 30 dakika olduğunu doğru şekilde konumlandırır.","- En kısa: Sürüm C (20 dakika)
+- En uzun: Sürüm B (45 dakika)",,,
+N2-021,rb1-cmp-077-04,"2025 ilk çeyrek ihale planlaması ve 2024 dördüncü çeyrek tamamlanma/iptal durumları açısından iki şubeyi kıyaslayınız.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Mavişehir Şubesi 2024 4. Çeyrek İhale ve Teslimat Raporu]
+Mavişehir Şubesi, 2024 dördüncü çeyrekte toplam 18 sağlık randevu ve laboratuvar ihalesi açtı. Bunlardan 14'ü tamamlandı, 3'ü devam ediyor, 1'i iptal edildi. Ortalama ihale süresi 22 gün, teslimat uyum oranı %92 olarak gerçekleşti. En sık işlem gören kategori 'laboratuvar sarf malzemesi' olup 7 ihaleyle toplamın %39'unu oluşturdu. Gecikmeli teslimat sayısı 2, ortalama gecikme süresi 5 gün. Şube, 2025 ilk çeyrek için 20 ihale planlıyor.
+
+[Kaynak 2 — Gökçeada Şubesi 2024 4. Çeyrek İhale ve Teslimat Raporu]
+Gökçeada Şubesi, 2024 dördüncü çeyrekte 15 sağlık randevu ve laboratuvar ihalesi gerçekleştirdi. 11'i tamamlandı, 2'si devam ediyor, 2'si iptal edildi. Ortalama ihale süresi 19 gün, teslimat uyum oranı %88. En sık kategori 'randevu sistemi yazılımı' olup 6 ihaleyle toplamın %40'ını oluşturdu. Gecikmeli teslimat sayısı 3, ortalama gecikme süresi 7 gün. Şube, 2025 ilk çeyrek için 17 ihale planlıyor.
+
+[Kaynak 3 — Bölge Koordinatörlüğü 2024 4. Çeyrek Karşılaştırma Notu]
+Bölge Koordinatörlüğü, Mavişehir ve Gökçeada şubelerinin 2024 dördüncü çeyrek verilerini karşılaştırdı. Mavişehir toplam ihale sayısında (18'e 15) ve tamamlanan ihale sayısında (14'e 11) öndedir. Gökçeada ortalama ihale süresinde daha hızlıdır (19 güne 22 gün). Teslimat uyum oranında Mavişehir %92 ile Gökçeada'nın %88'inin üzerindedir. İptal sayıları eşit değildir: Mavişehir 1, Gökçeada 2. 2025 ilk çeyrek planlamasında Mavişehir 20, Gökçeada 17 ihale öngörmektedir.","1) Mavişehir'in 2025 ilk çeyrek planının 20 ihale olduğu belirtilir.
+2) Gökçeada'nın 2025 ilk çeyrek planının 17 ihale olduğu belirtilir.
+3) Mavişehir'in 14, Gökçeada'nın 11 tamamlanan iharesi olduğu söylenir.
+4) İptal sayılarının Mavişehir 1, Gökçeada 2 olduğu söylenir.","- 2025 1. çeyrek planı: Mavişehir 20, Gökçeada 17 ihale (Mavişehir daha fazla planlıyor)
+- 2024 4. çeyrek tamamlanan: Mavişehir 14, Gökçeada 11
+- 2024 4. çeyrek iptal: Mavişehir 1, Gökçeada 2",,,
+N2-022,rb1-cmp-067-04,"Her iki yönetmelikte de bütçe revizyonu kapsamına giren ortak gerekçe nedir ve yeni yönetmelikte eklenen gerekçe hangisidir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — 2022 Bütçe Yönetmeliği (Eski)]
+İnşaat ve şantiye denetiminde bütçe revizyonu, proje müdürünün onayıyla ve %10'a kadar kesintiyle sınırlıdır. Kesinti kararı, denetim raporunun ardından 15 gün içinde alınır. Revizyon talepleri, yalnızca malzeme fiyat artışları için geçerlidir. Kesinti oranı aşılursa, üst yönetim onayı gerekir. Yönetmelik, şantiye şefine revizyon başlatma yetkisi vermez.
+
+[Kaynak 2 — 2024 Bütçe Yönetmeliği (Yeni)]
+Yeni yönetmelikte bütçe revizyonu, şantiye şefi ve proje müdürünün ortak onayına bağlanmıştır. Kesinti oranı %15'e çıkarılmış, süre 7 güne indirilmiştir. Revizyon gerekçeleri arasına işçilik maliyetleri de eklenmiştir. %10'un üzerindeki kesintiler için bölge müdürlüğü onayı şarttır. Ayrıca, acil durumlarda şantiye şefi tek başına %5'e kadar kesinti yapabilir.
+
+[Kaynak 3 — Denetim Uygulama Kılavuzu (2023)]
+Kılavuz, bütçe revizyonlarında denetim raporunun esas alınmasını öngörür. Eski yönetmelikteki %10 kesinti sınırı, yeni yönetmelikle %15 olarak güncellenmiştir. Revizyon süresi 15 günden 7 güne düşürülmüştür. İşçilik maliyetleri, revizyon kapsamına alınmıştır. Onay mercileri değişmiş; şantiye şefi ve proje müdürü ortak yetkili kılınmıştır. %10 üzeri kesintilerde bölge müdürlüğü onayı aranır.","1) Malzeme fiyat artışları her iki yönetmelikte de revizyon gerekçesidir.
+2) İşçilik maliyetleri yalnızca yeni yönetmelikte eklenmiştir.
+3) Kaynak 1 malzeme fiyat artışını, Kaynak 2 işçilik maliyetlerini belirtir.","- Ortak gerekçe: malzeme fiyat artışları.
+- Yeni eklenen: işçilik maliyetleri.",,,
+N2-023,rb1-cmp-067-02,"Yeni yönetmelikte bütçe revizyonu süresi ve onay mercileri eskiye göre nasıl değişmiştir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — 2022 Bütçe Yönetmeliği (Eski)]
+İnşaat ve şantiye denetiminde bütçe revizyonu, proje müdürünün onayıyla ve %10'a kadar kesintiyle sınırlıdır. Kesinti kararı, denetim raporunun ardından 15 gün içinde alınır. Revizyon talepleri, yalnızca malzeme fiyat artışları için geçerlidir. Kesinti oranı aşılursa, üst yönetim onayı gerekir. Yönetmelik, şantiye şefine revizyon başlatma yetkisi vermez.
+
+[Kaynak 2 — 2024 Bütçe Yönetmeliği (Yeni)]
+Yeni yönetmelikte bütçe revizyonu, şantiye şefi ve proje müdürünün ortak onayına bağlanmıştır. Kesinti oranı %15'e çıkarılmış, süre 7 güne indirilmiştir. Revizyon gerekçeleri arasına işçilik maliyetleri de eklenmiştir. %10'un üzerindeki kesintiler için bölge müdürlüğü onayı şarttır. Ayrıca, acil durumlarda şantiye şefi tek başına %5'e kadar kesinti yapabilir.
+
+[Kaynak 3 — Denetim Uygulama Kılavuzu (2023)]
+Kılavuz, bütçe revizyonlarında denetim raporunun esas alınmasını öngörür. Eski yönetmelikteki %10 kesinti sınırı, yeni yönetmelikle %15 olarak güncellenmiştir. Revizyon süresi 15 günden 7 güne düşürülmüştür. İşçilik maliyetleri, revizyon kapsamına alınmıştır. Onay mercileri değişmiş; şantiye şefi ve proje müdürü ortak yetkili kılınmıştır. %10 üzeri kesintilerde bölge müdürlüğü onayı aranır.","1) Eski süre 15 gün, yeni süre 7 gündür.
+2) Eski onay yalnızca proje müdüründedir.
+3) Yeni onay şantiye şefi ve proje müdürünün ortak yetkisindedir.
+4) Kaynak 3, süre ve onay değişikliğini doğrular.","- Süre: 15 günden 7 güne indirilmiştir.
+- Onay: Proje müdürü tek başına yerine şantiye şefi ve proje müdürü ortak onayı getirilmiştir.",,,
+N2-024,rb1-cmp-078-01,"Hangi teklif en düşük toplam bedeli sunmaktadır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Voltmetre Teklif Şartnamesi]
+Firma A, finansal muhasebe biriminin kalibrasyon ölçümleri için dijital voltmetre teklif etmiştir. Cihazın ölçüm aralığı 0-1000 V DC, doğruluk ±%0,05'tir. Yıllık kalibrasyon sertifikası ve izlenebilirlik belgesi fiyata dahildir. Teslimat süresi 30 gündür. Ödeme, teslimattan sonra 60 gün vadeli olarak yapılacaktır. Teklif geçerlilik süresi 45 gündür. Teknik servis desteği 2 yıl ücretsizdir. KDV hariç toplam bedel 12.500 TL'dir.
+
+[Kaynak 2 — Firma B Ölçüm Cihazı Teklifi]
+Firma B, aynı şartnameye yanıt olarak dijital multimetre önermiştir. Ölçüm aralığı 0-1000 V DC, doğruluk ±%0,1'dir. Kalibrasyon sertifikası ilk yıl ücretsiz, sonraki yıllar ücretlidir. İzlenebilirlik belgesi ayrıca 500 TL'dir. Teslimat 15 gün, ödeme 90 gün vadeli, teklif geçerliliği 30 gündür. Teknik servis 1 yıl ücretsizdir. KDV hariç toplam bedel 11.000 TL'dir.
+
+[Kaynak 3 — Firma C Kalibrasyon Cihazı Önerisi]
+Firma C, finansal muhasebe kalibrasyonu için dijital voltmetre teklif etmiştir. Ölçüm aralığı 0-600 V DC, doğruluk ±%0,02'dir. Yıllık kalibrasyon ve izlenebilirlik belgesi fiyata dahildir. Teslimat süresi 45 gün, ödeme 30 gün vadeli, teklif geçerliliği 60 gündür. Teknik servis 3 yıl ücretsizdir. KDV hariç toplam bedel 14.000 TL'dir. Cihaz, uluslararası akreditasyonlu laboratuvar tarafından kalibre edilmiştir.","1) Firma B'nin toplam bedeli 11.000 TL'dir.
+2) Firma A'nın toplam bedeli 12.500 TL'dir.
+3) Firma C'nin toplam bedeli 14.000 TL'dir.",Firma B: 11.000 TL (KDV hariç).,,,
+N2-025,rb1-cmp-057-03,"Kuzey Şube'nin dizel tüketimi artarken Güney Şube'nin dizel tüketimi azalmıştır. Bu durumun olası nedenlerini iki şubenin raporlarındaki bilgilere dayanarak açıklayın.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Kuzey Şube Çeyreklik Enerji Raporu]
+Kuzey Şube, üçüncü çeyrekte elektrik tüketimini geçen yıla göre %8 azaltarak 1.250 MWh’e düşürdü. Güneş panelleri sayesinde enerjinin %15’i yenilenebilirden karşılandı. Aydınlatma sistemlerinin LED’e dönüştürülmesiyle aylık 12.000 kWh tasarruf sağlandı. Ancak araç filosunun yaşlanması nedeniyle dizel tüketimi %5 arttı. Şube, enerji verimliliği hedeflerinin %90’ına ulaştı.
+
+[Kaynak 2 — Güney Şube Çeyreklik Enerji Raporu]
+Güney Şube, üçüncü çeyrekte toplam enerji tüketimini 1.180 MWh olarak gerçekleştirdi; bu, geçen yılın aynı dönemine göre %12’lik bir düşüşü ifade ediyor. Yenilenebilir enerji payı %22’ye ulaştı. Akıllı bina otomasyonu ile aydınlatma ve iklimlendirme optimizasyonu aylık 18.000 kWh tasarruf sağladı. Elektrikli araç şarj istasyonlarının yaygınlaşmasıyla dizel tüketimi %3 azaldı. Şube, verimlilik hedeflerinin tamamını aştı.","1) Kuzey Şube'de araç filosunun yaşlanması dizel tüketimini artırmıştır.
+2) Güney Şube'de elektrikli araç şarj istasyonları yaygınlaşmıştır.
+3) Güney Şube'de elektrikli araç kullanımı dizel tüketimini azaltmıştır.","- Kuzey Şube'de araç filosunun yaşlanması dizel tüketimini artırmıştır.
+- Güney Şube'de elektrikli araç şarj istasyonlarının yaygınlaşması dizel tüketimini azaltmıştır.",,,
+N2-026,rb1-cmp-027-02,"Soğuk zincir taşıma ekipmanları için eski ve yeni düzenlemelerdeki sigorta ve donanım şartlarını karşılaştırınız.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eski Yönetmelik: Tarım Ekipmanları Kiralama ve Sigorta Usulü (Mevcut)]
+Yürürlükteki Tarım Ekipmanları Kiralama ve Sigorta Usulü, kiralama işlemlerinde ekipmanın yaşına ve değerine göre teminat oranlarını belirler. Buna göre, on yaşından büyük traktör ve hasat makineleri için sigorta primi, ekipman değerinin en az yüzde ikisi kadar hesaplanır. Kiralama sözleşmelerinde kiracı, ekipmanı teslim aldığı tarihten itibaren on iş günü içinde sigorta poliçesi düzenlemekle yükümlüdür. Ayrıca, soğuk zincir taşıma ekipmanları için ayrı bir teminat şartı aranmaz; bu ekipmanlar genel tarım ekipmanı kapsamında değerlendirilir. Denetimler, Tarım Ekipmanları Denetim Kurumu tarafından yılda bir kez yapılır ve eksik sigortalı ekipmanlar için kiralama izni iptal edilebilir.
+
+[Kaynak 2 — Yeni Yönetmelik Taslağı: Tarım Ekipmanları Kiralama ve Sigorta Yönetmeliği (Önerilen)]
+Önerilen yeni yönetmelik taslağı, tarım ekipmanları kiralama ve sigortasında köklü değişiklikler getirmektedir. Taslağa göre, tüm kiralama işlemleri için sigorta poliçesi, ekipmanın kiracıya tesliminden önce düzenlenmiş olmalıdır. Ekipman yaşına bağlı prim oranları kaldırılmış; bunun yerine, ekipmanın kullanım amacı ve risk sınıfına göre prim belirlenmesi öngörülmüştür. Soğuk zincir taşıma ekipmanları için özel bir sigorta teminatı zorunlu hale getirilmiş ve bu ekipmanların sıcaklık izleme cihazlarıyla donatılması şart koşulmuştur. Denetimler, yılda iki kez ve habersiz olarak Tarım Ekipmanları Denetim Kurumu tarafından gerçekleştirilecektir. Ayrıca, sigortasız ekipman kiralamasına ağır idari para cezaları uygulanacaktır.
+
+[Kaynak 3 — Sektör Görüşü: Yeni Yönetmelik Taslağının Olası Etkileri]
+Tarım ekipmanları sektör temsilcileri, yeni yönetmelik taslağının kiralama ve sigorta süreçlerinde önemli etkiler yaratacağını belirtmektedir. Taslak, sigorta poliçesinin teslimattan önce düzenlenmesini zorunlu kılarak kiracıların işlem süresini kısaltmayı hedeflerken, soğuk zincir ekipmanları için getirilen özel teminat ve sıcaklık izleme cihazı şartı, bu alandaki sigorta maliyetlerini artırabilir. Sektör temsilcileri, yaş yerine risk sınıfına dayalı prim sisteminin daha adil olacağını savunmakla birlikte, denetim sayısının yılda ikiye çıkmasının ve habersiz denetimlerin idari yükü artıracağını ifade etmektedir. Ayrıca, ağır para cezalarının küçük işletmeler üzerinde caydırıcı olabileceği, ancak uyum maliyetlerini de yükseltebileceği vurgulanmaktadır.","1) Eski yönetmelikte soğuk zincir ekipmanları için ayrı teminat aranmadığı belirtilir.
+2) Yeni taslakta özel sigorta teminatının zorunlu olduğu belirtilir.
+3) Yeni taslakta sıcaklık izleme cihazı şartı getirildiği belirtilir.
+4) Eski ve yeni düzenlemeler arasındaki fark karşılaştırmalı olarak sunulur.","- Eski yönetmelik: soğuk zincir ekipmanları için ayrı teminat şartı yok; genel tarım ekipmanı kapsamında.
+- Yeni taslak: özel sigorta teminatı zorunlu; sıcaklık izleme cihazı şartı getirilmiş.",,,
+N2-027,rb1-cmp-022-01,"Üç teklif arasında en düşük aylık kiralama bedelini hangi teklif sunmaktadır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Teklif A - Lirik Kiralama ve Sigorta]
+Lirik Kiralama ve Sigorta'nın teklifinde ekipman kiralama bedeli aylık 12.000 TL olarak belirtilmiştir. Sigorta poliçesi kapsamında yangın, hırsızlık ve doğal afet teminatı sunulmaktadır. Ancak nakliye sırasında oluşabilecek hasarlar poliçe dışında bırakılmıştır. Kiralama sözleşmesi minimum 6 ay taahhüt içermekte olup, erken fesih durumunda kalan ayların %50'si ceza olarak tahsil edilecektir. Faturalama aylık düzenlenir ve ödeme vadesi 30 gündür. Teklifin geçerlilik süresi 15 gündür.
+
+[Kaynak 2 — Teklif B - Varlık Filo Çözümleri]
+Varlık Filo Çözümleri, aynı ekipman için aylık 11.500 TL kiralama bedeli önermektedir. Sigorta poliçesi yangın, hırsızlık, doğal afet ve nakliye hasarlarını kapsamaktadır. Kiralama sözleşmesi minimum 12 ay taahhütlüdür ve erken fesih cezası kalan ayların %30'udur. Faturalama aylık olup ödeme vadesi 45 gündür. Teklif 30 gün geçerlidir. Ayrıca, ilk 3 ay için %10 indirim uygulanacağı belirtilmiştir.
+
+[Kaynak 3 — Teklif C - Güven Ekipman Kiralama]
+Güven Ekipman Kiralama'nın teklifinde aylık kiralama bedeli 12.500 TL'dir. Sigorta teminatı yangın, hırsızlık, doğal afet ve nakliye hasarlarını kapsamakta, ayrıca üçüncü şahıs sorumluluk teminatı da sunulmaktadır. Kiralama sözleşmesi minimum 9 ay taahhüt içerir; erken fesih cezası kalan ayların %40'ıdır. Faturalama aylık, ödeme vadesi 60 gündür. Teklif geçerlilik süresi 20 gündür. İlk 6 ay için aylık 500 TL bakım hizmeti ücretsizdir.","1) Teklif B'nin aylık kiralama bedeli 11.500 TL'dir.
+2) Teklif A'nın aylık kiralama bedeli 12.000 TL'dir.
+3) Teklif C'nin aylık kiralama bedeli 12.500 TL'dir.
+4) En düşük bedel Teklif B'dedir.",- Teklif B (Varlık Filo Çözümleri) aylık 11.500 TL ile en düşüktür.,,,
+N2-028,rb1-cmp-092-03,"Denetim raporlarındaki düzeltici faaliyet önerileri ve tekrar denetim süreleri bakımından hangi kaynaklar birbirine en çok benzemektedir? Gerekçelendirin.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Saha Denetim Raporu – Yeşilova Tarım Kooperatifi (Kurgusal)]
+Yeşilova Tarım Kooperatifi'nin soğuk zincir deposunda 12 Mart'ta yapılan denetimde, sıcaklık kayıt cihazlarının 3 tanesinin kalibrasyon tarihinin geçtiği tespit edildi. Ayrıca sevkiyat takviminde 5 ürün için teslimat süresi 48 saat yerine 72 saat olarak güncellenmiş, ancak alıcıya bildirim yapılmamış. Depo sorumlusu, yeni bir takip yazılımına geçiş nedeniyle kayıtların aksadığını belirtti. Denetim ekibi, ivedilikle düzeltici faaliyet planı hazırlanmasını ve 10 gün içinde tekrar denetim yapılmasını önerdi.
+
+[Kaynak 2 — Saha Denetim Raporu – Maviova Gıda Lojistik (Kurgusal)]
+Maviova Gıda Lojistik'in soğuk hava tesisinde 15 Mart'ta gerçekleştirilen denetimde, tüm sıcaklık sensörlerinin kalibrasyonunun güncel olduğu görüldü. Ancak ihale sözleşmesinde belirtilen teslimat süresi 48 saat iken, son iki sevkiyatta 60 saate çıkıldığı ve alıcıya yazılı bilgi verilmediği saptandı. Firma yetkilisi, artan talep nedeniyle geçici gecikmeler yaşandığını ve ek araç kiralayarak sorunu çözeceklerini ifade etti. Denetim raporunda, teslimat takvimine uyum için acil önlem planı talep edildi ve iki hafta içinde izleme denetimi önerildi.
+
+[Kaynak 3 — Saha Denetim Raporu – Kuzey Yıldızı Soğuk Zincir (Kurgusal)]
+Kuzey Yıldızı Soğuk Zincir firmasının 18 Mart denetiminde, sıcaklık izleme sisteminin düzenli çalıştığı ve kalibrasyonların tam olduğu belgelendi. Bununla birlikte, ihale kapsamındaki 8 üründen 3'ünün teslimatı, sözleşmede öngörülen 48 saatlik süreyi aşarak 66 saatte tamamlanmış; alıcıya herhangi bir bildirimde bulunulmamış. Firma, soğuk zincir aracının arızalanması nedeniyle gecikme yaşandığını, yedek araç temin edilemediğini açıkladı. Denetim ekibi, teslimat takibinin sıkılaştırılması ve alıcı bilgilendirme prosedürünün yazılı hale getirilmesi yönünde önerilerde bulundu.","1) Kaynak 2'de iki hafta içinde izleme denetimi önerilmiştir.
+2) Kaynak 3'te teslimat takibinin sıkılaştırılması önerilmiştir.
+3) Kaynak 1'de 10 gün içinde tekrar denetim önerilmiştir.
+4) Kaynak 2 ve 3 acil önlem planı istemesi yönüyle benzerdir.","- Kaynak 2 ve Kaynak 3 benzerdir: her ikisinde de acil önlem planı istenmiş ve izleme denetimi önerilmiştir.
+- Kaynak 2'de iki hafta içinde izleme denetimi, Kaynak 3'te sıkı takip ve yazılı prosedür önerisi vardır.
+- Kaynak 1'de ise 10 gün içinde tekrar denetim ve düzeltici faaliyet planı istenmiştir; süre ve vurgu farklıdır.",,,
+N2-029,rb1-cmp-018-01,"Üç programın toplam eğitim sürelerini ve geçme notlarını karşılaştırınız.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Kütüphane Personeli Sertifika Programı Şartnamesi – Bilgi Erişim Uzmanlığı]
+Bilgi Erişim Uzmanlığı Sertifika Programı, kütüphane ve arşiv personelinin dijital kaynak yönetimi, kataloglama standartları ve kullanıcı hizmetleri konularında yetkinlik kazanmasını amaçlar. Program süresi 120 saat olup, 80 saat teorik ders ve 40 saat uygulamalı atölye çalışmasından oluşur. Eğitim sonunda yapılan değerlendirme sınavında 100 üzerinden en az 70 puan alan katılımcılar sertifika almaya hak kazanır. Sertifika geçerlilik süresi 3 yıldır ve yenileme için 30 saatlik güncelleme eğitimi zorunludur. Eğitimler yüz yüze ve çevrim içi karma modelle sunulur; çevrim içi oturumlara katılım oranı en az %80 olmalıdır. Ayrıca katılımcıların bir final projesi hazırlaması ve jüri önünde sunması gerekir. Program ücreti 6.500 TL olup, kurumsal indirim uygulanmaz.
+
+[Kaynak 2 — Arşiv Yönetimi ve Dijital Koruma Sertifikası – Eğitim Kataloğu]
+Arşiv Yönetimi ve Dijital Koruma Sertifikası, arşiv personeline elektronik belge yönetimi, dijital koruma stratejileri ve metadata standartları kazandırmayı hedefler. Toplam eğitim süresi 150 saattir: 90 saat teorik, 60 saat laboratuvar uygulaması. Değerlendirme, %40 ara sınav ve %60 final sınavı ağırlığıyla yapılır; geçme notu 100 üzerinden 65’tir. Sertifika 2 yıl geçerlidir ve yenileme için 40 saatlik ileri düzey eğitim gereklidir. Eğitim tamamen çevrim içi (asenkron) olarak sunulur; canlı ders yoktur. Katılımcıların bireysel bir dijital koruma projesi teslim etmesi zorunludur. Program ücreti 5.200 TL’dir; 5 kişi ve üzeri kurumsal kayıtlarda %15 indirim uygulanır.
+
+[Kaynak 3 — Kütüphane Hizmetleri Temel Sertifika Programı – Tanıtım Broşürü]
+Kütüphane Hizmetleri Temel Sertifika Programı, kütüphane personeline temel kütüphane işleyişi, okuyucu hizmetleri ve bilgi okuryazarlığı becerileri kazandırır. Eğitim süresi 100 saattir: 70 saat teorik, 30 saat saha gözlemi. Değerlendirme, iki ödev (%30) ve bir final sınavı (%70) ile yapılır; geçme notu 100 üzerinden 60’tır. Sertifika süresiz geçerlidir; ancak her 5 yılda bir 20 saatlik mesleki gelişim etkinliğine katılım beklenir. Eğitim yalnızca yüz yüze yürütülür. Katılımcıların bir kütüphane biriminde 20 saatlik staj yapması zorunludur. Program ücreti 4.000 TL olup, öğrencilere %25 indirim sağlanır.","1) Kaynak 1 için 120 saat ve 70 puan bilgisi verilir.
+2) Kaynak 2 için 150 saat ve 65 puan bilgisi verilir.
+3) Kaynak 3 için 100 saat ve 60 puan bilgisi verilir.
+4) Üç programın süreleri ve notları doğru eşleştirilir.","- Kaynak 1: 120 saat, geçme notu 70.
+- Kaynak 2: 150 saat, geçme notu 65.
+- Kaynak 3: 100 saat, geçme notu 60.",,,
+N2-030,rb1-cmp-141-01,"Kuzey Şube ile Güney Şube'nin ortalama stok devir hızı değerleri sırasıyla nedir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Kuzey Şube Çeyreklik Stok ve Raf Ömrü Raporu]
+Kuzey Şube'nin çeyreklik raporuna göre ortalama stok devir hızı 4.2 olarak gerçekleşti. Raf ömrü takibinde, son kullanma tarihine 30 günden az kalan ürünlerin oranı %8 olarak ölçüldü. Depolama sıcaklığı standartlara uygun seyretti; soğuk zincir ihlali kaydedilmedi. Stok sayım farkı oranı %1.5 olup, bu oran önceki çeyreğe göre iyileşme gösterdi. Acil sipariş karşılama süresi ortalama 2.1 gün olarak raporlandı.
+
+[Kaynak 2 — Güney Şube Çeyreklik Stok ve Raf Ömrü Raporu]
+Güney Şube'de ortalama stok devir hızı 3.8 olarak hesaplandı. Son kullanma tarihine 30 günden az kalan ürünlerin oranı %12 düzeyinde. Soğuk zincir ihlali bir kez yaşandı ve raporlandı. Stok sayım farkı oranı %2.3 olarak tespit edildi. Acil sipariş karşılama süresi ortalama 2.8 gün. Raf ömrü yönetimi için ek eğitim planlaması yapıldığı belirtildi.
+
+[Kaynak 3 — Bölge Lojistik Koordinatörlüğü Karşılaştırma Notu]
+Bölge Koordinatörlüğü, iki şubenin çeyreklik verilerini karşılaştırdı. Kuzey Şube stok devir hızında ve acil sipariş süresinde daha iyi performans sergilerken, Güney Şube'de soğuk zincir ihlali ve daha yüksek stok sayım farkı dikkat çekti. Koordinatörlük, Güney Şube için raf ömrü eğitimi ve sayım süreçlerinin gözden geçirilmesini önerdi. Her iki şubenin de son kullanma tarihi yaklaşan ürün oranını iyileştirmesi gerektiği vurgulandı.","1) Kuzey Şube için 4.2 değeri verilir.
+2) Güney Şube için 3.8 değeri verilir.","- Kuzey Şube: 4.2
+- Güney Şube: 3.8",,,
+N2-031,rb1-cmp-067-03,"Yeni yönetmelikte %10'un üzerindeki kesintiler için hangi ek onay gereklidir ve bu durum eski yönetmelikteki hangi eşikle kıyaslanabilir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — 2022 Bütçe Yönetmeliği (Eski)]
+İnşaat ve şantiye denetiminde bütçe revizyonu, proje müdürünün onayıyla ve %10'a kadar kesintiyle sınırlıdır. Kesinti kararı, denetim raporunun ardından 15 gün içinde alınır. Revizyon talepleri, yalnızca malzeme fiyat artışları için geçerlidir. Kesinti oranı aşılursa, üst yönetim onayı gerekir. Yönetmelik, şantiye şefine revizyon başlatma yetkisi vermez.
+
+[Kaynak 2 — 2024 Bütçe Yönetmeliği (Yeni)]
+Yeni yönetmelikte bütçe revizyonu, şantiye şefi ve proje müdürünün ortak onayına bağlanmıştır. Kesinti oranı %15'e çıkarılmış, süre 7 güne indirilmiştir. Revizyon gerekçeleri arasına işçilik maliyetleri de eklenmiştir. %10'un üzerindeki kesintiler için bölge müdürlüğü onayı şarttır. Ayrıca, acil durumlarda şantiye şefi tek başına %5'e kadar kesinti yapabilir.
+
+[Kaynak 3 — Denetim Uygulama Kılavuzu (2023)]
+Kılavuz, bütçe revizyonlarında denetim raporunun esas alınmasını öngörür. Eski yönetmelikteki %10 kesinti sınırı, yeni yönetmelikle %15 olarak güncellenmiştir. Revizyon süresi 15 günden 7 güne düşürülmüştür. İşçilik maliyetleri, revizyon kapsamına alınmıştır. Onay mercileri değişmiş; şantiye şefi ve proje müdürü ortak yetkili kılınmıştır. %10 üzeri kesintilerde bölge müdürlüğü onayı aranır.","1) Yeni yönetmelikte %10 üzeri kesintilerde bölge müdürlüğü onayı şarttır.
+2) Eski yönetmelikte %10 üzeri kesintilerde üst yönetim onayı gerekir.
+3) Kaynak 1 ve Kaynak 2 bu farkı destekler.","- Yeni yönetmelikte %10 üzeri kesintiler için bölge müdürlüğü onayı gerekir.
+- Eski yönetmelikte %10 üzeri kesintiler için üst yönetim onayı gerekirdi.",,,
+N2-032,rb1-cmp-092-01,"Hangi denetim raporunda sıcaklık kayıt cihazlarının kalibrasyon tarihinin geçtiği tespit edilmiştir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Saha Denetim Raporu – Yeşilova Tarım Kooperatifi (Kurgusal)]
+Yeşilova Tarım Kooperatifi'nin soğuk zincir deposunda 12 Mart'ta yapılan denetimde, sıcaklık kayıt cihazlarının 3 tanesinin kalibrasyon tarihinin geçtiği tespit edildi. Ayrıca sevkiyat takviminde 5 ürün için teslimat süresi 48 saat yerine 72 saat olarak güncellenmiş, ancak alıcıya bildirim yapılmamış. Depo sorumlusu, yeni bir takip yazılımına geçiş nedeniyle kayıtların aksadığını belirtti. Denetim ekibi, ivedilikle düzeltici faaliyet planı hazırlanmasını ve 10 gün içinde tekrar denetim yapılmasını önerdi.
+
+[Kaynak 2 — Saha Denetim Raporu – Maviova Gıda Lojistik (Kurgusal)]
+Maviova Gıda Lojistik'in soğuk hava tesisinde 15 Mart'ta gerçekleştirilen denetimde, tüm sıcaklık sensörlerinin kalibrasyonunun güncel olduğu görüldü. Ancak ihale sözleşmesinde belirtilen teslimat süresi 48 saat iken, son iki sevkiyatta 60 saate çıkıldığı ve alıcıya yazılı bilgi verilmediği saptandı. Firma yetkilisi, artan talep nedeniyle geçici gecikmeler yaşandığını ve ek araç kiralayarak sorunu çözeceklerini ifade etti. Denetim raporunda, teslimat takvimine uyum için acil önlem planı talep edildi ve iki hafta içinde izleme denetimi önerildi.
+
+[Kaynak 3 — Saha Denetim Raporu – Kuzey Yıldızı Soğuk Zincir (Kurgusal)]
+Kuzey Yıldızı Soğuk Zincir firmasının 18 Mart denetiminde, sıcaklık izleme sisteminin düzenli çalıştığı ve kalibrasyonların tam olduğu belgelendi. Bununla birlikte, ihale kapsamındaki 8 üründen 3'ünün teslimatı, sözleşmede öngörülen 48 saatlik süreyi aşarak 66 saatte tamamlanmış; alıcıya herhangi bir bildirimde bulunulmamış. Firma, soğuk zincir aracının arızalanması nedeniyle gecikme yaşandığını, yedek araç temin edilemediğini açıkladı. Denetim ekibi, teslimat takibinin sıkılaştırılması ve alıcı bilgilendirme prosedürünün yazılı hale getirilmesi yönünde önerilerde bulundu.","1) Kaynak 1'de kalibrasyon tarihi geçmiş cihaz sayısı 3'tür.
+2) Kaynak 2'de tüm sensörlerin kalibrasyonu günceldir.
+3) Kaynak 3'te kalibrasyonlar tamdır.",- Kaynak 1'de (Yeşilova Tarım Kooperatifi) 3 cihazın kalibrasyon tarihi geçmiştir.,,,
+N2-033,rb1-cmp-110-02,"Bütçe revizyonu sonrası sipariş adedi 9.000'e düşürülürse hangi tedarikçilerin birim fiyatı ve teslimat süresi nasıl değişir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Mavi Dokuma Tekstil Teklif Özeti]
+Mavi Dokuma Tekstil, 2025 sezonu için 12.000 adet pamuklu tişört üretimini 240.000 TL birim fiyatla teklif etmiştir. Teklifte kumaş kalitesi 180 gr/m² olarak belirtilmiş, teslimat süresi 45 gün olarak öngörülmüştür. Ödeme koşulu %30 peşin, %70 teslimatta olup, herhangi bir revizyon talebinde birim fiyatın %5 artacağı ifade edilmiştir. Ayrıca bütçe kesintisi durumunda minimum sipariş adedinin 8.000 adete düşürülebileceği ancak birim fiyatın 260.000 TL olacağı not edilmiştir.
+
+[Kaynak 2 — Yeşil İplik Konfeksiyon Teklif Mektubu]
+Yeşil İplik Konfeksiyon, aynı şartname için 12.000 adet tişörtü 255.000 TL birim fiyatla teklif etmiştir. Kumaş 200 gr/m² olup, teslimat 30 gün içinde tamamlanacaktır. Ödeme %50 peşin, %50 teslimatta şeklindedir. Bütçe revizyonu halinde 10.000 adet için birim fiyat 265.000 TL'ye çıkacak, ancak kumaş kalitesi ve teslimat süresi korunacaktır. Teklif, 15 gün geçerlidir ve sipariş iptali durumunda peşin ödemenin iadesi yapılmayacaktır.
+
+[Kaynak 3 — Kırmızı Örgü Tekstil Fiyat Teklifi]
+Kırmızı Örgü Tekstil, 12.000 adet tişört için 235.000 TL birim fiyat vermiştir. Kumaş 160 gr/m² olup, teslimat süresi 60 gündür. Ödeme tamamı teslimatta yapılacaktır. Bütçe kesintisi durumunda 9.000 adet için birim fiyat 250.000 TL olacak, teslimat süresi 70 güne uzayacaktır. Teklif 30 gün geçerlidir. Şartnamedeki kalite standardının altında kumaş kullanılacağı açıkça belirtilmiştir.","1) Mavi Dokuma için 260.000 TL ve 8.000 adet eşleşmeli.
+2) Yeşil İplik için 265.000 TL ve 10.000 adet eşleşmeli.
+3) Kırmızı Örgü için 250.000 TL ve 9.000 adet eşleşmeli.
+4) Kırmızı Örgü'de teslimat süresinin 70 güne çıktığı belirtilmeli.","- Mavi Dokuma: 8.000 adet için 260.000 TL, teslimat süresi belirtilmemiş (45 gün korunabilir).
+- Yeşil İplik: 10.000 adet için 265.000 TL, teslimat süresi 30 gün korunur.
+- Kırmızı Örgü: 9.000 adet için 250.000 TL, teslimat süresi 70 güne uzar.",,,
+N2-034,rb1-cmp-007-04,"Üç kaynağı birlikte değerlendirerek yeni yönetmeliğin düzenli depolama ile ilgili getirdiği yeniliği ve bunun eski yönetmelikteki durumla farkını, ayrıca Kaynak 3'ün bu konudaki tespitini açıklayın.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Atık Yönetimi Yönetmeliği (Eski) - 2015]
+2015 yılında yürürlüğe giren Atık Yönetimi Yönetmeliği'ne göre, imalat işletmeleri tehlikeli atıklarını lisanslı bertaraf tesislerine göndermekle yükümlüdür. Tehlikesiz atıkların geri dönüşüm oranı için yıllık %20 hedefi belirlenmiştir. Atık beyanları her yıl Mart ayı sonuna kadar Çevre Bilgi Sistemi'ne (ÇBS) kaydedilmelidir. Düzenli depolama sahalarına gönderilen atık miktarı için herhangi bir üst sınır getirilmemiştir. İşletmeler, atık yönetim planlarını üç yılda bir güncellemek zorundadır. Ayrıca, tehlikeli atık üreticileri yıllık atık azaltım planı hazırlamakla yükümlü tutulmamıştır.
+
+[Kaynak 2 — Atık Yönetimi Yönetmeliği (Yeni) - 2024]
+2024 yılında revize edilen Atık Yönetimi Yönetmeliği, imalat sektöründe döngüsel ekonomi hedeflerini güçlendirmiştir. Tehlikesiz atıkların geri dönüşüm oranı 2028 yılına kadar kademeli olarak %45'e çıkarılacaktır. Tehlikeli atık üreticileri artık yıllık atık azaltım planı hazırlamak ve uygulamakla yükümlüdür. Düzenli depolamaya gönderilen atık oranı, toplam atığın %10'unu geçemez. Atık beyanları için son tarih her yıl Şubat ayı sonu olarak değiştirilmiştir. Atık yönetim planları iki yılda bir güncellenecektir. Ayrıca, lisanslı geri dönüşüm tesislerine gönderilen atıklar için vergi indirimi sağlanacaktır.
+
+[Kaynak 3 — Sektörel Uyum Rehberi - 2023]
+İmalat sektörüne yönelik hazırlanan 2023 tarihli uyum rehberi, 2015 yönetmeliğinin uygulamada yetersiz kaldığını belirtmektedir. Rehbere göre, eski yönetmelikteki %20 geri dönüşüm hedefi düşük kalmış ve tehlikeli atık azaltım planı zorunluluğunun olmaması denetimleri zorlaştırmıştır. Yeni yönetmelik taslağında depolama sınırı ve daha sık plan güncellemesi öngörülmektedir. Rehber, işletmelerin yeni beyan tarihine (Şubat sonu) uyum sağlamak için veri sistemlerini güncellemesi gerektiğini vurgular. Ayrıca, vergi indirimi mekanizmasının geri dönüşümü teşvik edeceği, ancak lisanslı tesis sayısının artırılması gerektiği ifade edilmektedir.","1) Eski yönetmelikte düzenli depolama için üst sınır bulunmamaktadır.
+2) Yeni yönetmelikte depolama oranı %10 ile sınırlandırılmıştır.
+3) Kaynak 3, yeni yönetmelik taslağında depolama sınırının yer aldığını doğrular.","- Eski yönetmelikte depolama sınırı yoktur.
+- Yeni yönetmelikte depolama oranı toplam atığın %10'unu geçemez.
+- Kaynak 3, yeni taslakta depolama sınırının öngörüldüğünü belirtir.",,,
+N2-035,rb1-cmp-061-03,"Yedek jeneratör test gecikmeleri ve bakım ekibi büyüklüğü açısından şubeleri kıyaslayın. Bu farklılıklar acil durum hazırlığı için ne anlama gelir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Kuzey Rüzgar Santrali Çeyreklik Acil Durum Müdahale Raporu]
+Kuzey Rüzgar Santrali'nde çeyrek boyunca 12 acil durum tatbikatı yapıldı. Ortalama müdahale süresi 8 dakika olarak ölçüldü. Ekipman arıza bildirimlerinin %85'i ilk 15 dakikada kapatıldı. Ancak yedek jeneratör testlerinde 3 gecikme yaşandı. Bakım ekibi 24 kişiye çıkarıldı ve iki yeni güvenlik prosedürü devreye alındı. Rapor, iletişim protokollerinin güncellenmesi gerektiğini vurguluyor.
+
+[Kaynak 2 — Güney Rüzgar Santrali Çeyreklik Acil Durum Müdahale Raporu]
+Güney Rüzgar Santrali'nde çeyrek boyunca 9 acil durum tatbikatı gerçekleştirildi. Ortalama müdahale süresi 11 dakika oldu. Ekipman arıza bildirimlerinin %78'i ilk 15 dakikada kapatıldı. Yedek jeneratör testlerinde 1 gecikme kaydedildi. Bakım ekibi 18 kişi olup iki yeni güvenlik prosedürü uygulanıyor. Rapor, müdahale süresini iyileştirmek için ek eğitim öneriyor.","1) Kuzey'de 3, Güney'de 1 jeneratör test gecikmesi vardır.
+2) Kuzey'in bakım ekibi 24, Güney'in 18 kişidir.
+3) Güney jeneratör testlerinde daha iyi, Kuzey ekip büyüklüğünde daha iyidir.","- Jeneratör gecikmesi: Kuzey 3, Güney 1 (Güney daha iyi)
+- Bakım ekibi: Kuzey 24 kişi, Güney 18 kişi (Kuzey daha büyük)
+- Yorum: Kuzey daha fazla gecikmeye rağmen daha büyük ekiple telafi ediyor; Güney jeneratör testlerinde daha başarılı ancak ekip kapasitesi daha düşük",,,
+N2-036,rb1-cmp-142-03,"Veri saklama süresi ve el terminali sayısı açısından üç teklifi karşılaştırınız. Hangi tedarikçi en uzun veri saklama süresini ve en fazla el terminalini sunmaktadır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Mavi Hat Tedarik Teklifi]
+Mavi Hat Tedarik, belediyenin stok ve raf ömrü takibi için üç yıllık teklifinde ilaç ve kimyasal stoklarında 90 günlük raf ömrü uyarı eşiği öneriyor. Sistem, son kullanma tarihine 90 gün kalan ürünleri otomatik olarak 'kritik' işaretler. Ayrıca aylık stok devir hızı raporu sunar. Teklif kapsamında iki adet el terminali ve temel eğitim verilir. Veri saklama süresi iki yıl olarak belirtilmiştir.
+
+[Kaynak 2 — Kuzey Lojistik Çözümleri Teklifi]
+Kuzey Lojistik Çözümleri, raf ömrü takibinde 60 günlük uyarı eşiği belirlemiş; ayrıca sıcaklık ve nem sensörleriyle entegre çalışan bir izleme modülü teklif etmiştir. Stok devir hızı raporu haftalık olarak alınabilir. Üç yıllık sözleşmede dört el terminali ve yerinde eğitim sağlanır. Veriler bulut ortamında beş yıl saklanır. Teklifte ayrıca acil durum stok seviyesi uyarısı bulunmaktadır.
+
+[Kaynak 3 — Güney Bilişim Sistemleri Teklifi]
+Güney Bilişim Sistemleri, stok ve raf ömrü takibi için 120 günlük uyarı eşiği önermektedir. Sistem, son kullanma tarihi yaklaşan ürünleri renk kodlarıyla gösterir ve otomatik sipariş önerisi oluşturur. Stok devir hızı raporu günlük olarak izlenebilir. Teklifte altı el terminali ve çevrimiçi eğitim yer alır. Veri saklama süresi üç yıldır. Ayrıca raf ömrü analitiği için yapay zeka destekli tahmin modülü sunulmaktadır.","1) Mavi Hat için 2 yıl ve 2 terminal bilgisi doğru.
+2) Kuzey Lojistik için 5 yıl ve 4 terminal bilgisi doğru.
+3) Güney Bilişim için 3 yıl ve 6 terminal bilgisi doğru.
+4) En uzun veri saklama süresinin Kuzey Lojistik olduğu belirtilmiş.
+5) En fazla el terminalinin Güney Bilişim olduğu belirtilmiş.","- Veri saklama: Mavi Hat 2 yıl, Kuzey 5 yıl, Güney 3 yıl → en uzun Kuzey Lojistik (5 yıl)
+- El terminali: Mavi Hat 2, Kuzey 4, Güney 6 → en fazla Güney Bilişim (6 adet)",,,
+N2-037,rb1-cmp-014-01,"Üç teklif arasında en düşük birim fiyatı hangi tedarikçi sunmuştur ve bu fiyat nedir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Mavi İplik Tekstil Tedarik Teklifi]
+Mavi İplik Tekstil, üç yıllık çerçeve sözleşme kapsamında %100 pamuklu kumaş için birim fiyat 42 TL/metre olarak teklif vermiştir. Teklifte, her partinin üretim tarihinden itibaren 24 ay raf ömrü garanti edilmektedir. Stok takibi için tedarikçi, kendi deposunda FIFO (ilk giren ilk çıkar) yöntemi uyguladığını ve sevkiyat öncesi her partinin nem oranını ölçtüğünü belirtmiştir. Ayrıca, sipariş edilen her 1000 metrelik partinin en az 950 metresinin tek parça halinde olacağını taahhüt etmektedir. Ödeme vadesi 60 gün olup, acil siparişlerde 72 saat içinde sevkiyat yapılacağı ifade edilmiştir. Ancak teklifte, iade ve değişim koşullarına yer verilmemiştir.
+
+[Kaynak 2 — Ege Dokuma Stok ve Raf Ömrü Şartnamesi]
+Ege Dokuma, pamuklu kumaş teklifinde birim fiyatı 45 TL/metre olarak açıklamıştır. Raf ömrü, üretim tarihinden itibaren 30 ay olarak garanti edilmektedir. Stok yönetiminde, depoda partilerin son kullanma tarihine göre düzenlendiği ve FEFO (ilk biten ilk çıkar) yönteminin kullanıldığı vurgulanmıştır. Her sevkiyatta partinin nem oranı ve gramajı ölçülerek raporlanmaktadır. Teklifte, 1000 metrelik partilerde en az 900 metresinin tek parça olacağı belirtilmiştir. Ödeme vadesi 45 gün, acil sipariş sevkiyat süresi ise 48 saat olarak taahhüt edilmiştir. İade ve değişim koşulları, ürünün hatalı olması durumunda 15 gün içinde bildirim yapılması şartıyla kabul edilmektedir.
+
+[Kaynak 3 — Akdeniz Kumaş Stok ve Raf Ömrü Taahhütnamesi]
+Akdeniz Kumaş, %100 pamuklu kumaş için birim fiyat 40 TL/metre teklif etmiştir. Raf ömrü garantisi 18 ay olup, bu süre üretim tarihinden itibaren geçerlidir. Stok takibinde, tedarikçi kendi deposunda partileri üretim tarihine göre etiketlediğini ve FIFO yöntemini uyguladığını beyan etmiştir. Sevkiyat öncesi nem oranı ölçümü yapılmakta, ancak gramaj ölçümü raporlanmamaktadır. 1000 metrelik partilerde en az 850 metresinin tek parça olacağı taahhüt edilmiştir. Ödeme vadesi 90 gün, acil sipariş sevkiyat süresi 24 saat olarak belirtilmiştir. İade ve değişim koşulları, hatalı ürün için 7 gün içinde bildirim yapılması kaydıyla kabul edilmektedir. Ayrıca, stokta bekleyen ürünler için aylık stok yaşlandırma raporu sunulacağı ifade edilmiştir.","1) Akdeniz Kumaş'ın en düşük fiyatı verdiği belirtilir.
+2) Birim fiyatın 40 TL/metre olduğu söylenir.
+3) Diğer tedarikçilerin fiyatlarından (42 TL ve 45 TL) daha düşük olduğu ima edilir.","- En düşük birim fiyat: Akdeniz Kumaş
+- Fiyat: 40 TL/metre",,,
+N2-038,rb1-cmp-026-03,"Tedarikçi performans raporlaması açısından üç kaynağın şartlarını karşılaştırın. Hangi kaynaklarda hangi raporlama sıklıkları ve içerikleri istenmektedir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Vektora Telekom Teknik Destek Şartnamesi]
+Vektora Telekom, müşteri şikâyetlerinin çözümü için üç aşamalı bir tazminat modeli öngörür. İlk aşamada, arıza bildiriminden itibaren 24 saat içinde müdahale edilmezse günlük 50 TL tazminat uygulanır. İkinci aşamada, 48 saatlik gecikmelerde tazminat 100 TL'ye çıkar. Üçüncü aşamada ise 72 saati aşan durumlarda aylık abonelik bedelinin %50'si iade edilir. Ayrıca, tazminat taleplerinin yazılı olarak iletilmesi ve 30 gün içinde sonuçlandırılması zorunludur. Şartname, tedarikçilerin çağrı merkezi performansını aylık raporlarla belgelemesini de şart koşar.
+
+[Kaynak 2 — NovaNet Müşteri Memnuniyeti Taahhütnamesi]
+NovaNet, teknik destek süreçlerinde müşteri şikâyetlerini iki kategoriye ayırır: kritik ve rutin. Kritik arızalarda 12 saat içinde ilk yanıt garantisi verilir; bu süre aşılırsa her saat için 30 TL tazminat ödenir. Rutin arızalarda ise 36 saatlik yanıt süresi tanınır ve gecikme başına 40 TL tazminat uygulanır. NovaNet, tazminat ödemelerini otomatik olarak müşterinin faturasına yansıtır ve itiraz sürecini 15 gün olarak belirler. Ayrıca, tedarikçinin saha ekibi sayısını ve ortalama çözüm süresini çeyreklik raporlarla bildirmesi beklenir.
+
+[Kaynak 3 — Telora İletişim Hizmet Seviyesi Anlaşması]
+Telora İletişim, şikâyet çözümünde kademeli bir yapı sunar: ilk 8 saat içinde yanıt verilmezse 20 TL, 24 saat içinde çözülmezse 60 TL, 48 saat içinde çözülmezse 120 TL tazminat ödenir. Tazminatlar yalnızca yazılı başvuru sonrası işleme alınır ve değerlendirme süresi 20 gündür. Telora, tedarikçilerden aylık çağrı merkezi raporu ve müşteri memnuniyet anketi sonuçlarını talep eder. Ayrıca, tazminat taleplerinin reddedilmesi durumunda müşteriye gerekçeli yazılı bildirim yapılması zorunludur.","1) Kaynak 1 aylık çağrı merkezi performans raporu ister.
+2) Kaynak 2 çeyreklik saha ekibi ve ortalama çözüm süresi raporu ister.
+3) Kaynak 3 aylık çağrı merkezi raporu ve memnuniyet anketi ister.
+4) Kaynak 1 ve 3 aylık raporlama açısından benzerdir; Kaynak 2 çeyrekliktir.","- Kaynak 1: Aylık çağrı merkezi performans raporu.
+- Kaynak 2: Çeyreklik saha ekibi sayısı ve ortalama çözüm süresi raporu.
+- Kaynak 3: Aylık çağrı merkezi raporu ve müşteri memnuniyet anketi sonuçları.",,,
+N2-039,rb1-cmp-105-04,"Tedarikçi onay süreleri ve üçüncü çeyrek planları açısından iki şubeyi karşılaştırın. Hangi şube hangi alanda avantajlıdır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Mavi Şube Çeyreklik İhale ve Teslimat Özeti]
+Mavi Şube, ikinci çeyrekte üç ihale süreci yürüttü. Bunlardan ikisi tamamlandı, biri iptal edildi. Toplam 12 teslimat planlandı; 9'u zamanında yapıldı, 2'si gecikmeli, 1'i henüz gerçekleşmedi. Tedarikçi anlaşmalarında ortalama onay süresi 8 gün olarak kaydedildi. Şube, üçüncü çeyrek için iki yeni ihale başlatmayı planlıyor.
+
+[Kaynak 2 — Lale Şube Çeyreklik İhale ve Teslimat Özeti]
+Lale Şube, ikinci çeyrekte dört ihale süreci yürüttü. Üçü tamamlandı, biri değerlendirme aşamasında. Toplam 15 teslimat planlandı; 12'si zamanında, 2'si gecikmeli, 1'i iptal edildi. Tedarikçi anlaşmalarında ortalama onay süresi 11 gün oldu. Şube, üçüncü çeyrekte ihale sayısını artırmayı hedefliyor.
+
+[Kaynak 3 — Koordinasyon Birimi Karşılaştırma Notu]
+Koordinasyon birimi, iki şubenin ikinci çeyrek verilerini karşılaştırdı. Mavi Şube'nin teslimat zamanında tamamlama oranı %75, Lale Şube'nin %80 olarak hesaplandı. İhale tamamlama sayılarında Mavi 2, Lale 3'tür. Tedarikçi onay sürelerinde Mavi Şube daha hızlı görünmektedir. Birim, üçüncü çeyrek planlamasında her iki şubenin hedeflerini ayrı ayrı izleyeceğini bildirdi.","1) Mavi Şube'nin onay süresinin 8 gün olduğu belirtilir.
+2) Lale Şube'nin onay süresinin 11 gün olduğu belirtilir.
+3) Mavi Şube'nin onay süresinde avantajlı olduğu ifade edilir.
+4) Üçüncü çeyrek planlarının farklı olduğu belirtilir.","- Mavi Şube ortalama 8 gün onay süresiyle daha hızlıdır.
+- Lale Şube 11 gün ile daha yavaştır.
+- Üçüncü çeyrekte Mavi iki yeni ihale başlatmayı planlarken Lale ihale sayısını artırmayı hedefler.",,,
+N2-040,rb1-cmp-007-01,"Eski ve yeni yönetmelikteki atık beyanı son tarihleri arasındaki fark nedir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Atık Yönetimi Yönetmeliği (Eski) - 2015]
+2015 yılında yürürlüğe giren Atık Yönetimi Yönetmeliği'ne göre, imalat işletmeleri tehlikeli atıklarını lisanslı bertaraf tesislerine göndermekle yükümlüdür. Tehlikesiz atıkların geri dönüşüm oranı için yıllık %20 hedefi belirlenmiştir. Atık beyanları her yıl Mart ayı sonuna kadar Çevre Bilgi Sistemi'ne (ÇBS) kaydedilmelidir. Düzenli depolama sahalarına gönderilen atık miktarı için herhangi bir üst sınır getirilmemiştir. İşletmeler, atık yönetim planlarını üç yılda bir güncellemek zorundadır. Ayrıca, tehlikeli atık üreticileri yıllık atık azaltım planı hazırlamakla yükümlü tutulmamıştır.
+
+[Kaynak 2 — Atık Yönetimi Yönetmeliği (Yeni) - 2024]
+2024 yılında revize edilen Atık Yönetimi Yönetmeliği, imalat sektöründe döngüsel ekonomi hedeflerini güçlendirmiştir. Tehlikesiz atıkların geri dönüşüm oranı 2028 yılına kadar kademeli olarak %45'e çıkarılacaktır. Tehlikeli atık üreticileri artık yıllık atık azaltım planı hazırlamak ve uygulamakla yükümlüdür. Düzenli depolamaya gönderilen atık oranı, toplam atığın %10'unu geçemez. Atık beyanları için son tarih her yıl Şubat ayı sonu olarak değiştirilmiştir. Atık yönetim planları iki yılda bir güncellenecektir. Ayrıca, lisanslı geri dönüşüm tesislerine gönderilen atıklar için vergi indirimi sağlanacaktır.
+
+[Kaynak 3 — Sektörel Uyum Rehberi - 2023]
+İmalat sektörüne yönelik hazırlanan 2023 tarihli uyum rehberi, 2015 yönetmeliğinin uygulamada yetersiz kaldığını belirtmektedir. Rehbere göre, eski yönetmelikteki %20 geri dönüşüm hedefi düşük kalmış ve tehlikeli atık azaltım planı zorunluluğunun olmaması denetimleri zorlaştırmıştır. Yeni yönetmelik taslağında depolama sınırı ve daha sık plan güncellemesi öngörülmektedir. Rehber, işletmelerin yeni beyan tarihine (Şubat sonu) uyum sağlamak için veri sistemlerini güncellemesi gerektiğini vurgular. Ayrıca, vergi indirimi mekanizmasının geri dönüşümü teşvik edeceği, ancak lisanslı tesis sayısının artırılması gerektiği ifade edilmektedir.","1) Eski yönetmelikte beyan son tarihi Mart ayı sonudur.
+2) Yeni yönetmelikte beyan son tarihi Şubat ayı sonudur.
+3) İki tarih arasında bir ay fark vardır.","- Eski yönetmelik: Mart ayı sonu
+- Yeni yönetmelik: Şubat ayı sonu",,,
+N2-041,rb1-cmp-027-03,"Eski yönetmelik, yeni yönetmelik taslağı ve sektör görüşü kaynağını birlikte değerlendirerek prim belirleme yöntemindeki değişikliğin olası etkilerini açıklayınız.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eski Yönetmelik: Tarım Ekipmanları Kiralama ve Sigorta Usulü (Mevcut)]
+Yürürlükteki Tarım Ekipmanları Kiralama ve Sigorta Usulü, kiralama işlemlerinde ekipmanın yaşına ve değerine göre teminat oranlarını belirler. Buna göre, on yaşından büyük traktör ve hasat makineleri için sigorta primi, ekipman değerinin en az yüzde ikisi kadar hesaplanır. Kiralama sözleşmelerinde kiracı, ekipmanı teslim aldığı tarihten itibaren on iş günü içinde sigorta poliçesi düzenlemekle yükümlüdür. Ayrıca, soğuk zincir taşıma ekipmanları için ayrı bir teminat şartı aranmaz; bu ekipmanlar genel tarım ekipmanı kapsamında değerlendirilir. Denetimler, Tarım Ekipmanları Denetim Kurumu tarafından yılda bir kez yapılır ve eksik sigortalı ekipmanlar için kiralama izni iptal edilebilir.
+
+[Kaynak 2 — Yeni Yönetmelik Taslağı: Tarım Ekipmanları Kiralama ve Sigorta Yönetmeliği (Önerilen)]
+Önerilen yeni yönetmelik taslağı, tarım ekipmanları kiralama ve sigortasında köklü değişiklikler getirmektedir. Taslağa göre, tüm kiralama işlemleri için sigorta poliçesi, ekipmanın kiracıya tesliminden önce düzenlenmiş olmalıdır. Ekipman yaşına bağlı prim oranları kaldırılmış; bunun yerine, ekipmanın kullanım amacı ve risk sınıfına göre prim belirlenmesi öngörülmüştür. Soğuk zincir taşıma ekipmanları için özel bir sigorta teminatı zorunlu hale getirilmiş ve bu ekipmanların sıcaklık izleme cihazlarıyla donatılması şart koşulmuştur. Denetimler, yılda iki kez ve habersiz olarak Tarım Ekipmanları Denetim Kurumu tarafından gerçekleştirilecektir. Ayrıca, sigortasız ekipman kiralamasına ağır idari para cezaları uygulanacaktır.
+
+[Kaynak 3 — Sektör Görüşü: Yeni Yönetmelik Taslağının Olası Etkileri]
+Tarım ekipmanları sektör temsilcileri, yeni yönetmelik taslağının kiralama ve sigorta süreçlerinde önemli etkiler yaratacağını belirtmektedir. Taslak, sigorta poliçesinin teslimattan önce düzenlenmesini zorunlu kılarak kiracıların işlem süresini kısaltmayı hedeflerken, soğuk zincir ekipmanları için getirilen özel teminat ve sıcaklık izleme cihazı şartı, bu alandaki sigorta maliyetlerini artırabilir. Sektör temsilcileri, yaş yerine risk sınıfına dayalı prim sisteminin daha adil olacağını savunmakla birlikte, denetim sayısının yılda ikiye çıkmasının ve habersiz denetimlerin idari yükü artıracağını ifade etmektedir. Ayrıca, ağır para cezalarının küçük işletmeler üzerinde caydırıcı olabileceği, ancak uyum maliyetlerini de yükseltebileceği vurgulanmaktadır.","1) Eski yönetmelikte primin ekipman yaşı ve değerine göre belirlendiği ifade edilir.
+2) Yeni taslakta yaş kriterinin kaldırıldığı ve risk sınıfına geçildiği belirtilir.
+3) Sektör görüşünün risk sınıfı sistemini daha adil bulduğu belirtilir.
+4) Sektör görüşünde soğuk zincir ekipmanları için maliyet artışı öngörüldüğü belirtilir.","- Eski yönetmelik: prim, ekipman yaşı ve değerine göre belirlenir (10 yaş üstü için en az %2).
+- Yeni taslak: yaş kriteri kaldırılmış; kullanım amacı ve risk sınıfına göre prim belirlenir.
+- Sektör görüşü: risk sınıfına dayalı sistemin daha adil olacağı savunulmakta; ancak soğuk zincir ekipmanlarında maliyet artışı olabilir.",,,
+N2-042,rb1-cmp-005-04,"İki şubenin çeyreklik verilerini karşılaştırarak, sözleşme yenileme kararında hangi şubenin lehine olan faktörler daha fazladır? Zamanında tamamlama, şikayet sayısı, arıza sayısı ve personel devir hızı üzerinden değerlendirin.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Kuzey Şube 2025 2. Çeyrek Performans Raporu]
+Kuzey Şube, 2025 yılının ikinci çeyreğinde ulaşım hizmetleri sözleşmesi kapsamında toplam 12.400 sefer gerçekleştirdi. Bu seferlerin %92'si zamanında tamamlandı. Şube, çeyrek boyunca 3.200 saatlik planlı bakım yaptı ve arıza nedeniyle hizmet dışı kalan araç sayısı ortalama 4 oldu. Müşteri şikayet sayısı 210 olarak kaydedildi. Personel devir hızı %8 seviyesinde gerçekleşti. Bütçe kullanım oranı %96 olup, sözleşme yenileme değerlendirmesinde performans puanı 85/100 olarak hesaplandı.
+
+[Kaynak 2 — Güney Şube 2025 2. Çeyrek Performans Raporu]
+Güney Şube, aynı çeyrekte 11.800 sefer yaptı ve zamanında tamamlama oranı %88 oldu. Planlı bakım süresi 2.900 saat, arıza nedeniyle hizmet dışı kalan araç sayısı ortalama 6 olarak gerçekleşti. Müşteri şikayet sayısı 275, personel devir hızı %11 ve bütçe kullanım oranı %99 olarak raporlandı. Şubenin sözleşme yenileme performans puanı 78/100'dür. Raporda, fesih riskinin değerlendirilmesi için önümüzdeki çeyrekte iyileştirme planı hazırlanması önerildi.
+
+[Kaynak 3 — Belediye Ulaşım Dairesi Değerlendirme Notu]
+Belediye Ulaşım Dairesi, iki şubenin çeyreklik performansını karşılaştırırken sözleşme yenileme kriterleri arasında zamanında tamamlama oranı, müşteri şikayet sayısı, bütçe kullanım oranı ve performans puanını öncelikli olarak dikkate almaktadır. Notta, Kuzey Şube'nin zamanında tamamlama ve şikayet sayısında daha iyi olduğu, Güney Şube'nin ise bütçe kullanımında daha yüksek orana ulaştığı belirtilmiştir. Fesih süreci için performans puanı 80'in altında olan şubelerin ek değerlendirmeye tabi tutulacağı vurgulanmıştır.","1) Zamanında tamamlama oranında Kuzey Şube'nin (%92) Güney Şube'den (%88) daha iyi olduğu belirtilir.
+2) Müşteri şikayet sayısında Kuzey Şube'nin (210) Güney Şube'den (275) daha düşük olduğu ifade edilir.
+3) Arıza nedeniyle hizmet dışı araç sayısında Kuzey Şube'nin (4) Güney Şube'den (6) daha iyi olduğu söylenir.
+4) Personel devir hızında Kuzey Şube'nin (%8) Güney Şube'den (%11) daha düşük olduğu belirtilir.
+5) Genel olarak Kuzey Şube lehine faktörlerin daha fazla olduğu sonucuna varılır.","- Kuzey Şube lehine faktörler daha fazladır.
+- Zamanında tamamlama: %92 > %88.
+- Şikayet sayısı: 210 < 275.
+- Arıza sayısı: 4 < 6.
+- Personel devir hızı: %8 < %11.",,,
+N2-043,rb1-cmp-084-04,"Her iki rapordaki değişim kararlarını gerekçeleriyle birlikte değerlendirin.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Saha Denetim Raporu A - Vega Telekom]
+Vega Telekom saha denetiminde, NovaTech 5G yönlendirici modelinde kart arızası tespit edildi. Cihaz garanti kapsamında olup, arıza kullanıcı hatasından kaynaklanmamaktadır. Denetim tarihi 12 Mart 2025, denetçi kodu D-104. Rapor, cihazın değişim için onaylandığını ve yeni cihazın 5 iş günü içinde gönderileceğini belirtir. Ayrıca, aynı modelde son 3 ayda 12 benzer arıza kaydı olduğu vurgulanır.
+
+[Kaynak 2 — Saha Denetim Raporu B - Orion İletişim]
+Orion İletişim saha denetiminde, NovaTech 5G yönlendirici modelinde ekran arızası saptandı. Cihaz garanti süresi dolmuş olup, arıza kullanıcı hatası nedeniyle oluşmuştur. Denetim tarihi 15 Mart 2025, denetçi kodu D-209. Rapor, değişim talebinin reddedildiğini ve onarım için ücret talep edileceğini bildirir. Son 3 ayda aynı modelde 5 arıza kaydı olduğu belirtilir.","1) Rapor A'da değişim onaylanmıştır.
+2) Onay gerekçesi garanti kapsamı ve kullanıcı hatası olmamasıdır.
+3) Rapor B'de değişim reddedilmiştir.
+4) Red gerekçesi garanti süresinin dolması ve kullanıcı hatasıdır.","- Rapor A: değişim onaylı, çünkü garanti kapsamında ve kullanıcı hatası yok
+- Rapor B: değişim reddedilmiş, çünkü garanti süresi dolmuş ve kullanıcı hatası var",,,
+N2-044,rb1-cmp-018-02,"Hangi programlar sertifika yenileme için ek eğitim şartı getirmektedir ve bu şartlar nelerdir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Kütüphane Personeli Sertifika Programı Şartnamesi – Bilgi Erişim Uzmanlığı]
+Bilgi Erişim Uzmanlığı Sertifika Programı, kütüphane ve arşiv personelinin dijital kaynak yönetimi, kataloglama standartları ve kullanıcı hizmetleri konularında yetkinlik kazanmasını amaçlar. Program süresi 120 saat olup, 80 saat teorik ders ve 40 saat uygulamalı atölye çalışmasından oluşur. Eğitim sonunda yapılan değerlendirme sınavında 100 üzerinden en az 70 puan alan katılımcılar sertifika almaya hak kazanır. Sertifika geçerlilik süresi 3 yıldır ve yenileme için 30 saatlik güncelleme eğitimi zorunludur. Eğitimler yüz yüze ve çevrim içi karma modelle sunulur; çevrim içi oturumlara katılım oranı en az %80 olmalıdır. Ayrıca katılımcıların bir final projesi hazırlaması ve jüri önünde sunması gerekir. Program ücreti 6.500 TL olup, kurumsal indirim uygulanmaz.
+
+[Kaynak 2 — Arşiv Yönetimi ve Dijital Koruma Sertifikası – Eğitim Kataloğu]
+Arşiv Yönetimi ve Dijital Koruma Sertifikası, arşiv personeline elektronik belge yönetimi, dijital koruma stratejileri ve metadata standartları kazandırmayı hedefler. Toplam eğitim süresi 150 saattir: 90 saat teorik, 60 saat laboratuvar uygulaması. Değerlendirme, %40 ara sınav ve %60 final sınavı ağırlığıyla yapılır; geçme notu 100 üzerinden 65’tir. Sertifika 2 yıl geçerlidir ve yenileme için 40 saatlik ileri düzey eğitim gereklidir. Eğitim tamamen çevrim içi (asenkron) olarak sunulur; canlı ders yoktur. Katılımcıların bireysel bir dijital koruma projesi teslim etmesi zorunludur. Program ücreti 5.200 TL’dir; 5 kişi ve üzeri kurumsal kayıtlarda %15 indirim uygulanır.
+
+[Kaynak 3 — Kütüphane Hizmetleri Temel Sertifika Programı – Tanıtım Broşürü]
+Kütüphane Hizmetleri Temel Sertifika Programı, kütüphane personeline temel kütüphane işleyişi, okuyucu hizmetleri ve bilgi okuryazarlığı becerileri kazandırır. Eğitim süresi 100 saattir: 70 saat teorik, 30 saat saha gözlemi. Değerlendirme, iki ödev (%30) ve bir final sınavı (%70) ile yapılır; geçme notu 100 üzerinden 60’tır. Sertifika süresiz geçerlidir; ancak her 5 yılda bir 20 saatlik mesleki gelişim etkinliğine katılım beklenir. Eğitim yalnızca yüz yüze yürütülür. Katılımcıların bir kütüphane biriminde 20 saatlik staj yapması zorunludur. Program ücreti 4.000 TL olup, öğrencilere %25 indirim sağlanır.","1) Kaynak 1 için 3 yıl geçerlilik ve 30 saat güncelleme belirtilir.
+2) Kaynak 2 için 2 yıl geçerlilik ve 40 saat ileri eğitim belirtilir.
+3) Kaynak 3 için süresiz sertifika ve 5 yılda bir 20 saat etkinlik belirtilir.
+4) Yenileme şartları doğru programlarla eşleştirilir.","- Kaynak 1: 3 yılda bir 30 saat güncelleme eğitimi.
+- Kaynak 2: 2 yılda bir 40 saat ileri düzey eğitim.
+- Kaynak 3: Yenileme yok; 5 yılda bir 20 saatlik mesleki gelişim etkinliği beklenir.",,,
+N2-045,rb1-cmp-139-01,"Eski ve yeni yönetmelikte garanti süresi kaç gündür?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eski Gıda Güvenliği Yönetmeliği (2018)]
+Eski yönetmeliğe göre, restoranlarda gıda güvenliği denetimleri yılda en az iki kez yapılır. Soğuk zincir ihlali durumunda işletmeye 5.000 TL idari para cezası uygulanır. Garanti kapsamı, yalnızca üretim tarihinden itibaren 30 gün içinde bildirilen bozulmaları kapsar. Değişim talepleri için tüketicinin fiş ibraz etmesi zorunludur. Denetim sonuçlarına itiraz süresi 7 gündür.
+
+[Kaynak 2 — Yeni Gıda Güvenliği Yönetmeliği (2024)]
+Yeni yönetmelik, denetim sıklığını risk sınıfına göre belirler: yüksek riskli işletmeler yılda dört kez, düşük riskliler iki kez denetlenir. Soğuk zincir ihlalinde ceza 12.000 TL’ye çıkarılmıştır. Garanti süresi 60 güne uzatılmış, değişim için dijital fiş de kabul edilmeye başlanmıştır. İtiraz süresi 14 gün olarak güncellenmiştir. Ayrıca işletmelerin gıda güvenliği sorumlusu istihdam etmesi zorunlu hale getirilmiştir.
+
+[Kaynak 3 — Sektör Bülteni: Değişim ve Garanti Uygulamaları]
+Sektör temsilcileri, yeni yönetmeliğin getirdiği 60 günlük garanti süresinin tüketici lehine olduğunu belirtiyor. Ancak dijital fiş kabulü, bazı küçük işletmelerde altyapı eksikliği nedeniyle sorun yaratabilir. Eski yönetmelikteki 30 günlük süre ve kağıt fiş zorunluluğu, özellikle kırsal bölgelerde değişim taleplerini kısıtlıyordu. Bülten, ceza miktarındaki artışın caydırıcılığı artırdığını ancak denetim sıklığındaki farklılığın eşitsizlik yaratabileceğini vurguluyor.","1) Eski yönetmelikte garanti süresinin 30 gün olduğu belirtilir.
+2) Yeni yönetmelikte garanti süresinin 60 gün olduğu belirtilir.
+3) Kaynak 3'te de bu sürelerin teyit edildiği gösterilir.","- Eski yönetmelik: 30 gün
+- Yeni yönetmelik: 60 gün",,,
+N2-046,rb1-cmp-111-03,"Kaynak 3'te belirtilen geçiş süreleri ile yeni yönetmelik hükümleri arasındaki ilişkiyi açıklayın. Hangi konularda geçiş süresi tanınmıştır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eski Yönetmelik: Turizm Tesislerinde Bakım-Onarım ve Yedek Parça Usulü (2018)]
+Turizm tesislerinde asansör, jeneratör ve mutfak ekipmanlarının arıza bildirimi, tesis yöneticisinin onayıyla başlar. Yedek parça talepleri, merkezi depodan en geç 5 iş günü içinde karşılanır. Acil arızalar için 7/24 çağrı merkezi zorunludur. Bakım kayıtları kâğıt formda tutulur ve yıllık denetimde sunulur. Yedek parça stok seviyesi, tesis büyüklüğüne göre belirlenir; ancak asgari stok listesi yönetmelikte tanımlanmamıştır. Teknik personel sertifikası gerekliliği yoktur.
+
+[Kaynak 2 — Yeni Yönetmelik: Konaklama İşletmelerinde Teknik Bakım ve Yedek Parça Yönetimi (2024)]
+Yeni yönetmelik, arıza bildirimlerinin dijital platform üzerinden yapılmasını zorunlu kılar. Yedek parça talepleri, merkezi sistemde önceliklendirilir ve acil parçalar 48 saat, acil olmayanlar 10 iş günü içinde tedarik edilir. Asgari yedek parça stok listesi ekte tanımlanmıştır. Bakım kayıtları elektronik ortamda tutulur ve anlık izlenebilir. Teknik personelin mesleki yeterlilik belgesine sahip olması şarttır. Ayrıca yıllık bakım planı, bağımsız denetçi tarafından onaylanır.
+
+[Kaynak 3 — Sektör Bülteni: Yönetmelik Geçiş Süreci ve Uygulama Notları]
+Sektör temsilcileri, yeni yönetmeliğin dijital altyapı gerekliliklerinin küçük tesislerde maliyet artışına yol açacağını belirtiyor. Geçiş süreci 12 ay olarak öngörülmüş; bu sürede eski usul kayıtlar kabul edilecek. Ancak 2025 itibarıyla tüm tesislerde elektronik bakım kaydı zorunlu olacak. Yedek parça stok listesine uyum için tesislere 6 aylık uyum periyodu tanınmıştır. Teknik personel belgesi için ise 18 aylık geçiş süresi önerilmektedir. Bülten, denetimlerin risk bazlı yapılacağını da ekliyor.","1) Genel geçiş süresi 12 aydır.
+2) Elektronik bakım kaydı 2025 itibarıyla zorunlu olacaktır.
+3) Yedek parça stok listesine uyum için 6 aylık periyot tanınmıştır.
+4) Teknik personel belgesi için 18 aylık geçiş süresi önerilmektedir.","- Genel geçiş 12 ay; eski usul kayıtlar kabul.
+- Elektronik bakım kaydı 2025'te zorunlu.
+- Yedek parça stok listesi için 6 ay uyum periyodu.
+- Teknik personel belgesi için 18 ay geçiş süresi.",,,
+N2-047,rb1-cmp-067-01,"Eski ve yeni yönetmeliklerde bütçe revizyonu için öngörülen kesinti oranı üst sınırları sırasıyla nedir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — 2022 Bütçe Yönetmeliği (Eski)]
+İnşaat ve şantiye denetiminde bütçe revizyonu, proje müdürünün onayıyla ve %10'a kadar kesintiyle sınırlıdır. Kesinti kararı, denetim raporunun ardından 15 gün içinde alınır. Revizyon talepleri, yalnızca malzeme fiyat artışları için geçerlidir. Kesinti oranı aşılursa, üst yönetim onayı gerekir. Yönetmelik, şantiye şefine revizyon başlatma yetkisi vermez.
+
+[Kaynak 2 — 2024 Bütçe Yönetmeliği (Yeni)]
+Yeni yönetmelikte bütçe revizyonu, şantiye şefi ve proje müdürünün ortak onayına bağlanmıştır. Kesinti oranı %15'e çıkarılmış, süre 7 güne indirilmiştir. Revizyon gerekçeleri arasına işçilik maliyetleri de eklenmiştir. %10'un üzerindeki kesintiler için bölge müdürlüğü onayı şarttır. Ayrıca, acil durumlarda şantiye şefi tek başına %5'e kadar kesinti yapabilir.
+
+[Kaynak 3 — Denetim Uygulama Kılavuzu (2023)]
+Kılavuz, bütçe revizyonlarında denetim raporunun esas alınmasını öngörür. Eski yönetmelikteki %10 kesinti sınırı, yeni yönetmelikle %15 olarak güncellenmiştir. Revizyon süresi 15 günden 7 güne düşürülmüştür. İşçilik maliyetleri, revizyon kapsamına alınmıştır. Onay mercileri değişmiş; şantiye şefi ve proje müdürü ortak yetkili kılınmıştır. %10 üzeri kesintilerde bölge müdürlüğü onayı aranır.","1) Eski yönetmelikte kesinti üst sınırı %10'dur.
+2) Yeni yönetmelikte kesinti üst sınırı %15'tir.
+3) Kaynak 1 eski oranı, Kaynak 2 yeni oranı doğrular.","- Eski yönetmelik: %10
+- Yeni yönetmelik: %15",,,
+N2-048,rb1-cmp-044-02,"Her iki raporda da ortak olarak dile getirilen bulgu hangisidir ve bu bulguya yönelik firmanın tutumu nasıl farklılaşmaktadır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Saha Denetim Raporu A – Liman Gümrük Kontrolü]
+Rapor A, 12 Mart 2025 tarihinde Liman Gümrük Kontrolü'nde yapılan denetimi kapsar. Denetçiler, 'Mavi İplik Tekstil' firmasına ait iki konteynerde menşe belgesi ile ürün etiketleri arasında uyumsuzluk tespit etmiştir. Ayrıca, bazı ürünlerin HS kodu (gümrük tarife istatistik pozisyonu) yanlış beyan edilmiştir. Denetim raporunda, firmanın son üç sevkiyatında da benzer hataların tekrarlandığı ve düzeltici faaliyet başlatılmadığı belirtilmiştir. Raporda ayrıca, gümrük memurlarının belge kontrolünü yeterince titiz yapmadığına dair bir iç not da yer alır, ancak bu not resmi bulgu olarak kaydedilmemiştir.
+
+[Kaynak 2 — Saha Denetim Raporu B – İç Gümrük Depo Denetimi]
+Rapor B, 15 Mart 2025'te İç Gümrük Depo Denetimi'ni özetler. 'Mavi İplik Tekstil' firmasının deposunda yapılan incelemede, menşe belgesi ile etiketler arasında uyumsuzluk gözlemlenmemiştir. Ancak, HS kodu hataları burada da mevcuttur; bazı ürünler için yanlış kod kullanıldığı ve bunun gümrük vergisi oranlarını etkilediği vurgulanmıştır. Rapor B, firmanın son sevkiyatlarda HS kodu hatalarını düzeltmek için bir eylem planı sunduğunu, ancak planın henüz uygulanmadığını belirtir. Ayrıca, depo denetiminde gümrük memurlarının belge kontrol süreçlerine ilişkin herhangi bir olumsuz bulguya rastlanmamıştır.","1) Ortak bulgu HS kodu hatalarıdır.
+2) Rapor A'da düzeltici faaliyet başlatılmadığı belirtilir.
+3) Rapor B'de eylem planı sunulduğu ancak uygulanmadığı belirtilir.","- Ortak bulgu: HS kodu hataları.
+- Rapor A: firma düzeltici faaliyet başlatmamıştır.
+- Rapor B: firma eylem planı sunmuş ancak henüz uygulamamıştır.",,,
+N2-049,rb1-cmp-139-04,"Yeni yönetmeliğin getirdiği gıda güvenliği sorumlusu zorunluluğu ile denetim sıklığındaki risk sınıfı uygulamasını, eski yönetmelikle karşılaştırarak değerlendirin. Kaynak 3'teki eşitsizlik vurgusunu da kapsayın.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eski Gıda Güvenliği Yönetmeliği (2018)]
+Eski yönetmeliğe göre, restoranlarda gıda güvenliği denetimleri yılda en az iki kez yapılır. Soğuk zincir ihlali durumunda işletmeye 5.000 TL idari para cezası uygulanır. Garanti kapsamı, yalnızca üretim tarihinden itibaren 30 gün içinde bildirilen bozulmaları kapsar. Değişim talepleri için tüketicinin fiş ibraz etmesi zorunludur. Denetim sonuçlarına itiraz süresi 7 gündür.
+
+[Kaynak 2 — Yeni Gıda Güvenliği Yönetmeliği (2024)]
+Yeni yönetmelik, denetim sıklığını risk sınıfına göre belirler: yüksek riskli işletmeler yılda dört kez, düşük riskliler iki kez denetlenir. Soğuk zincir ihlalinde ceza 12.000 TL’ye çıkarılmıştır. Garanti süresi 60 güne uzatılmış, değişim için dijital fiş de kabul edilmeye başlanmıştır. İtiraz süresi 14 gün olarak güncellenmiştir. Ayrıca işletmelerin gıda güvenliği sorumlusu istihdam etmesi zorunlu hale getirilmiştir.
+
+[Kaynak 3 — Sektör Bülteni: Değişim ve Garanti Uygulamaları]
+Sektör temsilcileri, yeni yönetmeliğin getirdiği 60 günlük garanti süresinin tüketici lehine olduğunu belirtiyor. Ancak dijital fiş kabulü, bazı küçük işletmelerde altyapı eksikliği nedeniyle sorun yaratabilir. Eski yönetmelikteki 30 günlük süre ve kağıt fiş zorunluluğu, özellikle kırsal bölgelerde değişim taleplerini kısıtlıyordu. Bülten, ceza miktarındaki artışın caydırıcılığı artırdığını ancak denetim sıklığındaki farklılığın eşitsizlik yaratabileceğini vurguluyor.","1) Eski yönetmelikte gıda güvenliği sorumlusu zorunluluğu olmadığı belirtilir.
+2) Yeni yönetmelikte gıda güvenliği sorumlusu istihdamının zorunlu olduğu belirtilir.
+3) Denetim sıklığının eskiden sabit, yenide risk sınıfına göre değişken olduğu belirtilir.
+4) Kaynak 3'teki eşitsizlik vurgusuna yer verilir.","- Eski yönetmelikte gıda güvenliği sorumlusu zorunluluğu yok; yeni yönetmelikte var.
+- Denetim sıklığı eski yönetmelikte sabit (yılda 2), yeni yönetmelikte risk sınıfına göre değişken.
+- Kaynak 3, denetim sıklığındaki farklılığın işletmeler arasında eşitsizlik yaratabileceğini belirtiyor.",,,
+N2-050,rb1-cmp-078-02,"Ölçüm doğruluğu ve fiyat dikkate alındığında hangi teklif en yüksek doğruluğu en düşük maliyetle sunmaktadır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Voltmetre Teklif Şartnamesi]
+Firma A, finansal muhasebe biriminin kalibrasyon ölçümleri için dijital voltmetre teklif etmiştir. Cihazın ölçüm aralığı 0-1000 V DC, doğruluk ±%0,05'tir. Yıllık kalibrasyon sertifikası ve izlenebilirlik belgesi fiyata dahildir. Teslimat süresi 30 gündür. Ödeme, teslimattan sonra 60 gün vadeli olarak yapılacaktır. Teklif geçerlilik süresi 45 gündür. Teknik servis desteği 2 yıl ücretsizdir. KDV hariç toplam bedel 12.500 TL'dir.
+
+[Kaynak 2 — Firma B Ölçüm Cihazı Teklifi]
+Firma B, aynı şartnameye yanıt olarak dijital multimetre önermiştir. Ölçüm aralığı 0-1000 V DC, doğruluk ±%0,1'dir. Kalibrasyon sertifikası ilk yıl ücretsiz, sonraki yıllar ücretlidir. İzlenebilirlik belgesi ayrıca 500 TL'dir. Teslimat 15 gün, ödeme 90 gün vadeli, teklif geçerliliği 30 gündür. Teknik servis 1 yıl ücretsizdir. KDV hariç toplam bedel 11.000 TL'dir.
+
+[Kaynak 3 — Firma C Kalibrasyon Cihazı Önerisi]
+Firma C, finansal muhasebe kalibrasyonu için dijital voltmetre teklif etmiştir. Ölçüm aralığı 0-600 V DC, doğruluk ±%0,02'dir. Yıllık kalibrasyon ve izlenebilirlik belgesi fiyata dahildir. Teslimat süresi 45 gün, ödeme 30 gün vadeli, teklif geçerliliği 60 gündür. Teknik servis 3 yıl ücretsizdir. KDV hariç toplam bedel 14.000 TL'dir. Cihaz, uluslararası akreditasyonlu laboratuvar tarafından kalibre edilmiştir.","1) Firma C en yüksek doğruluğa (±%0,02) sahiptir.
+2) Firma C'nin bedeli 14.000 TL'dir.
+3) Firma B'nin doğruluğu ±%0,1'dir.
+4) Firma A'nın doğruluğu ±%0,05'tir.","Firma C: ±%0,02 doğruluk, 14.000 TL; Firma B ±%0,1 ve 11.000 TL, Firma A ±%0,05 ve 12.500 TL.",,,
+N2-051,rb1-cmp-041-01,"Kuzey ve Güney Şube'nin 2024 dördüncü çeyrek toplam garanti başvuru sayıları sırasıyla kaçtır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Kuzey Şube 2024 4. Çeyrek Garanti ve Değişim Raporu]
+Kuzey Şube, 2024 yılının dördüncü çeyreğinde toplam 1.240 adet ürün için garanti başvurusu almıştır. Bu başvuruların 310'u değişim talebiyle sonuçlanmış, 930'u ise onarım veya yerinde müdahale ile kapatılmıştır. Değişim taleplerinin %42'si tedarikçi kaynaklı hatalardan, %35'i montaj hatalarından, %23'ü ise kullanıcı hatasından kaynaklanmıştır. Ortalama garanti işlem süresi 4,2 gün, değişim onay süresi ise 2,8 gündür. Kalite kontrol ekibi, çeyrek boyunca 85 adet ürünü geri çağırma kapsamında incelemiş ve bunların 12'sinde tekrarlayan hata tespit etmiştir. Müşteri memnuniyet anketinde garanti süreci puanı 10 üzerinden 7,6 olarak ölçülmüştür.
+
+[Kaynak 2 — Güney Şube 2024 4. Çeyrek Garanti ve Değişim Raporu]
+Güney Şube, aynı çeyrekte 980 adet garanti başvurusu kaydetmiştir. Bunlardan 245'i değişimle sonuçlanmış, 735'i onarım veya yerinde müdahale ile çözülmüştür. Değişim taleplerinin %38'i tedarikçi kaynaklı, %40'ı montaj hatalarından, %22'si kullanıcı hatasından kaynaklanmıştır. Ortalama garanti işlem süresi 3,9 gün, değişim onay süresi 3,1 gündür. Kalite kontrol ekibi 60 ürünü geri çağırma kapsamında incelemiş ve 9'unda tekrarlayan hata bulmuştur. Müşteri memnuniyet anketinde garanti süreci puanı 10 üzerinden 8,1 olarak gerçekleşmiştir. Ayrıca şube, değişim süreçlerinde dijital onay sistemine geçerek evrak işlerini azalttığını bildirmiştir.
+
+[Kaynak 3 — Bölge Kalite Koordinatörlüğü Karşılaştırma Notu]
+Bölge Kalite Koordinatörlüğü, iki şubenin dördüncü çeyrek verilerini karşılaştırmalı olarak incelemiştir. Notta, Kuzey Şube'nin toplam başvuru sayısının Güney Şube'den fazla olduğu, ancak değişim oranlarının benzer seyrettiği belirtilmiştir. Değişim onay süresinde Güney Şube'nin daha hızlı olduğu, buna karşın garanti işlem süresinde Kuzey Şube'nin öne çıktığı vurgulanmıştır. Tedarikçi kaynaklı hataların her iki şubede de önemli bir paya sahip olduğu, montaj hatalarının Güney Şube'de daha yüksek oranda görüldüğü kaydedilmiştir. Müşteri memnuniyeti açısından Güney Şube'nin daha yüksek puan aldığı, bunun dijital onay sisteminin etkisiyle ilişkili olabileceği değerlendirilmiştir. Koordinatörlük, her iki şubenin de geri çağırma incelemelerinde tekrarlayan hatalar tespit ettiğini, bu oranların iyileştirme gerektirdiğini bildirmiştir.","1) Kuzey Şube için 1.240 sayısı verilmiştir.
+2) Güney Şube için 980 sayısı verilmiştir.
+3) Sayılar toplam garanti başvurusu olarak belirtilmiştir.","- Kuzey Şube: 1.240 başvuru
+- Güney Şube: 980 başvuru",,,
+N2-052,rb1-cmp-015-01,"Eski ve yeni yönetmeliklerdeki yedek parça yıllık ödenek sınırları sırasıyla nedir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Eğitim ve Sınav Koordinasyonu Bakım Yönetmeliği (Eski)]
+Eğitim ve Sınav Koordinasyonu Dairesi tarafından yürütülen bakım arızası ve yedek parça işlemleri, 2018 tarihli yönetmelikle düzenlenmiştir. Bu yönetmeliğe göre, arıza bildirimleri yalnızca kâğıt form kullanılarak yapılır ve formun ilgili birime elden teslim edilmesi zorunludur. Yedek parça talepleri için merkezi bütçeden ayrılan yıllık ödenek sınırı 50.000 TL'dir. Parça temini, onay sürecinin ardından en geç 30 iş günü içinde tamamlanır. Bakım kayıtları, fiziksel dosyalarda saklanır ve erişim için birim amirinin yazılı izni gerekir. Ayrıca, acil arızalarda bile yedek parça kullanımı için önceden onay alınması şarttır.
+
+[Kaynak 2 — Eğitim ve Sınav Koordinasyonu Bakım Yönetmeliği (Yeni)]
+2024 yılında yürürlüğe giren yeni yönetmelik, bakım arızası ve yedek parça süreçlerinde köklü değişiklikler getirmiştir. Artık arıza bildirimleri, çevrimiçi bakım yönetim sistemi (BYBS) üzerinden yapılmaktadır. Yedek parça talepleri için yıllık ödenek sınırı 120.000 TL'ye çıkarılmıştır. Parça temini süresi, onay sonrası 15 iş günü olarak güncellenmiştir. Bakım kayıtları elektronik ortamda tutulur ve tüm yetkili personel tarafından anlık olarak görüntülenebilir. Acil arıza durumlarında, parça kullanımı için ön onay aranmaz; ancak işlem sonrası 3 iş günü içinde sistem üzerinden bildirim yapılması gerekir. Ayrıca, yedek parça stok takibi otomatik olarak yapılmakta ve kritik seviyelerde uyarı verilmektedir.
+
+[Kaynak 3 — Uygulama Kılavuzu (Geçiş Dönemi)]
+Eski ve yeni yönetmelik hükümlerinin birlikte uygulandığı geçiş dönemine ilişkin kılavuz, 2024 yılının ilk altı ayı için yayımlanmıştır. Kılavuza göre, 1 Ocak 2024 itibarıyla tüm yeni arıza bildirimleri BYBS üzerinden alınmaya başlanmıştır; ancak eski usul kâğıt formlar yalnızca sistemde teknik bir arıza olması durumunda yedek yöntem olarak kullanılabilir. Yedek parça ödenek sınırı, 2024 yılı için 120.000 TL olarak uygulanacaktır. Parça temin süresi 15 iş günüdür; ancak tedarikçi kaynaklı gecikmelerde bu süre en fazla 10 iş günü uzatılabilir. Elektronik kayıtlar esastır; geçiş döneminde kâğıt kayıtlar taranarak sisteme yüklenir. Acil arızalarda ön onay aranmaz, ancak işlem sonrası bildirim süresi 3 iş günüdür. Stok takibi, geçiş döneminde manuel olarak da kontrol edilir.","1) Eski yönetmelikte yıllık ödenek sınırının 50.000 TL olduğu belirtilir.
+2) Yeni yönetmelikte yıllık ödenek sınırının 120.000 TL olduğu belirtilir.
+3) Geçiş dönemi kılavuzunda 2024 için 120.000 TL uygulanacağı ifade edilir.","- Eski yönetmelik: 50.000 TL
+- Yeni yönetmelik: 120.000 TL",,,
+N2-053,rb1-cmp-026-02,"Üç kaynağı tazminat hesaplama yöntemleri açısından karşılaştırın. Hangileri sabit tutar, hangisi abonelik bedeline oran kullanır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Vektora Telekom Teknik Destek Şartnamesi]
+Vektora Telekom, müşteri şikâyetlerinin çözümü için üç aşamalı bir tazminat modeli öngörür. İlk aşamada, arıza bildiriminden itibaren 24 saat içinde müdahale edilmezse günlük 50 TL tazminat uygulanır. İkinci aşamada, 48 saatlik gecikmelerde tazminat 100 TL'ye çıkar. Üçüncü aşamada ise 72 saati aşan durumlarda aylık abonelik bedelinin %50'si iade edilir. Ayrıca, tazminat taleplerinin yazılı olarak iletilmesi ve 30 gün içinde sonuçlandırılması zorunludur. Şartname, tedarikçilerin çağrı merkezi performansını aylık raporlarla belgelemesini de şart koşar.
+
+[Kaynak 2 — NovaNet Müşteri Memnuniyeti Taahhütnamesi]
+NovaNet, teknik destek süreçlerinde müşteri şikâyetlerini iki kategoriye ayırır: kritik ve rutin. Kritik arızalarda 12 saat içinde ilk yanıt garantisi verilir; bu süre aşılırsa her saat için 30 TL tazminat ödenir. Rutin arızalarda ise 36 saatlik yanıt süresi tanınır ve gecikme başına 40 TL tazminat uygulanır. NovaNet, tazminat ödemelerini otomatik olarak müşterinin faturasına yansıtır ve itiraz sürecini 15 gün olarak belirler. Ayrıca, tedarikçinin saha ekibi sayısını ve ortalama çözüm süresini çeyreklik raporlarla bildirmesi beklenir.
+
+[Kaynak 3 — Telora İletişim Hizmet Seviyesi Anlaşması]
+Telora İletişim, şikâyet çözümünde kademeli bir yapı sunar: ilk 8 saat içinde yanıt verilmezse 20 TL, 24 saat içinde çözülmezse 60 TL, 48 saat içinde çözülmezse 120 TL tazminat ödenir. Tazminatlar yalnızca yazılı başvuru sonrası işleme alınır ve değerlendirme süresi 20 gündür. Telora, tedarikçilerden aylık çağrı merkezi raporu ve müşteri memnuniyet anketi sonuçlarını talep eder. Ayrıca, tazminat taleplerinin reddedilmesi durumunda müşteriye gerekçeli yazılı bildirim yapılması zorunludur.","1) Kaynak 1 hem sabit tutar hem abonelik bedelinin %50'sini içerir.
+2) Kaynak 2 yalnızca sabit tutar (30 TL/saat ve 40 TL/gecikme) kullanır.
+3) Kaynak 3 yalnızca sabit tutar (20, 60, 120 TL) kullanır.
+4) Abonelik bedeline oran sadece Kaynak 1'de geçmektedir.","- Kaynak 1: Sabit tutarlar (50 TL, 100 TL) ve ayrıca aylık abonelik bedelinin %50'si.
+- Kaynak 2: Sabit tutarlar (30 TL/saat, 40 TL/gecikme).
+- Kaynak 3: Sabit tutarlar (20 TL, 60 TL, 120 TL).
+- Abonelik bedeline oran yalnızca Kaynak 1'de vardır.",,,
+N2-054,rb1-cmp-092-04,"Üç kaynağa göre soğuk zincir denetimlerinde tespit edilen ortak ve farklı bulguları sentezleyerek, ihale ve teslimat takvimi açısından en kritik riski belirleyin.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Saha Denetim Raporu – Yeşilova Tarım Kooperatifi (Kurgusal)]
+Yeşilova Tarım Kooperatifi'nin soğuk zincir deposunda 12 Mart'ta yapılan denetimde, sıcaklık kayıt cihazlarının 3 tanesinin kalibrasyon tarihinin geçtiği tespit edildi. Ayrıca sevkiyat takviminde 5 ürün için teslimat süresi 48 saat yerine 72 saat olarak güncellenmiş, ancak alıcıya bildirim yapılmamış. Depo sorumlusu, yeni bir takip yazılımına geçiş nedeniyle kayıtların aksadığını belirtti. Denetim ekibi, ivedilikle düzeltici faaliyet planı hazırlanmasını ve 10 gün içinde tekrar denetim yapılmasını önerdi.
+
+[Kaynak 2 — Saha Denetim Raporu – Maviova Gıda Lojistik (Kurgusal)]
+Maviova Gıda Lojistik'in soğuk hava tesisinde 15 Mart'ta gerçekleştirilen denetimde, tüm sıcaklık sensörlerinin kalibrasyonunun güncel olduğu görüldü. Ancak ihale sözleşmesinde belirtilen teslimat süresi 48 saat iken, son iki sevkiyatta 60 saate çıkıldığı ve alıcıya yazılı bilgi verilmediği saptandı. Firma yetkilisi, artan talep nedeniyle geçici gecikmeler yaşandığını ve ek araç kiralayarak sorunu çözeceklerini ifade etti. Denetim raporunda, teslimat takvimine uyum için acil önlem planı talep edildi ve iki hafta içinde izleme denetimi önerildi.
+
+[Kaynak 3 — Saha Denetim Raporu – Kuzey Yıldızı Soğuk Zincir (Kurgusal)]
+Kuzey Yıldızı Soğuk Zincir firmasının 18 Mart denetiminde, sıcaklık izleme sisteminin düzenli çalıştığı ve kalibrasyonların tam olduğu belgelendi. Bununla birlikte, ihale kapsamındaki 8 üründen 3'ünün teslimatı, sözleşmede öngörülen 48 saatlik süreyi aşarak 66 saatte tamamlanmış; alıcıya herhangi bir bildirimde bulunulmamış. Firma, soğuk zincir aracının arızalanması nedeniyle gecikme yaşandığını, yedek araç temin edilemediğini açıkladı. Denetim ekibi, teslimat takibinin sıkılaştırılması ve alıcı bilgilendirme prosedürünün yazılı hale getirilmesi yönünde önerilerde bulundu.","1) Ortak bulgu: alıcıya bildirim yapılmamasıdır.
+2) Kalibrasyon sorunu sadece Kaynak 1'de tespit edilmiştir.
+3) Tüm kaynaklarda sözleşmedeki 48 saatlik süre aşılmıştır.
+4) En kritik risk, teslimat süresi aşımı ve bildirim eksikliğidir.","- Ortak bulgu: Her üç firmada da alıcıya teslimat gecikmesi bildirimi yapılmamıştır.
+- Farklı bulgu: Kalibrasyon sorunu yalnızca Kaynak 1'de vardır; Kaynak 2 ve 3'te kalibrasyonlar günceldir.
+- En kritik risk: Sözleşmede 48 saat olan teslimat süresinin tüm örneklerde aşılmış olması ve bildirim eksikliğidir.",,,
+N2-055,rb1-cmp-010-03,"Üç teklifi fiyat, eğitim desteği ve teklif geçerlilik süresi açısından karşılaştırarak en avantajlı teklifi belirleyiniz. Cevabınızda her bir kriter için hangi teklifin öne çıktığını açıklayınız.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Vardiya Devir Teslim Prosedürü - Teklif A (FinansPro)]
+FinansPro tarafından sunulan teklifte, vardiya devir teslimi için standart bir kontrol listesi önerilmektedir. Bu liste, kasa sayımı, faturalanmamış işlemlerin kontrolü ve devir notlarının imzalanmasını içerir. Ayrıca, her vardiya sonunda dijital bir devir formunun doldurulması zorunludur. Teklif, mevcut muhasebe yazılımıyla tam entegrasyon vaat etmekte olup, eğitim ve destek hizmetlerini ilk yıl ücretsiz sunmaktadır. Fiyatlandırma, kullanıcı başına aylık 45 TL olarak belirlenmiştir. Teklifin geçerlilik süresi 30 gündür.
+
+[Kaynak 2 — Vardiya Devir Teslim Prosedürü - Teklif B (MuhasebePlus)]
+MuhasebePlus teklifinde, vardiya devri için basitleştirilmiş bir yaklaşım benimsenmiştir. Kontrol listesi yalnızca kasa ve banka mutabakatını kapsar; faturalanmamış işlemler için ayrı bir adım öngörülmemiştir. Devir işlemleri için kağıt tabanlı form kullanımı teşvik edilmekte, dijital entegrasyon ise opsiyonel olarak sunulmaktadır. Eğitim hizmeti ilk 3 ay ücretsizdir, sonrasında saatlik ücretlendirme yapılır. Fiyatlandırma kullanıcı başına aylık 38 TL'dir. Teklif 45 gün geçerlidir.
+
+[Kaynak 3 — Vardiya Devir Teslim Prosedürü - Teklif C (FaturaTakip)]
+FaturaTakip'in teklifi, görev devri sürecinde otomasyonu ön plana çıkarmaktadır. Vardiya sonunda sistem otomatik olarak bir devir raporu oluşturur ve ilgili yöneticiye e-posta ile gönderir. Kontrol listesi kasa, banka ve faturalanmamış işlemleri kapsar; ayrıca bekleyen onaylar için bir uyarı mekanizması içerir. Mevcut yazılımla entegrasyon için ek ücret alınmaz, ancak eğitim ve destek ilk 6 ay ücretsizdir. Fiyatlandırma kullanıcı başına aylık 52 TL'dir. Teklif 60 gün geçerlidir.","1) Fiyat karşılaştırmasında Teklif B'nin en düşük olduğu belirtilmiştir.
+2) Eğitim desteğinde Teklif C'nin 6 ay ücretsiz olduğu ifade edilmiştir.
+3) Teklif geçerlilik süresinde Teklif C'nin 60 gün ile en uzun olduğu belirtilmiştir.
+4) Genel avantaj değerlendirmesinde Teklif C'nin öne çıktığı ancak fiyatının yüksek olduğu vurgulanmıştır.","- Fiyat: Teklif B en düşük (38 TL), Teklif A 45 TL, Teklif C 52 TL.
+- Eğitim desteği: Teklif C 6 ay ücretsiz (en uzun), Teklif A 1 yıl ücretsiz, Teklif B 3 ay ücretsiz.
+- Geçerlilik: Teklif C 60 gün (en uzun), Teklif B 45 gün, Teklif A 30 gün.
+- Genel avantaj: Teklif C, uzun eğitim desteği ve geçerlilik süresiyle öne çıkar; ancak fiyatı en yüksektir.",,,
+N2-056,rb1-cmp-089-02,"Merkez Şube ve Şube B'nin fesih taleplerini türlerine göre karşılaştırınız. Hangi şubede ihlal kaynaklı fesih oranı daha yüksektir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Merkez Şube Çeyreklik Performans Raporu (Kurgusal)]
+Merkez Şube, 2024 dördüncü çeyrekte toplam 12 sözleşme yenileme talebini işleme almış ve bunların 9'unu onaylamıştır. Fesih talepleri 5 olup, bunların 3'ü kullanıcı isteğiyle, 2'si sözleşme ihlali nedeniyle gerçekleşmiştir. Ortalama işlem süresi 4,2 gündür. Arşiv birimi, yenileme sözleşmelerinin %85'ini dijital ortama aktarmıştır. Müşteri memnuniyeti anketinde 5 üzerinden 4,1 puan alınmıştır.
+
+[Kaynak 2 — Şube B Çeyreklik Performans Raporu (Kurgusal)]
+Şube B, aynı çeyrekte 15 sözleşme yenileme talebinden 11'ini onaylamıştır. Fesih talepleri 8 olup, 5'i kullanıcı isteği, 3'ü ihlal kaynaklıdır. Ortalama işlem süresi 3,8 gündür. Dijital arşivleme oranı %78'dir. Müşteri memnuniyeti 5 üzerinden 3,9 puandır. Ayrıca Şube B, yenileme sürecinde otomasyon aracı kullanmaya başlamış ve bu sayede manuel iş yükünü azalttığını raporlamıştır.","1) Merkez Şube'de 2 ihlal kaynaklı fesih olduğu belirtilir.
+2) Şube B'de 3 ihlal kaynaklı fesih olduğu belirtilir.
+3) Merkez Şube'nin ihlal oranının %40, Şube B'nin %37,5 olduğu hesaplanır.
+4) Merkez Şube'de ihlal kaynaklı fesih oranının daha yüksek olduğu sonucuna varılır.","- Merkez Şube: 5 fesih (3 kullanıcı, 2 ihlal) → ihlal oranı %40.
+- Şube B: 8 fesih (5 kullanıcı, 3 ihlal) → ihlal oranı %37,5.
+- Merkez Şube'de ihlal kaynaklı fesih oranı daha yüksektir.",,,
+N2-057,rb1-cmp-011-04,"Üç kaynak metni birlikte dikkate alarak, yeni düzenlemelerin getirdiği zorunluluklar ile eski uygulamadaki eksiklikler arasındaki ilişkiyi değerlendirin.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Vardiya Devir Talimatı (Eski Sürüm)]
+Fabrika üretim hattında vardiya devri, eski talimata göre yazılı form doldurulmadan sözlü olarak yapılır. Operatörler, bir önceki vardiyadan kalan arıza ve kalite notlarını sadece sözlü aktarır. Kalite kontrol birimi, devir sırasında numune kontrolü yapmaz; sadece üretim sayısını kaydeder. Vardiya amiri, devir işlemini onaylamak için imza atmaz. Acil durumlarda telefonla bilgi verilmesi yeterlidir. Bu yöntem, kayıt eksikliği nedeniyle sık sık tekrarlayan hatalara yol açmaktadır.
+
+[Kaynak 2 — Vardiya Devir Prosedürü (Yeni Sürüm)]
+Yeni prosedüre göre vardiya devri, dijital form üzerinden yapılır ve her iki vardiya amiri tarafından elektronik imza ile onaylanır. Devir öncesinde kalite kontrol birimi, son üretilen üründen numune alarak kontrol eder ve sonuçları forma işler. Arıza ve kalite notları, ilgili makine kodlarıyla birlikte sisteme girilir. Sözlü devir geçersizdir; tüm bilgiler kayıt altına alınır. Acil durumlarda bile dijital form doldurulması zorunludur. Bu değişiklik, hataların izlenebilirliğini artırmayı amaçlar.
+
+[Kaynak 3 — Kalite Kontrol Devir Ek Prosedürü]
+Kalite kontrol birimi için hazırlanan ek prosedür, vardiya devrinde numune kontrolünün zorunlu olduğunu belirtir. Numune kontrolü, her vardiya sonunda son üretilen partiden rastgele seçilen ürünler üzerinde yapılır. Sonuçlar, dijital forma yüklenir ve vardiya amirinin onayına sunulur. Ayrıca, arıza kayıtları makine kodlarıyla eşleştirilerek sisteme girilir. Sözlü devir kesinlikle yasaktır. Bu ek prosedür, ana prosedürle birlikte uygulanır ve kalite kontrolün devir sürecindeki rolünü netleştirir.","1) Eski uygulamadaki sözlü devir eksikliğinin yeni prosedürde dijital form ve imza ile giderildiğini belirtir.
+2) Eski uygulamada kalite kontrolün devirde yer almadığını, yeni düzenlemelerde numune kontrolünün zorunlu olduğunu belirtir.
+3) Acil durumlarda dahi kayıt zorunluluğu getirildiğini ifade eder.
+4) Yeni düzenlemelerin hataların izlenebilirliğini artırmayı amaçladığını belirtir.","- Eski uygulamadaki sözlü devir ve kayıt eksikliği, yeni düzenlemelerde dijital form ve imza zorunluluğuyla giderilmiştir.
+- Eski uygulamada kalite kontrolün devirde rol almaması, yeni ve ek prosedürlerde numune kontrolü ve kayıt zorunluluğuyla kapatılmıştır.
+- Acil durumlarda bile kayıt zorunluluğu getirilerek istisnasız izlenebilirlik hedeflenmiştir.",,,
+N2-058,rb1-cmp-158-01,"Hangi tedarikçi en uzun garanti süresini sunmaktadır?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — MaviLiman Teknoloji A.Ş. Teklif Özeti]
+MaviLiman Teknoloji, liman vinçleri için 3 yıl tam garanti sunmaktadır. Garanti, motor ve hidrolik sistem arızalarını kapsar; ancak elektrik-elektronik kart arızaları kapsam dışıdır. Değişim talepleri için arızanın ilk 30 gün içinde bildirilmesi gerekir. Değişim süreci, onay sonrası 15 iş günü içinde tamamlanır. Müşteri, değişim için orijinal fatura ve servis raporu ibraz etmelidir.
+
+[Kaynak 2 — LimanPro Ekipman Ltd. Teklif Özeti]
+LimanPro Ekipman, vinçlerde 2 yıl garanti sağlar. Garanti kapsamına tüm mekanik ve elektrikli parçalar dahildir; yazılım güncellemeleri hariçtir. Değişim başvurusu, arıza tarihinden itibaren 60 gün içinde yapılmalıdır. Onaylanan değişimler 10 iş günü içinde gerçekleştirilir. Değişim için servis formu ve ürün etiketi yeterlidir; fatura istenmez.
+
+[Kaynak 3 — DenizMekanik Sistemler Teklif Özeti]
+DenizMekanik Sistemler, 4 yıl garanti sunar. Garanti, tüm parçaları ve işçiliği kapsar; ancak kullanıcı hatası kaynaklı hasarlar hariçtir. Değişim talebi, arızanın bildirilmesinden sonra 90 gün içinde yapılabilir. Değişim süresi 20 iş günüdür. Değişim için yalnızca dijital arıza kaydı yeterlidir; ayrıca belge istenmez.","1) DenizMekanik Sistemler'in garanti süresi 4 yıldır.
+2) MaviLiman Teknoloji'nin garanti süresi 3 yıldır.
+3) LimanPro Ekipman'ın garanti süresi 2 yıldır.",- DenizMekanik Sistemler 4 yıl ile en uzundur.,,,
+N2-059,rb1-cmp-122-01,"Hangi tedarikçi en kısa teslimat süresini teklif etmiştir?
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Tedarikçi A Teklif Özeti]
+Tedarikçi A, gümrük beyannamesi için EUR.1 dolaşım belgesini 5 iş günü içinde sunmayı taahhüt eder. Kalite kontrolünde her parti için %2 AQL seviyesinde numune alımı önerir. Teklifinde menşe beyanı için tedarikçi beyanı yeterli olup ek belge istenmez. Fiyat teklifi 100.000 TL olup ödeme 30 gün vadeli. Teslimat süresi 20 gün olarak belirtilmiştir.
+
+[Kaynak 2 — Tedarikçi B Teklif Özeti]
+Tedarikçi B, EUR.1 belgesini 10 iş günü içinde sağlayacaktır. Kalite kontrol için %1 AQL seviyesinde numune alımı planlanmaktadır. Menşe ispatı için tedarikçi beyanı ve fatura üzerinde menşe ibaresi sunulacaktır. Fiyat 95.000 TL, ödeme 45 gün vadeli. Teslimat 25 gün sürecektir. Ayrıca gümrük işlemleri için ek olarak 500 TL dosya masrafı talep etmektedir.
+
+[Kaynak 3 — Tedarikçi C Teklif Özeti]
+Tedarikçi C, EUR.1 belgesini 7 iş günü içinde temin edeceğini bildirmiştir. Kalite kontrolünde %3 AQL seviyesinde numune alımı yapılacaktır. Menşe beyanı için yalnızca tedarikçi beyanı kabul edilmekte, fatura üzerinde menşe bilgisi istenmemektedir. Fiyat 98.000 TL, ödeme 60 gün vadeli. Teslimat 18 gün olarak öngörülmüştür. Gümrük dosya masrafı talep edilmemektedir.","1) Tedarikçi C'nin teslimat süresi 18 gündür.
+2) Tedarikçi A'nın teslimat süresi 20 gündür.
+3) Tedarikçi B'nin teslimat süresi 25 gündür.",Tedarikçi C (18 gün).,,,
+N2-060,rb1-cmp-007-02,"Yeni yönetmeliğin getirdiği tehlikeli atık azaltım planı zorunluluğu ile eski yönetmelik arasındaki farkı açıklayın.
+Kaynakları karşılaştırarak yalnızca madde madde ve öz yanıtla.","[Kaynak 1 — Atık Yönetimi Yönetmeliği (Eski) - 2015]
+2015 yılında yürürlüğe giren Atık Yönetimi Yönetmeliği'ne göre, imalat işletmeleri tehlikeli atıklarını lisanslı bertaraf tesislerine göndermekle yükümlüdür. Tehlikesiz atıkların geri dönüşüm oranı için yıllık %20 hedefi belirlenmiştir. Atık beyanları her yıl Mart ayı sonuna kadar Çevre Bilgi Sistemi'ne (ÇBS) kaydedilmelidir. Düzenli depolama sahalarına gönderilen atık miktarı için herhangi bir üst sınır getirilmemiştir. İşletmeler, atık yönetim planlarını üç yılda bir güncellemek zorundadır. Ayrıca, tehlikeli atık üreticileri yıllık atık azaltım planı hazırlamakla yükümlü tutulmamıştır.
+
+[Kaynak 2 — Atık Yönetimi Yönetmeliği (Yeni) - 2024]
+2024 yılında revize edilen Atık Yönetimi Yönetmeliği, imalat sektöründe döngüsel ekonomi hedeflerini güçlendirmiştir. Tehlikesiz atıkların geri dönüşüm oranı 2028 yılına kadar kademeli olarak %45'e çıkarılacaktır. Tehlikeli atık üreticileri artık yıllık atık azaltım planı hazırlamak ve uygulamakla yükümlüdür. Düzenli depolamaya gönderilen atık oranı, toplam atığın %10'unu geçemez. Atık beyanları için son tarih her yıl Şubat ayı sonu olarak değiştirilmiştir. Atık yönetim planları iki yılda bir güncellenecektir. Ayrıca, lisanslı geri dönüşüm tesislerine gönderilen atıklar için vergi indirimi sağlanacaktır.
+
+[Kaynak 3 — Sektörel Uyum Rehberi - 2023]
+İmalat sektörüne yönelik hazırlanan 2023 tarihli uyum rehberi, 2015 yönetmeliğinin uygulamada yetersiz kaldığını belirtmektedir. Rehbere göre, eski yönetmelikteki %20 geri dönüşüm hedefi düşük kalmış ve tehlikeli atık azaltım planı zorunluluğunun olmaması denetimleri zorlaştırmıştır. Yeni yönetmelik taslağında depolama sınırı ve daha sık plan güncellemesi öngörülmektedir. Rehber, işletmelerin yeni beyan tarihine (Şubat sonu) uyum sağlamak için veri sistemlerini güncellemesi gerektiğini vurgular. Ayrıca, vergi indirimi mekanizmasının geri dönüşümü teşvik edeceği, ancak lisanslı tesis sayısının artırılması gerektiği ifade edilmektedir.","1) Eski yönetmelikte azaltım planı zorunluluğu bulunmamaktadır.
+2) Yeni yönetmelikte azaltım planı hazırlama zorunluluğu vardır.
+3) Yeni yönetmelikte planın uygulanması da gereklidir.","- Eski yönetmelikte tehlikeli atık üreticileri için yıllık azaltım planı zorunluluğu yoktur.
+- Yeni yönetmelikte yıllık atık azaltım planı hazırlama ve uygulama zorunluluğu getirilmiştir.",,,
