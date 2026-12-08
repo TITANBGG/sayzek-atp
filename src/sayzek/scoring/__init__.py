@@ -1,5 +1,21 @@
 """Task scoring utilities (Turkish EM/F1, numeric tolerance, state_match, macro averaging)."""
 
+from sayzek.scoring.judge import (
+    FORBIDDEN_JUDGE_FAMILIES,
+    JUDGE_PROMPT_VERSION,
+    CriterionVerdict,
+    JudgeBackend,
+    JudgeIndependenceError,
+    JudgeInput,
+    JudgeParseError,
+    JudgePrompt,
+    JudgeRawResponse,
+    JudgeResult,
+    RubricJudge,
+    assert_independent_judge_model,
+    build_judge_prompt,
+    parse_judge_json,
+)
 from sayzek.scoring.metrics import (
     exact_label_score,
     macro_weighted_score,
@@ -20,15 +36,29 @@ from sayzek.scoring.state_match import (
 SCORER_VERSION = "v1.3"
 
 __all__ = [
+    "FORBIDDEN_JUDGE_FAMILIES",
+    "JUDGE_PROMPT_VERSION",
     "SCORER_VERSION",
     "AgentScoringMode",
+    "CriterionVerdict",
+    "JudgeBackend",
+    "JudgeIndependenceError",
+    "JudgeInput",
+    "JudgeParseError",
+    "JudgePrompt",
+    "JudgeRawResponse",
+    "JudgeResult",
+    "RubricJudge",
     "StateMatchResult",
+    "assert_independent_judge_model",
+    "build_judge_prompt",
     "evaluate_first_step_match",
     "evaluate_state_match",
     "exact_label_score",
     "first_step_match_score",
     "macro_weighted_score",
     "numeric_tolerance_score",
+    "parse_judge_json",
     "parse_turkish_number",
     "state_match_score",
     "turkish_exact_match",
