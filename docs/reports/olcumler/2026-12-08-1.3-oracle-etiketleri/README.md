@@ -5,8 +5,8 @@
 
 > [!IMPORTANT]
 > **Önceden sabitlenen analiz seçimi (sonuç görülmeden sabitlenmiştir):**
-> - **Birincil analiz:** `primary` (kayıtlar olduğu gibi değerlendirilir; `finish_reason == "length"` kesilmeleri ve boş yanıtlar üretimdeki gerçek başarısızlığı yansıttığı için başarısız sayılır).
-> - **Duyarlılık analizi:** `sensitivity_excl_truncated` (`is_truncated == true` tekrarları kümeden çıkarılır, kalan tekrarlara mevcut 2/3 çözülme kuralı aynen uygulanır; `0` geçerli tekrar kalan öğeler `undetermined` işaretlenir).
+> - **Birincil analiz:** `primary`: kayıtlar olduğu gibi puanlanır; boş yanıt puanlayıcıda başarısız olur; kesilmiş ama cevap içeren yanıt puanlayıcının verdiği skoru alır; kalite bayrakları skoru değiştirmez.
+> - **Duyarlılık analizi:** `sensitivity_excl_truncated` (`is_truncated == true` tekrarları kümeden çıkarılır, kalan tekrarlara ham skorlarla mevcut 2/3 çözülme kuralı oranı uygulanır: `3` geçerli tekrar → en az `2/3` doğru, `2` geçerli tekrar → ikisi de doğru (`2/2`), `1` geçerli tekrar → o tek tekrar doğru (`1/1`), `0` geçerli tekrar → `undetermined`).
 > - Bu tercih, Aşama 3b tam toplama sonuçları görülmeden önce sabitlenmiştir.
 
 ---
@@ -30,7 +30,7 @@
 
 ## 2. Bilinen Sınırlılıklar ve Kapsam Notları
 
-1. **`large` düşünme bütçesi tükenmesi:** `large` (`glm-5.3`, `enable_thinking=true`, `max_tokens=4096`) düşünme bütçesini doldurup `finish_reason == "length"` ile boş yanıt üretebilmektedir (`primary` altında başarısız sayılır; `sensitivity_excl_truncated` ile etkisi ölçülür).
+1. **`large` düşünme bütçesi tükenmesi ve gürültülü tek-tekrar duyarlılığı:** `large` (`glm-5.3`, `enable_thinking=true`, `max_tokens=4096`) düşünme bütçesini doldurup `finish_reason == "length"` ile boş yanıt üretebilmektedir (boş yanıtlar puanlayıcıda doğal olarak başarısız olur; kesilmiş ama cevap içeren yanıtlar `primary` altında puanlayıcının verdiği skoru alır). `sensitivity_excl_truncated` altında yalnızca `1` geçerli tekrara (`n_valid_repeats == 1`) dayanan kararlar tek örnekleme dayalı olduğu için gürültülüdür.
 2. **`comparison` kesilmesi ve erteleme (`ADR-010`):** `small` ve `medium` katmanlarında `max_tokens=256` sınırı `comparison` paketinde kesilmelere yol açmaktadır. Ayrıca `comparison` (`rubric`) öğeleri bağımsız yargıç ve insan kalibrasyonu tamamlanana kadar `deferred` (`rubric_scorer_pending`) kalır; bu raporda yalnızca kalite bayrakları raporlanır.
 3. **`small` katmanı iki sunucu yapılandırması:** `small` katmanı aynı model revizyonu altında iki farklı `upstream_fingerprint` (`vllm-0.28.0-tp2-5ac704fc` ve `vllm-0.28.0-1bc396dd`) üzerinden yanıt almıştır.
 4. **Aşama 3b EVREN `503` dönemi:** `large` katmanı toplanırken EVREN aralıklı `503` yanıtları döndürmüş ve toplayıcı geri çekilme (backoff) ile devam etmiştir; tam kapsama tamamlandıktan sonra nihai etiketleme `--allow-partial` olmadan çalıştırılacaktır.
@@ -99,6 +99,35 @@
 | `small` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `5304` |
 | `medium` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `5304` |
 | `large` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `5304` |
+
+---
+
+## 7. (e) Katman × Geçerli Tekrar Sayısı (`n_valid_repeats`: 3 / 2 / 1 / 0)
+
+| Katman | `3` | `2` | `1` | `0` | Tam (`complete`) | Toplama Bekleyen |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `small` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `medium` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `large` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+
+---
+
+## 8. (f) Otomatik Puanlanan Paketlerde Kesilmiş Ama Boş Olmayan Kayıtlar (`length ∧ ¬boş`)
+
+| Katman | Paket | `n` | `length ∧ ¬boş` |
+| :--- | :--- | :---: | :---: |
+| `small` | `agent` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `small` | `classification` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `small` | `extraction` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `small` | `numeric` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `medium` | `agent` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `medium` | `classification` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `medium` | `extraction` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `medium` | `numeric` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `large` | `agent` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `large` | `classification` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `large` | `extraction` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `large` | `numeric` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
 
 ---
 

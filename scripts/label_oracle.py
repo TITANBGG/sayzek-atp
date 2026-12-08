@@ -14,18 +14,20 @@ from sayzek.gateway.app import load_runtime_config
 from sayzek.manifest import sha256_file
 from sayzek.scoring import AgentScoringMode
 from sayzek.sim.b0_b1 import (
-    RouteItem,
-    load_route_items,
     load_sampling_config,
     load_tier_pricing,
     parse_key_version,
 )
 from sayzek.sim.baselines import ScoreOverrides
 from sayzek.sim.oracle_pipeline import (
+    DEFAULT_SPLIT_MANIFEST,
+    DEFAULT_SPLIT_SEED,
+    DEFAULT_SPLIT_SOURCE,
     build_oracle_labels,
     build_oracle_manifest,
     load_route_items_non_test,
     resolve_collection_scorer_version,
+    verify_non_test_split_membership,
     write_oracle_artifacts,
 )
 from sayzek.store import DEFAULT_V1_STORE_DIR, ImmutableParquetStore
@@ -97,10 +99,22 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument(
-        "--test-items",
+        "--split-source",
         type=Path,
-        default=None,
-        help="Optional frozen test split JSONL for Hard Gate 7 overlap rejection.",
+        default=DEFAULT_SPLIT_SOURCE,
+        help="Canonical full dataset JSONL for Hard Gate 7 train/val/test membership verification.",
+    )
+    parser.add_argument(
+        "--split-manifest",
+        type=Path,
+        default=DEFAULT_SPLIT_MANIFEST,
+        help="Canonical split manifest JSON (`membership_sha256`) for Hard Gate 7 verification.",
+    )
+    parser.add_argument(
+        "--split-seed",
+        type=int,
+        default=DEFAULT_SPLIT_SEED,
+        help="Seed used to reproduce canonical split_route_items partitioning.",
     )
     return parser
 
@@ -139,8 +153,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         items, item_splits = load_route_items_non_test(data_path)
-        test_items: list[RouteItem] | None = (
-            load_route_items(args.test_items) if args.test_items is not None else None
+        verify_non_test_split_membership(
+            items,
+            split_source=args.split_source,
+            split_manifest=args.split_manifest,
+            split_seed=args.split_seed,
         )
         raw_cfg_scorer = cfg.get("scorer_version")
         cfg_scorer_ver = str(raw_cfg_scorer) if raw_cfg_scorer is not None else None
@@ -165,7 +182,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             top_logprobs=top_logprobs,
             agent_scoring=agent_scoring,
             allow_partial=bool(args.allow_partial),
-            test_items=test_items,
             item_splits=item_splits,
         )
     except (KeyError, ValueError, FileNotFoundError) as exc:

@@ -24,9 +24,21 @@ from sayzek.scoring.oracle import (
     oracle_label,
     threshold_for_scorer,
 )
-from sayzek.sim.b0_b1 import RouteItem, TierPricing, resolve_output_key, score_item
+from sayzek.sim.b0_b1 import (
+    RouteItem,
+    TierPricing,
+    load_route_items,
+    resolve_output_key,
+    score_item,
+)
 from sayzek.sim.baselines import ScoreOverrides, _lookup_record
 from sayzek.sim.calibration import ensure_non_test_items
+from sayzek.sim.splits import (
+    SPLIT_NAMES,
+    SplitManifest,
+    build_split_manifest,
+    split_route_items,
+)
 from sayzek.store import ImmutableParquetStore, ImmutableWriteError, KeyVersion, OutputRecord
 
 logger = logging.getLogger(__name__)
@@ -36,6 +48,9 @@ LABEL_VARIANTS: tuple[LabelVariant, ...] = ("primary", "sensitivity_excl_truncat
 DEFAULT_LABEL_VARIANT: LabelVariant = "primary"
 UNDETERMINED = "undetermined"
 TierCollectionStatus = Literal["complete", "pending_collection"]
+DEFAULT_SPLIT_SOURCE = Path("data/routebench/v1_draft3.jsonl")
+DEFAULT_SPLIT_MANIFEST = Path("data/routebench/split_manifest_v1_draft3.json")
+DEFAULT_SPLIT_SEED = 42
 
 _AUTO_SCORER_TYPES: frozenset[str] = frozenset({"numeric", "label", "em_f1", "state_match"})
 _DEFER_REASON_BY_SCORER: Mapping[str, str] = {
@@ -225,6 +240,78 @@ def load_route_items_non_test(data_path: Path) -> tuple[list[RouteItem], dict[st
             if split_val is not None:
                 item_splits[item.item_id] = split_val
     return items, item_splits
+
+
+def verify_non_test_split_membership(
+    items: Sequence[RouteItem],
+    *,
+    split_source: Path = DEFAULT_SPLIT_SOURCE,
+    split_manifest: Path = DEFAULT_SPLIT_MANIFEST,
+    split_seed: int = DEFAULT_SPLIT_SEED,
+) -> SplitManifest:
+    """Enforce Hard Gate 7 via canonical split recomputation and manifest hash verification."""
+    if not split_source.exists():
+        msg = f"Hard Gate 7 split source not found: {split_source}"
+        raise FileNotFoundError(msg)
+    if not split_manifest.exists():
+        msg = f"Hard Gate 7 split manifest not found: {split_manifest}"
+        raise FileNotFoundError(msg)
+
+    expected_manifest = SplitManifest.model_validate_json(
+        split_manifest.read_text(encoding="utf-8")
+    )
+    if expected_manifest.seed != split_seed:
+        msg = (
+            f"Hard Gate 7 split seed mismatch: manifest has {expected_manifest.seed}, "
+            f"requested {split_seed}"
+        )
+        raise ValueError(msg)
+
+    splits = split_route_items(load_route_items(split_source), seed=split_seed)
+    actual_manifest = build_split_manifest(
+        splits,
+        seed=split_seed,
+        dataset_sha256=sha256_file(split_source),
+    )
+    if (
+        expected_manifest.dataset_sha256 is not None
+        and actual_manifest.dataset_sha256 != expected_manifest.dataset_sha256
+    ):
+        msg = "Hard Gate 7 split dataset_sha256 mismatch between split_source and split_manifest"
+        raise ValueError(msg)
+
+    for split_name in SPLIT_NAMES:
+        expected_hash = expected_manifest.membership_sha256.get(split_name)
+        actual_hash = actual_manifest.membership_sha256.get(split_name)
+        if actual_hash != expected_hash:
+            msg = (
+                f"Hard Gate 7 membership_sha256 mismatch for split {split_name!r}: "
+                f"expected {expected_hash}, got {actual_hash}"
+            )
+            raise ValueError(msg)
+
+    allowed_ids = {it.item_id for it in splits.train} | {it.item_id for it in splits.val}
+    test_ids = {it.item_id for it in splits.test}
+
+    test_hits = sorted({it.item_id for it in items if it.item_id in test_ids})
+    if test_hits:
+        preview = ", ".join(test_hits[:10])
+        msg = (
+            f"Hard Gate 7 violation: {len(test_hits)} item(s) belong to the frozen test split "
+            f"(item_ids=[{preview}])"
+        )
+        raise ValueError(msg)
+
+    unknown_ids = sorted({it.item_id for it in items if it.item_id not in allowed_ids})
+    if unknown_ids:
+        preview = ", ".join(unknown_ids[:10])
+        msg = (
+            f"Hard Gate 7 violation: {len(unknown_ids)} item(s) outside train ∪ val "
+            f"(item_ids=[{preview}])"
+        )
+        raise ValueError(msg)
+
+    return actual_manifest
 
 
 def _lookup_record_optional(
@@ -436,9 +523,7 @@ def build_oracle_labels(
         if can_score_auto or has_overrides:
             for tier_name in tier_order:
                 tier_scores: list[float] = []
-                for rec, flag in zip(
-                    records_by_tier[tier_name], flags_by_tier[tier_name], strict=True
-                ):
+                for rec in records_by_tier[tier_name]:
                     if (
                         score_overrides is not None
                         and (item.item_id, tier_name, rec.repeat_idx) in score_overrides
@@ -451,8 +536,7 @@ def build_oracle_labels(
                             tool_calls_json=rec.tool_calls_json,
                             agent_scoring=agent_scoring,
                         )
-                    primary_sc = 0.0 if (flag.is_truncated or flag.is_empty) else raw_sc
-                    tier_scores.append(primary_sc)
+                    tier_scores.append(raw_sc)
                 rep_scores_by_tier[tier_name] = tier_scores
 
         n_valid_by_tier = {

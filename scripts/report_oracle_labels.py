@@ -1,4 +1,4 @@
-"""Read-only reporting CLI over `oracle_labels.jsonl` (Kart R tables a–d)."""
+"""Read-only reporting CLI over `oracle_labels.jsonl` (Kart R/R2 tables a–f)."""
 
 from __future__ import annotations
 
@@ -15,11 +15,12 @@ from sayzek.sim.oracle_pipeline import OracleItemLabel, OracleTableSummary
 
 logger = logging.getLogger(__name__)
 
-ALL_SECTIONS: tuple[str, ...] = ("a", "b", "c", "d")
+ALL_SECTIONS: tuple[str, ...] = ("a", "b", "c", "d", "e", "f")
+_AUTO_SCORER_TYPES: frozenset[str] = frozenset({"numeric", "label", "em_f1", "state_match"})
 
 
 def parse_sections(raw: str) -> tuple[str, ...]:
-    """Parse and validate comma-separated section selector (`a,b,c,d`)."""
+    """Parse and validate comma-separated section selector (`a,b,c,d,e,f`)."""
     parts = [part.strip().lower() for part in raw.split(",") if part.strip()]
     if not parts:
         msg = "At least one section must be selected from a, b, c, d."
@@ -217,13 +218,74 @@ def compute_tier_coverage_table(
     return rows
 
 
+def compute_valid_repeats_table(labels: Sequence[OracleItemLabel]) -> list[dict[str, Any]]:
+    """Compute table (e): tier × n_valid_repeats (3/2/1/0) item counts without label verdicts."""
+    tiers = _ordered_tiers(labels)
+    rows: list[dict[str, Any]] = []
+    for tier in tiers:
+        counts: Counter[int] = Counter()
+        complete_items = 0
+        pending_items = 0
+        for row in labels:
+            status = row.tier_status_by_tier.get(tier)
+            if status == "pending_collection":
+                pending_items += 1
+                continue
+            complete_items += 1
+            if (
+                row.sensitivity_excl_truncated is not None
+                and tier in row.sensitivity_excl_truncated.n_valid_repeats_by_tier
+            ):
+                n_valid = row.sensitivity_excl_truncated.n_valid_repeats_by_tier[tier]
+            else:
+                n_valid = sum(
+                    not flag.is_truncated for flag in row.repeat_flags_by_tier.get(tier, [])
+                )
+            counts[n_valid] += 1
+        rows.append(
+            {
+                "tier": tier,
+                "complete_items": complete_items,
+                "pending_collection_items": pending_items,
+                "n_valid_3": counts[3],
+                "n_valid_2": counts[2],
+                "n_valid_1": counts[1],
+                "n_valid_0": counts[0],
+            }
+        )
+    return rows
+
+
+def compute_truncated_non_empty_auto_table(
+    labels: Sequence[OracleItemLabel],
+) -> list[dict[str, Any]]:
+    """Compute table (f): auto-scored packages tier × package counts for `length ∧ ¬empty`."""
+    auto_labels = [row for row in labels if row.scorer_type in _AUTO_SCORER_TYPES]
+    tiers = _ordered_tiers(auto_labels)
+    packages = sorted({row.package for row in auto_labels})
+    counts: dict[tuple[str, str], dict[str, int]] = {
+        (tier, pkg): {"n": 0, "truncated_non_empty": 0} for tier in tiers for pkg in packages
+    }
+    for row in auto_labels:
+        for tier in tiers:
+            cell = counts[(tier, row.package)]
+            for flag in row.repeat_flags_by_tier.get(tier, []):
+                cell["n"] += 1
+                if flag.is_truncated and not flag.is_empty:
+                    cell["truncated_non_empty"] += 1
+
+    return [
+        {"tier": tier, "package": pkg, **counts[(tier, pkg)]} for tier in tiers for pkg in packages
+    ]
+
+
 def build_oracle_report(
     labels: Sequence[OracleItemLabel],
     *,
     sections: Sequence[str] = ALL_SECTIONS,
     summary: OracleTableSummary | None = None,
 ) -> dict[str, Any]:
-    """Assemble selected report sections `(a, b, c, d)` into a JSON-serializable dict."""
+    """Assemble selected report sections `(a, b, c, d, e, f)` into a JSON-serializable dict."""
     report: dict[str, Any] = {
         "total_items": len(labels),
         "sections": list(sections),
@@ -236,6 +298,10 @@ def build_oracle_report(
         report["small_fingerprint_scores"] = compute_small_fingerprint_table(labels)
     if "d" in sections:
         report["tier_coverage"] = compute_tier_coverage_table(labels, summary=summary)
+    if "e" in sections:
+        report["valid_repeats_distribution"] = compute_valid_repeats_table(labels)
+    if "f" in sections:
+        report["truncated_non_empty_auto"] = compute_truncated_non_empty_auto_table(labels)
     return report
 
 
@@ -347,6 +413,51 @@ def render_oracle_report_markdown(report: Mapping[str, Any]) -> str:
             )
         lines.append("")
 
+    if "e" in sections:
+        lines.extend(
+            [
+                "## (e) Katman × Geçerli Tekrar Sayısı (`n_valid_repeats`: 3 / 2 / 1 / 0)",
+                "",
+                "| Katman | `3` | `2` | `1` | `0` | Tam (`complete`) | Toplama Bekleyen |",
+                "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+            ]
+        )
+        for row in report.get("valid_repeats_distribution", []):
+            lines.append(
+                f"| `{row['tier']}` | {row['n_valid_3']} | {row['n_valid_2']} | "
+                f"{row['n_valid_1']} | {row['n_valid_0']} | {row['complete_items']} | "
+                f"{row['pending_collection_items']} |"
+            )
+        lines.append("")
+
+    if "f" in sections:
+        lines.extend(
+            [
+                "## (f) Otomatik Puanlanan Paketlerde Kesilmiş Ama Boş Olmayan Kayıtlar "
+                "(`length ∧ ¬boş`)",
+                "",
+                "| Katman | Paket | `n` | `length ∧ ¬boş` |",
+                "| :--- | :--- | ---: | ---: |",
+            ]
+        )
+        f_totals: dict[str, dict[str, int]] = defaultdict(
+            lambda: {"n": 0, "truncated_non_empty": 0}
+        )
+        for row in report.get("truncated_non_empty_auto", []):
+            lines.append(
+                f"| `{row['tier']}` | `{row['package']}` | {row['n']} | "
+                f"{row['truncated_non_empty']} |"
+            )
+            ftot = f_totals[str(row["tier"])]
+            ftot["n"] += int(row["n"])
+            ftot["truncated_non_empty"] += int(row["truncated_non_empty"])
+        for tier, ftot in f_totals.items():
+            lines.append(
+                f"| **`{tier}` toplam** | _(otomatik paketler)_ | **{ftot['n']}** | "
+                f"**{ftot['truncated_non_empty']}** |"
+            )
+        lines.append("")
+
     return "\n".join(lines)
 
 
@@ -362,8 +473,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--sections",
         type=str,
-        default="a,b,c,d",
-        help="Comma-separated report sections to emit (subset of a,b,c,d).",
+        default="a,b,c,d,e,f",
+        help="Comma-separated report sections to emit (subset of a,b,c,d,e,f).",
     )
     parser.add_argument(
         "--out-md",

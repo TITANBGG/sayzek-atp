@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -15,8 +16,30 @@ from sayzek.sim.b0_b1 import (
     load_sampling_config,
     load_tier_pricing,
     resolve_output_key,
+    score_item,
 )
+from sayzek.sim.splits import build_split_manifest, split_route_items
 from sayzek.store import ImmutableParquetStore, OutputRecord
+
+
+def _write_synthetic_split_files(
+    tmp_path: Path,
+    items: Sequence[RouteItem],
+    *,
+    seed: int = 42,
+    prefix: str = "split",
+) -> tuple[Path, Path]:
+    """Write synthetic split source JSONL and matching SplitManifest JSON."""
+    src_path = tmp_path / f"{prefix}_source.jsonl"
+    src_path.write_text(
+        "".join(item.model_dump_json() + "\n" for item in items),
+        encoding="utf-8",
+    )
+    splits = split_route_items(items, seed=seed)
+    manifest = build_split_manifest(splits, seed=seed, dataset_sha256=sha256_file(src_path))
+    manifest_path = tmp_path / f"{prefix}_manifest.json"
+    manifest_path.write_text(manifest.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    return src_path, manifest_path
 
 
 def _write_models_yaml(path: Path) -> None:
@@ -312,7 +335,7 @@ def test_quality_flags_tool_calls_non_empty_with_blank_text() -> None:
 
 
 def test_quality_flags_length_and_empty_both_true_and_primary_fails(tmp_path: Path) -> None:
-    """finish_reason='length' and blank text -> is_truncated=True, is_empty=True; primary fails."""
+    """length+empty fails naturally via scorer; truncated non-empty keeps raw primary score."""
     from sayzek.sim.oracle_pipeline import build_oracle_labels
 
     models_yaml = tmp_path / "models.yaml"
@@ -341,19 +364,82 @@ def test_quality_flags_length_and_empty_both_true_and_primary_fails(tmp_path: Pa
         tsp,
         default_body,
         {
-            # small: 2/3 truncated even though text happens to say "10" -> primary must fail!
+            # small: 2/3 length+empty (fails naturally in scorer -> 0.0), 1 stop correct
             "small": [
-                ("10", "length", None, "fp-s"),
-                ("10", "length", None, "fp-s"),
+                ("", "length", None, "fp-s"),
+                ("", "length", None, "fp-s"),
                 ("10", "stop", None, "fp-s"),
             ],
-            "medium": [("10", "stop", None, "fp-m")] * 3,
-            # large: 1 length+empty, 2 stop+correct
-            "large": [
-                ("", "length", None, "fp-l"),
-                ("10", "stop", None, "fp-l"),
-                ("10", "stop", None, "fp-l"),
+            # medium: 2/3 length with valid answer "10" -> raw primary score preserved (100.0)
+            "medium": [
+                ("10", "length", None, "fp-m"),
+                ("10", "length", None, "fp-m"),
+                ("10", "stop", None, "fp-m"),
             ],
+            "large": [("10", "stop", None, "fp-l")] * 3,
+        },
+    )
+
+    labels, _summary = build_oracle_labels(
+        [item],
+        store,
+        tiers,
+        sampling_params=sp,
+        tier_sampling_params=tsp,
+        key_version="v1",
+        default_body=default_body,
+    )
+    row = labels[0]
+    assert row.repeat_flags_by_tier["small"][0].is_truncated is True
+    assert row.repeat_flags_by_tier["small"][0].is_empty is True
+    assert row.repeat_flags_by_tier["medium"][0].is_truncated is True
+    assert row.repeat_flags_by_tier["medium"][0].is_empty is False
+
+    # length+empty naturally scores 0.0 via scorer; medium length+"10" keeps raw 100.0.
+    assert row.sufficient_by_tier["small"] is False
+    assert row.repeat_scores_by_tier["small"] == [0.0, 0.0, 100.0]
+    assert row.sufficient_by_tier["medium"] is True
+    assert row.repeat_scores_by_tier["medium"] == [100.0, 100.0, 100.0]
+    assert row.oracle_label == "medium"
+
+
+def test_primary_preserves_raw_score_for_truncated_non_empty_response(tmp_path: Path) -> None:
+    """Fix 1a: truncated response containing correct numeric answer keeps scorer score (>0)."""
+    from sayzek.sim.oracle_pipeline import build_oracle_labels
+
+    models_yaml = tmp_path / "models.yaml"
+    _write_models_yaml(models_yaml)
+    tiers = load_tier_pricing(models_yaml)
+    store = ImmutableParquetStore(tmp_path / "store-v1")
+
+    item = RouteItem(
+        item_id="num-trunc-raw",
+        package="numeric",
+        prompt="6+6=?",
+        gold_answer="12",
+        scorer_type="numeric",
+        template_id="t-tr-raw",
+        source_group_id="g-tr-raw",
+    )
+    sp = {"temperature": 0.7, "top_p": 0.95, "max_tokens": 256}
+    tsp = {"large": {"max_tokens": 4096, "chat_template_kwargs": {"enable_thinking": True}}}
+    default_body = {"chat_template_kwargs": {"enable_thinking": False}}
+
+    _populate_item_records(
+        store,
+        item,
+        tiers,
+        sp,
+        tsp,
+        default_body,
+        {
+            "small": [
+                ("12", "length", None, "fp-s"),
+                ("12", "length", None, "fp-s"),
+                ("12", "stop", None, "fp-s"),
+            ],
+            "medium": [("12", "stop", None, "fp-m")] * 3,
+            "large": [("12", "stop", None, "fp-l")] * 3,
         },
     )
 
@@ -369,13 +455,150 @@ def test_quality_flags_length_and_empty_both_true_and_primary_fails(tmp_path: Pa
     row = labels[0]
     assert row.repeat_flags_by_tier["small"][0].is_truncated is True
     assert row.repeat_flags_by_tier["small"][0].is_empty is False
-    assert row.repeat_flags_by_tier["large"][0].is_truncated is True
-    assert row.repeat_flags_by_tier["large"][0].is_empty is True
+    assert row.repeat_scores_by_tier["small"] == [100.0, 100.0, 100.0]
+    assert row.sufficient_by_tier["small"] is True
+    assert row.oracle_label == "small"
 
-    # Under primary, truncated repeats count as failure (0.0), so small is 1/3 -> insufficient.
-    assert row.sufficient_by_tier["small"] is False
-    assert row.repeat_scores_by_tier["small"] == [0.0, 0.0, 100.0]
-    assert row.oracle_label == "medium"
+
+def test_primary_preserves_score_overrides_on_truncated_record(tmp_path: Path) -> None:
+    """Fix 1b: score_overrides value on a truncated record is preserved as-is in primary."""
+    from sayzek.sim.oracle_pipeline import build_oracle_labels
+
+    models_yaml = tmp_path / "models.yaml"
+    _write_models_yaml(models_yaml)
+    tiers = load_tier_pricing(models_yaml)
+    store = ImmutableParquetStore(tmp_path / "store-v1")
+
+    item = RouteItem(
+        item_id="num-ov-trunc",
+        package="numeric",
+        prompt="1+1=?",
+        gold_answer="2",
+        scorer_type="numeric",
+        template_id="t-ov",
+        source_group_id="g-ov",
+    )
+    sp = {"temperature": 0.7, "top_p": 0.95, "max_tokens": 256}
+    tsp = {"large": {"max_tokens": 4096, "chat_template_kwargs": {"enable_thinking": True}}}
+    default_body = {"chat_template_kwargs": {"enable_thinking": False}}
+
+    _populate_item_records(
+        store,
+        item,
+        tiers,
+        sp,
+        tsp,
+        default_body,
+        {
+            "small": [("", "length", None, "fp-s")] * 3,
+            "medium": [("0", "stop", None, "fp-m")] * 3,
+            "large": [("2", "stop", None, "fp-l")] * 3,
+        },
+    )
+
+    overrides = {("num-ov-trunc", "small", r): 1.0 for r in range(3)}
+    labels, _summary = build_oracle_labels(
+        [item],
+        store,
+        tiers,
+        sampling_params=sp,
+        tier_sampling_params=tsp,
+        key_version="v1",
+        default_body=default_body,
+        score_overrides=overrides,
+    )
+    assert labels[0].repeat_scores_by_tier["small"] == [1.0, 1.0, 1.0]
+
+
+def test_empty_response_naturally_fails_all_auto_scorers() -> None:
+    """Fix 1c: empty text without tool_calls scores < threshold in every auto scorer."""
+    from sayzek.scoring.oracle import threshold_for_scorer
+
+    cases: list[tuple[RouteItem, tuple[str, ...]]] = [
+        (
+            RouteItem(
+                item_id="emp-num",
+                package="numeric",
+                prompt="2+2?",
+                gold_answer="4",
+                scorer_type="numeric",
+                template_id="t1",
+                source_group_id="g1",
+            ),
+            ("full_trace",),
+        ),
+        (
+            RouteItem(
+                item_id="emp-lbl",
+                package="classification",
+                prompt="Kategori?",
+                gold_answer="finans",
+                scorer_type="label",
+                template_id="t2",
+                source_group_id="g2",
+            ),
+            ("full_trace",),
+        ),
+        (
+            RouteItem(
+                item_id="emp-emf1",
+                package="extraction",
+                prompt="Başkent?",
+                gold_answer="Ankara",
+                scorer_type="em_f1",
+                template_id="t3",
+                source_group_id="g3",
+            ),
+            ("full_trace",),
+        ),
+        (
+            RouteItem(
+                item_id="emp-agn",
+                package="agent",
+                prompt="Ara",
+                gold_answer=json.dumps(
+                    {
+                        "expected_final_state": {"ok": True},
+                        "expected_tool_trace": [{"name": "lookup", "arguments": {"id": "1"}}],
+                    }
+                ),
+                scorer_type="state_match",
+                agent_spec={
+                    "tools": [
+                        {
+                            "type": "function",
+                            "function": {
+                                "name": "lookup",
+                                "parameters": {
+                                    "type": "object",
+                                    "properties": {"id": {"type": "string"}},
+                                    "required": ["id"],
+                                },
+                            },
+                        }
+                    ]
+                },
+                template_id="t4",
+                source_group_id="g4",
+            ),
+            ("first_step", "full_trace"),
+        ),
+    ]
+
+    for item, modes in cases:
+        thresh = threshold_for_scorer(item.scorer_type)
+        for mode in modes:
+            for blank in ("", "   \n"):
+                for tc in (None, "[]"):
+                    sc = score_item(
+                        item,
+                        blank,
+                        tool_calls_json=tc,
+                        agent_scoring=mode,  # type: ignore[arg-type]
+                    )
+                    assert sc < thresh, (
+                        f"{item.scorer_type} ({mode}) passed empty response with score={sc}"
+                    )
 
 
 def test_sensitivity_excl_truncated_variants_and_undetermined(tmp_path: Path) -> None:
@@ -433,7 +656,7 @@ def test_sensitivity_excl_truncated_variants_and_undetermined(tmp_path: Path) ->
         default_body,
         {
             "small": [
-                ("4", "length", None, "fp-s"),
+                ("", "length", None, "fp-s"),
                 ("4", "stop", None, "fp-s"),
                 ("0", "stop", None, "fp-s"),
             ],
@@ -597,9 +820,21 @@ def test_missing_record_default_errors_and_allow_partial_marks_pending(
             allow_partial=False,
         )
 
+    split_src, split_mf = _write_synthetic_split_files(tmp_path, [item])
     out_err = tmp_path / "out_err"
     with caplog.at_level("ERROR"):
-        rc_err = label_cli_main(["--config", str(exp_yaml), "--out-dir", str(out_err)])
+        rc_err = label_cli_main(
+            [
+                "--config",
+                str(exp_yaml),
+                "--split-source",
+                str(split_src),
+                "--split-manifest",
+                str(split_mf),
+                "--out-dir",
+                str(out_err),
+            ]
+        )
     assert rc_err == 1
     assert "Missing" in caplog.text
 
@@ -609,7 +844,19 @@ def test_missing_record_default_errors_and_allow_partial_marks_pending(
     monkeypatch.setattr(ImmutableParquetStore, "put", _forbid_put)
 
     out_ok = tmp_path / "out_partial"
-    rc_ok = label_cli_main(["--config", str(exp_yaml), "--allow-partial", "--out-dir", str(out_ok)])
+    rc_ok = label_cli_main(
+        [
+            "--config",
+            str(exp_yaml),
+            "--split-source",
+            str(split_src),
+            "--split-manifest",
+            str(split_mf),
+            "--allow-partial",
+            "--out-dir",
+            str(out_ok),
+        ]
+    )
     assert rc_ok == 0
 
     rows = [
@@ -711,6 +958,137 @@ def test_hard_gate_7_rejects_test_split_items(tmp_path: Path) -> None:
     assert rc == 1
 
 
+def test_verify_non_test_split_membership_synthetic_cases(tmp_path: Path) -> None:
+    """Fix 2: membership check rejects test/unknown items, hash mismatch, and --test-items."""
+    from scripts.label_oracle import build_parser
+    from scripts.label_oracle import main as label_cli_main
+
+    from sayzek.sim.oracle_pipeline import verify_non_test_split_membership
+
+    synthetic_items = [
+        RouteItem(
+            item_id=f"syn-{idx}",
+            package="numeric",
+            prompt=f"SECRET_PROMPT_{idx}",
+            gold_answer=str(idx),
+            scorer_type="numeric",
+            template_id=f"tpl-{idx}",
+            source_group_id=f"grp-{idx}",
+        )
+        for idx in range(10)
+    ]
+    split_src, split_mf = _write_synthetic_split_files(tmp_path, synthetic_items, seed=42)
+    splits = split_route_items(synthetic_items, seed=42)
+    assert len(splits.train) > 0
+    assert len(splits.test) > 0
+    train_val = [*splits.train, *splits.val]
+
+    # 1) Valid train ∪ val passes.
+    verified = verify_non_test_split_membership(
+        train_val,
+        split_source=split_src,
+        split_manifest=split_mf,
+        split_seed=42,
+    )
+    assert verified.counts["test"] == len(splits.test)
+
+    # 2) Test split item raises ValueError without leaking prompt/gold_answer content.
+    test_item = splits.test[0]
+    with pytest.raises(ValueError, match="Hard Gate 7") as exc_info:
+        verify_non_test_split_membership(
+            [*train_val, test_item],
+            split_source=split_src,
+            split_manifest=split_mf,
+            split_seed=42,
+        )
+    msg = str(exc_info.value)
+    assert test_item.item_id in msg
+    assert "SECRET_PROMPT" not in msg
+
+    # 3) Unknown item_id outside train ∪ val raises ValueError without content leak.
+    unknown = RouteItem(
+        item_id="unknown-999",
+        package="numeric",
+        prompt="SECRET_UNKNOWN_PROMPT",
+        gold_answer="999",
+        scorer_type="numeric",
+        template_id="tpl-unk",
+        source_group_id="grp-unk",
+    )
+    with pytest.raises(ValueError, match="unknown-999") as unk_exc:
+        verify_non_test_split_membership(
+            [*train_val, unknown],
+            split_source=split_src,
+            split_manifest=split_mf,
+            split_seed=42,
+        )
+    assert "SECRET_UNKNOWN_PROMPT" not in str(unk_exc.value)
+
+    # 4) Manifest membership_sha256 mismatch raises ValueError.
+    bad_mf = tmp_path / "bad_manifest.json"
+    mf_payload = json.loads(split_mf.read_text(encoding="utf-8"))
+    mf_payload["membership_sha256"]["test"] = "0" * 64
+    bad_mf.write_text(json.dumps(mf_payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="membership_sha256"):
+        verify_non_test_split_membership(
+            train_val,
+            split_source=split_src,
+            split_manifest=bad_mf,
+            split_seed=42,
+        )
+
+    # 5) --test-items option is removed from CLI parser.
+    with pytest.raises(SystemExit) as sys_exc:
+        build_parser().parse_args(["--config", "c.yaml", "--test-items", "t.jsonl"])
+    assert sys_exc.value.code == 2
+
+    # 6) CLI rejects test item even when --allow-partial is enabled.
+    models_yaml = tmp_path / "models.yaml"
+    _write_models_yaml(models_yaml)
+    bad_data = tmp_path / "includes_test.jsonl"
+    bad_data.write_text(
+        "".join(it.model_dump_json() + "\n" for it in [splits.train[0], test_item]),
+        encoding="utf-8",
+    )
+    exp_yaml = tmp_path / "exp_hg7.yaml"
+    _write_exp_yaml(
+        exp_yaml,
+        data_path=bad_data,
+        models_path=models_yaml,
+        store_dir=tmp_path / "store-v1",
+    )
+    rc_partial = label_cli_main(
+        [
+            "--config",
+            str(exp_yaml),
+            "--split-source",
+            str(split_src),
+            "--split-manifest",
+            str(split_mf),
+            "--allow-partial",
+            "--out-dir",
+            str(tmp_path / "out_partial_hg7"),
+        ]
+    )
+    assert rc_partial == 1
+
+
+def test_verify_non_test_split_membership_real_train_val_1768() -> None:
+    """Fix 2: real train_val_1768_v1_draft3.jsonl passes canonical v1_draft3 split manifest."""
+    from sayzek.sim.oracle_pipeline import (
+        load_route_items_non_test,
+        verify_non_test_split_membership,
+    )
+
+    items, item_splits = load_route_items_non_test(
+        Path("data/routebench/train_val_1768_v1_draft3.jsonl")
+    )
+    assert len(items) == 1768
+    assert item_splits == {}
+    manifest = verify_non_test_split_membership(items)
+    assert manifest.counts == {"train": 1456, "val": 312, "test": 1176}
+
+
 def test_oracle_manifest_provenance_and_collection_scorer_version(tmp_path: Path) -> None:
     """oracle_manifest.json records provenance: versions, sha256, config, hashes, git SHA."""
     from scripts.label_oracle import main as label_cli_main
@@ -762,11 +1140,16 @@ def test_oracle_manifest_provenance_and_collection_scorer_version(tmp_path: Path
         encoding="utf-8",
     )
 
+    split_src, split_mf = _write_synthetic_split_files(tmp_path, [item])
     out_dir = tmp_path / "oracle_out"
     rc = label_cli_main(
         [
             "--config",
             str(exp_yaml),
+            "--split-source",
+            str(split_src),
+            "--split-manifest",
+            str(split_mf),
             "--collection-manifest",
             str(collect_manifest),
             "--out-dir",
@@ -840,7 +1223,11 @@ def test_report_oracle_labels_script_all_tables_and_section_filter(tmp_path: Pat
                 ("0", "stop", None, "vllm-b"),
                 ("8", "stop", None, "vllm-a"),
             ],
-            "medium": [("8", "stop", None, "vllm-m")] * 3,
+            "medium": [
+                ("8", "length", None, "vllm-m"),
+                ("8", "stop", None, "vllm-m"),
+                ("8", "stop", None, "vllm-m"),
+            ],
             "large": [
                 ("", "length", None, "vllm-l"),
                 ("8", "stop", None, "vllm-l"),
@@ -882,7 +1269,7 @@ def test_report_oracle_labels_script_all_tables_and_section_filter(tmp_path: Pat
             "--labels-dir",
             str(labels_dir),
             "--sections",
-            "a,b,c,d",
+            "a,b,c,d,e,f",
             "--out-md",
             str(out_md_all),
             "--out-json",
@@ -918,14 +1305,39 @@ def test_report_oracle_labels_script_all_tables_and_section_filter(tmp_path: Pat
     assert cov["large"]["complete_items"] == 1
     assert cov["large"]["pending_collection_items"] == 1
 
-    # Filtered sections a,d must omit (b) and (c)
-    out_md_ad = tmp_path / "report_ad.md"
-    rc_ad = report_cli_main(
-        ["--labels-dir", str(labels_dir), "--sections", "a,d", "--out-md", str(out_md_ad)]
+    # (e) valid_repeats_distribution: tier x (3/2/1/0) without label outcomes
+    vre = {r["tier"]: r for r in rep["valid_repeats_distribution"]}
+    assert vre["small"]["n_valid_3"] == 1
+    assert vre["small"]["n_valid_0"] == 1
+    assert vre["medium"]["n_valid_2"] == 1
+    assert vre["medium"]["n_valid_3"] == 1
+    assert vre["large"]["n_valid_2"] == 1
+    assert vre["large"]["pending_collection_items"] == 1
+
+    # (f) truncated_non_empty_auto: excludes comparison (rubric); medium numeric has 1
+    tnea = {(r["tier"], r["package"]): r for r in rep["truncated_non_empty_auto"]}
+    assert all(r["package"] != "comparison" for r in rep["truncated_non_empty_auto"])
+    assert tnea[("medium", "numeric")]["truncated_non_empty"] == 1
+    assert tnea[("small", "numeric")]["truncated_non_empty"] == 0
+    assert tnea[("large", "numeric")]["truncated_non_empty"] == 0
+
+    # Filtered sections a,d,e,f must omit (b) and (c)
+    out_md_adef = tmp_path / "report_adef.md"
+    rc_adef = report_cli_main(
+        [
+            "--labels-dir",
+            str(labels_dir),
+            "--sections",
+            "a,d,e,f",
+            "--out-md",
+            str(out_md_adef),
+        ]
     )
-    assert rc_ad == 0
-    md_ad = out_md_ad.read_text(encoding="utf-8")
-    assert "(a)" in md_ad
-    assert "(d)" in md_ad
-    assert "(b)" not in md_ad
-    assert "(c)" not in md_ad
+    assert rc_adef == 0
+    md_adef = out_md_adef.read_text(encoding="utf-8")
+    assert "(a)" in md_adef
+    assert "(d)" in md_adef
+    assert "(e)" in md_adef
+    assert "(f)" in md_adef
+    assert "(b)" not in md_adef
+    assert "(c)" not in md_adef

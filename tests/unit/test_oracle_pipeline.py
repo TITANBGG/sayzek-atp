@@ -9,12 +9,14 @@ from pathlib import Path
 import pytest
 import yaml
 
+from sayzek.manifest import sha256_file
 from sayzek.sim.b0_b1 import (
     RouteItem,
     load_sampling_config,
     load_tier_pricing,
     resolve_output_key,
 )
+from sayzek.sim.splits import build_split_manifest, split_route_items
 from sayzek.store import (
     ImmutableParquetStore,
     ImmutableWriteError,
@@ -22,6 +24,14 @@ from sayzek.store import (
     StoreIntegrityError,
     ensure_store_compatible_with_key_version,
 )
+
+
+def _write_split_manifest(tmp_path: Path, data_path: Path, items: list[RouteItem]) -> Path:
+    splits = split_route_items(items, seed=42)
+    manifest = build_split_manifest(splits, seed=42, dataset_sha256=sha256_file(data_path))
+    manifest_path = tmp_path / "split_manifest.json"
+    manifest_path.write_text(manifest.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    return manifest_path
 
 
 def _write_models_yaml(path: Path) -> None:
@@ -472,8 +482,20 @@ def test_build_oracle_labels_raises_on_missing_store_record_and_cli_writes_artif
             ans = "10" if tier_name != "small" else "0"
             store.put(_make_record(key, item, tier_name, tier.revision, rep, ans))
 
+    split_mf = _write_split_manifest(tmp_path, data_path, [item])
     out_dir = tmp_path / "oracle_out"
-    rc = label_cli_main(["--config", str(exp_yaml), "--out-dir", str(out_dir)])
+    rc = label_cli_main(
+        [
+            "--config",
+            str(exp_yaml),
+            "--split-source",
+            str(data_path),
+            "--split-manifest",
+            str(split_mf),
+            "--out-dir",
+            str(out_dir),
+        ]
+    )
     assert rc == 0
 
     labels_path = out_dir / "oracle_labels.jsonl"
@@ -615,9 +637,21 @@ def test_build_oracle_labels_agent_scoring_modes_and_version(tmp_path: Path) -> 
     assert labels_ft[0].agent_scoring == "full_trace"
     assert summary_ft.agent_scoring == "full_trace"
 
+    split_mf = _write_split_manifest(tmp_path, data_path, [item])
     out_ft = tmp_path / "out_ft"
     rc = label_cli_main(
-        ["--config", str(exp_yaml), "--out-dir", str(out_ft), "--agent-scoring", "full_trace"]
+        [
+            "--config",
+            str(exp_yaml),
+            "--split-source",
+            str(data_path),
+            "--split-manifest",
+            str(split_mf),
+            "--out-dir",
+            str(out_ft),
+            "--agent-scoring",
+            "full_trace",
+        ]
     )
     assert rc == 0
     ft_summary = json.loads((out_ft / "oracle_summary.json").read_text(encoding="utf-8"))
