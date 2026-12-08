@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from pydantic import BaseModel, Field
 
@@ -18,10 +18,11 @@ from sayzek.router import RuleRouter
 from sayzek.router.types import (
     DEFAULT_TIER_ORDER,
     RoutingContext,
+    TierCapabilities,
     estimate_tokens,
     load_tier_capabilities,
 )
-from sayzek.scoring.oracle import threshold_for_scorer
+from sayzek.scoring.oracle import UNSOLVABLE, OracleLabel, threshold_for_scorer
 from sayzek.sim.b0_b1 import RouteItem, TierPricing
 from sayzek.sim.baselines import (
     BaselineComparisonReport,
@@ -95,6 +96,89 @@ class ValCalibrationReport(BaseModel):
     comparison: BaselineComparisonReport
     mix_summaries: dict[str, MixSummary] = Field(default_factory=dict)
     price_ratio_curves: dict[str, list[SensitivityPoint]] = Field(default_factory=dict)
+
+
+DEFAULT_RULE_SMALL_THRESHOLDS: tuple[float, ...] = (
+    0.10,
+    0.15,
+    0.20,
+    0.25,
+    0.30,
+    0.35,
+    0.40,
+    0.45,
+    0.50,
+)
+DEFAULT_RULE_MEDIUM_THRESHOLDS: tuple[float, ...] = (
+    0.30,
+    0.35,
+    0.40,
+    0.45,
+    0.50,
+    0.55,
+    0.60,
+    0.65,
+    0.68,
+    0.72,
+)
+
+
+class RuleThresholdPoint(BaseModel):
+    """Single `(small_threshold, medium_threshold)` point on the RuleRouter dev grid."""
+
+    small_threshold: float
+    medium_threshold: float
+    mean_score: float
+    total_cost_usd: float
+    tier_counts: dict[str, int] = Field(default_factory=dict)
+    auroc_small_sufficient: float | None = None
+
+
+class RuleRouterThresholdSelection(BaseModel):
+    """Dev-only RuleRouter threshold selection using the same objective as learned routers."""
+
+    n_total_train: int
+    n_excluded_unsolvable: int
+    n_deferred: int = 0
+    n_evaluated: int
+    b1_mean_score: float
+    b1_total_cost_usd: float
+    margin_points: float
+    selected_small_threshold: float
+    selected_medium_threshold: float
+    meets_margin: bool
+    selected_point: RuleThresholdPoint
+    sweep: list[RuleThresholdPoint] = Field(default_factory=list)
+
+
+class _MarginCandidate(Protocol):
+    @property
+    def mean_score(self) -> float: ...
+
+    @property
+    def total_cost_usd(self) -> float: ...
+
+
+def _select_under_margin[CandidateT: _MarginCandidate](
+    candidates: Sequence[CandidateT],
+    *,
+    b1_score: float,
+    margin_points: float,
+    tie_key: Any,
+) -> tuple[CandidateT, bool]:
+    """Select cheapest candidate within `b1_score - margin_points`, else highest quality."""
+    feasible = [pt for pt in candidates if pt.mean_score >= b1_score - margin_points]
+    if feasible:
+        chosen = min(
+            feasible,
+            key=lambda pt: (pt.total_cost_usd, -pt.mean_score, tie_key(pt)),
+        )
+        return chosen, True
+    chosen = max(
+        candidates,
+        key=lambda pt: (pt.mean_score, -pt.total_cost_usd, tie_key(pt)),
+    )
+    return chosen, False
 
 
 def ensure_non_test_items(
@@ -388,13 +472,12 @@ def select_cascade_threshold_on_dev(
             )
         )
 
-    feasible = [pt for pt in sweep if pt.mean_score >= b1_score - margin_points]
-    if feasible:
-        chosen = min(feasible, key=lambda pt: (pt.total_cost_usd, -pt.mean_score, pt.threshold))
-        meets_margin = True
-    else:
-        chosen = max(sweep, key=lambda pt: (pt.mean_score, -pt.total_cost_usd, pt.threshold))
-        meets_margin = False
+    chosen, meets_margin = _select_under_margin(
+        sweep,
+        b1_score=b1_score,
+        margin_points=margin_points,
+        tie_key=lambda pt: pt.threshold,
+    )
 
     stored_temps = (
         dict(temperatures_by_tier)
@@ -511,4 +594,154 @@ def evaluate_val_with_cost_model(
         comparison=comparison,
         mix_summaries=mix_summaries,
         price_ratio_curves=curves,
+    )
+
+
+def select_rule_router_thresholds_on_dev(
+    train_items: Sequence[RouteItem],
+    store: ImmutableParquetStore,
+    tiers: Mapping[str, TierPricing],
+    *,
+    oracle_labels: Mapping[str, OracleLabel],
+    models_yaml: Path | None = None,
+    tier_capabilities: Mapping[str, TierCapabilities] | None = None,
+    sampling_params: dict[str, Any],
+    tier_sampling_params: Mapping[str, dict[str, Any]] | None = None,
+    small_thresholds: Sequence[float] = DEFAULT_RULE_SMALL_THRESHOLDS,
+    medium_thresholds: Sequence[float] = DEFAULT_RULE_MEDIUM_THRESHOLDS,
+    margin_points: float = 3.0,
+    tier_order: Sequence[str] = DEFAULT_TIER_ORDER,
+    score_overrides: ScoreOverrides | None = None,
+    key_version: KeyVersion = "v1",
+    default_body: Mapping[str, Any] | None = None,
+    base_seed: int = 42,
+    request_logprobs: bool = True,
+    top_logprobs: int = 5,
+    test_items: Sequence[RouteItem],
+) -> RuleRouterThresholdSelection:
+    """Grid-search `(small_threshold, medium_threshold)` on `train_items` under B1 - margin.
+
+    Uses the exact same dev selection objective (`_select_under_margin`) as learned/cascade
+    thresholds, excluding `unsolvable` oracle items (PREREG §2) and enforcing Hard Gate 7.
+    """
+    ensure_non_test_items(train_items, test_items)
+    if tier_capabilities is not None:
+        caps = dict(tier_capabilities)
+    elif models_yaml is not None:
+        caps = load_tier_capabilities(models_yaml)
+    else:
+        msg = "Either `models_yaml` or `tier_capabilities` must be provided"
+        raise ValueError(msg)
+
+    pairs = [
+        (float(s), float(m))
+        for s in small_thresholds
+        for m in medium_thresholds
+        if 0.0 < float(s) < float(m) < 1.0
+    ]
+    if not pairs:
+        msg = "No valid (small_threshold, medium_threshold) pairs with 0 < s < m < 1"
+        raise ValueError(msg)
+
+    solvable_items: list[RouteItem] = []
+    n_unsolvable = 0
+    for item in train_items:
+        lbl = oracle_labels.get(item.item_id)
+        if lbl is not None and lbl.label == UNSOLVABLE:
+            n_unsolvable += 1
+            continue
+        solvable_items.append(item)
+
+    eval_items, n_deferred = _filter_scorable_for_tiers(solvable_items, tier_order, score_overrides)
+    if not eval_items:
+        msg = "No scorable solvable train items available for RuleRouter threshold selection"
+        raise ValueError(msg)
+
+    large_tier = tier_order[-1]
+    b1 = evaluate_routed_policy(
+        name="B1_large",
+        items=eval_items,
+        store=store,
+        tiers=tiers,
+        tier_selector=lambda _it: large_tier,
+        sampling_params=sampling_params,
+        tier_sampling_params=tier_sampling_params,
+        score_overrides=score_overrides,
+        key_version=key_version,
+        default_body=default_body,
+        base_seed=base_seed,
+        request_logprobs=request_logprobs,
+        top_logprobs=top_logprobs,
+    )
+    b1_score = b1.macro_mean_score if b1.macro_mean_score is not None else b1.mean_score
+    contexts = {it.item_id: _routing_context_for_item(it) for it in eval_items}
+    oracle_sub = {
+        it.item_id: oracle_labels[it.item_id] for it in eval_items if it.item_id in oracle_labels
+    }
+    use_oracle = len(oracle_sub) == len(eval_items)
+
+    sweep: list[RuleThresholdPoint] = []
+    for small_t, medium_t in pairs:
+        router = RuleRouter(
+            caps,
+            small_threshold=small_t,
+            medium_threshold=medium_t,
+            tier_order=tier_order,
+        )
+        selected_map: dict[str, str] = {}
+        suff_scores: list[float] = []
+        for it in eval_items:
+            dist = router.score(it.prompt, contexts[it.item_id])
+            selected_map[it.item_id] = dist.selected_tier
+            suff_scores.append(dist.small_sufficiency_score)
+
+        res = evaluate_routed_policy(
+            name=f"rule@{small_t:.2f}/{medium_t:.2f}",
+            items=eval_items,
+            store=store,
+            tiers=tiers,
+            tier_selector=lambda it, m=selected_map: m[it.item_id],  # type: ignore[misc]
+            sampling_params=sampling_params,
+            tier_sampling_params=tier_sampling_params,
+            score_overrides=score_overrides,
+            small_sufficiency_scores=suff_scores if use_oracle else None,
+            oracle_table=oracle_sub if use_oracle else None,
+            small_tier_name=tier_order[0],
+            key_version=key_version,
+            default_body=default_body,
+            base_seed=base_seed,
+            request_logprobs=request_logprobs,
+            top_logprobs=top_logprobs,
+        )
+        res_score = res.macro_mean_score if res.macro_mean_score is not None else res.mean_score
+        sweep.append(
+            RuleThresholdPoint(
+                small_threshold=small_t,
+                medium_threshold=medium_t,
+                mean_score=res_score,
+                total_cost_usd=res.total_cost_usd,
+                tier_counts=res.tier_counts,
+                auroc_small_sufficient=res.auroc_small_sufficient,
+            )
+        )
+
+    chosen, meets_margin = _select_under_margin(
+        sweep,
+        b1_score=b1_score,
+        margin_points=margin_points,
+        tie_key=lambda pt: (pt.small_threshold, pt.medium_threshold),
+    )
+    return RuleRouterThresholdSelection(
+        n_total_train=len(train_items),
+        n_excluded_unsolvable=n_unsolvable,
+        n_deferred=n_deferred,
+        n_evaluated=len(eval_items),
+        b1_mean_score=b1_score,
+        b1_total_cost_usd=b1.total_cost_usd,
+        margin_points=margin_points,
+        selected_small_threshold=chosen.small_threshold,
+        selected_medium_threshold=chosen.medium_threshold,
+        meets_margin=meets_margin,
+        selected_point=chosen,
+        sweep=sweep,
     )
