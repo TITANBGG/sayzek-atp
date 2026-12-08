@@ -24,7 +24,7 @@ Kart R2 ile şu tanım koda işlendi; **etiket sonuçları görülmeden** senin 
 - **Birincil (`primary`):** Kayıtlar olduğu gibi puanlanır. Boş yanıt puanlayıcıda başarısız olur; kesilmiş ama cevap içeren yanıt puanlayıcının verdiği skoru alır; kalite bayrakları skoru değiştirmez. Gerekçe: üretimde de boş yanıt bir başarısızlıktır.
 - **Duyarlılık (`sensitivity_excl_truncated`):** `finish_reason == "length"` tekrarları çıkarılır, kalanlara 2/3 kuralı oranla uygulanır (2 geçerli → ikisi de doğru; 1 geçerli → o tek tekrar doğru); geçerli tekrar kalmazsa `undetermined`.
 
-- [ ] Onaylıyorum / değiştirmek istiyorum: `TODO(proje sahibi)`
+- [x] **Karar 5 = Ham skor (`primary`) — onaylandı (`2026-12-08`, etiket sonuçları görülmeden).** Duyarlılık analizi `sensitivity_excl_truncated` olarak kalır. Kodda değişiklik gerekmedi (Kart R2, #58).
 
 ### 2.2 Karar 4 — Bağımsız yargıç sağlayıcısı ve bütçesi (açık)
 `comparison` paketinin oracle etiketlemesi bunu bekliyor. Yargıç; Google/Gemma, Qwen, ZAI/GLM ve DeepSeek ailesinden **olmamalı** (ADR-010, `FORBIDDEN_JUDGE_FAMILIES`).
