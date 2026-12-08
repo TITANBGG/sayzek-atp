@@ -2,10 +2,12 @@
 
 import asyncio
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import httpx
+import pytest
 from tests.fixtures.mock_provider import MockProviderState, build_mock_transport
 
 from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, ModelInfo, UpstreamClient, create_app
@@ -14,7 +16,25 @@ from sayzek.telemetry import TELEMETRY_SCHEMA_VERSION, StageTimings, TelemetryRe
 TEST_KEY = "sk-test-valid-key"
 
 
-def _app(tmp_path: Path, state: MockProviderState) -> tuple[Any, Path]:
+class _FakeClock:
+    """Deterministic monotonic clock (in seconds) avoiding wall-clock sleep flakiness."""
+
+    def __init__(self, initial: float = 1000.0) -> None:
+        self.now = initial
+
+    def __call__(self) -> float:
+        return self.now
+
+    def advance(self, seconds: float) -> None:
+        self.now += seconds
+
+
+def _app(
+    tmp_path: Path,
+    state: MockProviderState,
+    *,
+    clock: Callable[[], float] | None = None,
+) -> tuple[Any, Path]:
     telemetry_path = tmp_path / "telemetry.jsonl"
     config = GatewayRuntimeConfig(
         telemetry_path=telemetry_path,
@@ -33,11 +53,16 @@ def _app(tmp_path: Path, state: MockProviderState) -> tuple[Any, Path]:
     upstream = UpstreamClient(
         base_url="http://mock-upstream/v1", timeout_s=5.0, transport=build_mock_transport(state)
     )
-    return create_app(config=config, upstream_client=upstream), telemetry_path
+    return create_app(config=config, upstream_client=upstream, clock=clock), telemetry_path
 
 
-async def _drive(app: Any, payload: dict[str, Any], *, body_delay_s: float = 0.0) -> bytes:
-    """Run one request straight through ASGI; `send` sleeps per body chunk like a slow client.
+async def _drive(
+    app: Any,
+    payload: dict[str, Any],
+    *,
+    on_body_chunk: Callable[[], None] | None = None,
+) -> bytes:
+    """Run one request straight through ASGI; `on_body_chunk` simulates slow client consumption.
 
     `httpx.ASGITransport` buffers the whole body, so it cannot model a slow reader.
     """
@@ -59,8 +84,9 @@ async def _drive(app: Any, payload: dict[str, Any], *, body_delay_s: float = 0.0
             assert message["status"] == 200
         elif message["type"] == "http.response.body" and message.get("body"):
             received.append(message["body"])
-            if body_delay_s:
-                await asyncio.sleep(body_delay_s)
+            if on_body_chunk is not None:
+                on_body_chunk()
+                await asyncio.sleep(0)
 
     scope = {
         "type": "http",
@@ -99,39 +125,49 @@ def _only_record(path: Path) -> TelemetryRecord:
 
 
 async def test_slow_client_not_counted_in_upstream_wait(tmp_path: Path) -> None:
-    app, telemetry = _app(tmp_path, MockProviderState())
-    body = await _drive(app, _stream_payload(), body_delay_s=0.05)
+    clock = _FakeClock()
+    state = MockProviderState(on_stream_chunk=lambda: clock.advance(0.005))
+    app, telemetry = _app(tmp_path, state, clock=clock)
+    body = await _drive(app, _stream_payload(), on_body_chunk=lambda: clock.advance(0.050))
     assert b"data: [DONE]" in body
 
     stage = _only_record(telemetry).stage_ms
-    assert stage.upstream is not None and stage.upstream >= 100.0  # old field: client-inclusive
-    assert stage.upstream_wait is not None and stage.upstream_wait < 40.0
-    assert stage.ttft is not None and stage.ttft < 40.0
+    # 3 upstream chunks (5 ms each = 15 ms) + 3 client body chunks (50 ms each = 150 ms).
+    assert stage.upstream is not None and stage.upstream == pytest.approx(165.0)
+    assert stage.upstream_wait is not None and stage.upstream_wait == pytest.approx(15.0)
+    assert stage.ttft is not None and stage.ttft == pytest.approx(5.0)
 
 
 async def test_slow_upstream_counted_in_upstream_wait(tmp_path: Path) -> None:
-    app, telemetry = _app(tmp_path, MockProviderState(stream_chunk_delay_s=0.03))
+    clock = _FakeClock()
+    state = MockProviderState(on_stream_chunk=lambda: clock.advance(0.030))
+    app, telemetry = _app(tmp_path, state, clock=clock)
     await _drive(app, _stream_payload())
 
     stage = _only_record(telemetry).stage_ms
     # Three upstream chunks at 30 ms each.
-    assert stage.upstream_wait is not None and stage.upstream_wait >= 80.0
-    assert stage.ttft is not None and stage.ttft >= 25.0
+    assert stage.upstream_wait is not None and stage.upstream_wait == pytest.approx(90.0)
+    assert stage.ttft is not None and stage.ttft == pytest.approx(30.0)
 
 
 async def test_ttft_skips_role_only_chunk(tmp_path: Path) -> None:
-    state = MockProviderState(mode="role_first_stream", stream_chunk_delay_s=0.05)
-    app, telemetry = _app(tmp_path, state)
+    clock = _FakeClock()
+    state = MockProviderState(
+        mode="role_first_stream",
+        on_stream_chunk=lambda: clock.advance(0.050),
+    )
+    app, telemetry = _app(tmp_path, state, clock=clock)
     await _drive(app, _stream_payload())
 
     stage = _only_record(telemetry).stage_ms
-    # Role-only chunk at ~50 ms, first content at ~100 ms.
-    assert stage.ttft is not None and stage.ttft >= 90.0
+    # Role-only chunk at 50 ms, first content at 100 ms.
+    assert stage.ttft is not None and stage.ttft == pytest.approx(100.0)
     assert stage.ttft <= stage.total
 
 
 async def test_non_streaming_leaves_new_fields_empty(tmp_path: Path) -> None:
-    app, telemetry = _app(tmp_path, MockProviderState())
+    clock = _FakeClock()
+    app, telemetry = _app(tmp_path, MockProviderState(), clock=clock)
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://testserver"
     ) as client:
