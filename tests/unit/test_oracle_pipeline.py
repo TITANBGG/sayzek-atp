@@ -484,4 +484,143 @@ def test_build_oracle_labels_raises_on_missing_store_record_and_cli_writes_artif
     summary_data = json.loads(summary_json_path.read_text(encoding="utf-8"))
     assert summary_data["overwrite_protection_verified"] is True
     assert summary_data["label_counts"] == {"medium": 1}
+    assert summary_data["scorer_version"] == "v1.3"
+    assert summary_data["agent_scoring"] == "first_step"
     assert "Oracle Etiketleme Özeti" in summary_md_path.read_text(encoding="utf-8")
+
+
+def test_build_oracle_labels_agent_scoring_modes_and_version(tmp_path: Path) -> None:
+    """Kart G: default `first_step` vs `full_trace` and runtime `SCORER_VERSION` recording."""
+    from scripts.label_oracle import main as label_cli_main
+
+    from sayzek.scoring import SCORER_VERSION
+    from sayzek.sim.oracle_pipeline import build_oracle_labels
+
+    models_yaml = tmp_path / "models.yaml"
+    _write_models_yaml(models_yaml)
+    tiers = load_tier_pricing(models_yaml)
+    store = ImmutableParquetStore(tmp_path / "store-v1")
+
+    item = RouteItem(
+        item_id="agn-two-step",
+        package="agent",
+        prompt="aboneyi doğrula ve tarife sorgula",
+        gold_answer=json.dumps(
+            {
+                "expected_final_state": {"ok": True},
+                "expected_tool_trace": [
+                    {"name": "step_one", "arguments": {"id": "1"}},
+                    {"name": "step_two", "arguments": {"id": "1"}},
+                ],
+            }
+        ),
+        scorer_type="state_match",
+        agent_spec={
+            "tools": [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "step_one",
+                        "parameters": {
+                            "type": "object",
+                            "properties": {"id": {"type": "string"}},
+                            "required": ["id"],
+                        },
+                    },
+                },
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "step_two",
+                        "parameters": {
+                            "type": "object",
+                            "properties": {"id": {"type": "string"}},
+                            "required": ["id"],
+                        },
+                    },
+                },
+            ]
+        },
+        template_id="t-agn",
+        source_group_id="g-agn",
+    )
+    data_path = tmp_path / "items.jsonl"
+    data_path.write_text(item.model_dump_json() + "\n", encoding="utf-8")
+    exp_yaml = tmp_path / "exp.yaml"
+    _write_exp_yaml(
+        exp_yaml,
+        data_path=data_path,
+        models_path=models_yaml,
+        store_dir=tmp_path / "store-v1",
+    )
+    sp, tsp = load_sampling_config(yaml.safe_load(exp_yaml.read_text(encoding="utf-8")), exp_yaml)
+    default_body = {"chat_template_kwargs": {"enable_thinking": False}}
+
+    first_only_calls = json.dumps(
+        [
+            {
+                "id": "c1",
+                "type": "function",
+                "function": {"name": "step_one", "arguments": '{"id": "1"}'},
+            }
+        ]
+    )
+    for tier_name, tier in tiers.items():
+        for rep in range(3):
+            key = resolve_output_key(
+                key_version="v1",
+                item=item,
+                tier=tier,
+                model_revision=tier.revision,
+                sampling_params=sp,
+                tier_sampling_params=tsp.get(tier_name),
+                default_body=default_body,
+                repeat_idx=rep,
+                base_seed=42,
+            )
+            tc = first_only_calls if tier_name != "small" else None
+            store.put(
+                _make_record(key, item, tier_name, tier.revision, rep, "", tool_calls_json=tc)
+            )
+
+    # Default Phase 1 mode is `first_step`: medium & large pass on 1-call prefix -> medium.
+    labels_fs, summary_fs = build_oracle_labels(
+        [item],
+        store,
+        tiers,
+        sampling_params=sp,
+        tier_sampling_params=tsp,
+        key_version="v1",
+        default_body=default_body,
+    )
+    assert labels_fs[0].oracle_label == "medium"
+    assert labels_fs[0].scorer_version == SCORER_VERSION == "v1.3"
+    assert labels_fs[0].agent_scoring == "first_step"
+    assert summary_fs.scorer_version == "v1.3"
+    assert summary_fs.agent_scoring == "first_step"
+
+    # `full_trace` mode requires both steps -> unsolvable for 1-call prefix.
+    labels_ft, summary_ft = build_oracle_labels(
+        [item],
+        store,
+        tiers,
+        sampling_params=sp,
+        tier_sampling_params=tsp,
+        key_version="v1",
+        default_body=default_body,
+        agent_scoring="full_trace",
+    )
+    assert labels_ft[0].oracle_label == "unsolvable"
+    assert labels_ft[0].scorer_version == "v1.3"
+    assert labels_ft[0].agent_scoring == "full_trace"
+    assert summary_ft.agent_scoring == "full_trace"
+
+    out_ft = tmp_path / "out_ft"
+    rc = label_cli_main(
+        ["--config", str(exp_yaml), "--out-dir", str(out_ft), "--agent-scoring", "full_trace"]
+    )
+    assert rc == 0
+    ft_summary = json.loads((out_ft / "oracle_summary.json").read_text(encoding="utf-8"))
+    assert ft_summary["scorer_version"] == "v1.3"
+    assert ft_summary["agent_scoring"] == "full_trace"
+    assert ft_summary["label_counts"] == {"unsolvable": 1}

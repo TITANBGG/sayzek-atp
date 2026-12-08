@@ -10,7 +10,7 @@ Bu belge, deneylerde kullanılan puanlama metriklerini, oracle etiketleme kural�
 | Çok kaynaklı karşılaştırma | Madde listesi | Rubrik + insan kalibrasyonlu yargıç (ADR-010) | `0–100` ölçeği |
 | Sayısal akıl yürütme | Sayı | Sayısal tolerans `± %1` | İkili `0` / `100` |
 | Basit sohbet / sınıflandırma | Etiket | Tam etiket doğruluğu | İkili `0` / `100` |
-| Çok adımlı ajan görevi (RQ4) | Son durum + araç izi | Şema doğrulamalı kesin durum/araç izi eşleşmesi (`state_match`, `scorer_version v1.2`) | İkili `0` / `100` |
+| Çok adımlı ajan görevi (RQ4) | Son durum + araç izi | Faz 1: tek turlu önek eşleşmesi (`first_step`, `SCORER_VERSION v1.3`); T09+: tam durum/araç izi eşleşmesi (`state_match`, `full_trace`) | İkili `0` / `100` |
 
 - **Toplam kalite skoru:** Önceden `PREREG.md`'de ilan edilen trafik karışımı ağırlıklarıyla **makro ortalama** + her görev paketi bazında ayrı raporlama.
 - **Sayısal ayrıştırıcı kuralı (`parse_turkish_number` — ilkesel sabit kural):**
@@ -21,7 +21,10 @@ Bu belge, deneylerde kullanılan puanlama metriklerini, oracle etiketleme kural�
 ## 2. Oracle Etiketleme Kuralı (Sabit — Onaylı 3A)
 - Her soru her model katmanına **3 kez** sorulur.
 - **Görev türüne göre doğruluk eşiği (`src/sayzek/scoring/oracle.py`):** İkili puanlayıcılarda (`numeric`, `label`, `state_match`) **`skor == 100`**, kısmi/sürekli puanlayıcılarda (`em_f1`, ADR-010 `rubric`) **`skor ≥ 80`**.
-- **`state_match` kuralı (`src/sayzek/scoring/state_match.py`, `scorer_version v1.2`):** `tool_calls` JSON Schema doğrulamasını geçemezse otomatik **`0`** alır; açık son durum JSON'u (`final_state`/`expected_final_state`) veya tek turlu `tool_calls` izi beklenenle anahtar/değer/sıra bakımından birebir örtüşürse **`100`**, kısmi eşleşmede **`0`** döner (`agent/` T09 kapısı öncesinde yalnızca çevrimdışı puanlama).
+- **`agent` puanlama modları (`src/sayzek/scoring/state_match.py`, `SCORER_VERSION v1.3`):**
+  - **Veri şeması ve toplama vs etiketleme ayrımı:** Veri dosyasındaki `scorer_type: state_match` alanı değiştirilmez; mod eşlemesi kodda (`agent_scoring: first_step | full_trace`) yapılır. Aşama 3 toplama yapılandırmasındaki (`configs/experiments/routebench-v1-draft3-trainval-think.yaml`) `scorer_version: v1.2` alanı **toplama anının** kaydıdır ve değiştirilmez; oracle etiket çıktıları (`oracle_labels.jsonl`, `oracle_summary.json`, `oracle_summary.md`) ise etiketleme anında gerçekten kullanılan `SCORER_VERSION` (`v1.3`) ve `agent_scoring` modunu kaydeder.
+  - **Faz 1 varsayılanı (`first_step`, Karar 2 = a):** Tek turda üretilen `tool_calls` listesi önce OpenAI şema doğrulamasından geçer. Liste boş değilse (`k = len(üretilen) >= 1`) ve beklenen izin ilk `k` adımıyla (`expected_tool_trace[:k]`) ad ve argümanlar (`_json_exact_equal`) bakımından birebir örtüşüyorsa **`100`** puan verilir; çağrı yok, yalnızca metin, `k > len(expected_tool_trace)`, yanlış sıra/argüman veya şema ihlalinde **`0`** döner. *Sınırlılık:* İlk adım tek turda ölçüldüğünden `agent` paketi ilk adımda tavana yakındır (50 öğelik duman `train` deposunda `medium` `29/30` çağrı / `10/10` öğe, `large` `24/30` / `8/10`, `small` `18/30` / `6/10` geçmektedir).
+  - **T09 sonrası tam iz modu (`full_trace` / `state_match_score`):** `tool_calls` JSON Schema doğrulamasını geçemezse otomatik **`0`** alır; açık son durum JSON'u (`final_state`/`expected_final_state`) veya tek turlu `tool_calls` izi beklenenle anahtar/değer/sıra bakımından birebir örtüşürse **`100`**, kısmi eşleşmede **`0`** döner (`agent/` T09 kapısı sonrasına bırakılmıştır).
 - En az **2/3** doğru yanıt veren katman o soruda **yeterli** kabul edilir.
 - **Oracle etiketi:** Yeterli olan en ucuz katman (sıralı etiket).
 - Hiçbir katman yeterli değilse **"çözülemez"** (yönlendirici eğitiminden çıkarılır, testte ayrı raporlanır).

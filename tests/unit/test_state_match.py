@@ -324,3 +324,140 @@ def test_baseline_lookup_passes_tool_calls_json_to_score_item() -> None:
         tool_calls_json=exact_calls,
     )
     assert _score_for_item(item, "small", 0, rec, None) == 100.0
+
+
+def test_first_step_prefix_match_all_required_cases() -> None:
+    """Kart G: `first_step` prefix rule covers all 7 synthetic `agent_spec` cases."""
+    from sayzek.scoring.state_match import (
+        evaluate_first_step_match,
+        evaluate_state_match,
+        first_step_match_score,
+        state_match_score,
+    )
+
+    tools = _sample_tools()
+    gold = _sample_gold()
+    matching_state = json.dumps(json.loads(gold)["expected_final_state"], ensure_ascii=False)
+
+    # 1. Correct single first call (prefix k=1) -> 100.0
+    one_call = json.dumps(
+        [
+            {
+                "id": "c1",
+                "type": "function",
+                "function": {"name": "abone_dogrula", "arguments": '{"abone_no": "A-1023"}'},
+            }
+        ]
+    )
+    res_one = evaluate_first_step_match("", gold, tools=tools, tool_calls_json=one_call)
+    assert res_one.score == 100.0
+    assert res_one.matched is True
+    assert res_one.schema_valid is True
+    assert res_one.mode == "first_step"
+    assert first_step_match_score("", gold, tools=tools, tool_calls_json=one_call) == 100.0
+    # Full trace scorer remains unchanged (0.0 for partial k=1 trace).
+    assert state_match_score("", gold, tools=tools, tool_calls_json=one_call) == 0.0
+    assert (
+        evaluate_state_match("", gold, tools=tools, tool_calls_json=one_call).mode == "tool_trace"
+    )
+
+    # 2. Correct two-call prefix (prefix k=2) -> 100.0
+    two_calls = json.dumps(
+        [
+            {
+                "id": "c1",
+                "type": "function",
+                "function": {"name": "abone_dogrula", "arguments": '{"abone_no": "A-1023"}'},
+            },
+            {
+                "id": "c2",
+                "type": "function",
+                "function": {"name": "tarife_sorgula", "arguments": '{"abone_no": "A-1023"}'},
+            },
+        ]
+    )
+    assert first_step_match_score("", gold, tools=tools, tool_calls_json=two_calls) == 100.0
+
+    # 3. Correct first call + wrong second parallel call -> 0.0
+    wrong_second = json.dumps(
+        [
+            {
+                "id": "c1",
+                "type": "function",
+                "function": {"name": "abone_dogrula", "arguments": '{"abone_no": "A-1023"}'},
+            },
+            {
+                "id": "c2",
+                "type": "function",
+                "function": {"name": "abone_dogrula", "arguments": '{"abone_no": "A-1023"}'},
+            },
+        ]
+    )
+    res_wrong_second = evaluate_first_step_match(
+        "", gold, tools=tools, tool_calls_json=wrong_second
+    )
+    assert res_wrong_second.score == 0.0
+    assert res_wrong_second.matched is False
+    assert res_wrong_second.schema_valid is True
+
+    # 4. Wrong argument on first call -> 0.0
+    wrong_arg = json.dumps(
+        [
+            {
+                "id": "c1",
+                "type": "function",
+                "function": {"name": "abone_dogrula", "arguments": '{"abone_no": "B-9999"}'},
+            }
+        ]
+    )
+    assert first_step_match_score("", gold, tools=tools, tool_calls_json=wrong_arg) == 0.0
+
+    # 5. Response with no tool calls (plain text, empty list, or even matching state text) -> 0.0
+    assert first_step_match_score("İşlem tamam", gold, tools=tools, tool_calls_json=None) == 0.0
+    assert first_step_match_score(matching_state, gold, tools=tools, tool_calls_json="[]") == 0.0
+    assert first_step_match_score(matching_state, gold, tools=tools) == 0.0
+
+    # 6. Invalid schema (unknown tool, missing required arg, malformed JSON) -> 0.0
+    bad_unknown = json.dumps(
+        [{"id": "c1", "type": "function", "function": {"name": "yok_tool", "arguments": "{}"}}]
+    )
+    res_bad = evaluate_first_step_match("", gold, tools=tools, tool_calls_json=bad_unknown)
+    assert res_bad.score == 0.0
+    assert res_bad.schema_valid is False
+
+    bad_missing = json.dumps(
+        [{"id": "c1", "type": "function", "function": {"name": "abone_dogrula", "arguments": "{}"}}]
+    )
+    assert (
+        evaluate_first_step_match("", gold, tools=tools, tool_calls_json=bad_missing).schema_valid
+        is False
+    )
+    assert (
+        evaluate_first_step_match("", gold, tools=tools, tool_calls_json="{bad").schema_valid
+        is False
+    )
+
+    # 7. List longer than expected_tool_trace -> 0.0
+    too_long = json.dumps(
+        [
+            {
+                "id": "c1",
+                "type": "function",
+                "function": {"name": "abone_dogrula", "arguments": '{"abone_no": "A-1023"}'},
+            },
+            {
+                "id": "c2",
+                "type": "function",
+                "function": {"name": "tarife_sorgula", "arguments": '{"abone_no": "A-1023"}'},
+            },
+            {
+                "id": "c3",
+                "type": "function",
+                "function": {"name": "tarife_sorgula", "arguments": '{"abone_no": "A-1023"}'},
+            },
+        ]
+    )
+    res_long = evaluate_first_step_match("", gold, tools=tools, tool_calls_json=too_long)
+    assert res_long.score == 0.0
+    assert res_long.matched is False
+    assert res_long.schema_valid is True

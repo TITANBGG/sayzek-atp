@@ -20,7 +20,9 @@ from sayzek.manifest import (
 )
 from sayzek.scoring import (
     SCORER_VERSION,
+    AgentScoringMode,
     exact_label_score,
+    first_step_match_score,
     numeric_tolerance_score,
     state_match_score,
     turkish_token_f1,
@@ -240,6 +242,7 @@ def score_item(
     prediction: str,
     *,
     tool_calls_json: str | None = None,
+    agent_scoring: AgentScoringMode = "full_trace",
 ) -> float:
     """Score a prediction against `item.gold_answer` on a 0–100 scale."""
     if item.scorer_type == "em_f1":
@@ -249,7 +252,8 @@ def score_item(
     if item.scorer_type == "label":
         return exact_label_score(prediction, item.gold_answer)
     if item.scorer_type == "state_match":
-        return state_match_score(
+        scorer_fn = first_step_match_score if agent_scoring == "first_step" else state_match_score
+        return scorer_fn(
             prediction,
             item.gold_answer,
             tools=extract_item_tools(item),
