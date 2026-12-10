@@ -201,8 +201,9 @@ three model tiers that were used to build oracle routing labels. Part of the ope
 SAYZEK-ATP research prototype.
 
 > **Status: draft (preview release).** Gold answers have not yet been human-verified
-> (the planned `kappa >= 0.80` blind check is pending), and `comparison` items are scored
-> with a rubric whose calibration is still in progress. Expect corrections in later versions.
+> (the planned `kappa >= 0.80` blind check is pending), and the rubric used to score
+> `comparison` items is still being calibrated. Per-output scores and oracle routing labels
+> are **not** included in this release. Expect corrections in later versions.
 
 ## Contents
 

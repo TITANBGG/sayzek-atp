@@ -302,6 +302,7 @@ def test_release_card_license_manifest_and_checksums(tmp_path: Path) -> None:
     assert "test split" in card.lower()
     assert str(len(train_val) * len(TIERS) * REPEATS) in card
     assert "## Known limitations" in card
+    assert "oracle routing labels" in card and "**not** included" in card
     assert "| `large` | stop |" in card
 
     finish = manifest.counts["finish_reason"]
