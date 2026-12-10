@@ -15,7 +15,7 @@
 | 3.4 | Yük testi (Locust/k6, Faz 0 kriterlerine göre) ve prompt injection güvenlik senaryoları (yalnızca demo için gerekirse OTel/Langfuse) | Yük testi raporu ve enjeksiyon testleri tamam | 3.3 | [ ] |
 | 3.5 | RQ4 (T09 geçtiyse): LangGraph plan-and-execute, sorgu vs adım düzeyi | Görev başarı oranı ve adım başı maliyet, limitasyonlarıyla keşifsel raporlu | 1.9, 3.2 | [ ] |
 | 3.6 | Tek dosyalık Streamlit demo (istek başına karar izi, Pareto grafiği) — en fazla 1 gün | Tek dosya çalışır demo; 1 gün bütçesi aşılmadı | 3.2 | [ ] |
-| 3.7 | Hugging Face benchmark yayını (yalnızca yazılı fikri mülkiyet/yayın izni sonrası) ve gerekirse Docker Compose *(`2026-12-10` ön adım: `TR-RouteBench v1_draft3` train/val taslak paketi `scripts/build_trainval_release.py` ile üretiliyor; test bölümü hariç; yükleme proje sahibinde, [12-hf-trainval-yayini.md](../proje-sahibi/12-hf-trainval-yayini.md))* | Datasheet, lisans, sürüm ve SHA-256 doğrulanmış (izin yoksa yerel/gizli kalır) | 0.1, 2.10 | [ ] |
+| 3.7 | Hugging Face benchmark yayını (yalnızca yazılı fikri mülkiyet/yayın izni sonrası) ve gerekirse Docker Compose *(`2026-12-10` ön adım: `TR-RouteBench v1_draft4` train/val taslak paketi `scripts/build_trainval_release.py --release-label draft4` ile üretildi (draft3 paketinin yerini aldı); test bölümü hariç; yükleme proje sahibinde, [12-hf-trainval-yayini.md](../proje-sahibi/12-hf-trainval-yayini.md))* | Datasheet, lisans, sürüm ve SHA-256 doğrulanmış (izin yoksa yerel/gizli kalır) | 0.1, 2.10 | [ ] |
 
 ## Kapı (7 May 2027)
 - RQ3 2×2 faktöriyel deneyi ve A–F ablasyon matrisi GA'larıyla tamamlandı.
