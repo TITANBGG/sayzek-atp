@@ -24,6 +24,10 @@ PINNED_SHA256 = {
     "data/routebench/v1_draft3.jsonl": (
         "26989d6196e03b58018bb5d47418aa38cf2b78c9e98ab38ebdbfbc97863350c7"
     ),
+    # data/routebench/DATASHEET.md ("Taslak SHA-256 (`v1_draft4.jsonl`)", extraction altın kapsamı)
+    "data/routebench/v1_draft4.jsonl": (
+        "170cf5574ea9f300de6cfbc3dc479d954d49a5e74736fc8de9b1a8a14f88737f"
+    ),
     # PREREG.md (cache evaluation input record)
     "data/cache_eval/pairs_v1.jsonl": (
         "79bc786f258931f8a12bb2675277d2854c3460472451c213e8858de6b9230454"
