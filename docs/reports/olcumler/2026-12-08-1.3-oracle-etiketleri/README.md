@@ -1,4 +1,4 @@
-# Faz 1.3 — `TR-RouteBench v1` (`train+val`) Oracle Etiketleme Raporu (Taslak İskelet)
+# Faz 1.3 — `TR-RouteBench v1` (`train+val`) Oracle Etiketleme Raporu
 
 > [!NOTE]
 > **Toplama `v1.2` / etiketleme `v1.3` notu:** Aşama 3 toplama yapılandırması (`configs/experiments/routebench-v1-draft3-trainval-think.yaml`) ve toplama koşu manifestleri toplama anını `scorer_version: v1.2` olarak kaydeder. Etiketleme ise güncel `SCORER_VERSION = "v1.3"` (`agent_scoring: first_step`, Kart G) ile çalıştırılır; her iki sürüm de `oracle_manifest.json` içinde birlikte izlenir.
@@ -9,6 +9,45 @@
 > - **Duyarlılık analizi:** `sensitivity_excl_truncated` (`is_truncated == true` tekrarları kümeden çıkarılır, kalan tekrarlara ham skorlarla mevcut 2/3 çözülme kuralı oranı uygulanır: `3` geçerli tekrar → en az `2/3` doğru, `2` geçerli tekrar → ikisi de doğru (`2/2`), `1` geçerli tekrar → o tek tekrar doğru (`1/1`), `0` geçerli tekrar → `undetermined`).
 > - Bu tercih, Aşama 3b tam toplama sonuçları görülmeden önce sabitlenmiştir.
 
+- **Ölçüm tarihi:** `2026-12-10` (Aşama 3b tamamlandıktan sonra; `5304 / 5304` `large` çıktısı)
+- **Yeniden üretim (GPU'suz, EVREN çağrısı yok, depo salt okunur):**
+
+  ```powershell
+  uv run python scripts/label_oracle.py --config configs/experiments/routebench-v1-draft3-trainval-think.yaml --out-dir runs/oracle-labels-v1draft3-full-20261210
+  uv run python scripts/report_oracle_labels.py --labels-dir runs/oracle-labels-v1draft3-full-20261210 --out-md runs/oracle-labels-v1draft3-full-20261210/report_tables.md --out-json runs/oracle-labels-v1draft3-full-20261210/report_tables.json
+  ```
+
+  Çıktılar (`oracle_labels.jsonl`, `oracle_manifest.json`, `oracle_summary.*`, `report_tables.*`) `runs/` altındadır ve git'e girmez.
+
+---
+
+## 0. Özet
+
+| Durum | Öğe |
+| :--- | ---: |
+| Toplam (`train+val`) | `1768` |
+| Etiketlenen (`labeled`) | `1376` |
+| Ertelenen (`deferred:rubric_scorer_pending`, `comparison`, `ADR-010`) | `392` |
+| Toplama bekleyen (`pending_collection`) | `0` |
+| Çözülemez (`unsolvable`, `primary`) | `206` |
+| Monoton olmayan (`non_monotonic`) | `325` |
+
+**`primary` etiket dağılımı (etiketlenen `1376` öğe):** `small` `974` (`%70,8`), `medium` `65` (`%4,7`), `large` `131` (`%9,5`), `unsolvable` `206` (`%15,0`).
+
+| Paket | `small` | `medium` | `large` | `unsolvable` | Monoton olmayan |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `agent` | `147` | `39` | `0` | `10` | `40` |
+| `classification` | `223` | `8` | `21` | `44` | `148` |
+| `extraction` | `404` | `7` | `1` | `80` | `52` |
+| `numeric` | `200` | `11` | `109` | `72` | `85` |
+| `comparison` | — | — | — | — | — *(`392` ertelendi)* |
+
+**Gözlemler (yorum değil, ölçüm özeti):**
+1. `large` etiketlerinin `109 / 131`'i (`%83`) `numeric` paketindedir; `agent` paketinde `large` etiketi yoktur.
+2. `extraction` paketinde `80 / 492` öğe (`%16`) hiçbir katmanda 2/3 kuralını geçmemektedir; aynı pakette yalnızca `1` öğe `large` gerektirmektedir. Altın cevaplar henüz insan doğrulamasından geçmediği için (`review_status = draft`) bu öğeler, gerçek zorluk ile altın cevap/puanlayıcı kaynaklı başarısızlığı ayırmak üzere ayrıca incelenmelidir.
+3. Monoton olmayan öğelerin (`325`) `148`'i `classification` paketindedir (`296` öğenin `%50`'si).
+4. Duyarlılık analizi genel tabloyu değiştirmez: `21` öğenin etiketi değişir (§4).
+
 ---
 
 ## 1. Soy Kaydı (Provenance)
@@ -17,24 +56,26 @@
 | :--- | :--- |
 | Veri dosyası | `data/routebench/train_val_1768_v1_draft3.jsonl` |
 | `data_sha256` | `c010058ca183e9dcce65a317ff7dfcaf6197c36418098096d1097d96110756ed` |
-| Deney yapılandırması | `configs/experiments/routebench-v1-draft3-trainval-think.yaml` |
-| Toplama `scorer_version` | `TODO(ölçülecek)` (`v1.2` beklenir) |
-| Etiketleme `scorer_version` | `TODO(ölçülecek)` (`v1.3` beklenir) |
-| `agent_scoring` | `TODO(ölçülecek)` (`first_step` beklenir) |
+| Deney yapılandırması | `configs/experiments/routebench-v1-draft3-trainval-think.yaml` (`config_sha256: b8b10f987165c4fe2e20c72f14b6e60d5bf9b9a83fa1d8bcf5b8300c88c82990`) |
+| Toplama `scorer_version` | `v1.2` (kaynak: toplama koşu manifestleri) |
+| Etiketleme `scorer_version` | `v1.3` |
+| `agent_scoring` | `first_step` |
 | Varsayılan etiket varyantı | `primary` (`label_variants`: `primary`, `sensitivity_excl_truncated`) |
-| `git_commit` (etiketleme anı) | `TODO(ölçülecek)` |
-| Kullanılan `content_hash` sayısı | `TODO(ölçülecek)` |
-| Üzerine yazma koruması | `TODO(ölçülecek)` |
+| `git_commit` (etiketleme anı) | `86b1e125500b073cee1060341491edcbe4bd8baf` (`git_dirty: false`) |
+| `allow_partial` | `false` |
+| Kullanılan `content_hash` sayısı | `15912` (`1768` öğe × `3` katman × `3` tekrar) |
+| Üzerine yazma koruması | Doğrulandı (`ImmutableWriteError`) |
+| Depo | `runs/store-v1` (salt okunur) |
 
 ---
 
 ## 2. Bilinen Sınırlılıklar ve Kapsam Notları
 
-1. **`large` düşünme bütçesi tükenmesi ve gürültülü tek-tekrar duyarlılığı:** `large` (`glm-5.3`, `enable_thinking=true`, `max_tokens=4096`) düşünme bütçesini doldurup `finish_reason == "length"` ile boş yanıt üretebilmektedir (boş yanıtlar puanlayıcıda doğal olarak başarısız olur; kesilmiş ama cevap içeren yanıtlar `primary` altında puanlayıcının verdiği skoru alır). `sensitivity_excl_truncated` altında yalnızca `1` geçerli tekrara (`n_valid_repeats == 1`) dayanan kararlar tek örnekleme dayalı olduğu için gürültülüdür.
-2. **`comparison` kesilmesi ve erteleme (`ADR-010`):** `small` ve `medium` katmanlarında `max_tokens=256` sınırı `comparison` paketinde kesilmelere yol açmaktadır. Ayrıca `comparison` (`rubric`) öğeleri bağımsız yargıç ve insan kalibrasyonu tamamlanana kadar `deferred` (`rubric_scorer_pending`) kalır; bu raporda yalnızca kalite bayrakları raporlanır.
-3. **`small` katmanı iki sunucu yapılandırması:** `small` katmanı aynı model revizyonu altında iki farklı `upstream_fingerprint` (`vllm-0.28.0-tp2-5ac704fc` ve `vllm-0.28.0-1bc396dd`) üzerinden yanıt almıştır.
-4. **Aşama 3b EVREN `503` dönemi:** `large` katmanı toplanırken EVREN aralıklı `503` yanıtları döndürmüş ve toplayıcı geri çekilme (backoff) ile devam etmiştir; tam kapsama tamamlandıktan sonra nihai etiketleme `--allow-partial` olmadan çalıştırılacaktır.
-5. **Sert Kapı 7:** `test` bölünmesi bu çalışmaya dahil edilmemiştir (`0` test öğesi).
+1. **`large` düşünme bütçesi tükenmesi ve gürültülü tek-tekrar duyarlılığı:** `large` (`glm-5.3`, `enable_thinking=true`, `max_tokens=4096`) düşünme bütçesini doldurup `finish_reason == "length"` ile boş yanıt üretebilmektedir (boş yanıtlar puanlayıcıda doğal olarak başarısız olur; kesilmiş ama cevap içeren yanıtlar `primary` altında puanlayıcının verdiği skoru alır). Ölçülen: `175` `length`, bunların `171`'i boş (§3). `sensitivity_excl_truncated` altında yalnızca `1` geçerli tekrara (`n_valid_repeats == 1`) dayanan kararlar tek örnekleme dayalı olduğu için gürültülüdür (`large` için `27` öğe, §7).
+2. **`comparison` kesilmesi ve erteleme (`ADR-010`):** `small` ve `medium` katmanlarında `max_tokens=256` sınırı `comparison` paketinde kesilmelere yol açmaktadır (`small` `75`, `medium` `149` kayıt, §3). Ayrıca `comparison` (`rubric`) öğeleri bağımsız yargıç ve insan kalibrasyonu tamamlanana kadar `deferred` (`rubric_scorer_pending`) kalır; bu raporda yalnızca kalite bayrakları raporlanır.
+3. **`small` katmanı iki sunucu yapılandırması:** `small` katmanı aynı model revizyonu altında iki farklı `upstream_fingerprint` (`vllm-0.28.0-tp2-5ac704fc` ve `vllm-0.28.0-1bc396dd`) üzerinden yanıt almıştır. Öğeler parmak izlerine rastgele atanmadığı için §5'teki ortalama farkları sunucu yapılandırmasına nedensel olarak bağlanamaz.
+4. **Aşama 3b EVREN `503` dönemi:** `large` katmanı toplanırken EVREN aralıklı `503`/`429` yanıtları döndürmüş ve toplayıcı geri çekilme (backoff) ile devam etmiştir. Tam kapsama (`5304 / 5304`) `2026-12-10` tarihinde tamamlanmış ve nihai etiketleme `--allow-partial` olmadan çalıştırılmıştır (§6).
+5. **Sert Kapı 7:** `test` bölünmesi bu çalışmaya dahil edilmemiştir (`0` test öğesi; kanonik bölünme `membership_sha256` denetimi geçti).
 
 ---
 
@@ -42,36 +83,46 @@
 
 | Katman | Paket | `n` | `length` | `boş` | `length∧boş` |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| `small` | `agent` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `small` | `classification` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `small` | `comparison` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `small` | `extraction` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `small` | `numeric` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `medium` | `agent` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `medium` | `classification` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `medium` | `comparison` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `medium` | `extraction` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `medium` | `numeric` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `large` | `agent` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `large` | `classification` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `large` | `comparison` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `large` | `extraction` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `large` | `numeric` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `small` | `agent` | `588` | `0` | `0` | `0` |
+| `small` | `classification` | `888` | `0` | `0` | `0` |
+| `small` | `comparison` | `1176` | `75` | `0` | `0` |
+| `small` | `extraction` | `1476` | `0` | `0` | `0` |
+| `small` | `numeric` | `1176` | `1` | `0` | `0` |
+| `medium` | `agent` | `588` | `0` | `0` | `0` |
+| `medium` | `classification` | `888` | `0` | `0` | `0` |
+| `medium` | `comparison` | `1176` | `149` | `0` | `0` |
+| `medium` | `extraction` | `1476` | `0` | `0` | `0` |
+| `medium` | `numeric` | `1176` | `0` | `0` | `0` |
+| `large` | `agent` | `588` | `29` | `29` | `29` |
+| `large` | `classification` | `888` | `40` | `40` | `40` |
+| `large` | `comparison` | `1176` | `26` | `23` | `23` |
+| `large` | `extraction` | `1476` | `1` | `1` | `1` |
+| `large` | `numeric` | `1176` | `79` | `78` | `78` |
+| **`small` toplam** | _(tümü)_ | **`5304`** | **`76`** | **`0`** | **`0`** |
+| **`medium` toplam** | _(tümü)_ | **`5304`** | **`149`** | **`0`** | **`0`** |
+| **`large` toplam** | _(tümü)_ | **`5304`** | **`175`** | **`171`** | **`171`** |
 
 ---
 
 ## 4. (b) `primary` vs `sensitivity_excl_truncated` Etiket Dağılımı
 
-- **Varyantlar arasında etiketi değişen öğe sayısı:** `TODO(ölçülecek)`
+- **Varyantlar arasında etiketi değişen öğe sayısı:** `21`
 
 | Etiket / Durum | `primary` | `sensitivity_excl_truncated` |
 | :--- | :---: | :---: |
-| `small` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `medium` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `large` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `unsolvable` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `undetermined` | — | `TODO(ölçülecek)` |
-| `deferred:rubric_scorer_pending` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `small` | `974` | `971` |
+| `medium` | `65` | `64` |
+| `large` | `131` | `136` |
+| `unsolvable` | `206` | `189` |
+| `undetermined` | — | `16` |
+| `deferred:rubric_scorer_pending` | `392` | `392` |
+
+| Geçiş (`primary` → `sensitivity_excl_truncated`) | Öğe Sayısı |
+| :--- | :---: |
+| `unsolvable` → `undetermined` | `12` |
+| `unsolvable` → `large` | `5` |
+| `small` → `undetermined` | `3` |
+| `medium` → `undetermined` | `1` |
 
 ---
 
@@ -79,16 +130,16 @@
 
 | `upstream_fingerprint` | Paket | `n` | Ortalama Skor |
 | :--- | :--- | :---: | :---: |
-| `vllm-0.28.0-tp2-5ac704fc` | `agent` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `vllm-0.28.0-tp2-5ac704fc` | `classification` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `vllm-0.28.0-tp2-5ac704fc` | `comparison` | `TODO(ölçülecek)` | `deferred` |
-| `vllm-0.28.0-tp2-5ac704fc` | `extraction` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `vllm-0.28.0-tp2-5ac704fc` | `numeric` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `vllm-0.28.0-1bc396dd` | `agent` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `vllm-0.28.0-1bc396dd` | `classification` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `vllm-0.28.0-1bc396dd` | `comparison` | `TODO(ölçülecek)` | `deferred` |
-| `vllm-0.28.0-1bc396dd` | `extraction` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `vllm-0.28.0-1bc396dd` | `numeric` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `vllm-0.28.0-tp2-5ac704fc` | `agent` | `416` | `73.32` |
+| `vllm-0.28.0-tp2-5ac704fc` | `classification` | `650` | `76.77` |
+| `vllm-0.28.0-tp2-5ac704fc` | `comparison` | `864` | `deferred` |
+| `vllm-0.28.0-tp2-5ac704fc` | `extraction` | `961` | `86.91` |
+| `vllm-0.28.0-tp2-5ac704fc` | `numeric` | `753` | `55.38` |
+| `vllm-0.28.0-1bc396dd` | `agent` | `172` | `79.65` |
+| `vllm-0.28.0-1bc396dd` | `classification` | `238` | `72.27` |
+| `vllm-0.28.0-1bc396dd` | `comparison` | `312` | `deferred` |
+| `vllm-0.28.0-1bc396dd` | `extraction` | `515` | `84.27` |
+| `vllm-0.28.0-1bc396dd` | `numeric` | `423` | `42.79` |
 
 ---
 
@@ -96,9 +147,9 @@
 
 | Katman | Tam (`complete`) | Toplama Bekleyen (`pending_collection`) | Toplanan Tekrar | Beklenen Tekrar |
 | :--- | :---: | :---: | :---: | :---: |
-| `small` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `5304` |
-| `medium` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `5304` |
-| `large` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `5304` |
+| `small` | `1768` | `0` | `5304` | `5304` |
+| `medium` | `1768` | `0` | `5304` | `5304` |
+| `large` | `1768` | `0` | `5304` | `5304` |
 
 ---
 
@@ -106,9 +157,9 @@
 
 | Katman | `3` | `2` | `1` | `0` | Tam (`complete`) | Toplama Bekleyen |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `small` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `medium` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `large` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `small` | `1731` | `14` | `7` | `16` | `1768` | `0` |
+| `medium` | `1687` | `35` | `24` | `22` | `1768` | `0` |
+| `large` | `1658` | `64` | `27` | `19` | `1768` | `0` |
 
 ---
 
@@ -116,27 +167,32 @@
 
 | Katman | Paket | `n` | `length ∧ ¬boş` |
 | :--- | :--- | :---: | :---: |
-| `small` | `agent` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `small` | `classification` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `small` | `extraction` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `small` | `numeric` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `medium` | `agent` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `medium` | `classification` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `medium` | `extraction` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `medium` | `numeric` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `large` | `agent` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `large` | `classification` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `large` | `extraction` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
-| `large` | `numeric` | `TODO(ölçülecek)` | `TODO(ölçülecek)` |
+| `small` | `agent` | `588` | `0` |
+| `small` | `classification` | `888` | `0` |
+| `small` | `extraction` | `1476` | `0` |
+| `small` | `numeric` | `1176` | `1` |
+| `medium` | `agent` | `588` | `0` |
+| `medium` | `classification` | `888` | `0` |
+| `medium` | `extraction` | `1476` | `0` |
+| `medium` | `numeric` | `1176` | `0` |
+| `large` | `agent` | `588` | `0` |
+| `large` | `classification` | `888` | `0` |
+| `large` | `extraction` | `1476` | `0` |
+| `large` | `numeric` | `1176` | `1` |
+| **`small` toplam** | _(otomatik paketler)_ | **`4128`** | **`1`** |
+| **`medium` toplam** | _(otomatik paketler)_ | **`4128`** | **`0`** |
+| **`large` toplam** | _(otomatik paketler)_ | **`4128`** | **`1`** |
 
 ---
 
 ### Uyarılar
-- Bu belge yalnızca Aşama 3b tamamlandıktan sonra doldurulacak rapor iskeletidir; bütün ölçüm hücreleri kasıtlı olarak `TODO(ölçülecek)` bırakılmıştır.
-- `comparison` paketi `ADR-010` yargıç + insan etiketi tamamlanana kadar `deferred` kalır.
+- `comparison` paketi (`392` öğe) `ADR-010` yargıç + insan kalibrasyonu tamamlanana kadar `deferred` kalır; bu rapordaki etiket dağılımı yalnızca `agent`, `classification`, `extraction` ve `numeric` paketlerini kapsar.
+- `extraction` paketindeki `80` çözülemez öğe ve `classification` paketindeki yüksek monoton olmama oranı (`148 / 296`) altın cevap ya da puanlayıcı kaynaklı olabilir; altın cevap insan doğrulaması (`κ ≥ 0,80`) henüz yapılmamıştır.
 
 ### Doğrulayamadıklarım
-- Tam `train+val` (`1768` öğe × `3` katman × `3` tekrar) nihai oracle etiket dağılımı ve duyarlılık geçiş sayıları (Aşama 3b henüz sürmektedir).
+- Çözülemez ve monoton olmayan öğelerin nedenleri (gerçek zorluk, tekrarlar arası örnekleme gürültüsü, altın cevap ya da puanlayıcı hatası) öğe düzeyinde incelenmedi.
+- §5'teki parmak izi farklarının sunucu yapılandırmasından mı yoksa öğe karışımından mı kaynaklandığı ayrıştırılmadı.
 
 ### Test edilmeyen varsayımlar
-- `vllm-0.28.0-tp2-5ac704fc` ve `vllm-0.28.0-1bc396dd` parmak izlerinin `small` katmanındaki kalite skorları üzerinde sistematik bir dağılım kaymasına yol açmadığı (nihai ölçümde tablo (c) ile denetlenecektir).
+- Toplamanın `v1.2`, etiketlemenin `v1.3` puanlayıcı sürümüyle yapılmasının, `agent` puanlama modu (`first_step`) dışında etiketleri etkilemediği.
+- `vllm-0.28.0-tp2-5ac704fc` ve `vllm-0.28.0-1bc396dd` parmak izlerinin `small` katmanındaki kalite skorları üzerinde sistematik bir dağılım kaymasına yol açmadığı (§5'te `numeric` ortalamaları `55.38` ve `42.79` olarak ayrışmaktadır; öğe karışımı kontrol edilmeden bu varsayım ne doğrulanmış ne de çürütülmüştür).
