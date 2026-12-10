@@ -19,11 +19,19 @@ from sayzek.sim.collect import next_evren_quota_reset, run_collection_from_confi
 
 logger = logging.getLogger(__name__)
 
+# Transient upstream throttling: 503 (model at capacity) and 429 (rate limit, EVREN
+# `fair_share_limit_exceeded`, surfaced by the gateway as `upstream_rate_limited`). Both are
+# worth a wrapper-level sleep and resume; persistent throttling is bounded by
+# `wrapper_max_stall_s`.
+_CAPACITY_STATUS_CODES: frozenset[int] = frozenset({429, 503})
 _CAPACITY_MARKERS: tuple[str, ...] = (
     "capacity_wait_exceeded_max_total_wait",
     "HTTP 503",
+    "HTTP 429",
     "model_capacity_exhausted",
     "upstream_overloaded",
+    "upstream_rate_limited",
+    "fair_share_limit_exceeded",
 )
 
 DEFAULT_WRAPPER_WAIT_S = 300.0
@@ -103,8 +111,8 @@ def compute_backoff_wait(wait_s: float, max_wait_s: float, consecutive_no_progre
 
 
 def is_capacity_collect_error(exc: CollectError) -> bool:
-    """Return True when a raised `CollectError` represents upstream capacity exhaustion (503)."""
-    if exc.capacity_trip or exc.status_code == 503:
+    """Return True when a raised `CollectError` is transient upstream throttling (429/503)."""
+    if exc.capacity_trip or exc.status_code in _CAPACITY_STATUS_CODES:
         return True
     text = str(exc)
     return any(marker in text for marker in _CAPACITY_MARKERS)
@@ -118,7 +126,7 @@ def classify_collect_result(result: CollectResult) -> tuple[str, str | None]:
         if result.failures and all(
             any(marker in entry for marker in _CAPACITY_MARKERS) for entry in result.failures
         ):
-            return ("capacity", "all_failures_capacity_503")
+            return ("capacity", "all_failures_capacity_429_503")
         return ("error", f"{result.failed} non-capacity failure(s)")
     if result.stopped_for_quota:
         return ("quota", result.quota_stop_reason or "stopped_for_quota")
