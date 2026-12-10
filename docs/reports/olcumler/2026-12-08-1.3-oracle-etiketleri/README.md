@@ -183,11 +183,27 @@
 | **`medium` toplam** | _(otomatik paketler)_ | **`4128`** | **`0`** |
 | **`large` toplam** | _(otomatik paketler)_ | **`4128`** | **`1`** |
 
+## 9. `v1_draft4` Yeniden Etiketleme (en kısa `extraction` altın cevapları, `2026-12-10`)
+`extraction` paketindeki `80` çözülemez öğenin kök nedeni, altın cevapların metinden ek ve yüklemleriyle kopyalanmasıydı (ör. `Emre Yalçın'a devredildi`); istem çıplak cevap istediği için doğru yanıtlar token F1 `< 80` alıyordu. Proje sahibi **Seçenek 1**'i (altın cevapları düzelt, puanlayıcıyı değiştirme) seçti; değişiklik test koşusundan önce, `816` `extraction` öğesinin tamamına aynı kuralla uygulandı (`data/routebench/DATASHEET.md`, `v1_draft3` → `v1_draft4` notu). İstemler değişmediği için aynı `15912` depo kaydı yeniden kullanıldı (yeni EVREN çağrısı yok).
+
+- **Koşu:** `configs/experiments/routebench-v1-draft4-trainval-think.yaml`, `git e187dbc` (`git_dirty: false`), veri `train_val_1768_v1_draft4.jsonl` (`4f365674…`), bölünme `split_manifest_v1_draft4.json`; çıktı `runs/oracle-labels-v1draft4-full-20261210/`.
+
+| Ölçüt | `v1_draft3` | `v1_draft4` |
+| :--- | ---: | ---: |
+| `small` / `medium` / `large` | `974 / 65 / 131` | `1014 / 71 / 134` |
+| `unsolvable` (tümü) | `206` | `157` |
+| `unsolvable` (`extraction`) | `80` | `31` |
+| Monoton olmayan | `325` | `315` |
+| `sensitivity_excl_truncated` `unsolvable` | `189` | `140` |
+
+- **Değişen etiketler:** `51` öğe, tamamı `extraction`: `unsolvable → small 38`, `unsolvable → medium 8`, `unsolvable → large 3`, `medium → small 2`. Diğer paketlerde `0` değişiklik.
+- **Kalan `31` `extraction` çözülemezi:** Bunlardan `6`'sı (`033-01`, `072-01`, `139-03`, `147-01`, `155-01`, `160-02`) incelemede sonuç görülmeden konan `kaç X → N X` (birim korunur) kuralının uygulandığı öğelerdir; bu, modellerin çoğunlukla yalın sayı yazdığına işaret ediyor olabilir. Kural sonuç görüldükten sonra **değiştirilmedi** (metriği sonuca göre ayarlamama kuralı); değiştirilmesi ancak ayrı, gerekçeli bir sahip kararıyla ve test koşusundan önce yapılabilir. `rb1-ext-055-03` metinden yanıtlanamaz (DATASHEET bilinen sınırlılık).
+
 ---
 
 ### Uyarılar
 - `comparison` paketi (`392` öğe) `ADR-010` yargıç + insan kalibrasyonu tamamlanana kadar `deferred` kalır; bu rapordaki etiket dağılımı yalnızca `agent`, `classification`, `extraction` ve `numeric` paketlerini kapsar.
-- `extraction` paketindeki `80` çözülemez öğe ve `classification` paketindeki yüksek monoton olmama oranı (`148 / 296`) altın cevap ya da puanlayıcı kaynaklı olabilir; altın cevap insan doğrulaması (`κ ≥ 0,80`) henüz yapılmamıştır.
+- `extraction` paketindeki `80` çözülemez öğe (`v1_draft4` ile `31`'e indi, §9) ve `classification` paketindeki yüksek monoton olmama oranı (`148 / 296`) altın cevap ya da puanlayıcı kaynaklı olabilir; altın cevap insan doğrulaması (`κ ≥ 0,80`) henüz yapılmamıştır.
 
 ### Doğrulayamadıklarım
 - Çözülemez ve monoton olmayan öğelerin nedenleri (gerçek zorluk, tekrarlar arası örnekleme gürültüsü, altın cevap ya da puanlayıcı hatası) öğe düzeyinde incelenmedi.
