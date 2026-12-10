@@ -2,8 +2,14 @@
 
 import re
 from collections import Counter
+from collections.abc import Sequence
 
 from sayzek.normalize import normalize_turkish
+
+_OPTIONS_PREFIX = "Seçenekler:"
+_NUMBERED_OPTION_RE = re.compile(r"(?:^|\s{2,})(\d+)\)\s+")
+# Applied to `_clean_for_em_f1` output, where `2) Kısmen Uygun` has become `2 kısmen uygun`.
+_NUMBERED_ANSWER_RE = re.compile(r"(\d+)(?: (.+))?")
 
 _PUNCT_STRIP_RE = re.compile(r"[^\w\s]", flags=re.UNICODE)
 _WHITESPACE_RE = re.compile(r"\s+")
@@ -28,9 +34,48 @@ def turkish_exact_match(prediction: str, reference: str) -> float:
     return 100.0 if _clean_for_em_f1(prediction) == _clean_for_em_f1(reference) else 0.0
 
 
-def exact_label_score(prediction: str, reference: str) -> float:
-    """Return 100.0 if normalized classification labels match exactly, else 0.0."""
-    return turkish_exact_match(prediction, reference)
+def numbered_options_from_prompt(prompt: str) -> list[str]:
+    """Return the ordered labels of a `Seçenekler: 1) A  2) B ...` prompt line.
+
+    Returns `[]` when the prompt has no such line or its numbering is not `1..n` in order.
+    """
+    for line in prompt.splitlines():
+        if not line.startswith(_OPTIONS_PREFIX):
+            continue
+        body = line[len(_OPTIONS_PREFIX) :].strip()
+        matches = list(_NUMBERED_OPTION_RE.finditer(body))
+        if not matches or any(int(m.group(1)) != i + 1 for i, m in enumerate(matches)):
+            return []
+        labels = [
+            body[m.end() : (matches[i + 1].start() if i + 1 < len(matches) else len(body))].strip()
+            for i, m in enumerate(matches)
+        ]
+        return labels if all(labels) else []
+    return []
+
+
+def exact_label_score(prediction: str, reference: str, *, options: Sequence[str] = ()) -> float:
+    """Return 100.0 if normalized classification labels match exactly, else 0.0.
+
+    With the prompt's numbered `options`, an answer that names option `n` by its number, either
+    alone (`2`) or followed by exactly that option's label (`2) Kısmen Uygun`), is scored as
+    option `n` (`SCORER_VERSION v1.4`). A number that disagrees with the label scores 0.
+    """
+    if turkish_exact_match(prediction, reference) == 100.0:
+        return 100.0
+    if not options:
+        return 0.0
+    match = _NUMBERED_ANSWER_RE.fullmatch(_clean_for_em_f1(prediction))
+    if match is None:
+        return 0.0
+    index = int(match.group(1))
+    if not 1 <= index <= len(options):
+        return 0.0
+    option = options[index - 1]
+    rest = match.group(2)
+    if rest is not None and rest != _clean_for_em_f1(option):
+        return 0.0
+    return turkish_exact_match(option, reference)
 
 
 def turkish_token_f1(prediction: str, reference: str) -> float:

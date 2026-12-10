@@ -23,6 +23,7 @@ from sayzek.scoring import (
     AgentScoringMode,
     exact_label_score,
     first_step_match_score,
+    numbered_options_from_prompt,
     numeric_tolerance_score,
     state_match_score,
     turkish_token_f1,
@@ -250,7 +251,9 @@ def score_item(
     if item.scorer_type == "numeric":
         return numeric_tolerance_score(prediction, item.gold_answer)
     if item.scorer_type == "label":
-        return exact_label_score(prediction, item.gold_answer)
+        return exact_label_score(
+            prediction, item.gold_answer, options=numbered_options_from_prompt(item.prompt)
+        )
     if item.scorer_type == "state_match":
         scorer_fn = first_step_match_score if agent_scoring == "first_step" else state_match_score
         return scorer_fn(
