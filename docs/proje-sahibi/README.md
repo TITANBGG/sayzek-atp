@@ -14,5 +14,6 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 8 | [09-comparison-puanlama-secenekleri.md](09-comparison-puanlama-secenekleri.md) | `comparison` paketi (3.528 yanıt) için 4 puanlama seçeneğinin analizi ve yargıç/PREREG kararı *(Karar 4 = Seçenek 3; kalibrasyon + sağlayıcı/bütçe bekliyor)* | 10 dk | [ ] |
 | 9 | [10-comparison-kalibrasyon-kilavuzu.md](10-comparison-kalibrasyon-kilavuzu.md) | `comparison_cal100_v1` (100 öğe) kör insan kalibrasyonu puanlama kılavuzu ve hızlı başvuru | — | [ ] |
 | 10 | [11-kararlar-2026-12-07.md](11-kararlar-2026-12-07.md) | `2026-12-07` tarihli Karar 2 `(a)`, Karar 3 `A`, Karar 4 `Seçenek 3` ve `#42–#49` PR birleştirme kaydı | — | [x] |
+| 11 | [12-hf-trainval-yayini.md](12-hf-trainval-yayini.md) | TR-RouteBench train/val paketini (soru + model yanıtları) Hugging Face'e önce gizli yükle, kontrol et, sonra aç | 15–20 dk | [ ] |
 
 Bunlar bitince Faz 0'ı benim tarafımda nasıl kapatacağımı [04-faz0-kapanis-plani.md](04-faz0-kapanis-plani.md) dosyasında yazdım; orada senden ayrıca bir şey istemiyorum, yalnızca takip için.
