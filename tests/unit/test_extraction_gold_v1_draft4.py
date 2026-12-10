@@ -266,7 +266,6 @@ def test_v1_draft4_dataset_integrity_and_split_preservation() -> None:
     import hashlib
 
     import yaml
-
     from scripts.build_routebench_v1_draft4 import (
         MANUAL_CORRECTIONS,
         SPAN_OVERRIDES,
