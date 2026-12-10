@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import logging
+import re
 import shutil
 import subprocess
 import tempfile
@@ -70,7 +71,9 @@ OUTPUT_FIELDS: tuple[str, ...] = (
     "content_hash",
     "created_at",
 )
-DEFAULT_OUT_DIR = Path("runs/release/tr-routebench-v1-draft3-trainval")
+# Release labels name the dataset version (e.g. `draft4`) and become part of a directory name.
+RELEASE_LABEL_RE = re.compile(r"[a-z0-9][a-z0-9.-]*")
+RELEASE_DIR = Path("runs/release")
 DEFAULT_LICENSE = Path("data/LICENSE")
 
 
@@ -78,6 +81,7 @@ class ReleaseManifest(BaseModel):
     """Provenance record written to `release_manifest.json`."""
 
     release_schema_version: int = RELEASE_SCHEMA_VERSION
+    release_label: str
     created_at: str
     git_commit: str | None
     git_dirty: bool | None = None
@@ -88,6 +92,19 @@ class ReleaseManifest(BaseModel):
     fingerprints: dict[str, dict[str, int]]
     excluded: dict[str, Any]
     files: dict[str, str] = Field(default_factory=dict)
+
+
+def validate_release_label(label: str) -> str:
+    """Return `label` if it is a safe lowercase dataset version label, else raise `ValueError`."""
+    if not RELEASE_LABEL_RE.fullmatch(label):
+        msg = f"Invalid release label {label!r}: use lowercase letters, digits, '.' or '-'"
+        raise ValueError(msg)
+    return label
+
+
+def default_out_dir(release_label: str) -> Path:
+    """Return the default release directory for `release_label`."""
+    return RELEASE_DIR / f"tr-routebench-v1-{validate_release_label(release_label)}-trainval"
 
 
 def flatten_item(item: RouteItem, split: str) -> dict[str, Any]:
@@ -163,11 +180,12 @@ def render_dataset_card(manifest: ReleaseManifest) -> str:
         for reason, count in sorted(finish[tier].items())
     )
     empty_line = ", ".join(f"`{tier}` {count}" for tier, count in sorted(empty.items()))
+    label = manifest.release_label
     return f"""---
 license: cc-by-4.0
 language:
 - tr
-pretty_name: TR-RouteBench v1 (draft3) - train/validation
+pretty_name: TR-RouteBench v1 ({label}) - train/validation
 size_categories:
 - 10K<n<100K
 task_categories:
@@ -194,7 +212,7 @@ configs:
     path: outputs/validation.jsonl
 ---
 
-# TR-RouteBench v1 (draft3): train/validation
+# TR-RouteBench v1 ({label}): train/validation
 
 Turkish benchmark items for difficulty-based LLM routing, together with the raw outputs of
 three model tiers that were used to build oracle routing labels. Part of the open-source
@@ -295,6 +313,7 @@ def build_release(
     config_path: Path,
     out_dir: Path,
     *,
+    release_label: str,
     split_source: Path = DEFAULT_SPLIT_SOURCE,
     split_manifest: Path = DEFAULT_SPLIT_MANIFEST,
     split_seed: int = DEFAULT_SPLIT_SEED,
@@ -303,6 +322,7 @@ def build_release(
     git_commit: str | None = None,
 ) -> ReleaseManifest:
     """Assemble and write the train/validation release package into a new `out_dir`."""
+    validate_release_label(release_label)
     if out_dir.exists() and any(out_dir.iterdir()):
         msg = f"Release directory already exists and is not empty: {out_dir}"
         raise FileExistsError(msg)
@@ -384,6 +404,7 @@ def build_release(
     if git_commit is None:
         git_commit, git_dirty = _git_state()
     manifest = ReleaseManifest(
+        release_label=release_label,
         created_at=datetime.now(UTC).isoformat(),
         git_commit=git_commit,
         git_dirty=git_dirty,
@@ -452,7 +473,17 @@ def build_parser() -> argparse.ArgumentParser:
     """Construct CLI parser for the release builder."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True, help="Experiment YAML config path.")
-    parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR, help="New output dir.")
+    parser.add_argument(
+        "--release-label",
+        required=True,
+        help="Dataset version label used in the card and default out dir, e.g. draft4.",
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="New output dir (default: runs/release/tr-routebench-v1-<label>-trainval).",
+    )
     parser.add_argument("--store-dir", type=Path, default=None, help="Read-only store override.")
     parser.add_argument("--license", type=Path, default=DEFAULT_LICENSE, help="Data license file.")
     parser.add_argument("--split-source", type=Path, default=DEFAULT_SPLIT_SOURCE)
@@ -466,9 +497,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     args = build_parser().parse_args(argv)
     try:
+        out_dir = args.out_dir if args.out_dir is not None else default_out_dir(args.release_label)
         manifest = build_release(
             args.config,
-            args.out_dir,
+            out_dir,
+            release_label=args.release_label,
             split_source=args.split_source,
             split_manifest=args.split_manifest,
             split_seed=args.split_seed,
@@ -480,7 +513,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     logger.info(
         "Release written to %s: items=%s outputs=%d",
-        args.out_dir,
+        out_dir,
         manifest.counts["items"],
         manifest.counts["outputs_total"],
     )

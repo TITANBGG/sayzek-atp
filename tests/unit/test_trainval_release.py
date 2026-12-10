@@ -146,7 +146,7 @@ def _setup(
     return exp_yaml, train_val, test_items, split_of
 
 
-def _build(tmp_path: Path, exp_yaml: Path, out_dir: Path) -> Any:
+def _build(tmp_path: Path, exp_yaml: Path, out_dir: Path, *, release_label: str = "draft9") -> Any:
     from scripts.build_trainval_release import build_release
 
     paths = json.loads((tmp_path / "split_paths.json").read_text(encoding="utf-8"))
@@ -158,6 +158,7 @@ def _build(tmp_path: Path, exp_yaml: Path, out_dir: Path) -> Any:
         split_seed=42,
         license_path=_license(tmp_path),
         git_commit="deadbeef",
+        release_label=release_label,
     )
 
 
@@ -323,3 +324,38 @@ def test_release_card_license_manifest_and_checksums(tmp_path: Path) -> None:
     assert "items/train.jsonl" in listed
     for rel, digest in listed.items():
         assert hashlib.sha256((out_dir / rel).read_bytes()).hexdigest() == digest
+
+
+def test_release_card_and_manifest_carry_release_label(tmp_path: Path) -> None:
+    """The dataset name comes from `release_label`, never from a hard-coded draft number."""
+    exp_yaml, _, _, _ = _setup(tmp_path)
+    out_dir = tmp_path / "release"
+    manifest = _build(tmp_path, exp_yaml, out_dir, release_label="draft9")
+
+    card = (out_dir / "README.md").read_text(encoding="utf-8")
+    assert "pretty_name: TR-RouteBench v1 (draft9) - train/validation" in card
+    assert "# TR-RouteBench v1 (draft9): train/validation" in card
+    assert "draft3" not in card
+    assert manifest.release_label == "draft9"
+    on_disk = json.loads((out_dir / "release_manifest.json").read_text(encoding="utf-8"))
+    assert on_disk["release_label"] == "draft9"
+
+
+@pytest.mark.parametrize("label", ["", "Draft4", "draft 4", "../draft4", "draft4/x"])
+def test_release_rejects_invalid_release_label(tmp_path: Path, label: str) -> None:
+    exp_yaml, _, _, _ = _setup(tmp_path)
+    out_dir = tmp_path / "release"
+    with pytest.raises(ValueError, match="release label"):
+        _build(tmp_path, exp_yaml, out_dir, release_label=label)
+    assert not out_dir.exists()
+
+
+def test_cli_requires_release_label_and_derives_out_dir() -> None:
+    from scripts.build_trainval_release import build_parser, default_out_dir
+
+    assert default_out_dir("draft4") == Path("runs/release/tr-routebench-v1-draft4-trainval")
+    parser = build_parser()
+    with pytest.raises(SystemExit):
+        parser.parse_args(["--config", "x.yaml"])
+    args = parser.parse_args(["--config", "x.yaml", "--release-label", "draft4"])
+    assert args.out_dir is None
