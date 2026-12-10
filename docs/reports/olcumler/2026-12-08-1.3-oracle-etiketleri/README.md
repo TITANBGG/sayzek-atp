@@ -199,11 +199,28 @@
 - **Değişen etiketler:** `51` öğe, tamamı `extraction`: `unsolvable → small 38`, `unsolvable → medium 8`, `unsolvable → large 3`, `medium → small 2`. Diğer paketlerde `0` değişiklik.
 - **Kalan `31` `extraction` çözülemezi:** Bunlardan `6`'sı (`033-01`, `072-01`, `139-03`, `147-01`, `155-01`, `160-02`) incelemede sonuç görülmeden konan `kaç X → N X` (birim korunur) kuralının uygulandığı öğelerdir; bu, modellerin çoğunlukla yalın sayı yazdığına işaret ediyor olabilir. Kural sonuç görüldükten sonra **değiştirilmedi** (metriği sonuca göre ayarlamama kuralı); değiştirilmesi ancak ayrı, gerekçeli bir sahip kararıyla ve test koşusundan önce yapılabilir. `rb1-ext-055-03` metinden yanıtlanamaz (DATASHEET bilinen sınırlılık).
 
+## 10. `classification` Numaralı Seçenek Puanlaması (`SCORER_VERSION v1.4`, `2026-12-10`)
+`v1_draft4` etiketlerinde `classification` paketindeki `296` öğenin `148`'i monoton değildi ve `126`'sı `small ✓ / medium ✗ / large ✓` desenindeydi. Kök neden: `v1_draft3` ile numaralı seçenek biçimi (`Seçenekler: 1) A  2) B …`) gelmişti ve `medium` katman (`qwen3.8-flash-next`) `888` yanıtın `506`'sında seçeneği numarasıyla yazdı (`438` `N) etiket`, `68` yalnız numara; `small` `67`, `large` `49`). `540` önekli yanıtın tamamında numara etiketle uyuşuyordu; katı eşleşme bunları `0` sayıyordu. Proje sahibi **Seçenek A**'yı seçti: `exact_label_score` artık yalnız numarayı ya da numara + o numaranın kendi etiketini o seçenek sayar; uyuşmayan numara ve ek sözcük `0` alır (`PREREG.md` §2c). Model çağrısı yapılmadı; aynı `15912` kayıt yeniden puanlandı.
+
+- **Koşu:** `git 3af9d69` (`git_dirty: false`), aynı `v1_draft4` yapılandırması; çıktı `runs/oracle-labels-v1draft4-scorer14-20261210/`.
+
+| Ölçüt | `v1.3` | `v1.4` |
+| :--- | ---: | ---: |
+| `classification` doğru çağrı `small / medium / large` (`/888`) | `671 / 310 / 669` | `719 / 697 / 704` |
+| `classification` etiketleri `small / medium / large / unsolvable` | `223 / 8 / 21 / 44` | `239 / 20 / 8 / 29` |
+| `classification` monoton olmayan | `148` | `50` |
+| Tüm veri `small / medium / large / unsolvable` | `1014 / 71 / 134 / 157` | `1030 / 83 / 121 / 142` |
+| Tüm veri monoton olmayan | `315` | `217` |
+| `sensitivity_excl_truncated` `unsolvable` | `140` | `126` |
+
+- **Değişen etiketler:** `31` öğe, tamamı `classification` (`unsolvable → medium 8`, `large → small 8`, `unsolvable → small 6`, `large → medium 6`, `medium → small 2`, `unsolvable → large 1`); diğer paketlerde puan ya da etiket değişikliği `0`.
+- **Kalan `50` monoton olmayan öğe:** `27`'sinde üst katman `3/3` başka bir seçenek seçiyor, `12`'sinde `large` düşünme bütçesinde (`4096`) kesilip boş dönüyor, `11`'inde üst katman `1/3` doğru (sınırda örnekleme gürültüsü). Ayrıca `44` öğede `9` çağrının en az `5`'i aynı yanlış seçenekte birleşiyor; bunlar altın etiket hatası adayıdır ve insan doğrulamasında öncelik verilmelidir.
+
 ---
 
 ### Uyarılar
 - `comparison` paketi (`392` öğe) `ADR-010` yargıç + insan kalibrasyonu tamamlanana kadar `deferred` kalır; bu rapordaki etiket dağılımı yalnızca `agent`, `classification`, `extraction` ve `numeric` paketlerini kapsar.
-- `extraction` paketindeki `80` çözülemez öğe (`v1_draft4` ile `31`'e indi, §9) ve `classification` paketindeki yüksek monoton olmama oranı (`148 / 296`) altın cevap ya da puanlayıcı kaynaklı olabilir; altın cevap insan doğrulaması (`κ ≥ 0,80`) henüz yapılmamıştır.
+- `extraction` paketindeki `80` çözülemez öğe (`v1_draft4` ile `31`'e indi, §9) ve `classification` paketindeki yüksek monoton olmama oranı (`148 / 296`; `v1.4` numaralı seçenek puanlamasıyla `50`'ye indi, §10) altın cevap ya da puanlayıcı kaynaklı olabilir; altın cevap insan doğrulaması (`κ ≥ 0,80`) henüz yapılmamıştır.
 
 ### Doğrulayamadıklarım
 - Çözülemez ve monoton olmayan öğelerin nedenleri (gerçek zorluk, tekrarlar arası örnekleme gürültüsü, altın cevap ya da puanlayıcı hatası) öğe düzeyinde incelenmedi.
