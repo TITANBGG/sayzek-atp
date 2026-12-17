@@ -1,4 +1,5 @@
 # Faz 1.6 — Maliyet modeli v1 (2026-12-17)
+> Yeni B3c satırının trafik karışımı ve fiyat duyarlılığı [AUROC taraması ve B3c raporunda](../2026-12-17-1.4-yonlendirici-auroc/README.md) yer alıyor.
 
 ## Kapsam
 
