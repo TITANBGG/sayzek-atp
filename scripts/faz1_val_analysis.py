@@ -679,10 +679,8 @@ def _add_common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--out-dir", type=Path, required=True)
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
-    sub = parser.add_subparsers(dest="command", required=True)
-    routing = sub.add_parser("routing", help="Faz 1.4 routers, 1.5 cascade, 1.6 cost")
+def add_routing_inputs(routing: argparse.ArgumentParser) -> None:
+    """Register the pinned train/val data, oracle, embedding and store inputs."""
     _add_common(routing)
     routing.add_argument(
         "--labels",
@@ -697,6 +695,13 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=Path("runs/faz1.4-router-val-20261217/embedding_manifest.json"),
     )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
+    sub = parser.add_subparsers(dest="command", required=True)
+    routing = sub.add_parser("routing", help="Faz 1.4 routers, 1.5 cascade, 1.6 cost")
+    add_routing_inputs(routing)
     routing.set_defaults(func=run_routing)
     size = sub.add_parser("test-size", help="Faz 1.1 PREREG §4c test size recommendation")
     _add_common(size)
