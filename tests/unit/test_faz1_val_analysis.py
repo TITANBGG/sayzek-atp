@@ -1,0 +1,457 @@
+"""Tests for the Faz 1.1/1.4/1.5/1.6 train/val analysis CLI (`scripts/faz1_val_analysis.py`)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from sayzek.sim import RouteItem
+from sayzek.sim.b0_b1 import load_sampling_config, load_tier_pricing, resolve_output_key
+from sayzek.store import ImmutableParquetStore, OutputRecord
+
+# Non-agent outcome kinds: 0 -> small right, 1 -> only medium+ right, 2 -> only large right.
+_LABEL_BY_KIND = {0: "small", 1: "medium", 2: "large"}
+_TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": name,
+            "parameters": {
+                "type": "object",
+                "properties": {"id": {"type": "string"}},
+                "required": ["id"],
+            },
+        },
+    }
+    for name in ("step_one", "step_two")
+]
+_FIRST_STEP_ONLY = json.dumps(
+    [{"id": "c1", "type": "function", "function": {"name": "step_one", "arguments": '{"id": "1"}'}}]
+)
+
+
+@dataclass(frozen=True)
+class Fixture:
+    data: Path
+    items_dir: Path
+    manifest: Path
+    labels: Path
+    embeddings: Path
+    embedding_manifest: Path
+    config: Path
+    models: Path
+    store: Path
+    train: list[RouteItem]
+    val: list[RouteItem]
+
+    def routing_args(self, out_dir: Path) -> list[str]:
+        return [
+            "routing",
+            *self._common(out_dir),
+            "--labels",
+            str(self.labels),
+            "--embeddings",
+            str(self.embeddings),
+            "--embedding-manifest",
+            str(self.embedding_manifest),
+        ]
+
+    def size_args(self, out_dir: Path) -> list[str]:
+        return ["test-size", *self._common(out_dir)]
+
+    def _common(self, out_dir: Path) -> list[str]:
+        return [
+            "--data",
+            str(self.data),
+            "--release-items-dir",
+            str(self.items_dir),
+            "--split-manifest",
+            str(self.manifest),
+            "--config",
+            str(self.config),
+            "--models",
+            str(self.models),
+            "--store",
+            str(self.store),
+            "--out-dir",
+            str(out_dir),
+        ]
+
+
+def _write_models_yaml(path: Path) -> None:
+    payload = {
+        "schema_version": 1,
+        "defaults": {"extra_body": {"chat_template_kwargs": {"enable_thinking": False}}},
+        "tiers": {
+            "small": {
+                "name": "gemma-4-31b",
+                "revision": "gemma-4-31b@google/gemma-4-31b",
+                "context_window": 262144,
+                "price_per_1m_in_usd": 0.378,
+                "price_per_1m_out_usd": 1.285,
+            },
+            "medium": {
+                "name": "qwen3.8-flash-next",
+                "revision": "qwen3.8-flash-next@qwen/qwen3.8-flash-next",
+                "context_window": 262144,
+                "price_per_1m_in_usd": 0.567,
+                "price_per_1m_out_usd": 1.776,
+            },
+            "large": {
+                "name": "glm-5.3",
+                "revision": "glm-5.3@zai/glm-5.3-fp8",
+                "context_window": 524288,
+                "price_per_1m_in_usd": 5.293,
+                "price_per_1m_out_usd": 16.635,
+                "extra_body": {"chat_template_kwargs": {"enable_thinking": True}},
+            },
+        },
+    }
+    path.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+
+
+def _logprobs(mean_lp: float) -> str:
+    return json.dumps(
+        {
+            "content": [
+                {
+                    "token": "x",
+                    "logprob": mean_lp,
+                    "top_logprobs": [{"token": "x", "logprob": mean_lp}],
+                }
+            ]
+        }
+    )
+
+
+def _numeric_item(idx: int) -> RouteItem:
+    return RouteItem(
+        item_id=f"num-{idx:02d}",
+        package="numeric",
+        prompt=f"{idx} artı bir kaç eder?",
+        gold_answer=str(idx + 1),
+        scorer_type="numeric",
+        template_id=f"tpl-num-{idx:02d}",
+        # Val items (idx >= 15) share source groups in pairs so ICC_val has clustered data.
+        source_group_id=f"grp-num-{idx:02d}" if idx < 15 else f"grp-numval-{idx // 2:02d}",
+    )
+
+
+def _agent_item(idx: int) -> RouteItem:
+    return RouteItem(
+        item_id=f"agn-{idx:02d}",
+        package="agent",
+        prompt=f"abone {idx} doğrula ve tarife sorgula",
+        gold_answer=json.dumps(
+            {
+                "expected_final_state": {"ok": True},
+                "expected_tool_trace": [
+                    {"name": "step_one", "arguments": {"id": "1"}},
+                    {"name": "step_two", "arguments": {"id": "1"}},
+                ],
+            }
+        ),
+        scorer_type="state_match",
+        agent_spec={"tools": _TOOLS},
+        template_id=f"tpl-agn-{idx:02d}",
+        source_group_id=f"grp-agn-{idx:02d}",
+    )
+
+
+def _comparison_item(idx: int) -> RouteItem:
+    return RouteItem(
+        item_id=f"cmp-{idx:02d}",
+        package="comparison",
+        prompt=f"A ile B'yi karşılaştır {idx}",
+        gold_answer="A daha iyi",
+        scorer_type="rubric",
+        rubric=["doğruluk"],
+        template_id=f"tpl-cmp-{idx:02d}",
+        source_group_id=f"grp-cmp-{idx:02d}",
+    )
+
+
+def _write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
+    path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), "utf-8")
+
+
+def _membership(ids: list[str]) -> str:
+    return hashlib.sha256("\n".join(sorted(ids)).encode("utf-8")).hexdigest()
+
+
+def _build(tmp_path: Path) -> Fixture:
+    models = tmp_path / "models.yaml"
+    _write_models_yaml(models)
+    tiers = load_tier_pricing(models)
+    store_dir = tmp_path / "store-v1"
+    store = ImmutableParquetStore(store_dir)
+
+    train = [_numeric_item(i) for i in range(15)] + [_agent_item(0), _comparison_item(0)]
+    val = [_numeric_item(i) for i in range(15, 24)] + [_agent_item(1), _comparison_item(1)]
+    data = tmp_path / "train_val.jsonl"
+    data.write_text("".join(it.model_dump_json() + "\n" for it in [*train, *val]), "utf-8")
+
+    items_dir = tmp_path / "release" / "items"
+    items_dir.mkdir(parents=True)
+    _write_jsonl(items_dir / "train.jsonl", [{"item_id": it.item_id} for it in train])
+    _write_jsonl(items_dir / "validation.jsonl", [{"item_id": it.item_id} for it in val])
+    manifest = tmp_path / "split_manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "seed": 42,
+                "counts": {"train": len(train), "val": len(val), "test": 7},
+                "membership_sha256": {
+                    "train": _membership([it.item_id for it in train]),
+                    "val": _membership([it.item_id for it in val]),
+                    "test": "0" * 64,
+                },
+            }
+        ),
+        "utf-8",
+    )
+
+    config = tmp_path / "exp.yaml"
+    config.write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": 1,
+                "experiment_id": "faz1-val-test",
+                "seed": 42,
+                "key_version": "v1",
+                "data_path": str(data),
+                "models_config": str(models),
+                "output_store_dir": str(store_dir),
+                "sampling_params": {"temperature": 0.7, "top_p": 0.95, "max_tokens": 256},
+                "tier_sampling_params": {
+                    "large": {"max_tokens": 4096, "chat_template_kwargs": {"enable_thinking": True}}
+                },
+                "collect": {"repeats": 3, "request_logprobs": True, "top_logprobs": 5},
+            },
+            sort_keys=False,
+        ),
+        "utf-8",
+    )
+    sampling, tier_sampling = load_sampling_config(
+        yaml.safe_load(config.read_text(encoding="utf-8")), config
+    )
+    default_body = {"chat_template_kwargs": {"enable_thinking": False}}
+
+    labels: list[dict[str, Any]] = []
+    for item in [*train, *val]:
+        if item.scorer_type == "rubric":
+            labels.append({"item_id": item.item_id, "status": "deferred", "oracle_label": None})
+            continue
+        if item.scorer_type == "state_match":
+            # Official v1.4 labels score agents with `first_step`: medium is the cheapest pass.
+            labels.append({"item_id": item.item_id, "status": "labeled", "oracle_label": "medium"})
+        else:
+            kind = int(item.item_id.split("-")[1]) % 3
+            labels.append(
+                {"item_id": item.item_id, "status": "labeled", "oracle_label": _LABEL_BY_KIND[kind]}
+            )
+        for tier_name, tier in tiers.items():
+            if item.scorer_type == "state_match":
+                text, calls = "", (_FIRST_STEP_ONLY if tier_name != "small" else None)
+                right = tier_name != "small"
+            else:
+                kind = int(item.item_id.split("-")[1]) % 3
+                right = {"small": kind == 0, "medium": kind <= 1, "large": True}[tier_name]
+                text, calls = (item.gold_answer if right else "YANLIŞ"), None
+            for rep in range(3):
+                key = resolve_output_key(
+                    key_version="v1",
+                    item=item,
+                    tier=tier,
+                    model_revision=tier.revision,
+                    sampling_params=sampling,
+                    tier_sampling_params=tier_sampling.get(tier_name),
+                    default_body=default_body,
+                    repeat_idx=rep,
+                    base_seed=42,
+                )
+                store.put(
+                    OutputRecord(
+                        content_hash=key,
+                        item_id=item.item_id,
+                        tier=tier_name,
+                        model_name=tier.name,
+                        model_revision=tier.revision,
+                        sampling_params_json="{}",
+                        repeat_idx=rep,
+                        response_text=text,
+                        tokens_in=60,
+                        tokens_out=20,
+                        latency_ms=100.0,
+                        schema_version=2,
+                        tool_calls_json=calls,
+                        logprobs_json=_logprobs(-0.02 if right else -0.25),
+                        finish_reason="stop",
+                    )
+                )
+    labels_path = tmp_path / "oracle_labels.jsonl"
+    _write_jsonl(labels_path, labels)
+
+    embeddings = tmp_path / "embeddings.jsonl"
+    rows = []
+    for item in [*train, *val]:
+        kind = int(item.item_id.split("-")[1]) % 3 if item.package == "numeric" else 1
+        vector = [0.1, 0.1, 0.1]
+        vector[kind] = 1.0 + 0.01 * int(item.item_id.split("-")[1])
+        rows.append(
+            {
+                "item_id": item.item_id,
+                "prompt_sha256": hashlib.sha256(item.prompt.encode("utf-8")).hexdigest(),
+                "model": "qwen3-embedding-8b",
+                "embedding": vector,
+            }
+        )
+    _write_jsonl(embeddings, rows)
+    embedding_manifest = tmp_path / "embedding_manifest.json"
+    embedding_manifest.write_text(
+        json.dumps(
+            {"complete": True, "items_embedded": len(rows), "total_tokens": 1234, "credits_cr": 0.0}
+        ),
+        "utf-8",
+    )
+    return Fixture(
+        data=data,
+        items_dir=items_dir,
+        manifest=manifest,
+        labels=labels_path,
+        embeddings=embeddings,
+        embedding_manifest=embedding_manifest,
+        config=config,
+        models=models,
+        store=store_dir,
+        train=train,
+        val=val,
+    )
+
+
+@pytest.fixture
+def fx(tmp_path: Path) -> Fixture:
+    return _build(tmp_path)
+
+
+def test_load_trainval_items_splits_by_pinned_membership(fx: Fixture) -> None:
+    from scripts.faz1_val_analysis import load_trainval_items
+
+    train, val = load_trainval_items(fx.data, fx.items_dir, fx.manifest)
+
+    assert [it.item_id for it in train] == [it.item_id for it in fx.train]
+    assert [it.item_id for it in val] == [it.item_id for it in fx.val]
+
+
+def test_load_trainval_items_rejects_membership_drift(fx: Fixture) -> None:
+    from scripts.faz1_val_analysis import load_trainval_items
+
+    moved = [{"item_id": it.item_id} for it in fx.val[:-1]]
+    _write_jsonl(fx.items_dir / "validation.jsonl", moved)
+
+    with pytest.raises(ValueError, match="membership"):
+        load_trainval_items(fx.data, fx.items_dir, fx.manifest)
+
+
+def test_load_trainval_items_rejects_extra_rows_in_data(fx: Fixture) -> None:
+    from scripts.faz1_val_analysis import load_trainval_items
+
+    with fx.data.open("a", encoding="utf-8") as handle:
+        handle.write(_numeric_item(99).model_dump_json() + "\n")
+
+    with pytest.raises(ValueError, match="train/val"):
+        load_trainval_items(fx.data, fx.items_dir, fx.manifest)
+
+
+def test_load_oracle_labels_keeps_only_labeled_rows(fx: Fixture) -> None:
+    from scripts.faz1_val_analysis import load_oracle_labels
+
+    labels = load_oracle_labels(fx.labels)
+
+    assert "cmp-00" not in labels
+    assert labels["agn-00"].label == "medium"
+    assert labels["num-02"].label == "large"
+
+
+def test_load_embedding_cache_rejects_prompt_hash_mismatch(fx: Fixture) -> None:
+    from scripts.faz1_val_analysis import load_embedding_cache
+
+    rows = [json.loads(line) for line in fx.embeddings.read_text("utf-8").splitlines()]
+    rows[0]["prompt_sha256"] = "0" * 64
+    _write_jsonl(fx.embeddings, rows)
+
+    with pytest.raises(ValueError, match="prompt hash"):
+        load_embedding_cache(fx.embeddings, fx.embedding_manifest, [*fx.train, *fx.val])
+
+
+def test_load_embedding_cache_rejects_incomplete_manifest(fx: Fixture) -> None:
+    from scripts.faz1_val_analysis import load_embedding_cache
+
+    fx.embedding_manifest.write_text(json.dumps({"complete": False, "items_embedded": 3}), "utf-8")
+
+    with pytest.raises(ValueError, match="incomplete"):
+        load_embedding_cache(fx.embeddings, fx.embedding_manifest, [*fx.train, *fx.val])
+
+
+def test_routing_reproduces_official_first_step_labels(fx: Fixture, tmp_path: Path) -> None:
+    """Regression (2026-12-17 gece): agent items must be rescored with `first_step` (v1.4).
+
+    With the default `full_trace` scorer the agent items would come out `unsolvable`
+    and disagree with the official `medium` labels.
+    """
+    from scripts.faz1_val_analysis import main
+
+    out = tmp_path / "out"
+    assert main(fx.routing_args(out)) == 0
+
+    router = json.loads((out / "router" / "router_val_metrics.json").read_text("utf-8"))
+    alignment = router["scorer_alignment"]
+    assert alignment["agent_scoring"] == "first_step"
+    assert alignment["oracle_label_mismatch_ids"] == []
+    assert alignment["oracle_label_comparison_count"] == 26
+    assert alignment["state_match_override_count"] == 2 * 3 * 3
+    assert router["source"]["test_split_read"] is False
+    names = {row["name"] for row in router["scenarios"][0]["results"]}
+    assert {"B3a_embedding_lr", "B3b_knn_embedding"} <= names
+    assert router["scenarios"][0]["comparison_deferred"] == 1
+
+    calibration = json.loads((out / "calibration" / "calibration_report.json").read_text("utf-8"))
+    assert calibration["source"]["val_deferred_comparison"] == 1
+    assert 0.0 <= calibration["cascade_threshold_selection"]["selected_threshold"] <= 1.0
+
+    cost = json.loads((out / "cost" / "cost_report.json").read_text("utf-8"))
+    assert cost["gpu_seconds_isolated"] == "TODO(ölçülecek)"
+    assert cost["embedding_api_tokens"] == 1234
+    for sub in ("router", "calibration", "cost"):
+        assert (out / sub / "README.md").read_text("utf-8").startswith("# Faz 1.")
+
+
+def test_routing_refuses_existing_output_dir(fx: Fixture, tmp_path: Path) -> None:
+    from scripts.faz1_val_analysis import main
+
+    out = tmp_path / "out"
+    out.mkdir()
+
+    with pytest.raises(SystemExit, match="exist"):
+        main(fx.routing_args(out))
+
+
+def test_test_size_scores_first_repeat_on_val_only(fx: Fixture, tmp_path: Path) -> None:
+    from scripts.faz1_val_analysis import main
+
+    out = tmp_path / "size"
+    assert main(fx.size_args(out)) == 0
+
+    report = json.loads((out / "sizing_report.json").read_text("utf-8"))
+    assert report["source"]["safe_validation_items"] == len(fx.val)
+    assert report["source"]["scored_items"] == len(fx.val) - 1
+    assert report["source"]["deferred_comparison_items"] == 1
+    assert report["source"]["repeat_indices_used"] == [0]
+    assert report["source"]["state_match_agent_scoring"] == "first_step"
+    assert report["decision"]["required_test_size"] >= 400

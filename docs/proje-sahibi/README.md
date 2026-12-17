@@ -16,5 +16,6 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 10 | [11-kararlar-2026-12-07.md](11-kararlar-2026-12-07.md) | `2026-12-07` tarihli Karar 2 `(a)`, Karar 3 `A`, Karar 4 `Seçenek 3` ve `#42–#49` PR birleştirme kaydı | — | [x] |
 | 11 | [12-hf-trainval-yayini.md](12-hf-trainval-yayini.md) | TR-RouteBench train/val paketini (soru + model yanıtları) Hugging Face'e önce gizli yükle, kontrol et, sonra aç | 15–20 dk | [ ] |
 | 12 | [13-classification-altin-adaylari.md](13-classification-altin-adaylari.md) | Model yanıtlarının aynı yanlış seçenekte birleştiği `46` `classification` sorusunda altın etiketi doğrula | ~1–1,5 saat | [ ] |
+| 14 | [14-gece-raporu-2026-12-17.md](14-gece-raporu-2026-12-17.md) | 2026-12-17 Faz 1 gece çalışması: ölçüm raporları, açık kararlar ve kontrol durumu | 10 dk | [ ] |
 
 Bunlar bitince Faz 0'ı benim tarafımda nasıl kapatacağımı [04-faz0-kapanis-plani.md](04-faz0-kapanis-plani.md) dosyasında yazdım; orada senden ayrıca bir şey istemiyorum, yalnızca takip için.
