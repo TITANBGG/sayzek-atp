@@ -61,3 +61,9 @@ L2 birim uzunlukta embedding'dir. Z, L2'den sonra sütunları standartlaştırı
 Havuzlanmış AUROC en az 0,758 olmalı. Bu sınırı geçen aday yoksa yeni doğrulama bakışı yapılmaz. Makro skoru B1 − 3'e ulaşan ve yanıt maliyeti B1'in en çok %60'ı olan adaylar arasından bu sınırı geçen en iyi üçü seçilir. Sıralama azalan havuzlanmış AUROC, artan maliyet ve artan numara sırasındadır. Uygun aday yoksa önceki model korunur.
 
 Finalist listesi ayrı bir commit ile sabitlendikten sonra her finalist bir kez değerlendirilir. Kalite ve maliyet koşullarını koruyan ve önceki doğrulama AUROC'unu aşan finalistlerden en yüksek AUROC'lu olanı ana analize girer. Eşitlikte eğitim sırası kullanılır. Aksi durumda önceki model kullanılır. 0,80 hedefi ayrıca raporlanır. Ana analiz önceki sabit Pareto ve AUC serisini korur. Yeni politika ek satırdır. Aynı kararlar maliyet görünümünde ve duyarlılık alt kümesinde yeniden kullanılır. Mevcut politikanın dosya özeti denetimi teknik yeniden üretimdir.
+
+## Doğrulama öncesi sabitlenen finalist listesi
+
+Yalnızca **26 numaralı aday** doğrulamaya girecek. Yumuşak hedef, Z dönüşümü, `small_l2=0.001`, 600 adım, öğrenme hızı 1 ve eşik 0,50 kullanıyor. Beş katın havuzlanmış AUROC'u 0,76000033, makro skoru 84,6397 ve maliyeti 2,75555 CR. B1 eğitim referansı 83,4466 puan ve 10,05764 CR. Diğer 39 aday 0,758 sınırının altında kaldı. Bu listede önceki modele ek bir doğrulama bakışı planlandı.
+
+Eğitim sonucu `runs/auroc-train-20261217/cv.json` SHA-256 özeti `a436cfb1ed7f665ec81ac03da2d66afd71e4af65dbef30163b11ffce4d89d19c`.
