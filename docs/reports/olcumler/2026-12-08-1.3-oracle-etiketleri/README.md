@@ -214,7 +214,7 @@
 | `sensitivity_excl_truncated` `unsolvable` | `140` | `126` |
 
 - **Değişen etiketler:** `31` öğe, tamamı `classification` (`unsolvable → medium 8`, `large → small 8`, `unsolvable → small 6`, `large → medium 6`, `medium → small 2`, `unsolvable → large 1`); diğer paketlerde puan ya da etiket değişikliği `0`.
-- **Kalan `50` monoton olmayan öğe:** `27`'sinde üst katman `3/3` başka bir seçenek seçiyor, `12`'sinde `large` düşünme bütçesinde (`4096`) kesilip boş dönüyor, `11`'inde üst katman `1/3` doğru (sınırda örnekleme gürültüsü). Ayrıca `44` öğede `9` çağrının en az `5`'i aynı yanlış seçenekte birleşiyor; bunlar altın etiket hatası adayıdır ve insan doğrulamasında öncelik verilmelidir.
+- **Kalan `50` monoton olmayan öğe:** `27`'sinde üst katman `3/3` başka bir seçenek seçiyor, `12`'sinde `large` düşünme bütçesinde (`4096`) kesilip boş dönüyor, `11`'inde üst katman `1/3` doğru (sınırda örnekleme gürültüsü). Ayrıca `46` öğede `9` çağrının en az `5`'i aynı yanlış seçenekte birleşiyor; bunlar altın etiket hatası adayıdır ve insan doğrulamasında öncelik verilmelidir. *(İlk sayım `44` idi; o hesap `v1.3` katı eşleşmesiyle yapıldığı için doğru numaralı yanıtları da yanlış sayıyordu. `v1.4` eşlemesiyle yeniden hesap ve liste: `scripts/classification_gold_candidates.py`, [`docs/proje-sahibi/13-classification-altin-adaylari.md`](../../../proje-sahibi/13-classification-altin-adaylari.md).)*
 
 ---
 
