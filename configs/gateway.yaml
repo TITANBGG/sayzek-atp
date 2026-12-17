@@ -16,6 +16,13 @@ telemetry_path: "runs/gateway-telemetry.jsonl"
 # (glm-5.3, 524288 tokens) x <=4 chars/token x <=2 UTF-8 bytes per Turkish char; see ADR-001.
 max_request_bytes: 4194304
 
+# Local alias only. Incompatible with cascade and cache. No upstream auto model.
+routing:
+  enabled: false
+  router_path: "runs/t02-router-20261217/router.json"
+  fallback_tier: "large"
+  embed_timeout_ms: 730
+
 api_keys:
   - key_env: "SAYZEK_DEMO_API_KEY"
     tenant: "dev-tenant"
