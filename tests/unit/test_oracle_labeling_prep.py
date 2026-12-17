@@ -1162,7 +1162,7 @@ def test_oracle_manifest_provenance_and_collection_scorer_version(tmp_path: Path
     assert manifest_path.exists()
     assert b"\r\n" not in manifest_path.read_bytes()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert manifest["scorer_version"] == "v1.3"
+    assert manifest["scorer_version"] == "v1.4"
     assert manifest["agent_scoring"] == "first_step"
     assert manifest["collection_scorer_version"] == "v1.2"
     assert manifest["collection_scorer_version_source"] == "collection_manifest"

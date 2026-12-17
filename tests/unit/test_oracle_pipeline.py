@@ -506,7 +506,7 @@ def test_build_oracle_labels_raises_on_missing_store_record_and_cli_writes_artif
     summary_data = json.loads(summary_json_path.read_text(encoding="utf-8"))
     assert summary_data["overwrite_protection_verified"] is True
     assert summary_data["label_counts"] == {"medium": 1}
-    assert summary_data["scorer_version"] == "v1.3"
+    assert summary_data["scorer_version"] == "v1.4"
     assert summary_data["agent_scoring"] == "first_step"
     assert "Oracle Etiketleme Özeti" in summary_md_path.read_text(encoding="utf-8")
 
@@ -616,9 +616,9 @@ def test_build_oracle_labels_agent_scoring_modes_and_version(tmp_path: Path) -> 
         default_body=default_body,
     )
     assert labels_fs[0].oracle_label == "medium"
-    assert labels_fs[0].scorer_version == SCORER_VERSION == "v1.3"
+    assert labels_fs[0].scorer_version == SCORER_VERSION == "v1.4"
     assert labels_fs[0].agent_scoring == "first_step"
-    assert summary_fs.scorer_version == "v1.3"
+    assert summary_fs.scorer_version == "v1.4"
     assert summary_fs.agent_scoring == "first_step"
 
     # `full_trace` mode requires both steps -> unsolvable for 1-call prefix.
@@ -633,7 +633,7 @@ def test_build_oracle_labels_agent_scoring_modes_and_version(tmp_path: Path) -> 
         agent_scoring="full_trace",
     )
     assert labels_ft[0].oracle_label == "unsolvable"
-    assert labels_ft[0].scorer_version == "v1.3"
+    assert labels_ft[0].scorer_version == "v1.4"
     assert labels_ft[0].agent_scoring == "full_trace"
     assert summary_ft.agent_scoring == "full_trace"
 
@@ -655,6 +655,6 @@ def test_build_oracle_labels_agent_scoring_modes_and_version(tmp_path: Path) -> 
     )
     assert rc == 0
     ft_summary = json.loads((out_ft / "oracle_summary.json").read_text(encoding="utf-8"))
-    assert ft_summary["scorer_version"] == "v1.3"
+    assert ft_summary["scorer_version"] == "v1.4"
     assert ft_summary["agent_scoring"] == "full_trace"
     assert ft_summary["label_counts"] == {"unsolvable": 1}
