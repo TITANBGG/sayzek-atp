@@ -1,4 +1,5 @@
 # Faz 1.4 — Offline yönlendirici val raporu (2026-12-17)
+> İki aşamalı yönlendiricinin güncel sonuçları [AUROC taraması ve B3c raporunda](../2026-12-17-1.4-yonlendirici-auroc/README.md) yer alıyor.
 
 ## Kapsam ve yöntem
 

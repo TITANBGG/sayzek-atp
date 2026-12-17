@@ -355,6 +355,85 @@ def test_two_stage_replay_uses_train_cv_and_deferred_val_mask(fx: Fixture, tmp_p
         main(fx.routing_args(out)[1:])
 
 
+def test_train_auroc_search_ignores_validation_payloads(
+    fx: Fixture, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts import faz1_router_auroc as search
+
+    full_grid = search.GRID
+    short_grid = [full_grid[0], full_grid[20]]
+    monkeypatch.setattr(search, "GRID", short_grid)
+    # Five independent triples, each with all three tiers represented.
+    data = search.read_jsonl(fx.data)
+    for idx, item in enumerate(data[:15]):
+        item["template_id"] = f"triple-{idx // 3}"
+    _write_jsonl(fx.data, data)
+    cache = json.loads(fx.embedding_manifest.read_text(encoding="utf-8"))
+    cache["model"] = "qwen3-embedding-8b"
+    fx.embedding_manifest.write_text(json.dumps(cache), encoding="utf-8")
+    rows = []
+    for row in search.read_jsonl(fx.labels):
+        hits = 3 if row["oracle_label"] == "small" else 0
+        row.update(
+            scorer_version="v1.4",
+            agent_scoring="first_step",
+            repeat_scores_by_tier={"small": [100] * hits + [0] * (3 - hits)},
+        )
+        rows.append(row)
+    _write_jsonl(fx.labels, rows)
+    out = tmp_path / "cv"
+    assert search.main(fx.routing_args(out)[1:]) == 0
+    diagnostics = json.loads((out / "diagnostics.json").read_text())
+    assert diagnostics["records"] == 16 * 9
+    assert diagnostics["fit"] == {"0": 11, "3": 5}
+    validation = tmp_path / "validation"
+    monkeypatch.setattr(search, "GRID", full_grid)
+    assert search.main(["--validate", *fx.routing_args(validation)[1:]]) == 0
+    finalist = json.loads((validation / "finalist.json").read_text())
+    assert finalist["id"] == 26
+    assert len(finalist["decisions"]) == 10
+    assert finalist["auroc"] == 1.0
+    monkeypatch.setattr(search, "GRID", short_grid)
+    for path in (fx.data, fx.labels, fx.embeddings):
+        _write_jsonl(
+            path,
+            [
+                row
+                for row in search.read_jsonl(path)
+                if row["item_id"] in {it.item_id for it in fx.train}
+            ],
+        )
+    rerun = tmp_path / "rerun"
+    assert search.main(fx.routing_args(rerun)[1:]) == 0
+    assert (out / "cv.json").read_bytes() == (rerun / "cv.json").read_bytes()
+
+
+def test_single_look_replay_matches_default_router_and_checks_membership(
+    fx: Fixture, tmp_path: Path
+) -> None:
+    from scripts.faz1_val_analysis import (
+        _two_stage_decisions,
+        build_parser,
+        build_store_context,
+        load_embedding_cache,
+        load_oracle_labels,
+    )
+
+    args = build_parser().parse_args(fx.routing_args(tmp_path / "out"))
+    embeddings, _ = load_embedding_cache(fx.embeddings, fx.embedding_manifest, [*fx.train, *fx.val])
+    labels = load_oracle_labels(fx.labels)
+    fit = [it for it in fx.train if it.item_id in labels]
+    fit_labels = [labels[it.item_id].label for it in fit]
+    ctx = build_store_context(fx.config, fx.models, fx.store)
+    choices, scores = _two_stage_decisions(args, ctx, fit, fit_labels, fx.val, embeddings)
+    decisions = {key: [tier, scores[key]] for key, tier in choices.items()}
+    args.two_stage_replay = tmp_path / "replay.json"
+    args.two_stage_replay.write_text(json.dumps({"id": 26, "decisions": decisions}))
+    assert _two_stage_decisions(args, ctx, fit, fit_labels, fx.val, embeddings) == (choices, scores)
+    with pytest.raises(ValueError, match="membership"):
+        _two_stage_decisions(args, ctx, fit, fit_labels, fx.val[1:], embeddings)
+
+
 def test_load_trainval_items_splits_by_pinned_membership(fx: Fixture) -> None:
     from scripts.faz1_val_analysis import load_trainval_items
 
@@ -434,6 +513,11 @@ def test_routing_reproduces_official_first_step_labels(fx: Fixture, tmp_path: Pa
     assert router["source"]["test_split_read"] is False
     names = {row["name"] for row in router["scenarios"][0]["results"]}
     assert {"B3a_embedding_lr", "B3b_knn_embedding"} <= names
+    for scenario in router["scenarios"]:
+        added = [r for r in scenario["results"] if r["name"] == "B3c_two_stage"]
+        assert len(added) == 1
+        assert sum(added[0]["tier_counts"].values()) == scenario["n_evaluated"]
+        assert added[0]["auroc_small_sufficient"] is not None
     assert router["scenarios"][0]["comparison_deferred"] == 1
 
     calibration = json.loads((out / "calibration" / "calibration_report.json").read_text("utf-8"))
@@ -443,6 +527,20 @@ def test_routing_reproduces_official_first_step_labels(fx: Fixture, tmp_path: Pa
     cost = json.loads((out / "cost" / "cost_report.json").read_text("utf-8"))
     assert cost["gpu_seconds_isolated"] == "TODO(ölçülecek)"
     assert cost["embedding_api_tokens"] == 1234
+    assert cost["mix_summaries"]["B3c_two_stage"]["mean_score"] == pytest.approx(
+        next(
+            row["macro_mean_score"]
+            for row in router["scenarios"][0]["results"]
+            if row["name"] == "B3c_two_stage"
+        )
+    )
+    assert [point["ratio"] for point in cost["price_ratio_curves"]["B3c_two_stage"]] == [
+        1.0,
+        5.0,
+        14.0,
+        25.0,
+    ]
+    assert "B3c_two_stage" not in calibration["val_evaluation"]["mix_summaries"]
     for sub in ("router", "calibration", "cost"):
         assert (out / sub / "README.md").read_text("utf-8").startswith("# Faz 1.")
 

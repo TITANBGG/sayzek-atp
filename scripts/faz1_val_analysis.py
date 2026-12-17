@@ -30,9 +30,14 @@ from typing import Any
 
 from sayzek.config import load_yaml_config
 from sayzek.gateway.app import load_runtime_config
-from sayzek.router import EmbeddingLogisticRouter, KnnEmbeddingRouter, RuleRouter
+from sayzek.router import (
+    EmbeddingLogisticRouter,
+    KnnEmbeddingRouter,
+    RuleRouter,
+    TwoStageEmbeddingRouter,
+)
 from sayzek.router.types import DEFAULT_TIER_ORDER, RoutingContext, load_tier_capabilities
-from sayzek.scoring.oracle import OracleLabel
+from sayzek.scoring.oracle import OracleLabel, threshold_for_scorer
 from sayzek.scoring.state_match import AgentScoringMode
 from sayzek.sim.b0_b1 import (
     RouteItem,
@@ -44,9 +49,11 @@ from sayzek.sim.b0_b1 import (
 )
 from sayzek.sim.baselines import (
     BaselineComparisonReport,
+    OfflineEvalResult,
     ScoreOverrides,
     _lookup_record,
     compute_oracle_table,
+    evaluate_routed_policy,
     logprob_confidence_from_record,
     run_offline_baselines,
 )
@@ -54,6 +61,7 @@ from sayzek.sim.calibration import (
     _routing_context_for_item,
     calibrate_non_large_temperatures,
     evaluate_val_with_cost_model,
+    policy_cost_tables,
     select_cascade_threshold_on_dev,
     select_rule_router_thresholds_on_dev,
 )
@@ -259,6 +267,64 @@ def _scenario(
     }
 
 
+def _two_stage_decisions(
+    args: argparse.Namespace,
+    ctx: StoreContext,
+    fit_items: list[RouteItem],
+    fit_labels: list[str],
+    val: list[RouteItem],
+    embeddings: Mapping[str, list[float]],
+) -> tuple[dict[str, str], dict[str, float]]:
+    """Use the sole frozen finalist (26) or replay its saved, single-look decisions."""
+    scored = [it for it in val if it.scorer_type != "rubric"]
+    if args.two_stage_replay is not None:
+        replay = json.loads(args.two_stage_replay.read_text(encoding="utf-8"))
+        rows = replay["decisions"]
+        if replay["id"] != 26 or set(rows) != {it.item_id for it in scored}:
+            raise ValueError("Expected candidate 26 decisions on the exact validation membership")
+        if any(tier not in DEFAULT_TIER_ORDER or not 0 <= p <= 1 for tier, p in rows.values()):
+            raise ValueError("Invalid saved two-stage decision")
+        return {k: v[0] for k, v in rows.items()}, {k: v[1] for k, v in rows.items()}
+
+    def context(item: RouteItem) -> RoutingContext:
+        return _routing_context_for_item(item).model_copy(
+            update={"embedding": embeddings[item.item_id]}
+        )
+
+    rates = []
+    for it in fit_items:
+        threshold = threshold_for_scorer(it.scorer_type)
+        hits = 0
+        for rep in REPEATS:
+            record = ctx.record(it, "small", rep)
+            score = score_item(
+                it,
+                record.response_text,
+                tool_calls_json=record.tool_calls_json,
+                agent_scoring=AGENT_SCORING,
+            )
+            hits += score >= threshold
+        rates.append(hits / len(REPEATS))
+    router = TwoStageEmbeddingRouter(
+        load_tier_capabilities(args.models),
+        feature_mode="embedding",
+        preprocessing="standard",
+        small_l2=0.001,
+        epochs=600,
+        learning_rate=1.0,
+    ).fit(
+        [it.prompt for it in fit_items],
+        fit_labels,
+        contexts=[context(it) for it in fit_items],
+        small_rates=rates,
+    )
+    decisions = {it.item_id: router.score(it.prompt, context(it)) for it in scored}
+    return (
+        {k: d.selected_tier for k, d in decisions.items()},
+        {k: d.small_sufficiency_score for k, d in decisions.items()},
+    )
+
+
 def run_routing(args: argparse.Namespace) -> int:
     """Faz 1.4 router evaluation, 1.5 cascade calibration and 1.6 cost tables."""
     _create_out_dirs(args.out_dir, ("router", "calibration", "cost"))
@@ -317,6 +383,7 @@ def run_routing(args: argparse.Namespace) -> int:
     ]
     fit_labels = [labels[it.item_id].label for it in fit_items]
     fit_vectors = [embeddings[it.item_id] for it in fit_items]
+    choices, scores = _two_stage_decisions(args, ctx, fit_items, fit_labels, val, embeddings)
     lr_router = EmbeddingLogisticRouter(capabilities, name="embedding_lr").fit(
         fit_vectors, fit_labels
     )
@@ -330,7 +397,7 @@ def run_routing(args: argparse.Namespace) -> int:
     def confidence(item: RouteItem, tier: str, record: OutputRecord) -> float:
         return logprob_confidence_from_record(item, tier, record, temperature=1.0)
 
-    def val_scenario(name: str, items: list[RouteItem]) -> dict[str, Any]:
+    def val_scenario(name: str, items: list[RouteItem]) -> tuple[dict[str, Any], OfflineEvalResult]:
         eval_items = [it for it in items if it.scorer_type != "rubric"]
         result = run_offline_baselines(
             items=eval_items,
@@ -345,9 +412,28 @@ def run_routing(args: argparse.Namespace) -> int:
             seed=42,
             **lookup,
         )
-        return _scenario(name, len(items), len(eval_items), result)
+        # Keep the published B0–B6 frontier and its AUC on their original policy set.
+        extra = evaluate_routed_policy(
+            name="B3c_two_stage",
+            items=eval_items,
+            store=ctx.store,
+            tiers=ctx.tiers,
+            tier_selector=lambda it: choices[it.item_id],
+            small_sufficiency_scores=[scores[it.item_id] for it in eval_items],
+            oracle_table=labels,
+            score_overrides=overrides,
+            **lookup,
+        )
+        b1 = next(r for r in result.results if r.name == "B1_large")
+        extra.quality_delta_vs_b1 = extra.mean_score - b1.mean_score
+        if b1.total_cost_usd > 0:
+            extra.cost_reduction_pct_vs_b1 = (
+                (b1.total_cost_usd - extra.total_cost_usd) / b1.total_cost_usd * 100
+            )
+        result.results.append(extra)
+        return _scenario(name, len(items), len(eval_items), result), extra
 
-    main_scenario = val_scenario("comparison_excluded_unsolvable_included", val)
+    main_scenario, extra_policy = val_scenario("comparison_excluded_unsolvable_included", val)
     solvable_val = [
         it
         for it in val
@@ -355,7 +441,7 @@ def run_routing(args: argparse.Namespace) -> int:
         and it.item_id in labels
         and labels[it.item_id].label != "unsolvable"
     ]
-    sensitivity = val_scenario("comparison_and_unsolvable_excluded_sensitivity", solvable_val)
+    sensitivity, _ = val_scenario("comparison_and_unsolvable_excluded_sensitivity", solvable_val)
     scenarios = [main_scenario, sensitivity]
     router_payload = {
         "scorer_alignment": alignment,
@@ -437,6 +523,12 @@ def run_routing(args: argparse.Namespace) -> int:
 
     # Faz 1.6: mix cost tables from the calibrated val evaluation.
     val_dump = val_cal.model_dump(mode="json")
+    b1 = next(r for r in val_cal.comparison.results if r.name == "B1_large")
+    summaries, curves = policy_cost_tables([extra_policy], b1, ctx.tiers)
+    val_dump["mix_summaries"][extra_policy.name] = asdict(summaries[extra_policy.name])
+    val_dump["price_ratio_curves"][extra_policy.name] = [
+        asdict(point) for point in curves[extra_policy.name]
+    ]
     embedding_rows = [
         row
         for row in main_scenario["results"]
@@ -500,6 +592,8 @@ def _router_markdown(
         "kalibrasyonu 1.5 raporundadır.",
         "- AUC ve model maliyeti embedding API ücretini içermez.",
         "- Test bölümü okunmadı.",
+        "",
+        "B3c ek satırdır. Pareto ve AUC önceki politika kümesiyle hesaplanır.",
         "",
         "| Senaryo | Politika | Makro skor | Model maliyeti (CR) | AUC [0,B1] | AUROC | "
         "Paket skorları |",
@@ -702,6 +796,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     routing = sub.add_parser("routing", help="Faz 1.4 routers, 1.5 cascade, 1.6 cost")
     add_routing_inputs(routing)
+    routing.add_argument(
+        "--two-stage-replay",
+        type=Path,
+        help="Reuse candidate 26 decisions from the pinned finalist report",
+    )
     routing.set_defaults(func=run_routing)
     size = sub.add_parser("test-size", help="Faz 1.1 PREREG §4c test size recommendation")
     _add_common(size)
