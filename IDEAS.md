@@ -2,6 +2,9 @@
 
 Yeni özellikler, optimizasyonlar veya kapsam dışı fikirler aktif faza eklenmeden önce buraya yazılır. İlgili fazın kapısı tamamlanmadan ve ihtiyaç kanıtlanmadan koda geçirilmez.
 
+## RQ4 sonrası
+- `2026-12-17` — T09 kararı uygun olursa adım çıkarımını ağ geçidine bağlamayı değerlendir. İkinci bir ajan mimarisinde aktarılabilirlik çalışması ayrı örneklem ve mimari kararı gerektirir.
+
 ## Plan v3'ten Bilerek Kapsam Dışı Bırakılanlar
 - Çok turlu konuşmalarda anlamsal önbellekleme (v1'de bypass edilir; ablasyon olarak yalnızca son N mesaj hash'i denenebilir).
 - Yeni bir LLM eğitmek veya ince ayar (fine-tuning) yapmak.
