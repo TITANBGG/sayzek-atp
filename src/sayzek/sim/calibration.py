@@ -26,6 +26,7 @@ from sayzek.scoring.oracle import UNSOLVABLE, OracleLabel, threshold_for_scorer
 from sayzek.sim.b0_b1 import RouteItem, TierPricing
 from sayzek.sim.baselines import (
     BaselineComparisonReport,
+    OfflineEvalResult,
     ScoreOverrides,
     _lookup_record,
     _score_for_item,
@@ -505,6 +506,27 @@ def _routing_context_for_item(item: RouteItem) -> RoutingContext:
     )
 
 
+def policy_cost_tables(
+    policies: Sequence[OfflineEvalResult],
+    b1: OfflineEvalResult,
+    tiers: Mapping[str, TierPricing],
+    price_ratios: Sequence[float] = (1.0, 5.0, 14.0, 25.0),
+) -> tuple[dict[str, MixSummary], dict[str, list[SensitivityPoint]]]:
+    """Use the same traffic mix and B1 calls for original and supplemental policies."""
+    prices = prices_from_tiers(tiers)
+    weights = restrict_weights(PREREG_TRAFFIC_WEIGHTS, b1.per_package_scores.keys())
+    mix_summaries: dict[str, MixSummary] = {}
+    curves: dict[str, list[SensitivityPoint]] = {}
+    for res in policies:
+        policy_key = "B4_cascade" if res.name.startswith("B4_cascade@") else res.name
+        mix_summaries[policy_key] = mix_summary(res.item_costs, weights, prices)
+        if policy_key != "B1_large":
+            curves[policy_key] = price_ratio_curve(
+                res.item_costs, b1.item_costs, weights, prices, ratios=price_ratios
+            )
+    return mix_summaries, curves
+
+
 def evaluate_val_with_cost_model(
     val_items: Sequence[RouteItem],
     store: ImmutableParquetStore,
@@ -559,24 +581,8 @@ def evaluate_val_with_cost_model(
         top_logprobs=top_logprobs,
     )
 
-    prices = prices_from_tiers(tiers)
-    present_pkgs = {it.package for it in eval_items}
-    weights = restrict_weights(PREREG_TRAFFIC_WEIGHTS, present_pkgs)
-    mix_summaries: dict[str, MixSummary] = {}
-    curves: dict[str, list[SensitivityPoint]] = {}
-
     b1_result = next(r for r in comparison.results if r.name == "B1_large")
-    for res in comparison.results:
-        policy_key = "B4_cascade" if res.name.startswith("B4_cascade@") else res.name
-        mix_summaries[policy_key] = mix_summary(res.item_costs, weights, prices)
-        if policy_key != "B1_large":
-            curves[policy_key] = price_ratio_curve(
-                res.item_costs,
-                b1_result.item_costs,
-                weights,
-                prices,
-                ratios=price_ratios,
-            )
+    mix_summaries, curves = policy_cost_tables(comparison.results, b1_result, tiers, price_ratios)
 
     stored_temps = (
         dict(temperatures_by_tier)

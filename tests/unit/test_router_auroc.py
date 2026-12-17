@@ -1,6 +1,7 @@
 """Regression checks for train-only selection of the Faz 1.4 router."""
 
 import json
+from pathlib import Path
 
 import pytest
 from scripts.faz1_router_auroc import GRID, fit_candidate, select_finalists, soft_target
@@ -96,3 +97,26 @@ def test_fold_isolation_and_roundtrip(preprocessing: str, k: int) -> None:
     assert restored.to_dict() == router.to_dict()
     for ctx in contexts.values():
         assert restored.score("q", ctx) == router.score("q", ctx)
+
+
+def test_compare_router_reports_detects_historical_numeric_drift(tmp_path: Path) -> None:
+    from scripts.compare_router_reports import compare_reports
+
+    old, new = tmp_path / "old", tmp_path / "new"
+    for root in (old, new):
+        (root / "router").mkdir(parents=True)
+        (root / "cost").mkdir()
+        rows = [{"name": "B1_large", "mean": 81.0}]
+        costs = {"mix_summaries": {}, "price_ratio_curves": {}}
+        if root == new:
+            rows.append({"name": "B3c_two_stage", "n_items": 3})
+            costs["mix_summaries"]["B3c_two_stage"] = {"mean": 82.0}
+            costs["price_ratio_curves"]["B3c_two_stage"] = [{"ratio": 1.0}]
+        scenario = {"n_evaluated": 3, "results": rows}
+        (root / "router/router_val_metrics.json").write_text(json.dumps({"scenarios": [scenario]}))
+        (root / "cost/cost_report.json").write_text(json.dumps(costs))
+    assert compare_reports(old, new) == 2
+    path = new / "router/router_val_metrics.json"
+    path.write_text(path.read_text().replace("81.0", "81.0000001"))
+    with pytest.raises(ValueError, match="mean"):
+        compare_reports(old, new)

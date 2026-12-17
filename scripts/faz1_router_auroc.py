@@ -1,4 +1,4 @@
-"""Frozen Faz 1.4 search over five training folds. No validation split or upstream reads."""
+"""Run the frozen training grid, or separately validate the single pinned finalist."""
 
 from __future__ import annotations
 
@@ -23,6 +23,9 @@ from scripts.faz1_val_analysis import (
     _write_json,
     add_routing_inputs,
     build_store_context,
+    load_embedding_cache,
+    load_oracle_labels,
+    load_trainval_items,
     read_jsonl,
 )
 
@@ -33,6 +36,7 @@ from sayzek.sim.b0_b1 import RouteItem, score_item
 from sayzek.sim.baselines import _record_cost_usd, binary_auroc
 from sayzek.sim.calibration import _routing_context_for_item
 from sayzek.sim.cost import PREREG_TRAFFIC_WEIGHTS, restrict_weights
+from sayzek.sim.splits import connected_component_ids
 
 logger = logging.getLogger(__name__)
 
@@ -240,11 +244,57 @@ def select_finalists(rows: Sequence[dict[str, Any]], b1_score: float, b1_cost: f
     return [r["id"] for r in eligible[:3]]
 
 
+def validate_finalist(args: argparse.Namespace) -> None:
+    """Score candidate 26 once and keep its decisions for the two reporting scenarios."""
+    number = 26
+    train, contexts, labels, targets = load_training(args)
+    router = fit_candidate(
+        GRID[number - 1], train, labels, targets, contexts, load_tier_capabilities(args.models)
+    )
+    _, val = load_trainval_items(args.data, args.release_items_dir, args.split_manifest)
+    components = connected_component_ids([*train, *val])
+    if {components[it.item_id] for it in train} & {components[it.item_id] for it in val}:
+        raise ValueError("Overlapping train/val components")
+    vectors, _ = load_embedding_cache(args.embeddings, args.embedding_manifest, [*train, *val])
+    scored = [it for it in val if it.scorer_type != "rubric"]
+    oracle = load_oracle_labels(args.labels)
+    truth = {it.item_id: oracle[it.item_id].label for it in scored}
+    store = build_store_context(args.config, args.models, args.store)
+    table = cache_outcomes(scored, store, truth)
+    b1_macro, b1_cr = policy_totals(scored, table, dict.fromkeys(truth, "large"))
+    scores = {}
+    choices = {}
+    for it in scored:
+        ctx = _routing_context_for_item(it).model_copy(update={"embedding": vectors[it.item_id]})
+        decision = router.score(it.prompt, ctx)
+        scores[it.item_id] = decision.small_sufficiency_score
+        choices[it.item_id] = decision.selected_tier
+    macro, cr = policy_totals(scored, table, choices)
+    _write_json(
+        args.out_dir / "finalist.json",
+        {
+            "id": number,
+            "auroc": binary_auroc([truth[k] == "small" for k in scores], list(scores.values())),
+            "macro": macro,
+            "cr": cr,
+            "b1_macro": b1_macro,
+            "b1_cr": b1_cr,
+            "packages": package_errors(scored, truth, scores, choices),
+            "counts": Counter(choices.values()),
+            "decisions": {k: [choices[k], scores[k]] for k in scores},
+        },
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     add_routing_inputs(parser)
+    parser.add_argument("--validate", action="store_true", help="Evaluate only the pinned finalist")
     args = parser.parse_args(argv)
     args.out_dir.mkdir(parents=True, exist_ok=False)
+    if args.validate:
+        validate_finalist(args)
+        return 0
     train, contexts, labels, targets = load_training(args)
     scored = [it for it in train if it.scorer_type != "rubric"]
     folds = build_grouped_folds(train, 5, 42)
