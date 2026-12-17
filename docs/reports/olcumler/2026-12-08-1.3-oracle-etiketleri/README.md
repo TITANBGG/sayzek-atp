@@ -71,7 +71,7 @@
 
 ## 2. Bilinen Sınırlılıklar ve Kapsam Notları
 
-1. **`large` düşünme bütçesi tükenmesi ve gürültülü tek-tekrar duyarlılığı:** `large` (`glm-5.3`, `enable_thinking=true`, `max_tokens=4096`) düşünme bütçesini doldurup `finish_reason == "length"` ile boş yanıt üretebilmektedir (boş yanıtlar puanlayıcıda doğal olarak başarısız olur; kesilmiş ama cevap içeren yanıtlar `primary` altında puanlayıcının verdiği skoru alır). Ölçülen: `175` `length`, bunların `171`'i boş (§3). `sensitivity_excl_truncated` altında yalnızca `1` geçerli tekrara (`n_valid_repeats == 1`) dayanan kararlar tek örnekleme dayalı olduğu için gürültülüdür (`large` için `27` öğe, §7).
+1. **`large` düşünme bütçesi tükenmesi ve gürültülü tek-tekrar duyarlılığı:** `large` (`glm-5.3`, `enable_thinking=true`, `max_tokens=4096`) düşünme bütçesini doldurup `finish_reason == "length"` ile boş yanıt üretebilmektedir (boş yanıtlar puanlayıcıda doğal olarak başarısız olur; kesilmiş ama cevap içeren yanıtlar `primary` altında puanlayıcının verdiği skoru alır). Ölçülen: `175` `length`, bunların `171`'i boş (§3). `sensitivity_excl_truncated` altında yalnızca `1` geçerli tekrara (`n_valid_repeats == 1`) dayanan kararlar tek örnekleme dayalı olduğu için gürültülüdür (`large` için `27` öğe, §7). Kesilmelerin dağılımı, maliyeti ve etiketlere etkisi için bkz. §11.
 2. **`comparison` kesilmesi ve erteleme (`ADR-010`):** `small` ve `medium` katmanlarında `max_tokens=256` sınırı `comparison` paketinde kesilmelere yol açmaktadır (`small` `75`, `medium` `149` kayıt, §3). Ayrıca `comparison` (`rubric`) öğeleri bağımsız yargıç ve insan kalibrasyonu tamamlanana kadar `deferred` (`rubric_scorer_pending`) kalır; bu raporda yalnızca kalite bayrakları raporlanır.
 3. **`small` katmanı iki sunucu yapılandırması:** `small` katmanı aynı model revizyonu altında iki farklı `upstream_fingerprint` (`vllm-0.28.0-tp2-5ac704fc` ve `vllm-0.28.0-1bc396dd`) üzerinden yanıt almıştır. Öğeler parmak izlerine rastgele atanmadığı için §5'teki ortalama farkları sunucu yapılandırmasına nedensel olarak bağlanamaz.
 4. **Aşama 3b EVREN `503` dönemi:** `large` katmanı toplanırken EVREN aralıklı `503`/`429` yanıtları döndürmüş ve toplayıcı geri çekilme (backoff) ile devam etmiştir. Tam kapsama (`5304 / 5304`) `2026-12-10` tarihinde tamamlanmış ve nihai etiketleme `--allow-partial` olmadan çalıştırılmıştır (§6).
@@ -216,6 +216,44 @@
 - **Değişen etiketler:** `31` öğe, tamamı `classification` (`unsolvable → medium 8`, `large → small 8`, `unsolvable → small 6`, `large → medium 6`, `medium → small 2`, `unsolvable → large 1`); diğer paketlerde puan ya da etiket değişikliği `0`.
 - **Kalan `50` monoton olmayan öğe:** `27`'sinde üst katman `3/3` başka bir seçenek seçiyor, `12`'sinde `large` düşünme bütçesinde (`4096`) kesilip boş dönüyor, `11`'inde üst katman `1/3` doğru (sınırda örnekleme gürültüsü). Ayrıca `46` öğede `9` çağrının en az `5`'i aynı yanlış seçenekte birleşiyor; bunlar altın etiket hatası adayıdır ve insan doğrulamasında öncelik verilmelidir. *(İlk sayım `44` idi; o hesap `v1.3` katı eşleşmesiyle yapıldığı için doğru numaralı yanıtları da yanlış sayıyordu. `v1.4` eşlemesiyle yeniden hesap ve liste: `scripts/classification_gold_candidates.py`, [`docs/proje-sahibi/13-classification-altin-adaylari.md`](../../../proje-sahibi/13-classification-altin-adaylari.md).)*
 
+## 11. `large` Kesilme Analizi (`max_tokens = 4096`, `2026-12-10`)
+`large` katmanı (`glm-5.3`, düşünme açık) `5304` çağrının `175`'inde (`%3,3`) `finish_reason == "length"` ile kesildi. Bu bölüm kesilmelerin nerede toplandığını ve etiketlere etkisini inceler. Model çağrısı yapılmadı; yalnız `train+val`, `v1.4` etiketleri ve draft4 yayın paketindeki yanıtlar kullanıldı:
+
+```powershell
+uv run python scripts/large_truncation_report.py --release-dir runs/release/tr-routebench-v1-draft4-trainval --labels runs/oracle-labels-v1draft4-scorer14-20261210/oracle_labels.jsonl --out runs/large-truncation-20261210/summary.json
+```
+
+**Kesilmelerin yeri:**
+- **Hepsi bütçe sınırında:** `175` kesilmenin `175`'i tam `4096` çıktı token'ında duruyor. `171`'inde yanıt metni yok: düşünme bitmeden bütçe tükeniyor. Düşünme içeriği depoya yazılmadığı için bunun bir döngü mü yoksa uzun ama ilerleyen bir akıl yürütme mi olduğu ayırt edilemiyor.
+- **Paket:** `numeric` `79/1176` (`%6,7`), `agent` `29/588` (`%4,9`), `classification` `40/888` (`%4,5`), `comparison` `26/1176` (`%2,2`), `extraction` `1/1476` (`%0,1`).
+- **Zorluk:** zor `122/2505` (`%4,9`), orta `49/1473` (`%3,3`), kolay `4/1326` (`%0,3`).
+- **Bölüm:** train `152/4368` (`%3,5`), validation `23/936` (`%2,5`).
+- **Günler arası fark paket karışımından geliyor:** `2026-12-10`'daki yüksek oran (`74/1007`, `%7,3`) o gün toplanan çağrıların neredeyse tamamının `numeric` olmasından kaynaklanıyor. Tüm `large` çağrıları tek bir sunucu parmak izinden (`vllm-0.28.1rc1.dev580+g385dce36b-tp8-ep-1fdba6cd`) geldi; sunucu değişikliğine işaret yok. `numeric` içinde `2026-12-09` (`4/158`) ile `2026-12-10` (`74/988`) arasındaki fark ayrıştırılmadı; küçük örneklem ve farklı öğeler söz konusu.
+- **Çoğunlukla rastlantısal:** Kesilme `110` soruya dağılıyor. `64` soruda yalnızca `1`, `27` soruda `2`, `19` soruda `3` tekrar kesildi. Aynı sorunun diğer tekrarları çoğunlukla bitiyor.
+- **Bütçe dağılımın kuyruğunu kesiyor:** Bitmiş `large` yanıtlarının `121`'i `2048–3072`, `48`'i `3072–4096` token kullandı. Sınır, uzayan bir dağılımın kuyruğunu kesiyor.
+
+**Maliyet ve gecikme:**
+- Kesilen `175` çağrı (`%3,3`), `large` çıktı token'larının `%23,3`'ünü tüketiyor (`716.800 / 3.078.208`).
+- Kesilen çağrıların medyan gecikmesi `176,3` sn, bitenlerinki `12,5` sn.
+- Faz 1 maliyet/gecikme raporunda `large` katmanının kuyruğunu bu çağrılar belirleyecek; kesilmeli ve kesilmesiz değerler ayrı verilmeli.
+
+**Etiketlere etkisi (`v1.4`):** Kesilmeli `110` sorudan `15`'i `comparison` (ertelendi). Kalan `95` soru:
+
+| Etki | Soru |
+| :--- | ---: |
+| Zararsız (`large` yine yeterli) | `24` |
+| Kesilmeden bağımsız (`large` kesilenler doğru sayılsa bile yetersiz) | `27` |
+| Belirleyici (`large` kesilenler doğru sayılsaydı yeterli olurdu) | `44` |
+
+- **Üst sınır:** `44` belirleyici sorudaki kesilmelerin hepsi doğru yanıtla bitseydi `25` çözülemez soru `large` olurdu ve `17` sorunun monoton olmama işareti kalkardı (`217 → 200`). Kalan `19` sorunun (`small 13`, `medium 6`) etiketi değişmezdi.
+- **Gerçekçi beklenti üst sınırın altında:** Kesilmeli sorularda `large`'ın biten tekrarları yalnızca `68/136` (`%50,0`) doğru; tüm etiketli sorularda bu oran `3374/3979` (`%84,8`). Bu sorular zaten zor. Bütçe büyütülse de kesilen tekrarların hepsinin doğru bitmesi beklenmez.
+- **Mevcut duyarlılık varyantı:** `sensitivity_excl_truncated` kesilen tekrarları dışarıda bırakıyor ve `126` çözülemez + `16` belirsiz veriyor (§4, §10). Birincil sonuç (`142` çözülemez) ile bu iki varyant birlikte raporlanmalı.
+
+**Değerlendirme:**
+- Birincil etiketin kesilmeyi başarısızlık sayması yönlendirme açısından doğru. Bu yapılandırmayla `large`'a giden bir istek gerçekten bu yanıtı alır.
+- **Yalnızca kesilen çağrıları yeniden toplamak yapılmamalı.** Sonuca göre seçilmiş yeniden deneme, `large`'ı yapay olarak iyileştirir.
+- Bütçeyi değiştirmek örnekleme parametresini değiştirir. Bu, yeni bir deney ve tüm `large` katmanının yeniden toplanması demektir (Sert Kapı 8). Bu karar ancak test koşusundan önce verilebilir.
+
 ---
 
 ### Uyarılar
@@ -225,6 +263,7 @@
 ### Doğrulayamadıklarım
 - Çözülemez ve monoton olmayan öğelerin nedenleri (gerçek zorluk, tekrarlar arası örnekleme gürültüsü, altın cevap ya da puanlayıcı hatası) öğe düzeyinde incelenmedi.
 - §5'teki parmak izi farklarının sunucu yapılandırmasından mı yoksa öğe karışımından mı kaynaklandığı ayrıştırılmadı.
+- `large` kesilmelerinin bir düşünme döngüsü mü yoksa uzun ama ilerleyen bir akıl yürütme mi olduğu (düşünme içeriği saklanmıyor, §11).
 
 ### Test edilmeyen varsayımlar
 - Toplamanın `v1.2`, etiketlemenin `v1.3` puanlayıcı sürümüyle yapılmasının, `agent` puanlama modu (`first_step`) dışında etiketleri etkilemediği.
