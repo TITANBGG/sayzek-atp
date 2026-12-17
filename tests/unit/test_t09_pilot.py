@@ -71,6 +71,36 @@ def test_budget_guard() -> None:
         budget.reserve({"messages": [], "max_tokens": 200_000})
 
 
+async def test_wrong_call_then_recovery_cannot_earn_full_trace_credit() -> None:
+    """A correct suffix after an unexpected first tool must still score zero."""
+    pytest.importorskip("langgraph.graph", reason="Install the optional t09 extra for LangGraph")
+    task = load_tasks()[1]
+    steps = task["agent_spec"]["expected_tool_trace"]
+    sequence = iter([steps[-1], *steps])
+    rows: list[dict[str, Any]] = []
+
+    async def record(row: dict[str, Any]) -> None:
+        rows.append(row)
+
+    async def fake(tier: str, payload: dict[str, Any]) -> dict[str, Any]:
+        msg: dict[str, Any] = {"role": "assistant", "content": "ok"}
+        if "tools" in payload:
+            if len(rows) == 2:
+                assert json.loads(payload["messages"][-1]["content"]) == {
+                    "error": "unexpected_call"
+                }
+            msg["tool_calls"] = [reference_call(next(sequence), len(rows))]
+        return {
+            "choices": [{"message": msg}],
+            "usage": {"prompt_tokens": 5, "completion_tokens": 2},
+        }
+
+    result = await run_episode(task, "medium", "medium", fake, record)
+    assert result["completed"] and result["score"] == 0 and result["errors"] == 1
+    assert rows[1]["schema_valid"] and rows[1]["errors"] == ["unexpected_call"]
+    assert rows[-1]["step"] == "observation"
+
+
 async def test_client_uses_loopback_and_stops_on_drift() -> None:
     import httpx
     from openai import AsyncOpenAI
