@@ -13,6 +13,10 @@ RQ4, çok adımlı ajan hatlarında adım düzeyi yönlendirmenin (planlama → 
 3. **`X-Agent-Step` başlığı:** Varsa yalnızca yardımcı ipucu olarak değerlendirilir, zorunlu değildir.
 4. **Fizibilite kapısı (T09):** Kurallar Faz 1.9'daki 20 görevlik pilotta elle etiketlenmiş adımlara karşı kalibre edilir; küçük/orta katmanın geçerli `tool_calls` oranı ve adım çıkarım doğruluğu önceden yazılı eşiği geçmezse RQ4 orta–büyük karşılaştırmasına indirilir veya keşifsel olarak raporlanır.
 
+## Uygulama notu (17 Aralık 2026)
+
+T09 ölçümünde ilk eşleşen kural uygulanır. Boş `tools` listesi araç sunmaz. Dolu bir listede son mesajın rolü `tool` olsa da ikinci kural önceliklidir. Araçsız son `tool` mesajı gözlem, geçmişte araç sonucu bulunan ve başka bir rolle biten araçsız dizi sorgudur. `X-Agent-Step` yalnızca ayrı bir ipucu olarak kaydedilir. Bu yorum ağ geçidinin yönlendirmesini değiştirmez.
+
 ## Alternatifler
 - **Zorunlu özel HTTP başlığı (`X-Agent-Step`):** Mevcut istemcilerin yalnızca `base_url` değiştirerek bağlanma ilkesini bozar.
 - **Birden fazla ajan mimarisi:** Örneklem bütçesi (~100 görev) bölünür ve istatistiksel karşılaştırma zayıflar.

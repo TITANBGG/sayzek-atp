@@ -35,6 +35,12 @@ dependencies = [
 sayzek = "sayzek.cli:main"
 
 [project.optional-dependencies]
+t09 = [
+  # Orchestrate separate planner and executor nodes for the ADR-008 feasibility pilot.
+  "langgraph>=1,<2",
+  # Connect the graph directly to the loopback gateway with the contract-tested async SDK.
+  "openai>=1.55",
+]
 pilot = [
   # Compare pure-Python Turkish morphological analysis in Faz 0.12 (ADR-009).
   "zeyrek>=0.2",
