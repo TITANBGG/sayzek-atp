@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "dataset_sha256": "170cf5574ea9f300de6cfbc3dc479d954d49a5e74736fc8de9b1a8a14f88737f",
+  "counts": {
+    "train": 1456,
+    "val": 312,
+    "test": 1176
+  },
+  "membership_sha256": {
+    "train": "ae1acb3d42b7de875da194d21476563f79770f4ef0290458f4818a0946b47f36",
+    "val": "fa34b4c6c41b0bde79b80224b6feea7c14acf59c47c6beb4ff87b9fbe8e33319",
+    "test": "13f1541d120b3a9b3415f547f5e9a58c36d107e1b5669416e0111f16fdbb7826"
+  }
+}

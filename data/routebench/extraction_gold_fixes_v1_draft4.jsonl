@@ -1,0 +1,816 @@
+{"item_id":"rb1-ext-001-01","old_gold":"3 Mart 2025","new_gold":"3 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-001-02","old_gold":"Emre Yalçın'a devredildi","new_gold":"Emre Yalçın","method":"minimal_span_llm","proposal":"Emre Yalçın","reason":null}
+{"item_id":"rb1-ext-001-03","old_gold":"salon tahsisinin iptal edildiğini","new_gold":"salon tahsisinin iptal edildiğini","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-001-04","old_gold":"14 Mart'ta başka bir ilde görevli olacak adaylar","new_gold":"14 Mart'ta başka bir ilde görevli olacak adaylar","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-002-01","old_gold":"420 bin liraya","new_gold":"420 bin lira","method":"minimal_span_llm","proposal":"420 bin lira","reason":null}
+{"item_id":"rb1-ext-002-02","old_gold":"Kerem Alpay'a","new_gold":"Kerem Alpay","method":"minimal_span_llm","proposal":"Kerem Alpay","reason":null}
+{"item_id":"rb1-ext-002-03","old_gold":"soğuk hava deposu","new_gold":"soğuk hava deposu","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-002-04","old_gold":"9 Nisan'da","new_gold":"9 Nisan","method":"minimal_span_llm","proposal":"9 Nisan","reason":null}
+{"item_id":"rb1-ext-003-01","old_gold":"basınç sensörü","new_gold":"basınç sensörü","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-003-02","old_gold":"Emre Yılmaz","new_gold":"Emre Yılmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-003-03","old_gold":"acil kontrol","new_gold":"acil kontrol","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-003-04","old_gold":"Dr. Aylin Çetin","new_gold":"Dr. Aylin Çetin","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-004-01","old_gold":"Aylin Demir","new_gold":"Aylin Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-004-02","old_gold":"Burak Kaya'ya","new_gold":"Burak Kaya","method":"minimal_span_llm","proposal":"Burak Kaya","reason":null}
+{"item_id":"rb1-ext-004-03","old_gold":"20 Mart'a","new_gold":"20 Mart","method":"minimal_span_llm","proposal":"20 Mart","reason":null}
+{"item_id":"rb1-ext-004-04","old_gold":"17 Mart'ta","new_gold":"17 Mart","method":"minimal_span_llm","proposal":"17 Mart","reason":null}
+{"item_id":"rb1-ext-005-01","old_gold":"20 Mart 2025","new_gold":"20 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-005-02","old_gold":"Burak Yıldız","new_gold":"Burak Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-005-03","old_gold":"3 Nisan 2025","new_gold":"3 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-005-04","old_gold":"2 Nisan 2025","new_gold":"2 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-006-01","old_gold":"ayda ikiye","new_gold":"ayda iki","method":"minimal_span_llm","proposal":"ayda iki","reason":null}
+{"item_id":"rb1-ext-006-02","old_gold":"10 iş gününe","new_gold":"10 iş günü","method":"minimal_span_llm","proposal":"10 iş günü","reason":null}
+{"item_id":"rb1-ext-006-03","old_gold":"Mavi Kalem Makine Sanayi'ye","new_gold":"Mavi Kalem Makine Sanayi","method":"minimal_span_llm","proposal":"Mavi Kalem Makine Sanayi","reason":null}
+{"item_id":"rb1-ext-006-04","old_gold":"Yeşil Döngü'de","new_gold":"Yeşil Döngü","method":"minimal_span_llm","proposal":"Yeşil Döngü","reason":null}
+{"item_id":"rb1-ext-007-01","old_gold":"Kerem Yıldız","new_gold":"Kerem Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-007-02","old_gold":"18 Mart'ta","new_gold":"18 Mart","method":"minimal_span_llm","proposal":"18 Mart","reason":null}
+{"item_id":"rb1-ext-007-03","old_gold":"25 Mart'a","new_gold":"25 Mart","method":"minimal_span_llm","proposal":"25 Mart","reason":null}
+{"item_id":"rb1-ext-007-04","old_gold":"21 Mart'ta","new_gold":"21 Mart","method":"minimal_span_llm","proposal":"21 Mart","reason":null}
+{"item_id":"rb1-ext-008-01","old_gold":"12 Mart'ta","new_gold":"12 Mart","method":"minimal_span_llm","proposal":"12 Mart","reason":null}
+{"item_id":"rb1-ext-008-02","old_gold":"16 Mart'a","new_gold":"16 Mart","method":"minimal_span_llm","proposal":"16 Mart","reason":null}
+{"item_id":"rb1-ext-008-03","old_gold":"Burak Şen","new_gold":"Burak Şen","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-008-04","old_gold":"Kuzey Şube'yi","new_gold":"Kuzey Şube","method":"minimal_span_llm","proposal":"Kuzey Şube","reason":null}
+{"item_id":"rb1-ext-009-01","old_gold":"3 Mart 2025","new_gold":"3 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-009-02","old_gold":"17 Mart 2025","new_gold":"17 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-009-03","old_gold":"tarafların karşılıklı mutabakatıyla","new_gold":"tarafların karşılıklı mutabakatıyla","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-009-04","old_gold":"1 Nisan 2025","new_gold":"1 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-010-01","old_gold":"15 iş günü","new_gold":"15 iş günü","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-010-02","old_gold":"25 iş gününe","new_gold":"25 iş günü","method":"minimal_span_llm","proposal":"25 iş günü","reason":null}
+{"item_id":"rb1-ext-010-03","old_gold":"72 saate","new_gold":"72 saat","method":"minimal_span_llm","proposal":"72 saat","reason":null}
+{"item_id":"rb1-ext-010-04","old_gold":"işletmeciye","new_gold":"işletmeci","method":"minimal_span_llm","proposal":"işletmeci","reason":null}
+{"item_id":"rb1-ext-011-01","old_gold":"12 numaralı odadaki","new_gold":"12 numaralı oda","method":"minimal_span_llm","proposal":"12 numaralı oda","reason":null}
+{"item_id":"rb1-ext-011-02","old_gold":"10 Mart'a","new_gold":"10 Mart","method":"minimal_span_llm","proposal":"10 Mart","reason":null}
+{"item_id":"rb1-ext-011-03","old_gold":"Selin Kaya'ya","new_gold":"Selin Kaya","method":"minimal_span_llm","proposal":"Selin Kaya","reason":null}
+{"item_id":"rb1-ext-011-04","old_gold":"11 Mart'ta","new_gold":"11 Mart","method":"minimal_span_llm","proposal":"11 Mart","reason":null}
+{"item_id":"rb1-ext-012-01","old_gold":"Deniz Kaya","new_gold":"Deniz Kaya","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-012-02","old_gold":"21 Mart'a ertelendi","new_gold":"21 Mart","method":"minimal_span_llm","proposal":"21 Mart","reason":null}
+{"item_id":"rb1-ext-012-03","old_gold":"Ali Demir","new_gold":"Ali Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-012-04","old_gold":"Selin Arslan","new_gold":"Selin Arslan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-013-01","old_gold":"1 Nisan 2025","new_gold":"1 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-013-02","old_gold":"30 Nisan 2025","new_gold":"30 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-013-03","old_gold":"5 Nisan 2025","new_gold":"5 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-013-04","old_gold":"yeni eğitmen ataması yapılamadığı için","new_gold":"yeni eğitmen ataması yapılamadığı","method":"minimal_span_llm","proposal":"yeni eğitmen ataması yapılamadığı","reason":null}
+{"item_id":"rb1-ext-014-01","old_gold":"18 Nisan 2025","new_gold":"18 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-014-02","old_gold":"2 Temmuz 2025","new_gold":"2 Temmuz 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-014-03","old_gold":"10 Ağustos 2025","new_gold":"10 Ağustos 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-014-04","old_gold":"15 Ağustos 2025","new_gold":"15 Ağustos 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-015-01","old_gold":"14 Mayıs 2025","new_gold":"14 Mayıs 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-015-02","old_gold":"Deniz Kaptan","new_gold":"Deniz Kaptan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-015-03","old_gold":"20 Mayıs 2025","new_gold":"20 Mayıs 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-015-04","old_gold":"21 Mayıs","new_gold":"21 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-016-01","old_gold":"Ayşe Demir","new_gold":"Ayşe Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-016-02","old_gold":"14 Mayıs","new_gold":"14 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-016-03","old_gold":"Burak Şen","new_gold":"Burak Şen","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-016-04","old_gold":"Alerjen Yönetimi","new_gold":"Alerjen Yönetimi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-017-01","old_gold":"12 Mart'ta","new_gold":"12 Mart","method":"minimal_span_llm","proposal":"12 Mart","reason":null}
+{"item_id":"rb1-ext-017-02","old_gold":"19 Mart'a","new_gold":"19 Mart","method":"minimal_span_llm","proposal":"19 Mart","reason":null}
+{"item_id":"rb1-ext-017-03","old_gold":"Selin Arslan","new_gold":"Selin Arslan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-017-04","old_gold":"Kerem Yıldırım","new_gold":"Kerem Yıldırım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-018-01","old_gold":"5 Nisan 2025","new_gold":"5 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-018-02","old_gold":"12 Nisan 2025","new_gold":"12 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-018-03","old_gold":"7 Nisan 2025","new_gold":"7 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-018-04","old_gold":"ek bir protokol","new_gold":"ek bir protokol","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-019-01","old_gold":"SF-220","new_gold":"SF-220","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-019-02","old_gold":"19 Mart'a","new_gold":"19 Mart","method":"minimal_span_llm","proposal":"19 Mart","reason":null}
+{"item_id":"rb1-ext-019-03","old_gold":"26 Mart'a kadar","new_gold":"26 Mart","method":"minimal_span_llm","proposal":"26 Mart","reason":null}
+{"item_id":"rb1-ext-019-04","old_gold":"Biyomedikal Mühendisliği'ne","new_gold":"Biyomedikal Mühendisliği","method":"minimal_span_llm","proposal":"Biyomedikal Mühendisliği","reason":null}
+{"item_id":"rb1-ext-020-01","old_gold":"Kıvanç Demir'e","new_gold":"Kıvanç Demir","method":"minimal_span_llm","proposal":"Kıvanç Demir","reason":null}
+{"item_id":"rb1-ext-020-02","old_gold":"Selin Yıldız","new_gold":"Selin Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-020-03","old_gold":"16 Mart'a","new_gold":"16 Mart","method":"minimal_span_llm","proposal":"16 Mart","reason":null}
+{"item_id":"rb1-ext-020-04","old_gold":"18 Mart'ta","new_gold":"18 Mart","method":"minimal_span_llm","proposal":"18 Mart","reason":null}
+{"item_id":"rb1-ext-021-01","old_gold":"12 Mart","new_gold":"12 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-021-02","old_gold":"Kerem Aydın","new_gold":"Kerem Aydın","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-021-03","old_gold":"22 Mart","new_gold":"22 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-021-04","old_gold":"25 Mart","new_gold":"25 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-022-01","old_gold":"10 Ocak","new_gold":"10 Ocak","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-022-02","old_gold":"Deniz Yıldız","new_gold":"Deniz Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-022-03","old_gold":"13 Ocak","new_gold":"13 Ocak","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-022-04","old_gold":"personel eğitimde olacaktı","new_gold":"personel eğitimde olacaktı","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-023-01","old_gold":"Mavişehir Gümrük Müşavirliği","new_gold":"Mavişehir Gümrük Müşavirliği","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-023-02","old_gold":"14 Mart 2025","new_gold":"14 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-023-03","old_gold":"13 Mart'ta","new_gold":"13 Mart","method":"minimal_span_llm","proposal":"13 Mart","reason":null}
+{"item_id":"rb1-ext-023-04","old_gold":"17 Mart'ta","new_gold":"17 Mart","method":"minimal_span_llm","proposal":"17 Mart","reason":null}
+{"item_id":"rb1-ext-024-01","old_gold":"12 Haziran'dan itibaren","new_gold":"12 Haziran","method":"minimal_span_llm","proposal":"12 Haziran","reason":null}
+{"item_id":"rb1-ext-024-02","old_gold":"Mert Kaya","new_gold":"Mert Kaya","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-024-03","old_gold":"16 Haziran'da","new_gold":"16 Haziran","method":"minimal_span_llm","proposal":"16 Haziran","reason":null}
+{"item_id":"rb1-ext-024-04","old_gold":"20 Haziran'da","new_gold":"20 Haziran","method":"minimal_span_llm","proposal":"20 Haziran","reason":null}
+{"item_id":"rb1-ext-025-01","old_gold":"10 Haziran'daki","new_gold":"10 Haziran","method":"minimal_span_llm","proposal":"10 Haziran","reason":null}
+{"item_id":"rb1-ext-025-02","old_gold":"Temel İstatistiksel Proses Kontrol","new_gold":"Temel İstatistiksel Proses Kontrol","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-025-03","old_gold":"2 Haziran'a kadar","new_gold":"2 Haziran","method":"minimal_span_llm","proposal":"2 Haziran","reason":null}
+{"item_id":"rb1-ext-025-04","old_gold":"12 Haziran'da","new_gold":"12 Haziran","method":"minimal_span_llm","proposal":"12 Haziran","reason":null}
+{"item_id":"rb1-ext-026-01","old_gold":"15 Mayıs 2025","new_gold":"İlk revizyon","method":"manual_text_correction","proposal":"15 Mayıs 2025","reason":"Soru revizyonu soruyor; eski altın cevap revizyonun tarihiydi."}
+{"item_id":"rb1-ext-026-02","old_gold":"15 Temmuz 2025","new_gold":"15 Temmuz 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-026-03","old_gold":"YeşilDönüşüm","new_gold":"YeşilDönüşüm","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-026-04","old_gold":"YeşilDönüşüm Atık Yönetimi Ltd. Şti.","new_gold":"YeşilDönüşüm Atık Yönetimi Ltd. Şti.","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-027-01","old_gold":"Mavi İplik Makine Ltd.","new_gold":"Mavi İplik Makine Ltd.","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-027-02","old_gold":"19 Mart 2025","new_gold":"19 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-027-03","old_gold":"21 Mart 2025","new_gold":"21 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-027-04","old_gold":"parça bedelinin","new_gold":"parça bedelinin","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-028-01","old_gold":"Canan Yılmaz","new_gold":"Canan Yılmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-028-02","old_gold":"15 Mart'a","new_gold":"15 Mart","method":"minimal_span_llm","proposal":"15 Mart","reason":null}
+{"item_id":"rb1-ext-028-03","old_gold":"Selin Acar","new_gold":"Selin Acar","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-028-04","old_gold":"yeni atanan müdürün göreve başlamasıyla","new_gold":"yeni atanan müdürün göreve başlamasıyla","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-029-01","old_gold":"14 Mart’ta","new_gold":"14 Mart","method":"minimal_span_llm","proposal":"14 Mart","reason":null}
+{"item_id":"rb1-ext-029-02","old_gold":"Tolga Erdem’in 10-12 Mart arası izinli olması","new_gold":"Tolga Erdem’in 10-12 Mart arası izinli olması","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-029-03","old_gold":"Selin Aksoy","new_gold":"Selin Aksoy","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-029-04","old_gold":"21 Mart’a","new_gold":"21 Mart","method":"minimal_span_llm","proposal":"21 Mart","reason":null}
+{"item_id":"rb1-ext-030-01","old_gold":"10 Haziran 2025","new_gold":"10 Haziran 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-030-02","old_gold":"Altınkule İnşaat","new_gold":"Altınkule İnşaat","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-030-03","old_gold":"15 kişiye","new_gold":"15 kişi","method":"manual_span_override","proposal":"15","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-030-04","old_gold":"20 Haziran 2025","new_gold":"20 Haziran 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-031-01","old_gold":"12 Mayıs 2025","new_gold":"12 Mayıs 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-031-02","old_gold":"27 Mayıs’a","new_gold":"27 Mayıs","method":"minimal_span_llm","proposal":"27 Mayıs","reason":null}
+{"item_id":"rb1-ext-031-03","old_gold":"23 Mayıs’ta","new_gold":"23 Mayıs","method":"minimal_span_llm","proposal":"23 Mayıs","reason":null}
+{"item_id":"rb1-ext-031-04","old_gold":"6 Haziran’da","new_gold":"6 Haziran","method":"minimal_span_llm","proposal":"6 Haziran","reason":null}
+{"item_id":"rb1-ext-032-01","old_gold":"15 Mart'a","new_gold":"15 Mart","method":"minimal_span_llm","proposal":"15 Mart","reason":null}
+{"item_id":"rb1-ext-032-02","old_gold":"onay süreci tamamlanmadığı için","new_gold":"onay süreci tamamlanmadığı için","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-032-03","old_gold":"Mehmet Demir","new_gold":"Mehmet Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-032-04","old_gold":"Antalya şubesinden","new_gold":"Antalya şubesi","method":"minimal_span_llm","proposal":"Antalya şubesi","reason":null}
+{"item_id":"rb1-ext-033-01","old_gold":"12 adet","new_gold":"12 adet","method":"unchanged","proposal":"12","reason":"manual_keep: 'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-033-02","old_gold":"3 Mart 2025","new_gold":"3 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-033-03","old_gold":"Sigorta ve Risk Yönetimi Birimi'ne","new_gold":"Sigorta ve Risk Yönetimi Birimi","method":"minimal_span_llm","proposal":"Sigorta ve Risk Yönetimi Birimi","reason":null}
+{"item_id":"rb1-ext-033-04","old_gold":"10 Mart 2025","new_gold":"10 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-034-01","old_gold":"Aylin Demir'den Barış Yılmaz'a","new_gold":"Aylin Demir'den Barış Yılmaz'a","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-034-02","old_gold":"19 Nisan 2026'ya","new_gold":"19 Nisan 2026","method":"minimal_span_llm","proposal":"19 Nisan 2026","reason":null}
+{"item_id":"rb1-ext-034-03","old_gold":"30 Haziran 2026'ya kadar","new_gold":"30 Haziran 2026","method":"minimal_span_llm","proposal":"30 Haziran 2026","reason":null}
+{"item_id":"rb1-ext-034-04","old_gold":"Sarp Teknik'in","new_gold":"Sarp Teknik'in","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-035-01","old_gold":"manyetik sensör","new_gold":"manyetik sensör","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-035-02","old_gold":"17 Mayıs","new_gold":"17 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-035-03","old_gold":"20 Mayıs","new_gold":"20 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-035-04","old_gold":"21 Mayıs","new_gold":"21 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-036-01","old_gold":"Burak Demir","new_gold":"Burak Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-036-02","old_gold":"22 Haziran'a","new_gold":"22 Haziran","method":"minimal_span_llm","proposal":"22 Haziran","reason":null}
+{"item_id":"rb1-ext-036-03","old_gold":"Deniz Yılmaz","new_gold":"Deniz Yılmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-036-04","old_gold":"Kerem Öz","new_gold":"Kerem Öz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-037-01","old_gold":"1 Nisan 2025","new_gold":"1 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-037-02","old_gold":"15 Nisan 2025","new_gold":"15 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-037-03","old_gold":"İlker Demir","new_gold":"İlker Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-037-04","old_gold":"20 Mart 2025","new_gold":"20 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-038-01","old_gold":"30 Nisan 2025","new_gold":"30 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-038-02","old_gold":"Anadolu Laboratuvar Hizmetleri","new_gold":"Anadolu Laboratuvar Hizmetleri","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-038-03","old_gold":"1 Mayıs 2025","new_gold":"1 Mayıs 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-038-04","old_gold":"hastane kalite birimine","new_gold":"hastane kalite birimi","method":"minimal_span_llm","proposal":"hastane kalite birimi","reason":null}
+{"item_id":"rb1-ext-039-01","old_gold":"3. bloktaki","new_gold":"3. bloktaki","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-039-02","old_gold":"17 Mart'a","new_gold":"17 Mart","method":"minimal_span_llm","proposal":"17 Mart","reason":null}
+{"item_id":"rb1-ext-039-03","old_gold":"21 Mart","new_gold":"21 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-039-04","old_gold":"21 Mart'ta","new_gold":"21 Mart","method":"minimal_span_llm","proposal":"21 Mart","reason":null}
+{"item_id":"rb1-ext-040-01","old_gold":"14 Haziran'a","new_gold":"14 Haziran","method":"minimal_span_llm","proposal":"14 Haziran","reason":null}
+{"item_id":"rb1-ext-040-02","old_gold":"Çınar Şube'den","new_gold":"Çınar Şube","method":"minimal_span_llm","proposal":"Çınar Şube","reason":null}
+{"item_id":"rb1-ext-040-03","old_gold":"Emre Çelik","new_gold":"Emre Çelik","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-040-04","old_gold":"Ceren Yılmaz","new_gold":"Ceren Yılmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-041-01","old_gold":"15 Haziran'da","new_gold":"15 Haziran","method":"minimal_span_llm","proposal":"15 Haziran","reason":null}
+{"item_id":"rb1-ext-041-02","old_gold":"Canan Yılmaz","new_gold":"Canan Yılmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-041-03","old_gold":"18 Haziran'a","new_gold":"18 Haziran","method":"minimal_span_llm","proposal":"18 Haziran","reason":null}
+{"item_id":"rb1-ext-041-04","old_gold":"23 Haziran'da","new_gold":"23 Haziran","method":"minimal_span_llm","proposal":"23 Haziran","reason":null}
+{"item_id":"rb1-ext-042-01","old_gold":"1.350.000 TL","new_gold":"1.350.000 TL","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-042-02","old_gold":"şantiye denetim raporundaki gecikme","new_gold":"şantiye denetim raporundaki gecikme","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-042-03","old_gold":"Altın Kiriş İnşaat","new_gold":"Altın Kiriş İnşaat","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-042-04","old_gold":"5 Haziran 2025","new_gold":"5 Haziran 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-043-01","old_gold":"Kerem Aslan","new_gold":"Kerem Aslan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-043-02","old_gold":"batarya arızası","new_gold":"batarya arızası","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-043-03","old_gold":"8 Mayıs'a","new_gold":"8 Mayıs","method":"minimal_span_llm","proposal":"8 Mayıs","reason":null}
+{"item_id":"rb1-ext-043-04","old_gold":"anakart arızası","new_gold":"anakart arızası","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-044-01","old_gold":"Yıldız Yemek A.Ş.","new_gold":"Yıldız Yemek A.Ş.","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-044-02","old_gold":"Baran Yılmaz","new_gold":"Baran Yılmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-044-03","old_gold":"3 Nisan","new_gold":"3 Nisan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-044-04","old_gold":"5 Nisan","new_gold":"5 Nisan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-045-01","old_gold":"Selin Arda'ya","new_gold":"Selin Arda","method":"minimal_span_llm","proposal":"Selin Arda","reason":null}
+{"item_id":"rb1-ext-045-02","old_gold":"14 Mart'ta","new_gold":"14 Mart","method":"minimal_span_llm","proposal":"14 Mart","reason":null}
+{"item_id":"rb1-ext-045-03","old_gold":"güvenlik izni eksikliği nedeniyle","new_gold":"güvenlik izni eksikliği","method":"minimal_span_llm","proposal":"güvenlik izni eksikliği","reason":null}
+{"item_id":"rb1-ext-045-04","old_gold":"mali işler birimine","new_gold":"mali işler birimi","method":"minimal_span_llm","proposal":"mali işler birimi","reason":null}
+{"item_id":"rb1-ext-046-01","old_gold":"2024/07","new_gold":"2024/07","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-046-02","old_gold":"15 Mart 2025","new_gold":"15 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-046-03","old_gold":"Kalibretek Laboratuvarı'na","new_gold":"Kalibretek Laboratuvarı","method":"minimal_span_llm","proposal":"Kalibretek Laboratuvarı","reason":null}
+{"item_id":"rb1-ext-046-04","old_gold":"tarafların karşılıklı mutabakatıyla","new_gold":"tarafların karşılıklı mutabakatıyla","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-047-01","old_gold":"Selin Kaya","new_gold":"Selin Kaya","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-047-02","old_gold":"parça bekliyor","new_gold":"parça bekliyor","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-047-03","old_gold":"15:00","new_gold":"15:00","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-047-04","old_gold":"15 Mart","new_gold":"15 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-048-01","old_gold":"Kuzey Şube'ye","new_gold":"Kuzey Şube","method":"minimal_span_llm","proposal":"Kuzey Şube","reason":null}
+{"item_id":"rb1-ext-048-02","old_gold":"18 Mart'a","new_gold":"18 Mart","method":"minimal_span_llm","proposal":"18 Mart","reason":null}
+{"item_id":"rb1-ext-048-03","old_gold":"16 Mart","new_gold":"16 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-048-04","old_gold":"22 Mart'ta","new_gold":"22 Mart","method":"minimal_span_llm","proposal":"22 Mart","reason":null}
+{"item_id":"rb1-ext-049-01","old_gold":"Selin Aydar","new_gold":"Selin Aydar","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-049-02","old_gold":"1 Nisan 2025","new_gold":"1 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-049-03","old_gold":"15 Nisan 2025","new_gold":"15 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-049-04","old_gold":"5 Nisan 2025","new_gold":"5 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-050-01","old_gold":"12 Mart 2025","new_gold":"12 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-050-02","old_gold":"15 Haziran 2025","new_gold":"15 Haziran 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-050-03","old_gold":"İkinci revizyon","new_gold":"İkinci revizyon","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-050-04","old_gold":"10","new_gold":"10","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-051-01","old_gold":"12 Ekim 2025","new_gold":"12 Ekim 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-051-02","old_gold":"SC/APC konnektör","new_gold":"SC/APC konnektör","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-051-03","old_gold":"ertesi güne","new_gold":"ertesi güne","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-051-04","old_gold":"13 Ekim 2025","new_gold":"13 Ekim 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-052-01","old_gold":"12 Mayıs","new_gold":"12 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-052-02","old_gold":"19 Mayıs","new_gold":"19 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-052-03","old_gold":"26 Mayıs","new_gold":"26 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-052-04","old_gold":"Emre Çelik","new_gold":"Emre Çelik","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-053-01","old_gold":"%15","new_gold":"%15","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-053-02","old_gold":"4 Nisan'a","new_gold":"4 Nisan","method":"minimal_span_llm","proposal":"4 Nisan","reason":null}
+{"item_id":"rb1-ext-053-03","old_gold":"Burak Demir","new_gold":"Burak Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-053-04","old_gold":"pamuklu kumaşlar","new_gold":"pamuklu kumaşlar","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-054-01","old_gold":"12 Mart 2025'te","new_gold":"12 Mart 2025","method":"minimal_span_llm","proposal":"12 Mart 2025","reason":null}
+{"item_id":"rb1-ext-054-02","old_gold":"27 Mart'a","new_gold":"27 Mart","method":"minimal_span_llm","proposal":"27 Mart","reason":null}
+{"item_id":"rb1-ext-054-03","old_gold":"Marmara Lojistik'e","new_gold":"Marmara Lojistik","method":"minimal_span_llm","proposal":"Marmara Lojistik","reason":null}
+{"item_id":"rb1-ext-054-04","old_gold":"2 günlük","new_gold":"2 günlük","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-055-01","old_gold":"D-47","new_gold":"D-47","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-055-02","old_gold":"Aylin Demir","new_gold":"Aylin Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-055-03","old_gold":"17 Mart","new_gold":"17 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-055-04","old_gold":"21 Mart","new_gold":"21 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-056-01","old_gold":"15 Mart'a","new_gold":"15 Mart","method":"minimal_span_llm","proposal":"15 Mart","reason":null}
+{"item_id":"rb1-ext-056-02","old_gold":"soğuk hava deposu bakımı","new_gold":"soğuk hava deposu bakımı","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-056-03","old_gold":"Yayla Şube'ye","new_gold":"Yayla Şube","method":"minimal_span_llm","proposal":"Yayla Şube","reason":null}
+{"item_id":"rb1-ext-056-04","old_gold":"16 Mart'ta","new_gold":"16 Mart","method":"minimal_span_llm","proposal":"16 Mart","reason":null}
+{"item_id":"rb1-ext-057-01","old_gold":"12 Mart 2025","new_gold":"12 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-057-02","old_gold":"19 Nisan 2025","new_gold":"19 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-057-03","old_gold":"14 Nisan'da","new_gold":"14 Nisan","method":"minimal_span_llm","proposal":"14 Nisan","reason":null}
+{"item_id":"rb1-ext-057-04","old_gold":"16 Nisan'da","new_gold":"16 Nisan","method":"minimal_span_llm","proposal":"16 Nisan","reason":null}
+{"item_id":"rb1-ext-058-01","old_gold":"25 odaya","new_gold":"25 oda","method":"manual_span_override","proposal":"25","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-058-02","old_gold":"20 Ağustos 2025'te","new_gold":"20 Ağustos 2025","method":"minimal_span_llm","proposal":"20 Ağustos 2025","reason":null}
+{"item_id":"rb1-ext-058-03","old_gold":"30 Kasım 2025'e kadar","new_gold":"30 Kasım 2025","method":"minimal_span_llm","proposal":"30 Kasım 2025","reason":null}
+{"item_id":"rb1-ext-058-04","old_gold":"20 olarak","new_gold":"20","method":"minimal_span_llm","proposal":"20","reason":null}
+{"item_id":"rb1-ext-059-01","old_gold":"12 Mart 2025","new_gold":"12 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-059-02","old_gold":"Deniz Aksoy","new_gold":"Deniz Aksoy","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-059-03","old_gold":"Deniz Aksoy","new_gold":"Deniz Aksoy","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-059-04","old_gold":"Selin Yıldız","new_gold":"Selin Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-060-01","old_gold":"15 Mayıs'a","new_gold":"15 Mayıs","method":"minimal_span_llm","proposal":"15 Mayıs","reason":null}
+{"item_id":"rb1-ext-060-02","old_gold":"14 Mayıs'a kadar","new_gold":"14 Mayıs","method":"minimal_span_llm","proposal":"14 Mayıs","reason":null}
+{"item_id":"rb1-ext-060-03","old_gold":"poliçe başlangıç tarihinden önce","new_gold":"poliçe başlangıç tarihinden önce","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-060-04","old_gold":"üç gün önceden","new_gold":"üç gün","method":"minimal_span_llm","proposal":"üç gün","reason":null}
+{"item_id":"rb1-ext-061-01","old_gold":"12 Mart 2025","new_gold":"12 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-061-02","old_gold":"onay sürecindeki gecikme","new_gold":"onay sürecindeki gecikme","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-061-03","old_gold":"Umut Yıldırım","new_gold":"Umut Yıldırım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-061-04","old_gold":"20 Mart'ta","new_gold":"20 Mart","method":"minimal_span_llm","proposal":"20 Mart","reason":null}
+{"item_id":"rb1-ext-062-01","old_gold":"15.07.2025","new_gold":"15.07.2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-062-02","old_gold":"30.08.2025","new_gold":"30.08.2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-062-03","old_gold":"05.10.2025","new_gold":"05.10.2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-062-04","old_gold":"30.09.2025","new_gold":"25.09.2025","method":"manual_text_correction","proposal":"30.09.2025","reason":"Metin sayımın 25.09.2025'te iptal edildiğini söylüyor; 30.09.2025 sayımın planlandığı tarih."}
+{"item_id":"rb1-ext-063-01","old_gold":"titreşim sensörü","new_gold":"titreşim sensörü","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-063-02","old_gold":"14 Mayıs'ta","new_gold":"14 Mayıs","method":"minimal_span_llm","proposal":"14 Mayıs","reason":null}
+{"item_id":"rb1-ext-063-03","old_gold":"20 Mayıs'ta","new_gold":"20 Mayıs","method":"minimal_span_llm","proposal":"20 Mayıs","reason":null}
+{"item_id":"rb1-ext-063-04","old_gold":"hukuk birimine","new_gold":"hukuk birimi","method":"minimal_span_llm","proposal":"hukuk birimi","reason":null}
+{"item_id":"rb1-ext-064-01","old_gold":"27 Mart'a","new_gold":"27 Mart","method":"minimal_span_llm","proposal":"27 Mart","reason":null}
+{"item_id":"rb1-ext-064-02","old_gold":"Burak Şahin","new_gold":"Burak Şahin","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-064-03","old_gold":"Ankara şubesine","new_gold":"Ankara şubesi","method":"minimal_span_llm","proposal":"Ankara şubesi","reason":null}
+{"item_id":"rb1-ext-064-04","old_gold":"Selin Yıldız","new_gold":"Selin Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-065-01","old_gold":"Burak Yıldız","new_gold":"Burak Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-065-02","old_gold":"18 Mart 2025'e","new_gold":"18 Mart 2025","method":"minimal_span_llm","proposal":"18 Mart 2025","reason":null}
+{"item_id":"rb1-ext-065-03","old_gold":"gündüz vardiyasında","new_gold":"gündüz vardiyası","method":"minimal_span_llm","proposal":"gündüz vardiyası","reason":null}
+{"item_id":"rb1-ext-065-04","old_gold":"denetçi eksikliği nedeniyle","new_gold":"denetçi eksikliği","method":"minimal_span_llm","proposal":"denetçi eksikliği","reason":null}
+{"item_id":"rb1-ext-066-01","old_gold":"18 aya uzatıldı","new_gold":"18 ay","method":"manual_span_override","proposal":"18","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-066-02","old_gold":"ilk 6 ay","new_gold":"ilk 6 ay","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-066-03","old_gold":"6 ay ile sınırlı olduğunu tespit etti","new_gold":"6 ay ile sınırlı olduğu","method":"minimal_span_llm","proposal":"6 ay ile sınırlı olduğu","reason":null}
+{"item_id":"rb1-ext-066-04","old_gold":"15 Nisan'da bildirdi","new_gold":"15 Nisan","method":"minimal_span_llm","proposal":"15 Nisan","reason":null}
+{"item_id":"rb1-ext-067-01","old_gold":"Barış Yılmaz","new_gold":"Barış Yılmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-067-02","old_gold":"19 Mart 2025","new_gold":"19 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-067-03","old_gold":"26 Mart 2025","new_gold":"26 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-067-04","old_gold":"Hemşire Ayşe Demir","new_gold":"Hemşire Ayşe Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-068-01","old_gold":"Ece Yıldırım","new_gold":"Ece Yıldırım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-068-02","old_gold":"19 Nisan'a","new_gold":"19 Nisan","method":"minimal_span_llm","proposal":"19 Nisan","reason":null}
+{"item_id":"rb1-ext-068-03","old_gold":"Sınır Şube'den","new_gold":"Sınır Şube","method":"minimal_span_llm","proposal":"Sınır Şube","reason":null}
+{"item_id":"rb1-ext-068-04","old_gold":"Okan Çelik","new_gold":"Okan Çelik","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-069-01","old_gold":"19 Mayıs'a","new_gold":"19 Mayıs","method":"minimal_span_llm","proposal":"19 Mayıs","reason":null}
+{"item_id":"rb1-ext-069-02","old_gold":"Kerem Aydın'a","new_gold":"Kerem Aydın","method":"minimal_span_llm","proposal":"Kerem Aydın","reason":null}
+{"item_id":"rb1-ext-069-03","old_gold":"16 Mayıs'a kadar","new_gold":"16 Mayıs","method":"minimal_span_llm","proposal":"16 Mayıs","reason":null}
+{"item_id":"rb1-ext-069-04","old_gold":"Dijital Onay Sistemi","new_gold":"Dijital Onay Sistemi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-070-01","old_gold":"24 saate","new_gold":"24 saat","method":"manual_span_override","proposal":"24","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-070-02","old_gold":"3 iş günü","new_gold":"3 iş günü","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-070-03","old_gold":"1 Ekim 2025'ten itibaren","new_gold":"1 Ekim 2025","method":"minimal_span_llm","proposal":"1 Ekim 2025","reason":null}
+{"item_id":"rb1-ext-070-04","old_gold":"yedek parça tedariki","new_gold":"yedek parça tedariki","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-071-01","old_gold":"Deniz Kaya","new_gold":"Deniz Kaya","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-071-02","old_gold":"18 Mart'a","new_gold":"18 Mart","method":"minimal_span_llm","proposal":"18 Mart","reason":null}
+{"item_id":"rb1-ext-071-03","old_gold":"Selin Demir","new_gold":"Selin Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-071-04","old_gold":"20 Mart'ta","new_gold":"20 Mart","method":"minimal_span_llm","proposal":"20 Mart","reason":null}
+{"item_id":"rb1-ext-072-01","old_gold":"iki personeli","new_gold":"iki personel","method":"manual_span_override","proposal":"iki","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-072-02","old_gold":"10-20 Mart 2025","new_gold":"10-20 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-072-03","old_gold":"Çamlık Şubesi'nde","new_gold":"Çamlık Şubesi","method":"minimal_span_llm","proposal":"Çamlık Şubesi","reason":null}
+{"item_id":"rb1-ext-072-04","old_gold":"25 Mart'ta","new_gold":"25 Mart","method":"minimal_span_llm","proposal":"25 Mart","reason":null}
+{"item_id":"rb1-ext-073-01","old_gold":"1 Nisan","new_gold":"1 Nisan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-073-02","old_gold":"15 Nisan","new_gold":"15 Nisan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-073-03","old_gold":"12 Nisan","new_gold":"12 Nisan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-073-04","old_gold":"RF-30","new_gold":"RF-30","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-074-01","old_gold":"30 Nisan 2025","new_gold":"30 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-074-02","old_gold":"5 Mayıs","new_gold":"5 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-074-03","old_gold":"ceza şartı uygulamaksızın","new_gold":"ceza şartı uygulamaksızın","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-074-04","old_gold":"22 Mayıs","new_gold":"22 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-075-01","old_gold":"19 Mart'a ertelendi","new_gold":"19 Mart","method":"minimal_span_llm","proposal":"19 Mart","reason":null}
+{"item_id":"rb1-ext-075-02","old_gold":"atık su geri kazanım hattının bakımıyla çakıştığı için","new_gold":"atık su geri kazanım hattının bakımıyla çakıştığı","method":"minimal_span_llm","proposal":"atık su geri kazanım hattının bakımıyla çakıştığı","reason":null}
+{"item_id":"rb1-ext-075-03","old_gold":"Yeşil Döngü'ye","new_gold":"Yeşil Döngü","method":"minimal_span_llm","proposal":"Yeşil Döngü","reason":null}
+{"item_id":"rb1-ext-075-04","old_gold":"güvenlik eğitimini","new_gold":"güvenlik eğitimini","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-076-01","old_gold":"12 Mayıs","new_gold":"12 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-076-02","old_gold":"14 Mayıs","new_gold":"14 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-076-03","old_gold":"15 Mayıs","new_gold":"15 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-076-04","old_gold":"16 Mayıs","new_gold":"16 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-077-01","old_gold":"Baran Yıldız'a","new_gold":"Baran Yıldız","method":"minimal_span_llm","proposal":"Baran Yıldız","reason":null}
+{"item_id":"rb1-ext-077-02","old_gold":"26 Mart 2025'e","new_gold":"26 Mart 2025","method":"minimal_span_llm","proposal":"26 Mart 2025","reason":null}
+{"item_id":"rb1-ext-077-03","old_gold":"5 Mart 2025'te","new_gold":"5 Mart 2025","method":"minimal_span_llm","proposal":"5 Mart 2025","reason":null}
+{"item_id":"rb1-ext-077-04","old_gold":"eğitim salonunun tadilatta olması","new_gold":"eğitim salonunun tadilatta olması","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-078-01","old_gold":"30 Haziran 2025","new_gold":"30 Haziran 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-078-02","old_gold":"Lirik Tekstil A.Ş.","new_gold":"Lirik Tekstil A.Ş.","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-078-03","old_gold":"numune onay süreci","new_gold":"numune onay süreci","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-078-04","old_gold":"iki haftada bir","new_gold":"iki haftada bir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-079-01","old_gold":"12 Mart'ta","new_gold":"12 Mart","method":"minimal_span_llm","proposal":"12 Mart","reason":null}
+{"item_id":"rb1-ext-079-02","old_gold":"motor kartından","new_gold":"motor kartı","method":"minimal_span_llm","proposal":"motor kartı","reason":null}
+{"item_id":"rb1-ext-079-03","old_gold":"14 Mart'ta","new_gold":"14 Mart","method":"minimal_span_llm","proposal":"14 Mart","reason":null}
+{"item_id":"rb1-ext-079-04","old_gold":"lityum pilini","new_gold":"lityum pili","method":"minimal_span_llm","proposal":"lityum pili","reason":null}
+{"item_id":"rb1-ext-080-01","old_gold":"10 Mayıs'ta","new_gold":"10 Mayıs","method":"minimal_span_llm","proposal":"10 Mayıs","reason":null}
+{"item_id":"rb1-ext-080-02","old_gold":"19 Mayıs'a","new_gold":"19 Mayıs","method":"minimal_span_llm","proposal":"19 Mayıs","reason":null}
+{"item_id":"rb1-ext-080-03","old_gold":"22 Mayıs'a","new_gold":"22 Mayıs","method":"minimal_span_llm","proposal":"22 Mayıs","reason":null}
+{"item_id":"rb1-ext-080-04","old_gold":"Merkez Şube'ye","new_gold":"Merkez Şube","method":"minimal_span_llm","proposal":"Merkez Şube","reason":null}
+{"item_id":"rb1-ext-081-01","old_gold":"Selim Arda'ya","new_gold":"Selim Arda","method":"minimal_span_llm","proposal":"Selim Arda","reason":null}
+{"item_id":"rb1-ext-081-02","old_gold":"15 Temmuz'a","new_gold":"15 Temmuz","method":"minimal_span_llm","proposal":"15 Temmuz","reason":null}
+{"item_id":"rb1-ext-081-03","old_gold":"Selim Arda'da","new_gold":"Selim Arda","method":"minimal_span_llm","proposal":"Selim Arda","reason":null}
+{"item_id":"rb1-ext-081-04","old_gold":"ayrı bir ekip tarafından","new_gold":"ayrı bir ekip","method":"minimal_span_llm","proposal":"ayrı bir ekip","reason":null}
+{"item_id":"rb1-ext-082-01","old_gold":"19 Nisan","new_gold":"19 Nisan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-082-02","old_gold":"önceki erteleme iptal edilerek teslimatın 5 Nisan'da yapılmasına","new_gold":"önceki erteleme iptal edilerek teslimatın 5 Nisan'da yapılmasına","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-082-03","old_gold":"Selin Yılmaz'a","new_gold":"Selin Yılmaz","method":"minimal_span_llm","proposal":"Selin Yılmaz","reason":null}
+{"item_id":"rb1-ext-082-04","old_gold":"Selin Yılmaz'a","new_gold":"Selin Yılmaz","method":"minimal_span_llm","proposal":"Selin Yılmaz","reason":null}
+{"item_id":"rb1-ext-083-01","old_gold":"3 Haziran 2025'te","new_gold":"3 Haziran 2025","method":"minimal_span_llm","proposal":"3 Haziran 2025","reason":null}
+{"item_id":"rb1-ext-083-02","old_gold":"17 Haziran'a","new_gold":"17 Haziran","method":"minimal_span_llm","proposal":"17 Haziran","reason":null}
+{"item_id":"rb1-ext-083-03","old_gold":"30 Haziran'a","new_gold":"30 Haziran","method":"minimal_span_llm","proposal":"30 Haziran","reason":null}
+{"item_id":"rb1-ext-083-04","old_gold":"Selin Arda","new_gold":"Selin Arda","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-084-01","old_gold":"28 Mart 2025","new_gold":"28 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-084-02","old_gold":"24-26 Mart 2025","new_gold":"24-26 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-084-03","old_gold":"20-22 Mart 2025","new_gold":"20-22 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-084-04","old_gold":"24 Mart 2025","new_gold":"24 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-085-01","old_gold":"12 Haziran","new_gold":"12 Haziran","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-085-02","old_gold":"14 Haziran","new_gold":"14 Haziran","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-085-03","old_gold":"15 Haziran","new_gold":"15 Haziran","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-085-04","old_gold":"Hasarlı Ürün Ayrımı","new_gold":"Hasarlı Ürün Ayrımı","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-086-01","old_gold":"18.000 kWh","new_gold":"18.000 kWh","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-086-02","old_gold":"Kuzeyova'ya devredilmiş","new_gold":"Kuzeyova","method":"minimal_span_llm","proposal":"Kuzeyova","reason":null}
+{"item_id":"rb1-ext-086-03","old_gold":"30 Nisan'a ertelenmiştir","new_gold":"30 Nisan","method":"minimal_span_llm","proposal":"30 Nisan","reason":null}
+{"item_id":"rb1-ext-086-04","old_gold":"20 Temmuz'a kadar sunulması","new_gold":"20 Temmuz","method":"minimal_span_llm","proposal":"20 Temmuz","reason":null}
+{"item_id":"rb1-ext-087-01","old_gold":"Selin Aydar","new_gold":"Selin Aydar","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-087-02","old_gold":"14 Mart","new_gold":"14 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-087-03","old_gold":"Banu Erdem","new_gold":"Banu Erdem","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-087-04","old_gold":"tatbikat iptal edildi","new_gold":"iptal edildi","method":"manual_span_override","proposal":"tatbikat iptal","reason":"Soru tatbikatın durumunu soruyor; cevap yüklemdir, özne soruyu tekrar ediyor."}
+{"item_id":"rb1-ext-088-01","old_gold":"Doğu Şube","new_gold":"Doğu Şube","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-088-02","old_gold":"Deniz Yalçın","new_gold":"Deniz Yalçın","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-088-03","old_gold":"20 Haziran","new_gold":"20 Haziran","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-088-04","old_gold":"Doğu Şube","new_gold":"Doğu Şube","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-089-01","old_gold":"18 Mart 2025","new_gold":"18 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-089-02","old_gold":"21 Mart 2025","new_gold":"21 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-089-03","old_gold":"24 Mart'a","new_gold":"24 Mart","method":"minimal_span_llm","proposal":"24 Mart","reason":null}
+{"item_id":"rb1-ext-089-04","old_gold":"25 Mart'ta","new_gold":"25 Mart","method":"minimal_span_llm","proposal":"25 Mart","reason":null}
+{"item_id":"rb1-ext-090-01","old_gold":"30 Nisan 2025","new_gold":"30 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-090-02","old_gold":"Ladin Tekstil","new_gold":"Ladin Tekstil","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-090-03","old_gold":"5 Mayıs 2025","new_gold":"5 Mayıs 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-090-04","old_gold":"20 Mart 2025","new_gold":"20 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-091-01","old_gold":"19 Mart’a","new_gold":"19 Mart","method":"minimal_span_llm","proposal":"19 Mart","reason":null}
+{"item_id":"rb1-ext-091-02","old_gold":"iş mili yatağının","new_gold":"iş mili yatağı","method":"minimal_span_llm","proposal":"iş mili yatağı","reason":null}
+{"item_id":"rb1-ext-091-03","old_gold":"iş mili yatağı değişimini","new_gold":"iş mili yatağı","method":"minimal_span_llm","proposal":"iş mili yatağı","reason":null}
+{"item_id":"rb1-ext-091-04","old_gold":"Burak Demir","new_gold":"Burak Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-092-01","old_gold":"Ceren Yıldız","new_gold":"Ceren Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-092-02","old_gold":"14 Mart","new_gold":"14 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-092-03","old_gold":"Buse Şahin","new_gold":"Buse Şahin","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-092-04","old_gold":"16 Mart","new_gold":"16 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-093-01","old_gold":"18 Mart'a ertelenmiştir","new_gold":"18 Mart","method":"minimal_span_llm","proposal":"18 Mart","reason":null}
+{"item_id":"rb1-ext-093-02","old_gold":"Burak Yılmaz","new_gold":"Burak Yılmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-093-03","old_gold":"19 Mart'a kaydırılmış","new_gold":"19 Mart","method":"minimal_span_llm","proposal":"19 Mart","reason":null}
+{"item_id":"rb1-ext-093-04","old_gold":"Sınav Güvenliği Bilgilendirme Semineri","new_gold":"Sınav Güvenliği Bilgilendirme Semineri","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-094-01","old_gold":"5 Nisan 2025","new_gold":"5 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-094-02","old_gold":"19 Nisan 2025","new_gold":"19 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-094-03","old_gold":"22 Nisan 2025","new_gold":"22 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-094-04","old_gold":"Deniz Yıldızı Depolama Ltd.","new_gold":"Deniz Yıldızı Depolama Ltd.","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-095-01","old_gold":"12 Mart 2025","new_gold":"12 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-095-02","old_gold":"yedek parçanın stokta olmadığı","new_gold":"yedek parçanın stokta olmadığı","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-095-03","old_gold":"Selin Kaya","new_gold":"Selin Kaya","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-095-04","old_gold":"14 Mart 2025","new_gold":"14 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-096-01","old_gold":"Çınar Şubesi'ne","new_gold":"Çınar Şubesi","method":"minimal_span_llm","proposal":"Çınar Şubesi","reason":null}
+{"item_id":"rb1-ext-096-02","old_gold":"13 Mart'a kadar","new_gold":"13 Mart","method":"minimal_span_llm","proposal":"13 Mart","reason":null}
+{"item_id":"rb1-ext-096-03","old_gold":"Kaya Şubesi'nden","new_gold":"Kaya Şubesi","method":"minimal_span_llm","proposal":"Kaya Şubesi","reason":null}
+{"item_id":"rb1-ext-096-04","old_gold":"16 Mart'ta","new_gold":"16 Mart","method":"minimal_span_llm","proposal":"16 Mart","reason":null}
+{"item_id":"rb1-ext-097-01","old_gold":"Ece","new_gold":"Ece","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-097-02","old_gold":"18 Mayıs","new_gold":"18 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-097-03","old_gold":"19 Mayıs","new_gold":"19 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-097-04","old_gold":"17 Mayıs","new_gold":"17 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-098-01","old_gold":"Buzkule Lojistik A.Ş.","new_gold":"Buzkule Lojistik A.Ş.","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-098-02","old_gold":"24 Nisan'a","new_gold":"24 Nisan","method":"minimal_span_llm","proposal":"24 Nisan","reason":null}
+{"item_id":"rb1-ext-098-03","old_gold":"3'e","new_gold":"3","method":"minimal_span_llm","proposal":"3","reason":null}
+{"item_id":"rb1-ext-098-04","old_gold":"Selin Aksoy","new_gold":"Selin Aksoy","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-099-01","old_gold":"Selin Kaya","new_gold":"Selin Kaya","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-099-02","old_gold":"14 Mayıs'ta","new_gold":"14 Mayıs","method":"minimal_span_llm","proposal":"14 Mayıs","reason":null}
+{"item_id":"rb1-ext-099-03","old_gold":"yalnızca ilk değişimi","new_gold":"yalnızca ilk değişimi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-099-04","old_gold":"bütçe onayı beklediği için","new_gold":"bütçe onayı beklediği","method":"minimal_span_llm","proposal":"bütçe onayı beklediği","reason":null}
+{"item_id":"rb1-ext-100-01","old_gold":"Deniz Kaya","new_gold":"Deniz Kaya","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-100-02","old_gold":"Murat Demir","new_gold":"Murat Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-100-03","old_gold":"Kaan Aydın","new_gold":"Kaan Aydın","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-100-04","old_gold":"erteleme iptal edilir","new_gold":"erteleme","method":"minimal_span_llm","proposal":"erteleme","reason":null}
+{"item_id":"rb1-ext-101-01","old_gold":"Ayşe Demir","new_gold":"Ayşe Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-101-02","old_gold":"15 Mart","new_gold":"15 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-101-03","old_gold":"20 Mart","new_gold":"20 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-101-04","old_gold":"22 Mart","new_gold":"22 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-102-01","old_gold":"3 Ocak 2025'te","new_gold":"3 Ocak 2025","method":"minimal_span_llm","proposal":"3 Ocak 2025","reason":null}
+{"item_id":"rb1-ext-102-02","old_gold":"15 Nisan 2025'te yapılan birinci revizyonla","new_gold":"birinci revizyon","method":"manual_span_override","proposal":"15 Nisan 2025","reason":"Soru revizyonu soruyor; LLM yalnızca revizyon tarihini bırakmıştı."}
+{"item_id":"rb1-ext-102-03","old_gold":"15 Temmuz 2025'e","new_gold":"15 Temmuz 2025","method":"minimal_span_llm","proposal":"15 Temmuz 2025","reason":null}
+{"item_id":"rb1-ext-102-04","old_gold":"karantina sürecine tabi tutulacak","new_gold":"karantina süreci","method":"minimal_span_llm","proposal":"karantina süreci","reason":null}
+{"item_id":"rb1-ext-103-01","old_gold":"kompresör","new_gold":"kompresör","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-103-02","old_gold":"16 Mart","new_gold":"16 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-103-03","old_gold":"ikinci bir bakım","new_gold":"ikinci bir bakım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-103-04","old_gold":"Deniz Yıldırım","new_gold":"Deniz Yıldırım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-104-01","old_gold":"14 Mart'ta","new_gold":"14 Mart","method":"minimal_span_llm","proposal":"14 Mart","reason":null}
+{"item_id":"rb1-ext-104-02","old_gold":"15 Mart'a","new_gold":"15 Mart","method":"minimal_span_llm","proposal":"15 Mart","reason":null}
+{"item_id":"rb1-ext-104-03","old_gold":"Burak Demir","new_gold":"Burak Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-104-04","old_gold":"Üsküdar şubesinde","new_gold":"Üsküdar şubesi","method":"minimal_span_llm","proposal":"Üsküdar şubesi","reason":null}
+{"item_id":"rb1-ext-105-01","old_gold":"12 Mayıs 2025","new_gold":"12 Mayıs 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-105-02","old_gold":"26 Mayıs 2025","new_gold":"26 Mayıs 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-105-03","old_gold":"19 Mayıs 2025","new_gold":"19 Mayıs 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-105-04","old_gold":"12 Mayıs 2025","new_gold":"12 Mayıs 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-106-01","old_gold":"15 Ocak 2025","new_gold":"15 Ocak 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-106-02","old_gold":"arızalı kompresörlerin","new_gold":"arızalı kompresörlerin","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-106-03","old_gold":"1 Nisan 2025","new_gold":"1 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-106-04","old_gold":"%15","new_gold":"%15","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-107-01","old_gold":"yedek okuyucu","new_gold":"yedek okuyucu","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-107-02","old_gold":"26 Mayıs'a","new_gold":"26 Mayıs","method":"minimal_span_llm","proposal":"26 Mayıs","reason":null}
+{"item_id":"rb1-ext-107-03","old_gold":"manuel yapılacağı","new_gold":"manuel yapılacağı","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-107-04","old_gold":"Bora Yıldız","new_gold":"Bora Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-108-01","old_gold":"17 Mayıs","new_gold":"17 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-108-02","old_gold":"Ece Demir","new_gold":"Ece Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-108-03","old_gold":"sağlık raporu","new_gold":"sağlık raporu","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-108-04","old_gold":"tüm birimlere","new_gold":"tüm birimlere","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-109-01","old_gold":"12-16 Mayıs","new_gold":"12-16 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-109-02","old_gold":"Emre Kaya'ya","new_gold":"Emre Kaya","method":"minimal_span_llm","proposal":"Emre Kaya","reason":null}
+{"item_id":"rb1-ext-109-03","old_gold":"12 Haziran'a","new_gold":"12 Haziran","method":"minimal_span_llm","proposal":"12 Haziran","reason":null}
+{"item_id":"rb1-ext-109-04","old_gold":"9 Haziran'a","new_gold":"9 Haziran","method":"minimal_span_llm","proposal":"9 Haziran","reason":null}
+{"item_id":"rb1-ext-110-01","old_gold":"Kalite Güvence birimine","new_gold":"Kalite Güvence birimi","method":"minimal_span_llm","proposal":"Kalite Güvence birimi","reason":null}
+{"item_id":"rb1-ext-110-02","old_gold":"15 Temmuz 2025","new_gold":"15 Temmuz 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-110-03","old_gold":"sorumluluk devri iptal edilerek","new_gold":"sorumluluk devri","method":"minimal_span_llm","proposal":"sorumluluk devri","reason":null}
+{"item_id":"rb1-ext-110-04","old_gold":"48 saate","new_gold":"48 saat","method":"manual_span_override","proposal":"48","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-111-01","old_gold":"18.750 TL","new_gold":"18.750 TL","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-111-02","old_gold":"5 Nisan’da","new_gold":"5 Nisan","method":"minimal_span_llm","proposal":"5 Nisan","reason":null}
+{"item_id":"rb1-ext-111-03","old_gold":"22 Nisan’a","new_gold":"22 Nisan","method":"minimal_span_llm","proposal":"22 Nisan","reason":null}
+{"item_id":"rb1-ext-111-04","old_gold":"7 Nisan’da","new_gold":"7 Nisan","method":"minimal_span_llm","proposal":"7 Nisan","reason":null}
+{"item_id":"rb1-ext-112-01","old_gold":"Selin Acar","new_gold":"Selin Acar","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-112-02","old_gold":"14 Mart'a","new_gold":"14 Mart","method":"minimal_span_llm","proposal":"14 Mart","reason":null}
+{"item_id":"rb1-ext-112-03","old_gold":"Emre Demir'e","new_gold":"Emre Demir","method":"minimal_span_llm","proposal":"Emre Demir","reason":null}
+{"item_id":"rb1-ext-112-04","old_gold":"15 Mart'a kadar","new_gold":"15 Mart","method":"minimal_span_llm","proposal":"15 Mart","reason":null}
+{"item_id":"rb1-ext-113-01","old_gold":"25 Mayıs","new_gold":"25 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-113-02","old_gold":"Ozan Demir","new_gold":"Ozan Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-113-03","old_gold":"22 Mayıs","new_gold":"22 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-113-04","old_gold":"15 Mayıs","new_gold":"15 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-114-01","old_gold":"15 Mart 2025","new_gold":"15 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-114-02","old_gold":"15 Haziran 2025","new_gold":"15 Haziran 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-114-03","old_gold":"Karadeniz Toptan Gıda Ltd. Şti.","new_gold":"Karadeniz Toptan Gıda Ltd. Şti.","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-114-04","old_gold":"kırmızı et ürünleri","new_gold":"kırmızı et ürünleri","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-115-01","old_gold":"hidrolik pompası","new_gold":"hidrolik pompası","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-115-02","old_gold":"21 Mart'a","new_gold":"21 Mart","method":"minimal_span_llm","proposal":"21 Mart","reason":null}
+{"item_id":"rb1-ext-115-03","old_gold":"Bora Sigorta","new_gold":"Bora Sigorta","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-115-04","old_gold":"Selin Arı","new_gold":"Selin Arı","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-116-01","old_gold":"12 Mart'ta","new_gold":"12 Mart","method":"minimal_span_llm","proposal":"12 Mart","reason":null}
+{"item_id":"rb1-ext-116-02","old_gold":"Buse Aydın","new_gold":"Buse Aydın","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-116-03","old_gold":"iki gün","new_gold":"iki gün","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-116-04","old_gold":"kimse atanmadı","new_gold":"kimse atanmadı","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-117-01","old_gold":"19 Haziran 2025","new_gold":"19 Haziran 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-117-02","old_gold":"Mert Kaya","new_gold":"Mert Kaya","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-117-03","old_gold":"Selim Yıldız","new_gold":"Selim Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-117-04","old_gold":"26 Haziran 2025","new_gold":"26 Haziran 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-118-01","old_gold":"15 iş gününe","new_gold":"15 iş günü","method":"minimal_span_llm","proposal":"15 iş günü","reason":null}
+{"item_id":"rb1-ext-118-02","old_gold":"gümrük muayene harcı","new_gold":"gümrük muayene harcı","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-118-03","old_gold":"8 iş günü","new_gold":"8 iş günü","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-118-04","old_gold":"menşe belgesi","new_gold":"menşe belgesi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-119-01","old_gold":"3 numaralı sensör","new_gold":"3 numaralı sensör","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-119-02","old_gold":"MX-220","new_gold":"MX-220","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-119-03","old_gold":"yedek parça tedarikinde yaşanan gecikme","new_gold":"yedek parça tedarikinde yaşanan gecikme","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-119-04","old_gold":"18 Mart 2025","new_gold":"18 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-120-01","old_gold":"Selin Yalçın","new_gold":"Selin Yalçın","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-120-02","old_gold":"Deniz Korkmaz","new_gold":"Deniz Korkmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-120-03","old_gold":"13 Şubat","new_gold":"13 Şubat","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-120-04","old_gold":"16 Şubat","new_gold":"16 Şubat","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-121-01","old_gold":"Ece Yılmaz'a","new_gold":"Ece Yılmaz","method":"minimal_span_llm","proposal":"Ece Yılmaz","reason":null}
+{"item_id":"rb1-ext-121-02","old_gold":"12 Mart'a","new_gold":"12 Mart","method":"minimal_span_llm","proposal":"12 Mart","reason":null}
+{"item_id":"rb1-ext-121-03","old_gold":"başka bir projeye atanması","new_gold":"başka bir projeye atanması","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-121-04","old_gold":"tedarikçi firmanın katılamaması","new_gold":"tedarikçi firmanın katılamaması","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-122-01","old_gold":"3 Ekim 2024","new_gold":"3 Ekim 2024","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-122-02","old_gold":"8 Kasım 2024","new_gold":"8 Kasım 2024","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-122-03","old_gold":"Selin Yıldız","new_gold":"Selin Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-122-04","old_gold":"12 Aralık 2024","new_gold":"12 Aralık 2024","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-123-01","old_gold":"Selin Kaya","new_gold":"Selin Kaya","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-123-02","old_gold":"19 Ekim","new_gold":"19 Ekim","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-123-03","old_gold":"Burak Yılmaz'a","new_gold":"Burak Yılmaz","method":"minimal_span_llm","proposal":"Burak Yılmaz","reason":null}
+{"item_id":"rb1-ext-123-04","old_gold":"yeterli toner bulunmadığı","new_gold":"yeterli toner bulunmadığı","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-124-01","old_gold":"500 adet pamuklu tişört","new_gold":"500 adet pamuklu tişört","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-124-02","old_gold":"23 Haziran'a","new_gold":"23 Haziran","method":"minimal_span_llm","proposal":"23 Haziran","reason":null}
+{"item_id":"rb1-ext-124-03","old_gold":"Ece Demir","new_gold":"Ece Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-124-04","old_gold":"25 Haziran'a","new_gold":"25 Haziran","method":"minimal_span_llm","proposal":"25 Haziran","reason":null}
+{"item_id":"rb1-ext-125-01","old_gold":"Kerem Aksoy","new_gold":"Kerem Aksoy","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-125-02","old_gold":"21 Mart","new_gold":"21 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-125-03","old_gold":"16 Mart","new_gold":"16 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-125-04","old_gold":"19 Mart","new_gold":"19 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-126-01","old_gold":"30 Haziran 2025","new_gold":"30 Haziran 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-126-02","old_gold":"15 Eylül 2025","new_gold":"15 Eylül 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-126-03","old_gold":"30 Nisan 2025","new_gold":"30 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-126-04","old_gold":"25 Nisan 2025","new_gold":"25 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-127-01","old_gold":"12 numaralı numune kabul terminalindeki","new_gold":"12 numaralı numune kabul terminali","method":"minimal_span_llm","proposal":"12 numaralı numune kabul terminali","reason":null}
+{"item_id":"rb1-ext-127-02","old_gold":"25 Mart'a","new_gold":"25 Mart","method":"minimal_span_llm","proposal":"25 Mart","reason":null}
+{"item_id":"rb1-ext-127-03","old_gold":"22 Mart'a","new_gold":"22 Mart","method":"minimal_span_llm","proposal":"22 Mart","reason":null}
+{"item_id":"rb1-ext-127-04","old_gold":"10 Nisan'da","new_gold":"10 Nisan","method":"minimal_span_llm","proposal":"10 Nisan","reason":null}
+{"item_id":"rb1-ext-128-01","old_gold":"Kaan Demir","new_gold":"Kaan Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-128-02","old_gold":"14 Haziran'a","new_gold":"14 Haziran","method":"minimal_span_llm","proposal":"14 Haziran","reason":null}
+{"item_id":"rb1-ext-128-03","old_gold":"Aylin Çelik","new_gold":"Aylin Çelik","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-128-04","old_gold":"17 Haziran'da","new_gold":"17 Haziran","method":"minimal_span_llm","proposal":"17 Haziran","reason":null}
+{"item_id":"rb1-ext-129-01","old_gold":"26 Mayıs'a","new_gold":"26 Mayıs","method":"minimal_span_llm","proposal":"26 Mayıs","reason":null}
+{"item_id":"rb1-ext-129-02","old_gold":"tedarikçi denetimleri koordinatörlüğüne","new_gold":"tedarikçi denetimleri koordinatörlüğü","method":"minimal_span_llm","proposal":"tedarikçi denetimleri koordinatörlüğü","reason":null}
+{"item_id":"rb1-ext-129-03","old_gold":"laboratuvar numune takibi","new_gold":"laboratuvar numune takibi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-129-04","old_gold":"acil denetim talepleri","new_gold":"acil denetim talepleri","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-130-01","old_gold":"17 Mart 2025","new_gold":"17 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-130-02","old_gold":"10 gün","new_gold":"10 gün","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-130-03","old_gold":"Kütüphane Müdürlüğü'ne","new_gold":"Kütüphane Müdürlüğü","method":"minimal_span_llm","proposal":"Kütüphane Müdürlüğü","reason":null}
+{"item_id":"rb1-ext-130-04","old_gold":"27 Mart 2025","new_gold":"27 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-131-01","old_gold":"Bora Yıldız","new_gold":"Bora Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-131-02","old_gold":"15 Mart","new_gold":"15 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-131-03","old_gold":"20 Mart","new_gold":"20 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-131-04","old_gold":"apartman içi arızalar tazminat kapsamı dışında","new_gold":"apartman içi arızalar tazminat kapsamı dışında","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-132-01","old_gold":"21 Ağustos'a","new_gold":"21 Ağustos","method":"minimal_span_llm","proposal":"21 Ağustos","reason":null}
+{"item_id":"rb1-ext-132-02","old_gold":"Kuzey Şube'nin","new_gold":"Kuzey Şube","method":"minimal_span_llm","proposal":"Kuzey Şube","reason":null}
+{"item_id":"rb1-ext-132-03","old_gold":"iki personelin","new_gold":"iki personel","method":"manual_span_override","proposal":"iki","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-132-04","old_gold":"şube müdürü, merkezi bütçe toplantısına katılacak","new_gold":"şube müdürü, merkezi bütçe toplantısına katılacak","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-133-01","old_gold":"12 Nisan 2025","new_gold":"12 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-133-02","old_gold":"26 Nisan 2025","new_gold":"26 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-133-03","old_gold":"24 Nisan 2025","new_gold":"24 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-133-04","old_gold":"Deniz Yılmaz","new_gold":"Deniz Yılmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-134-01","old_gold":"30 Mart'a","new_gold":"30 Mart","method":"minimal_span_llm","proposal":"30 Mart","reason":null}
+{"item_id":"rb1-ext-134-02","old_gold":"20 Mart'ta","new_gold":"20 Mart","method":"minimal_span_llm","proposal":"20 Mart","reason":null}
+{"item_id":"rb1-ext-134-03","old_gold":"1 Nisan'dan sonraki","new_gold":"1 Nisan","method":"minimal_span_llm","proposal":"1 Nisan","reason":null}
+{"item_id":"rb1-ext-134-04","old_gold":"5.000 adetten fazla eksik teslimat","new_gold":"5.000 adetten fazla eksik teslimat","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-135-01","old_gold":"12 Mart 2025'te","new_gold":"12 Mart 2025","method":"minimal_span_llm","proposal":"12 Mart 2025","reason":null}
+{"item_id":"rb1-ext-135-02","old_gold":"Delta Teknik'in stok yetersizliği","new_gold":"Delta Teknik'in stok yetersizliği","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-135-03","old_gold":"5 Nisan 2025'te","new_gold":"5 Nisan 2025","method":"minimal_span_llm","proposal":"5 Nisan 2025","reason":null}
+{"item_id":"rb1-ext-135-04","old_gold":"merkez laboratuvar sorumlusuna","new_gold":"merkez laboratuvar sorumlusu","method":"minimal_span_llm","proposal":"merkez laboratuvar sorumlusu","reason":null}
+{"item_id":"rb1-ext-136-01","old_gold":"15 Haziran'da","new_gold":"15 Haziran","method":"minimal_span_llm","proposal":"15 Haziran","reason":null}
+{"item_id":"rb1-ext-136-02","old_gold":"Ece Yıldırım","new_gold":"Ece Yıldırım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-136-03","old_gold":"19 Haziran'a","new_gold":"19 Haziran","method":"minimal_span_llm","proposal":"19 Haziran","reason":null}
+{"item_id":"rb1-ext-136-04","old_gold":"10-14 Haziran tarihleri arasında","new_gold":"10-14 Haziran","method":"minimal_span_llm","proposal":"10-14 Haziran","reason":null}
+{"item_id":"rb1-ext-137-01","old_gold":"12 Mart","new_gold":"12 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-137-02","old_gold":"Ece Demir","new_gold":"Ece Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-137-03","old_gold":"2 Nisan","new_gold":"2 Nisan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-137-04","old_gold":"26 Mart","new_gold":"26 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-138-01","old_gold":"150.000 TL","new_gold":"150.000 TL","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-138-02","old_gold":"30.000 TL","new_gold":"30.000 TL","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-138-03","old_gold":"12 Nisan 2024","new_gold":"12 Nisan 2024","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-138-04","old_gold":"7. maddesi","new_gold":"7. maddesi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-139-01","old_gold":"15 Mart'a","new_gold":"15 Mart","method":"minimal_span_llm","proposal":"15 Mart","reason":null}
+{"item_id":"rb1-ext-139-02","old_gold":"acil arıza müdahalesi","new_gold":"acil arıza müdahalesi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-139-03","old_gold":"85 puan","new_gold":"85 puan","method":"unchanged","proposal":"85","reason":"manual_keep: 'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-139-04","old_gold":"20 Mart'ta","new_gold":"20 Mart","method":"minimal_span_llm","proposal":"20 Mart","reason":null}
+{"item_id":"rb1-ext-140-01","old_gold":"12 Nisan 2025'te","new_gold":"12 Nisan 2025","method":"minimal_span_llm","proposal":"12 Nisan 2025","reason":null}
+{"item_id":"rb1-ext-140-02","old_gold":"Ece Yıldırım","new_gold":"Ece Yıldırım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-140-03","old_gold":"Selin Aksoy'a","new_gold":"Selin Aksoy","method":"minimal_span_llm","proposal":"Selin Aksoy","reason":null}
+{"item_id":"rb1-ext-140-04","old_gold":"17 Nisan 2025'te","new_gold":"17 Nisan 2025","method":"minimal_span_llm","proposal":"17 Nisan 2025","reason":null}
+{"item_id":"rb1-ext-141-01","old_gold":"12 Nisan 2025","new_gold":"12 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-141-02","old_gold":"30 Nisan 2025","new_gold":"30 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-141-03","old_gold":"Deniz Yücel","new_gold":"Deniz Yücel","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-141-04","old_gold":"5 Mayıs 2025","new_gold":"5 Mayıs 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-142-01","old_gold":"15 Nisan'a","new_gold":"15 Nisan","method":"minimal_span_llm","proposal":"15 Nisan","reason":null}
+{"item_id":"rb1-ext-142-02","old_gold":"Sinem Yıldız'a","new_gold":"Sinem Yıldız","method":"minimal_span_llm","proposal":"Sinem Yıldız","reason":null}
+{"item_id":"rb1-ext-142-03","old_gold":"1 Haziran 2025'ten itibaren","new_gold":"1 Haziran 2025","method":"minimal_span_llm","proposal":"1 Haziran 2025","reason":null}
+{"item_id":"rb1-ext-142-04","old_gold":"5.000 TL'ye","new_gold":"5.000 TL","method":"minimal_span_llm","proposal":"5.000 TL","reason":null}
+{"item_id":"rb1-ext-143-01","old_gold":"14 Mart'a","new_gold":"14 Mart","method":"minimal_span_llm","proposal":"14 Mart","reason":null}
+{"item_id":"rb1-ext-143-02","old_gold":"Aysel Hanım","new_gold":"Aysel Hanım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-143-03","old_gold":"14 Mart'a","new_gold":"14 Mart","method":"minimal_span_llm","proposal":"14 Mart","reason":null}
+{"item_id":"rb1-ext-143-04","old_gold":"22 Mart'ta","new_gold":"22 Mart","method":"minimal_span_llm","proposal":"22 Mart","reason":null}
+{"item_id":"rb1-ext-144-01","old_gold":"İzmir Şubesi'ne","new_gold":"İzmir Şubesi","method":"minimal_span_llm","proposal":"İzmir Şubesi","reason":null}
+{"item_id":"rb1-ext-144-02","old_gold":"14 Mayıs'a","new_gold":"14 Mayıs","method":"minimal_span_llm","proposal":"14 Mayıs","reason":null}
+{"item_id":"rb1-ext-144-03","old_gold":"Emre Yılmaz","new_gold":"Emre Yılmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-144-04","old_gold":"eğitmenin raporu nedeniyle","new_gold":"eğitmenin raporu","method":"minimal_span_llm","proposal":"eğitmenin raporu","reason":null}
+{"item_id":"rb1-ext-145-01","old_gold":"15 Eylül","new_gold":"15 Eylül","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-145-02","old_gold":"Selin Yıldız'a","new_gold":"Selin Yıldız","method":"minimal_span_llm","proposal":"Selin Yıldız","reason":null}
+{"item_id":"rb1-ext-145-03","old_gold":"15 Ekim","new_gold":"15 Ekim","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-145-04","old_gold":"18 Eylül'de","new_gold":"18 Eylül","method":"minimal_span_llm","proposal":"18 Eylül","reason":null}
+{"item_id":"rb1-ext-146-01","old_gold":"15 Mart'ta","new_gold":"15 Mart","method":"minimal_span_llm","proposal":"15 Mart","reason":null}
+{"item_id":"rb1-ext-146-02","old_gold":"%12'ye","new_gold":"%12","method":"minimal_span_llm","proposal":"%12","reason":null}
+{"item_id":"rb1-ext-146-03","old_gold":"saha ekibinin görev devri","new_gold":"saha ekibinin görev devri","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-146-04","old_gold":"1 Nisan'dan","new_gold":"1 Nisan","method":"minimal_span_llm","proposal":"1 Nisan","reason":null}
+{"item_id":"rb1-ext-147-01","old_gold":"8 adet fren balatası","new_gold":"8 adet","method":"manual_span_override","proposal":"8","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-147-02","old_gold":"19 Mart'a","new_gold":"19 Mart","method":"minimal_span_llm","proposal":"19 Mart","reason":null}
+{"item_id":"rb1-ext-147-03","old_gold":"11 Mart'ta","new_gold":"11 Mart","method":"minimal_span_llm","proposal":"11 Mart","reason":null}
+{"item_id":"rb1-ext-147-04","old_gold":"14 Mart'a kadar","new_gold":"bakım tamamlanana kadar","method":"manual_text_correction","proposal":"14 Mart","reason":"Metin tramvayın 'bakım tamamlanana kadar' seferden çekildiğini söylüyor; 14 Mart yalnızca planlanan değişim tarihi."}
+{"item_id":"rb1-ext-148-01","old_gold":"19 Nisan'a","new_gold":"19 Nisan","method":"minimal_span_llm","proposal":"19 Nisan","reason":null}
+{"item_id":"rb1-ext-148-02","old_gold":"kendi şubesindeki vardiya çizelgesi uyuşmadığı için","new_gold":"kendi şubesindeki vardiya çizelgesi uyuşmadığı için","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-148-03","old_gold":"Kuzey şube sorumlusu Ece Karaca","new_gold":"Kuzey şube sorumlusu Ece Karaca","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-148-04","old_gold":"12 Mayıs'a","new_gold":"12 Mayıs","method":"minimal_span_llm","proposal":"12 Mayıs","reason":null}
+{"item_id":"rb1-ext-149-01","old_gold":"14 Mart","new_gold":"14 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-149-02","old_gold":"Derya Aydın'dan Selim Korkmaz'a","new_gold":"Derya Aydın'dan Selim Korkmaz'a","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-149-03","old_gold":"laboratuvar cihazlarının boşta kalma sürelerini azaltmaya","new_gold":"laboratuvar cihazlarının boşta kalma sürelerini azaltmaya","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-149-04","old_gold":"A Blok'taki 101 numaralı salon","new_gold":"A Blok'taki 101 numaralı salon","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-150-01","old_gold":"Çarşamba","new_gold":"Çarşamba","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-150-02","old_gold":"2.000 adet","new_gold":"2.000 adet","method":"unchanged","proposal":"2.000","reason":"manual_keep: 'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-150-03","old_gold":"30 Nisan","new_gold":"30 Nisan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-150-04","old_gold":"Cuma","new_gold":"Cuma","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-151-01","old_gold":"üçüncü ünitenin parça değişimi","new_gold":"üçüncü ünitenin parça değişimi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-151-02","old_gold":"saha teknisyeni Ece Yıldız'a","new_gold":"saha teknisyeni Ece Yıldız","method":"minimal_span_llm","proposal":"saha teknisyeni Ece Yıldız","reason":null}
+{"item_id":"rb1-ext-151-03","old_gold":"ikinci ünitenin kalibrasyonunu","new_gold":"ikinci ünite","method":"manual_span_override","proposal":"ikinci ünitenin kalibrasyonu","reason":"Soru 'hangi ünite' diye soruyor; 'kalibrasyonu' soruyu tekrar ediyor."}
+{"item_id":"rb1-ext-151-04","old_gold":"dördüncü ünitenin sızdırmazlık testi","new_gold":"dördüncü ünitenin sızdırmazlık testi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-152-01","old_gold":"27 Mayıs","new_gold":"27 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-152-02","old_gold":"25 Mayıs","new_gold":"25 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-152-03","old_gold":"Kuzey şubesi","new_gold":"Kuzey şubesi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-152-04","old_gold":"24 Mayıs","new_gold":"24 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-153-01","old_gold":"29 Mart","new_gold":"29 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-153-02","old_gold":"Deniz Arslan","new_gold":"Deniz Arslan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-153-03","old_gold":"yeni gümrük yönetmeliği taslağı","new_gold":"yeni gümrük yönetmeliği taslağı","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-153-04","old_gold":"26 Mart","new_gold":"26 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-154-01","old_gold":"24 saate","new_gold":"24 saat","method":"manual_span_override","proposal":"24","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-154-02","old_gold":"2 Nisan 2025'te","new_gold":"2 Nisan 2025","method":"minimal_span_llm","proposal":"2 Nisan 2025","reason":null}
+{"item_id":"rb1-ext-154-03","old_gold":"22 Nisan 2025'e","new_gold":"22 Nisan 2025","method":"minimal_span_llm","proposal":"22 Nisan 2025","reason":null}
+{"item_id":"rb1-ext-154-04","old_gold":"standart bakım paketi","new_gold":"standart bakım paketi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-155-01","old_gold":"10 güç kaynağını","new_gold":"10 güç kaynağı","method":"manual_span_override","proposal":"10","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-155-02","old_gold":"elektrik tesisatı çalışmaları nedeniyle","new_gold":"elektrik tesisatı çalışmaları","method":"minimal_span_llm","proposal":"elektrik tesisatı çalışmaları","reason":null}
+{"item_id":"rb1-ext-155-03","old_gold":"14 Kasım'a","new_gold":"14 Kasım","method":"minimal_span_llm","proposal":"14 Kasım","reason":null}
+{"item_id":"rb1-ext-155-04","old_gold":"5 Kasım'a kadar","new_gold":"5 Kasım","method":"minimal_span_llm","proposal":"5 Kasım","reason":null}
+{"item_id":"rb1-ext-156-01","old_gold":"14 Haziran'a","new_gold":"14 Haziran","method":"minimal_span_llm","proposal":"14 Haziran","reason":null}
+{"item_id":"rb1-ext-156-02","old_gold":"belge kontrol eğitimi iptal edildiği için","new_gold":"belge kontrol eğitimi iptal edildiği","method":"minimal_span_llm","proposal":"belge kontrol eğitimi iptal edildiği","reason":null}
+{"item_id":"rb1-ext-156-03","old_gold":"16 Haziran'a","new_gold":"16 Haziran","method":"minimal_span_llm","proposal":"16 Haziran","reason":null}
+{"item_id":"rb1-ext-156-04","old_gold":"Merkez şubeye","new_gold":"Merkez şube","method":"minimal_span_llm","proposal":"Merkez şube","reason":null}
+{"item_id":"rb1-ext-157-01","old_gold":"19 Mart 2025","new_gold":"19 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-157-02","old_gold":"tedarikçi denetim toplantısı","new_gold":"tedarikçi denetim toplantısı","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-157-03","old_gold":"10 Mart 2025","new_gold":"10 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-157-04","old_gold":"eksik poliçeler","new_gold":"eksik poliçeler","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-158-01","old_gold":"30 Ekim 2025","new_gold":"30 Ekim 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-158-02","old_gold":"15 Kasım","new_gold":"15 Kasım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-158-03","old_gold":"10 Kasım","new_gold":"10 Kasım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-158-04","old_gold":"22 Kasım","new_gold":"22 Kasım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-159-01","old_gold":"Selin Yıldırım","new_gold":"Selin Yıldırım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-159-02","old_gold":"17 Mart'a","new_gold":"17 Mart","method":"minimal_span_llm","proposal":"17 Mart","reason":null}
+{"item_id":"rb1-ext-159-03","old_gold":"19 Mart'a","new_gold":"19 Mart","method":"minimal_span_llm","proposal":"19 Mart","reason":null}
+{"item_id":"rb1-ext-159-04","old_gold":"12-17 Mart arası","new_gold":"12-17 Mart arası","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-160-01","old_gold":"14 Mart'a","new_gold":"14 Mart","method":"minimal_span_llm","proposal":"14 Mart","reason":null}
+{"item_id":"rb1-ext-160-02","old_gold":"iki kişiyi","new_gold":"iki kişi","method":"manual_span_override","proposal":"iki","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-160-03","old_gold":"13 Mart'ta","new_gold":"13 Mart","method":"minimal_span_llm","proposal":"13 Mart","reason":null}
+{"item_id":"rb1-ext-160-04","old_gold":"Kuzey şubesinde","new_gold":"Kuzey şubesi","method":"minimal_span_llm","proposal":"Kuzey şubesi","reason":null}
+{"item_id":"rb1-ext-161-01","old_gold":"21 Mart 2025","new_gold":"21 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-161-02","old_gold":"başka bir projeye atanması","new_gold":"başka bir projeye atanması","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-161-03","old_gold":"FTR-2025","new_gold":"FTR-2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-161-04","old_gold":"koordinasyon sorumluluğunu","new_gold":"koordinasyon sorumluluğu","method":"minimal_span_llm","proposal":"koordinasyon sorumluluğu","reason":null}
+{"item_id":"rb1-ext-162-01","old_gold":"17 Mart 2025","new_gold":"17 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-162-02","old_gold":"eğitmenin sağlık raporu","new_gold":"eğitmenin sağlık raporu","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-162-03","old_gold":"35","new_gold":"35","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-162-04","old_gold":"7 Nisan 2025","new_gold":"7 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-163-01","old_gold":"12 Mart 2025","new_gold":"12 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-163-02","old_gold":"14 Mart'ta","new_gold":"14 Mart","method":"minimal_span_llm","proposal":"14 Mart","reason":null}
+{"item_id":"rb1-ext-163-03","old_gold":"yedek parça tedarikinde yaşanan gecikme","new_gold":"yedek parça tedarikinde yaşanan gecikme","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-163-04","old_gold":"18 Mart'ta","new_gold":"18 Mart","method":"minimal_span_llm","proposal":"18 Mart","reason":null}
+{"item_id":"rb1-ext-164-01","old_gold":"19 Mart'a","new_gold":"19 Mart","method":"minimal_span_llm","proposal":"19 Mart","reason":null}
+{"item_id":"rb1-ext-164-02","old_gold":"Baran Işık'a","new_gold":"Baran Işık","method":"minimal_span_llm","proposal":"Baran Işık","reason":null}
+{"item_id":"rb1-ext-164-03","old_gold":"tedarikçi belgesi eksik olduğu için","new_gold":"tedarikçi belgesi eksik olduğu","method":"minimal_span_llm","proposal":"tedarikçi belgesi eksik olduğu","reason":null}
+{"item_id":"rb1-ext-164-04","old_gold":"Ceren Yalçın'ı","new_gold":"Ceren Yalçın","method":"minimal_span_llm","proposal":"Ceren Yalçın","reason":null}
+{"item_id":"rb1-ext-165-01","old_gold":"22 Mart'ta","new_gold":"22 Mart","method":"minimal_span_llm","proposal":"22 Mart","reason":null}
+{"item_id":"rb1-ext-165-02","old_gold":"Deniz Arslan","new_gold":"Deniz Arslan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-165-03","old_gold":"18 Mart'a","new_gold":"18 Mart","method":"minimal_span_llm","proposal":"18 Mart","reason":null}
+{"item_id":"rb1-ext-165-04","old_gold":"Bora Tekstil","new_gold":"Bora Tekstil","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-166-01","old_gold":"26 Mayıs","new_gold":"26 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-166-02","old_gold":"15 Temmuz","new_gold":"15 Temmuz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-166-03","old_gold":"19 Mayıs","new_gold":"19 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-166-04","old_gold":"A1 rafında","new_gold":"A1 rafı","method":"minimal_span_llm","proposal":"A1 rafı","reason":null}
+{"item_id":"rb1-ext-167-01","old_gold":"14 Mart","new_gold":"14 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-167-02","old_gold":"Selin Yılmaz","new_gold":"Selin Yılmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-167-03","old_gold":"21 Mart","new_gold":"21 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-167-04","old_gold":"23 Mart","new_gold":"23 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-168-01","old_gold":"Selin Yıldırım","new_gold":"Selin Yıldırım","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-168-02","old_gold":"21 Mart 2025","new_gold":"21 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-168-03","old_gold":"17 Mart'tan itibaren","new_gold":"17 Mart","method":"minimal_span_llm","proposal":"17 Mart","reason":null}
+{"item_id":"rb1-ext-168-04","old_gold":"28 Mart 2025","new_gold":"28 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-169-01","old_gold":"29 Nisan'a","new_gold":"29 Nisan","method":"minimal_span_llm","proposal":"29 Nisan","reason":null}
+{"item_id":"rb1-ext-169-02","old_gold":"Selin Yıldırım'dan Kaan Demirtaş'a","new_gold":"Selin Yıldırım'dan Kaan Demirtaş","method":"minimal_span_llm","proposal":"Selin Yıldırım'dan Kaan Demirtaş","reason":null}
+{"item_id":"rb1-ext-169-03","old_gold":"5 Mayıs'ta","new_gold":"5 Mayıs","method":"minimal_span_llm","proposal":"5 Mayıs","reason":null}
+{"item_id":"rb1-ext-169-04","old_gold":"çevrimiçi bir ön değerlendirme toplantısı","new_gold":"çevrimiçi bir ön değerlendirme toplantısı","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-170-01","old_gold":"45 güne","new_gold":"45 gün","method":"manual_span_override","proposal":"45","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-170-02","old_gold":"15.08.2024'te","new_gold":"15.08.2024","method":"minimal_span_llm","proposal":"15.08.2024","reason":null}
+{"item_id":"rb1-ext-170-03","old_gold":"01.09.2024'ten itibaren","new_gold":"01.09.2024","method":"minimal_span_llm","proposal":"01.09.2024","reason":null}
+{"item_id":"rb1-ext-170-04","old_gold":"Mavi Kutu E-Ticaret A.Ş.'de","new_gold":"Mavi Kutu E-Ticaret A.Ş.","method":"minimal_span_llm","proposal":"Mavi Kutu E-Ticaret A.Ş.","reason":null}
+{"item_id":"rb1-ext-171-01","old_gold":"batarya arızası","new_gold":"batarya arızası","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-171-02","old_gold":"üretim hatasından kaynaklandığını","new_gold":"üretim hatasından kaynaklandığını","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-171-03","old_gold":"5 Nisan'a","new_gold":"5 Nisan","method":"minimal_span_llm","proposal":"5 Nisan","reason":null}
+{"item_id":"rb1-ext-171-04","old_gold":"ara kontrol","new_gold":"ara kontrol","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-172-01","old_gold":"12 Mart'ta","new_gold":"12 Mart","method":"minimal_span_llm","proposal":"12 Mart","reason":null}
+{"item_id":"rb1-ext-172-02","old_gold":"23 Mart'ta","new_gold":"23 Mart","method":"minimal_span_llm","proposal":"23 Mart","reason":null}
+{"item_id":"rb1-ext-172-03","old_gold":"9 Nisan'da","new_gold":"9 Nisan","method":"minimal_span_llm","proposal":"9 Nisan","reason":null}
+{"item_id":"rb1-ext-172-04","old_gold":"30 Mart'a kadar","new_gold":"30 Mart","method":"minimal_span_llm","proposal":"30 Mart","reason":null}
+{"item_id":"rb1-ext-173-01","old_gold":"17 Mart'a ertelendi","new_gold":"17 Mart","method":"minimal_span_llm","proposal":"17 Mart","reason":null}
+{"item_id":"rb1-ext-173-02","old_gold":"Selin Kaya'ya","new_gold":"Selin Kaya","method":"minimal_span_llm","proposal":"Selin Kaya","reason":null}
+{"item_id":"rb1-ext-173-03","old_gold":"24 Mart'taki yönetim toplantısına","new_gold":"24 Mart'taki yönetim toplantısı","method":"minimal_span_llm","proposal":"24 Mart'taki yönetim toplantısı","reason":null}
+{"item_id":"rb1-ext-173-04","old_gold":"ara değerlendirme toplantısı iptal edildi","new_gold":"ara değerlendirme toplantısı","method":"minimal_span_llm","proposal":"ara değerlendirme toplantısı","reason":null}
+{"item_id":"rb1-ext-174-01","old_gold":"15 Mart 2025","new_gold":"15 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-174-02","old_gold":"50 kutuluk parti","new_gold":"50 kutuluk parti","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-174-03","old_gold":"22 Mart 2025","new_gold":"22 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-174-04","old_gold":"18 ay","new_gold":"18 ay","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-175-01","old_gold":"sayfa besleme rulosu","new_gold":"sayfa besleme rulosu","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-175-02","old_gold":"14 Mart 2025","new_gold":"14 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-175-03","old_gold":"21 Mart 2025","new_gold":"21 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-175-04","old_gold":"18 Mart'ta","new_gold":"18 Mart","method":"minimal_span_llm","proposal":"18 Mart","reason":null}
+{"item_id":"rb1-ext-176-01","old_gold":"Kadıköy şubesinden Ayşe Demir'i","new_gold":"Kadıköy şubesi","method":"minimal_span_llm","proposal":"Kadıköy şubesi","reason":null}
+{"item_id":"rb1-ext-176-02","old_gold":"14 Mart'a","new_gold":"14 Mart","method":"minimal_span_llm","proposal":"14 Mart","reason":null}
+{"item_id":"rb1-ext-176-03","old_gold":"Emre Yılmaz'a","new_gold":"Emre Yılmaz","method":"minimal_span_llm","proposal":"Emre Yılmaz","reason":null}
+{"item_id":"rb1-ext-176-04","old_gold":"16 Mart'ta","new_gold":"16 Mart","method":"minimal_span_llm","proposal":"16 Mart","reason":null}
+{"item_id":"rb1-ext-177-01","old_gold":"22 Nisan'da","new_gold":"22 Nisan","method":"minimal_span_llm","proposal":"22 Nisan","reason":null}
+{"item_id":"rb1-ext-177-02","old_gold":"5 Mayıs'a","new_gold":"5 Mayıs","method":"minimal_span_llm","proposal":"5 Mayıs","reason":null}
+{"item_id":"rb1-ext-177-03","old_gold":"Kerem Aydın'a","new_gold":"Kerem Aydın","method":"minimal_span_llm","proposal":"Kerem Aydın","reason":null}
+{"item_id":"rb1-ext-177-04","old_gold":"30 Nisan'a kadar","new_gold":"30 Nisan","method":"minimal_span_llm","proposal":"30 Nisan","reason":null}
+{"item_id":"rb1-ext-178-01","old_gold":"15 Mayıs'a","new_gold":"15 Mayıs","method":"minimal_span_llm","proposal":"15 Mayıs","reason":null}
+{"item_id":"rb1-ext-178-02","old_gold":"350 adete","new_gold":"350 adet","method":"manual_span_override","proposal":"350","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-178-03","old_gold":"fren balataları","new_gold":"fren balataları","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-178-04","old_gold":"Satın Alma Müdürlüğü'ne","new_gold":"Satın Alma Müdürlüğü","method":"minimal_span_llm","proposal":"Satın Alma Müdürlüğü","reason":null}
+{"item_id":"rb1-ext-179-01","old_gold":"12 Mart 2025","new_gold":"12 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-179-02","old_gold":"Aylin Yıldız'a","new_gold":"Aylin Yıldız","method":"minimal_span_llm","proposal":"Aylin Yıldız","reason":null}
+{"item_id":"rb1-ext-179-03","old_gold":"sarı lambaların kullanılmasına","new_gold":"sarı lambaların kullanılmasına","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-179-04","old_gold":"yeni akü siparişi verildi","new_gold":"yeni akü siparişi verildi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-180-01","old_gold":"Kuzey Bölge Operasyon Merkezi","new_gold":"Kuzey Bölge Operasyon Merkezi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-180-02","old_gold":"Barış Demir","new_gold":"Barış Demir","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-180-03","old_gold":"15 Mart","new_gold":"15 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-180-04","old_gold":"13 Mart","new_gold":"13 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-181-01","old_gold":"21 Mart","new_gold":"21 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-181-02","old_gold":"Kerem Aksoy","new_gold":"Kerem Aksoy","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-181-03","old_gold":"28 Mart","new_gold":"28 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-181-04","old_gold":"4 Nisan","new_gold":"4 Nisan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-182-01","old_gold":"15 iş gününe","new_gold":"15 iş günü","method":"minimal_span_llm","proposal":"15 iş günü","reason":null}
+{"item_id":"rb1-ext-182-02","old_gold":"merkez bakım birimine","new_gold":"merkez bakım birimi","method":"minimal_span_llm","proposal":"merkez bakım birimi","reason":null}
+{"item_id":"rb1-ext-182-03","old_gold":"yedek parça stoklarının santralde tutulması","new_gold":"yedek parça stoklarının santralde tutulması","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-182-04","old_gold":"7 iş günü","new_gold":"7 iş günü","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-183-01","old_gold":"26 Mart'a","new_gold":"26 Mart","method":"minimal_span_llm","proposal":"26 Mart","reason":null}
+{"item_id":"rb1-ext-183-02","old_gold":"48.000 lira","new_gold":"48.000 lira","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-183-03","old_gold":"liman elektrik atölyesine","new_gold":"liman elektrik atölyesi","method":"minimal_span_llm","proposal":"liman elektrik atölyesi","reason":null}
+{"item_id":"rb1-ext-183-04","old_gold":"Kerem Us","new_gold":"Kerem Us","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-184-01","old_gold":"Gebze Şubesi'ne","new_gold":"Gebze Şubesi","method":"minimal_span_llm","proposal":"Gebze Şubesi","reason":null}
+{"item_id":"rb1-ext-184-02","old_gold":"29 Ağustos'a","new_gold":"29 Ağustos","method":"minimal_span_llm","proposal":"29 Ağustos","reason":null}
+{"item_id":"rb1-ext-184-03","old_gold":"20 Ağustos'ta başlayacağı eğitim","new_gold":"20 Ağustos'ta başlayacağı eğitim","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-184-04","old_gold":"26 Ağustos'ta","new_gold":"26 Ağustos","method":"minimal_span_llm","proposal":"26 Ağustos","reason":null}
+{"item_id":"rb1-ext-185-01","old_gold":"Serkan Aydın","new_gold":"Serkan Aydın","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-185-02","old_gold":"14 Mart gündüz vardiyası","new_gold":"14 Mart gündüz vardiyası","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-185-03","old_gold":"15 Mart","new_gold":"15 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-185-04","old_gold":"14 Mart gündüz vardiyası","new_gold":"14 Mart gündüz vardiyası","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-186-01","old_gold":"30 Mayıs'a","new_gold":"30 Mayıs","method":"minimal_span_llm","proposal":"30 Mayıs","reason":null}
+{"item_id":"rb1-ext-186-02","old_gold":"Ege Kalite Denetim'e","new_gold":"Ege Kalite Denetim","method":"minimal_span_llm","proposal":"Ege Kalite Denetim","reason":null}
+{"item_id":"rb1-ext-186-03","old_gold":"gecikme cezası iptal edildi","new_gold":"gecikme cezası","method":"minimal_span_llm","proposal":"gecikme cezası","reason":null}
+{"item_id":"rb1-ext-186-04","old_gold":"ikinci revizyon kapsamında","new_gold":"ikinci revizyon","method":"minimal_span_llm","proposal":"ikinci revizyon","reason":null}
+{"item_id":"rb1-ext-187-01","old_gold":"16 Mart'ta","new_gold":"16 Mart","method":"minimal_span_llm","proposal":"16 Mart","reason":null}
+{"item_id":"rb1-ext-187-02","old_gold":"18 Mart'a","new_gold":"18 Mart","method":"minimal_span_llm","proposal":"18 Mart","reason":null}
+{"item_id":"rb1-ext-187-03","old_gold":"20 Mart'a","new_gold":"20 Mart","method":"minimal_span_llm","proposal":"20 Mart","reason":null}
+{"item_id":"rb1-ext-187-04","old_gold":"22 Mart'a","new_gold":"22 Mart","method":"minimal_span_llm","proposal":"22 Mart","reason":null}
+{"item_id":"rb1-ext-188-01","old_gold":"Selin Yıldız","new_gold":"Selin Yıldız","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-188-02","old_gold":"12 Mart'a","new_gold":"12 Mart","method":"minimal_span_llm","proposal":"12 Mart","reason":null}
+{"item_id":"rb1-ext-188-03","old_gold":"Burak Demir'e","new_gold":"Burak Demir","method":"minimal_span_llm","proposal":"Burak Demir","reason":null}
+{"item_id":"rb1-ext-188-04","old_gold":"teknik ekip yetersizliği","new_gold":"teknik ekip yetersizliği","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-189-01","old_gold":"12 Ağustos","new_gold":"12 Ağustos","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-189-02","old_gold":"Selin Yılmaz","new_gold":"Selin Yılmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-189-03","old_gold":"15 Ağustos","new_gold":"15 Ağustos","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-189-04","old_gold":"iki gün","new_gold":"iki gün","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-190-01","old_gold":"30 Nisan 2025","new_gold":"30 Nisan 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-190-02","old_gold":"22 Mart 2025","new_gold":"22 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-190-03","old_gold":"500 metrelik numune partisi","new_gold":"500 metrelik numune partisi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-190-04","old_gold":"Kaya Gözetim","new_gold":"Kaya Gözetim","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-191-01","old_gold":"12 Mart 2025","new_gold":"12 Mart 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-191-02","old_gold":"Mavi Teknik","new_gold":"Mavi Teknik","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-191-03","old_gold":"başmühendis Selin Kaya","new_gold":"başmühendis Selin Kaya","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-191-04","old_gold":"3 Nisan","new_gold":"3 Nisan","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-192-01","old_gold":"13 Mart'a","new_gold":"13 Mart","method":"minimal_span_llm","proposal":"13 Mart","reason":null}
+{"item_id":"rb1-ext-192-02","old_gold":"12 Mart'a kadar","new_gold":"12 Mart","method":"minimal_span_llm","proposal":"12 Mart","reason":null}
+{"item_id":"rb1-ext-192-03","old_gold":"Selin Korkmaz","new_gold":"Selin Korkmaz","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-192-04","old_gold":"13 Mart'taki","new_gold":"13 Mart","method":"minimal_span_llm","proposal":"13 Mart","reason":null}
+{"item_id":"rb1-ext-193-01","old_gold":"27 Mayıs'a","new_gold":"27 Mayıs","method":"minimal_span_llm","proposal":"27 Mayıs","reason":null}
+{"item_id":"rb1-ext-193-02","old_gold":"Deniz Kaya","new_gold":"Deniz Kaya","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-193-03","old_gold":"fesih maddelerinin görüşülmesi","new_gold":"fesih maddelerinin görüşülmesi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-193-04","old_gold":"13 Mayıs'ta","new_gold":"13 Mayıs","method":"minimal_span_llm","proposal":"13 Mayıs","reason":null}
+{"item_id":"rb1-ext-194-01","old_gold":"15 Mayıs'a","new_gold":"15 Mayıs","method":"minimal_span_llm","proposal":"15 Mayıs","reason":null}
+{"item_id":"rb1-ext-194-02","old_gold":"Poyraz Teknoloji A.Ş.","new_gold":"Poyraz Teknoloji A.Ş.","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-194-03","old_gold":"Poyraz Teknoloji A.Ş.","new_gold":"Poyraz Teknoloji A.Ş.","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-194-04","old_gold":"22 Mayıs'ta","new_gold":"22 Mayıs","method":"minimal_span_llm","proposal":"22 Mayıs","reason":null}
+{"item_id":"rb1-ext-195-01","old_gold":"19 Ekim 2025","new_gold":"19 Ekim 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-195-02","old_gold":"16 Ekim'de","new_gold":"16 Ekim","method":"minimal_span_llm","proposal":"16 Ekim","reason":null}
+{"item_id":"rb1-ext-195-03","old_gold":"21 Ekim'de","new_gold":"21 Ekim","method":"minimal_span_llm","proposal":"21 Ekim","reason":null}
+{"item_id":"rb1-ext-195-04","old_gold":"28 Ekim'e","new_gold":"28 Ekim","method":"minimal_span_llm","proposal":"28 Ekim","reason":null}
+{"item_id":"rb1-ext-196-01","old_gold":"Çınaraltı Şubesi","new_gold":"Çınaraltı Şubesi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-196-02","old_gold":"8 Mart","new_gold":"8 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-196-03","old_gold":"6 Mart","new_gold":"6 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-196-04","old_gold":"10 Mart","new_gold":"10 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-197-01","old_gold":"21-23 Mayıs","new_gold":"21-23 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-197-02","old_gold":"Cem Tanrıöver","new_gold":"Cem Tanrıöver","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-197-03","old_gold":"15 Mayıs'taki otel kapora iadesi","new_gold":"15 Mayıs'taki otel kapora iadesi","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-197-04","old_gold":"ulaşım giderleri dosyasını","new_gold":"ulaşım giderleri dosyası","method":"minimal_span_llm","proposal":"ulaşım giderleri dosyası","reason":null}
+{"item_id":"rb1-ext-198-01","old_gold":"15 Mayıs","new_gold":"15 Mayıs","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-198-02","old_gold":"9 aya","new_gold":"9 ay","method":"manual_span_override","proposal":"9","reason":"'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı."}
+{"item_id":"rb1-ext-198-03","old_gold":"nakliye sigortası","new_gold":"nakliye sigortası","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-198-04","old_gold":"iki eşit taksite","new_gold":"iki eşit taksit","method":"minimal_span_llm","proposal":"iki eşit taksit","reason":null}
+{"item_id":"rb1-ext-199-01","old_gold":"FlexiDrain 300","new_gold":"FlexiDrain 300","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-199-02","old_gold":"22 Eylül 2025","new_gold":"22 Eylül 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-199-03","old_gold":"15 Eylül 2025","new_gold":"15 Eylül 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-199-04","old_gold":"14 Eylül 2025","new_gold":"14 Eylül 2025","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-200-01","old_gold":"Kıyı Şube","new_gold":"Kıyı Şube","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-200-02","old_gold":"Bora Kılıç","new_gold":"Bora Kılıç","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-200-03","old_gold":"14 Mart","new_gold":"14 Mart","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-200-04","old_gold":"Tuna Erdem","new_gold":"Tuna Erdem","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-201-01","old_gold":"12 Mart'ta","new_gold":"12 Mart","method":"minimal_span_llm","proposal":"12 Mart","reason":null}
+{"item_id":"rb1-ext-201-02","old_gold":"17 Mart'a","new_gold":"17 Mart","method":"minimal_span_llm","proposal":"17 Mart","reason":null}
+{"item_id":"rb1-ext-201-03","old_gold":"Teknisyen Bora Yılmaz'ın","new_gold":"Teknisyen Bora Yılmaz","method":"minimal_span_llm","proposal":"Teknisyen Bora Yılmaz","reason":null}
+{"item_id":"rb1-ext-201-04","old_gold":"PV-208","new_gold":"PV-208","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-202-01","old_gold":"540 bin liraya","new_gold":"540 bin lira","method":"minimal_span_llm","proposal":"540 bin lira","reason":null}
+{"item_id":"rb1-ext-202-02","old_gold":"Kerem Yıldız’a","new_gold":"Kerem Yıldız","method":"minimal_span_llm","proposal":"Kerem Yıldız","reason":null}
+{"item_id":"rb1-ext-202-03","old_gold":"15 Haziran’a","new_gold":"15 Haziran","method":"minimal_span_llm","proposal":"15 Haziran","reason":null}
+{"item_id":"rb1-ext-202-04","old_gold":"basım işlerini","new_gold":"basım işleri","method":"minimal_span_llm","proposal":"basım işleri","reason":null}
+{"item_id":"rb1-ext-203-01","old_gold":"12 Mart'ta","new_gold":"12 Mart","method":"minimal_span_llm","proposal":"12 Mart","reason":null}
+{"item_id":"rb1-ext-203-02","old_gold":"19 Mart'a","new_gold":"19 Mart","method":"minimal_span_llm","proposal":"19 Mart","reason":null}
+{"item_id":"rb1-ext-203-03","old_gold":"2 Nisan'a","new_gold":"2 Nisan","method":"minimal_span_llm","proposal":"2 Nisan","reason":null}
+{"item_id":"rb1-ext-203-04","old_gold":"asıl eğitmenin raporunun bitmesini beklemeye","new_gold":"asıl eğitmenin raporunun bitmesini beklemeye","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-204-01","old_gold":"Deniz Akın","new_gold":"Deniz Akın","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-204-02","old_gold":"Kuzey Şube'den Emre Şahin","new_gold":"Kuzey Şube'den Emre Şahin","method":"unchanged","proposal":null,"reason":null}
+{"item_id":"rb1-ext-204-03","old_gold":"13 Mart'a","new_gold":"13 Mart","method":"minimal_span_llm","proposal":"13 Mart","reason":null}
+{"item_id":"rb1-ext-204-04","old_gold":"saat 14:00'te başlayacak şekilde güncellendi","new_gold":"saat 14:00'te başlayacak şekilde güncellendi","method":"unchanged","proposal":null,"reason":null}

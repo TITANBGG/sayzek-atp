@@ -1,0 +1,26 @@
+{
+  "proposal_meta": {
+    "created_at": "2026-12-10T10:19:43.607527+00:00",
+    "model": "deepseek-v4.1-flash",
+    "model_revision": "deepseek-v4.1-flash@deepseek/deepseek-v4.1-flash",
+    "temperature": 0.0,
+    "batch_size": 20,
+    "calls": 41,
+    "tokens_in": 82169,
+    "tokens_out": 13324,
+    "prompt_template_sha256": "2c64e9f3b711ea59c6fce2c02ef3e67e776db50415c3becc0b69804b8e9aa61a",
+    "proposals": 816,
+    "items": 816
+  },
+  "src": "data/routebench/v1_draft3.jsonl",
+  "src_sha256": "26989d6196e03b58018bb5d47418aa38cf2b78c9e98ab38ebdbfbc97863350c7",
+  "methods": {
+    "unchanged": 484,
+    "minimal_span_llm": 312,
+    "manual_text_correction": 3,
+    "manual_span_override": 17
+  },
+  "unchanged_reasons": {
+    "manual_keep: 'kaç X' sorusunda sayılan ad (birim) korunur; LLM tutarsız biçimde atmıştı.": 3
+  }
+}
