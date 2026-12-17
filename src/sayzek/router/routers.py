@@ -5,7 +5,9 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any
+from typing import Any, Literal
+
+import numpy as np
 
 from sayzek.normalize.turkish import normalize_turkish
 from sayzek.router.types import (
@@ -357,6 +359,365 @@ class EmbeddingLogisticRouter(BaseRouter):
         router._dim = dim
         router._weights = weights
         router._bias = bias
+        return router
+
+
+class TwoStageEmbeddingRouter(BaseRouter):
+    """Class-balanced small-sufficiency router with a conditional medium/large model."""
+
+    def __init__(
+        self,
+        tiers: Mapping[str, TierCapabilities],
+        *,
+        feature_mode: Literal["embedding", "embedding_rules", "rules"] = "embedding_rules",
+        small_threshold: float = 0.5,
+        small_l2: float = 0.1,
+        tier_l2: float = 0.1,
+        class_weight: Literal["balanced", "none"] = "balanced",
+        epochs: int = 200,
+        learning_rate: float = 0.5,
+        embed_fn: EmbedFn | None = None,
+        tier_order: Sequence[str] = DEFAULT_TIER_ORDER,
+        capability_filter: CapabilityFilter | None = None,
+        name: str | None = None,
+    ) -> None:
+        super().__init__(
+            tiers,
+            tier_order=tier_order,
+            capability_filter=capability_filter,
+            name=name or "two_stage_embedding",
+        )
+        if "small" not in self.tier_order or not {"medium", "large"}.issubset(self.tier_order):
+            msg = "TwoStageEmbeddingRouter requires small, medium, and large tiers"
+            raise ValueError(msg)
+        if feature_mode not in ("embedding", "embedding_rules", "rules"):
+            msg = f"Unsupported feature_mode: {feature_mode!r}"
+            raise ValueError(msg)
+        if not 0.0 < small_threshold < 1.0:
+            msg = "small_threshold must be between 0 and 1"
+            raise ValueError(msg)
+        if small_l2 < 0.0 or tier_l2 < 0.0 or epochs <= 0 or learning_rate <= 0.0:
+            msg = "L2 penalties must be non-negative and epochs/learning_rate must be positive"
+            raise ValueError(msg)
+        if class_weight not in ("balanced", "none"):
+            msg = f"Unsupported class_weight: {class_weight!r}"
+            raise ValueError(msg)
+
+        self.feature_mode = feature_mode
+        self.small_threshold = small_threshold
+        self.small_l2 = small_l2
+        self.tier_l2 = tier_l2
+        self.class_weight = class_weight
+        self.epochs = epochs
+        self.learning_rate = learning_rate
+        self.embed_fn = embed_fn
+        self._embedding_dim: int | None = None
+        self._rule_names: tuple[str, ...] = ()
+        self._rule_mean: list[float] = []
+        self._rule_scale: list[float] = []
+        self._small_weights: list[float] = []
+        self._small_bias = 0.0
+        self._small_constant: float | None = None
+        self._tier_weights: list[float] = []
+        self._tier_bias = 0.0
+        self._large_constant: float | None = None
+        self._fitted = False
+
+    @property
+    def is_fitted(self) -> bool:
+        """Return whether both routing stages have fitted or constant parameters."""
+        return self._fitted
+
+    def fit(
+        self,
+        queries: Sequence[str],
+        labels: Sequence[str],
+        *,
+        contexts: Sequence[RoutingContext],
+    ) -> TwoStageEmbeddingRouter:
+        """Fit balanced binary small-sufficiency and conditional medium/large models."""
+        if not queries or len(queries) != len(labels) or len(queries) != len(contexts):
+            msg = "Expected non-empty aligned queries, labels, and contexts"
+            raise ValueError(msg)
+        allowed = set(self.tier_order)
+        if any(label not in allowed for label in labels):
+            msg = f"Labels must be in router tier_order {self.tier_order}"
+            raise ValueError(msg)
+
+        raw_embedding_rows: list[np.ndarray] = []
+        raw_rule_rows: list[np.ndarray] = []
+        rule_names: tuple[str, ...] = ()
+        for query, context in zip(queries, contexts, strict=True):
+            embedding, rules, current_names = self._extract_parts(query, context)
+            if embedding is not None:
+                raw_embedding_rows.append(embedding)
+            if rules is not None:
+                if not rule_names:
+                    rule_names = current_names
+                elif rule_names != current_names:
+                    msg = "Rule feature names changed while fitting"
+                    raise ValueError(msg)
+                raw_rule_rows.append(rules)
+
+        feature_parts: list[np.ndarray] = []
+        if self.feature_mode in ("embedding", "embedding_rules"):
+            if len(raw_embedding_rows) != len(queries):
+                msg = "Embedding features are incomplete"
+                raise ValueError(msg)
+            embedding_matrix = np.vstack(raw_embedding_rows)
+            self._embedding_dim = int(embedding_matrix.shape[1])
+            feature_parts.append(embedding_matrix)
+        else:
+            self._embedding_dim = 0
+
+        if self.feature_mode in ("rules", "embedding_rules"):
+            if len(raw_rule_rows) != len(queries):
+                msg = "Rule features are incomplete"
+                raise ValueError(msg)
+            rule_matrix = np.vstack(raw_rule_rows)
+            means = rule_matrix.mean(axis=0)
+            scales = rule_matrix.std(axis=0)
+            scales[scales < 1e-8] = 1.0
+            self._rule_names = rule_names
+            self._rule_mean = means.tolist()
+            self._rule_scale = scales.tolist()
+            standardized_rules = (rule_matrix - means) / scales
+            feature_parts.append(standardized_rules / math.sqrt(rule_matrix.shape[1]))
+        else:
+            self._rule_names = ()
+            self._rule_mean = []
+            self._rule_scale = []
+
+        features = np.concatenate(feature_parts, axis=1)
+        if features.shape[1] == 0:
+            msg = "Router features must not be empty"
+            raise ValueError(msg)
+
+        small_targets = np.asarray([label == "small" for label in labels], dtype=np.float64)
+        small_weights, small_bias, small_constant = self._fit_binary(
+            features, small_targets, self.small_l2
+        )
+        self._small_weights = small_weights.tolist()
+        self._small_bias = small_bias
+        self._small_constant = small_constant
+
+        non_small_indices = [idx for idx, label in enumerate(labels) if label != "small"]
+        if not non_small_indices:
+            self._large_constant = 0.5
+            self._tier_weights = []
+            self._tier_bias = 0.0
+            self._fitted = True
+            return self
+        tier_features = features[non_small_indices]
+        large_targets = np.asarray(
+            [labels[idx] == "large" for idx in non_small_indices], dtype=np.float64
+        )
+        tier_weights, tier_bias, large_constant = self._fit_binary(
+            tier_features, large_targets, self.tier_l2
+        )
+        self._tier_weights = tier_weights.tolist()
+        self._tier_bias = tier_bias
+        self._large_constant = large_constant
+        self._fitted = True
+        return self
+
+    def _fit_binary(
+        self, features: np.ndarray, targets: np.ndarray, l2: float
+    ) -> tuple[np.ndarray, float, float | None]:
+        """Fit deterministic, vectorized weighted logistic regression for one binary task."""
+        positive = int(np.count_nonzero(targets))
+        negative = len(targets) - positive
+        if positive == 0:
+            return np.zeros(features.shape[1]), 0.0, 0.0
+        if negative == 0:
+            return np.zeros(features.shape[1]), 0.0, 1.0
+
+        sample_weights = np.ones(len(targets), dtype=np.float64)
+        if self.class_weight == "balanced":
+            sample_weights[targets == 1.0] = len(targets) / (2.0 * positive)
+            sample_weights[targets == 0.0] = len(targets) / (2.0 * negative)
+
+        weights = np.zeros(features.shape[1], dtype=np.float64)
+        bias = 0.0
+        for _ in range(self.epochs):
+            probabilities = self._sigmoid(features @ weights + bias)
+            residual = (probabilities - targets) * sample_weights
+            grad_weights = features.T @ residual / len(targets) + l2 * weights
+            grad_bias = float(residual.mean())
+            weights -= self.learning_rate * grad_weights
+            bias -= self.learning_rate * grad_bias
+        return weights, bias, None
+
+    @staticmethod
+    def _sigmoid(values: np.ndarray) -> np.ndarray:
+        """Compute a numerically bounded logistic sigmoid."""
+        bounded = np.clip(values, -35.0, 35.0)
+        return np.asarray(1.0 / (1.0 + np.exp(-bounded)))
+
+    def _extract_parts(
+        self, query: str, context: RoutingContext
+    ) -> tuple[np.ndarray | None, np.ndarray | None, tuple[str, ...]]:
+        embedding: np.ndarray | None = None
+        if self.feature_mode in ("embedding", "embedding_rules"):
+            raw: Sequence[float] | None = context.embedding
+            if raw is None and self.embed_fn is not None:
+                raw = self.embed_fn(query)
+            if raw is None:
+                msg = "TwoStageEmbeddingRouter requires `context.embedding` or `embed_fn`"
+                raise ValueError(msg)
+            embedding = np.asarray(raw, dtype=np.float64)
+            if embedding.ndim != 1 or embedding.size == 0:
+                msg = "Embedding vector must be one-dimensional and non-empty"
+                raise ValueError(msg)
+            if self._embedding_dim not in (None, 0, int(embedding.size)):
+                msg = f"Expected embedding dimension {self._embedding_dim}, got {embedding.size}"
+                raise ValueError(msg)
+            norm = float(np.linalg.norm(embedding))
+            if not math.isfinite(norm) or norm <= 0.0:
+                msg = "Embedding norm must be finite and positive"
+                raise ValueError(msg)
+            embedding = embedding / norm
+
+        rules: np.ndarray | None = None
+        names: tuple[str, ...] = ()
+        if self.feature_mode in ("rules", "embedding_rules"):
+            rule_map = extract_rule_features(query, context)
+            names = tuple(rule_map)
+            rules = np.asarray([rule_map[key] for key in names], dtype=np.float64)
+        return embedding, rules, names
+
+    def _feature_vector(self, query: str, context: RoutingContext) -> np.ndarray:
+        if not self.is_fitted:
+            msg = "TwoStageEmbeddingRouter must be fitted before calling score()"
+            raise RuntimeError(msg)
+        embedding, rules, names = self._extract_parts(query, context)
+        parts: list[np.ndarray] = []
+        if embedding is not None:
+            parts.append(embedding)
+        if rules is not None:
+            if names != self._rule_names:
+                msg = "Rule feature names do not match fitted router"
+                raise ValueError(msg)
+            standardized = (rules - np.asarray(self._rule_mean)) / np.asarray(self._rule_scale)
+            parts.append(standardized / math.sqrt(len(self._rule_names)))
+        return np.concatenate(parts)
+
+    def _raw_scores(
+        self, query: str, context: RoutingContext
+    ) -> tuple[dict[str, float], float, dict[str, float]]:
+        if not self.is_fitted:
+            msg = "TwoStageEmbeddingRouter must be fitted before calling score()"
+            raise RuntimeError(msg)
+        vector = self._feature_vector(query, context)
+        if self._small_constant is None:
+            small_probability = float(
+                self._sigmoid(vector @ np.asarray(self._small_weights) + self._small_bias)
+            )
+        else:
+            small_probability = self._small_constant
+
+        if self._large_constant is None:
+            large_probability = float(
+                self._sigmoid(vector @ np.asarray(self._tier_weights) + self._tier_bias)
+            )
+        else:
+            large_probability = self._large_constant
+
+        small_weight = small_probability / self.small_threshold
+        non_small_weight = (1.0 - small_probability) / (1.0 - self.small_threshold)
+        # The winning upper tier must compete at the full non-small weight, so
+        # uncertainty between medium and large cannot shift the small threshold.
+        upper_peak = max(large_probability, 1.0 - large_probability)
+        raw_scores = {
+            "small": small_weight,
+            "medium": non_small_weight * ((1.0 - large_probability) / upper_peak),
+            "large": non_small_weight * (large_probability / upper_peak),
+        }
+        return (
+            raw_scores,
+            small_probability,
+            {
+                "p_small_sufficient": small_probability,
+                "p_large_given_not_small": large_probability,
+                "embedding_dim": float(self._embedding_dim or 0),
+            },
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize a fitted router to a JSON-compatible mapping."""
+        if not self.is_fitted:
+            msg = "Cannot serialize unfitted TwoStageEmbeddingRouter"
+            raise RuntimeError(msg)
+        return {
+            "name": self.name,
+            "tier_order": list(self.tier_order),
+            "feature_mode": self.feature_mode,
+            "small_threshold": self.small_threshold,
+            "small_l2": self.small_l2,
+            "tier_l2": self.tier_l2,
+            "class_weight": self.class_weight,
+            "epochs": self.epochs,
+            "learning_rate": self.learning_rate,
+            "embedding_dim": self._embedding_dim,
+            "rule_names": list(self._rule_names),
+            "rule_mean": list(self._rule_mean),
+            "rule_scale": list(self._rule_scale),
+            "small_weights": list(self._small_weights),
+            "small_bias": self._small_bias,
+            "small_constant": self._small_constant,
+            "tier_weights": list(self._tier_weights),
+            "tier_bias": self._tier_bias,
+            "large_constant": self._large_constant,
+        }
+
+    @classmethod
+    def from_dict(
+        cls,
+        data: Mapping[str, Any],
+        tiers: Mapping[str, TierCapabilities],
+        *,
+        embed_fn: EmbedFn | None = None,
+        capability_filter: CapabilityFilter | None = None,
+    ) -> TwoStageEmbeddingRouter:
+        """Restore a fitted `TwoStageEmbeddingRouter` from its serialized mapping."""
+        router = cls(
+            tiers,
+            feature_mode=str(data["feature_mode"]),  # type: ignore[arg-type]
+            small_threshold=float(data["small_threshold"]),
+            small_l2=float(data["small_l2"]),
+            tier_l2=float(data["tier_l2"]),
+            class_weight=str(data["class_weight"]),  # type: ignore[arg-type]
+            epochs=int(data["epochs"]),
+            learning_rate=float(data["learning_rate"]),
+            embed_fn=embed_fn,
+            tier_order=tuple(str(t) for t in data["tier_order"]),
+            capability_filter=capability_filter,
+            name=str(data.get("name", "two_stage_embedding")),
+        )
+        router._embedding_dim = int(data["embedding_dim"])
+        router._rule_names = tuple(str(key) for key in data["rule_names"])
+        router._rule_mean = [float(value) for value in data["rule_mean"]]
+        router._rule_scale = [float(value) for value in data["rule_scale"]]
+        router._small_weights = [float(value) for value in data["small_weights"]]
+        router._small_bias = float(data["small_bias"])
+        raw_small_constant = data.get("small_constant")
+        router._small_constant = None if raw_small_constant is None else float(raw_small_constant)
+        router._tier_weights = [float(value) for value in data["tier_weights"]]
+        router._tier_bias = float(data["tier_bias"])
+        raw_large_constant = data.get("large_constant")
+        router._large_constant = None if raw_large_constant is None else float(raw_large_constant)
+        expected_dim = router._embedding_dim + len(router._rule_names)
+        if (
+            router._embedding_dim < 0
+            or (router.feature_mode == "rules" and router._embedding_dim != 0)
+            or len(router._rule_mean) != len(router._rule_names)
+            or len(router._rule_scale) != len(router._rule_names)
+            or (router._small_constant is None and len(router._small_weights) != expected_dim)
+            or (router._large_constant is None and len(router._tier_weights) != expected_dim)
+        ):
+            msg = "Invalid serialized TwoStageEmbeddingRouter shape"
+            raise ValueError(msg)
+        router._fitted = True
         return router
 
 

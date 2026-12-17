@@ -4,6 +4,7 @@ from sayzek.router.routers import (
     EmbeddingLogisticRouter,
     KnnEmbeddingRouter,
     RuleRouter,
+    TwoStageEmbeddingRouter,
     extract_rule_features,
 )
 from sayzek.router.types import (
@@ -27,6 +28,7 @@ __all__ = [
     "NoEligibleTierError",
     "RoutingContext",
     "RuleRouter",
+    "TwoStageEmbeddingRouter",
     "TierCapabilities",
     "TierDistribution",
     "estimate_tokens",

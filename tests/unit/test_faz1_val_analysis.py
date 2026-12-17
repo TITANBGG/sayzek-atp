@@ -340,6 +340,21 @@ def fx(tmp_path: Path) -> Fixture:
     return _build(tmp_path)
 
 
+def test_two_stage_replay_uses_train_cv_and_deferred_val_mask(fx: Fixture, tmp_path: Path) -> None:
+    from scripts.faz1_router_improvement import main
+
+    out = tmp_path / "two-stage"
+    assert main(fx.routing_args(out)[1:]) == 0
+    selection = json.loads((out / "train_cv.json").read_text())
+    assert selection["pooled_auroc"][selection["selected_features"]] == 1.0
+    result = json.loads((out / "validation.json").read_text())
+    assert result["n_items"] == 10
+    assert result["auroc_small_sufficient"] == 1.0
+    assert set(result["tier_counts"]) == {"small", "medium", "large"}
+    with pytest.raises(FileExistsError):
+        main(fx.routing_args(out)[1:])
+
+
 def test_load_trainval_items_splits_by_pinned_membership(fx: Fixture) -> None:
     from scripts.faz1_val_analysis import load_trainval_items
 

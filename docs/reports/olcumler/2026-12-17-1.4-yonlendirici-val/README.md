@@ -40,3 +40,22 @@ Ana senaryonun `[0,B1]` kalite-maliyet AUC'si `80.8037` (244 öğe). `unsolvable
 `uv run python scripts/faz1_val_analysis.py routing --out-dir runs/<yeni-klasör>` komutu router, calibration ve cost çıktılarının üçünü üretir. Yerel `runs/store-v1`, `runs/release/tr-routebench-v1-draft4-trainval/items/` ve `runs/faz1.4-router-val-20261217/embeddings.jsonl` önbelleği gerekir; API çağrısı yapmaz, test bölümünü okumaz ve var olan çıktı klasörünü yeniden kullanmayı reddeder. `routing` yaklaşık 10 dakika sürer. Bu raporun sayıları `runs/faz1-val-routing-20261217/` koşusunda birebir yeniden üretildi.
 
 Detaylı JSON: `runs/faz1-val-routing-20261217/router/router_val_metrics.json`.
+
+## İki aşamalı yönlendiricinin doğrulama sonuçları
+
+İlk embedding LR puanlanan 244 isteğin tamamında küçük modeli seçti. Yeni yönlendirici önce küçük modelin yeterliliğini tahmin eder. Skor 0,50'nin altındaysa ikinci lojistik model orta ve büyük katmanı sıralar. İki aşamada da sınıflar dengeli ağırlıklandırıldı.
+
+Özellik seçimi için 1.456 eğitim öğesi beş parçaya ayrıldı (`seed=42`). Aynı şablon veya kaynağa doğrudan ya da geçişli olarak bağlı öğeler birlikte tutuldu. Her turda yalnızca o turun eğitim bölümündeki küçük, orta ve büyük etiketleriyle katsayılar öğrenildi. Parça dışında kalan tahminler birleştirilerek küçük modelin yeterliliği için AUROC hesaplandı. Bu hesapta `unsolvable` negatif sınıfa dahil edildi, `comparison` ertelendi. Kural özellikleri **0,6807**, embedding **0,7476**, ikisi birlikte **0,7030** verdi. En yüksek eğitim AUROC'una sahip embedding seçeneği, doğrulama puanlanmadan önce 1.014 etiketli eğitim öğesiyle yeniden eğitildi.
+
+| Politika | Doğrulama makro skoru | Küçük model yeterliliği AUROC | Toplam yanıt maliyeti (CR) |
+| --- | ---: | ---: | ---: |
+| Embedding LR | 77,05 | 0,7520 | 0,0280 |
+| Embedding kNN | 79,83 | 0,7571 | 0,1420 |
+| Her zaman büyük (B1) | 84,64 | — | 2,1649 |
+| İki aşamalı, embedding | 86,16 | 0,7480 | 0,8865 |
+
+Yeni yönlendirici 151 isteği küçük, 20 isteği orta, 73 isteği büyük modele gönderdi. Aynı 244 öğede B1'e göre makro skor farkı +1,52 puan, yanıt maliyeti düşüşü %59,05 oldu. Ayrım gücü kNN'nin ve 0,80 hedefinin altında kaldı. Bunlar doğrulama kümesindeki nokta tahminleridir. 68 `comparison` öğesi için etiketler bekleniyor. Maliyet yalnızca seçilen modellerin yanıtlarını kapsıyor.
+
+Karşılaştırmayı yeniden üretmek için depo kökünde `uv run python -m scripts.faz1_router_improvement --out-dir runs/<yeni-klasör>` çalıştırılır. Betik yukarıdaki train/val girdilerini ve değişmez depoyu kullanır. `train_cv.json` seçim skorlarını, `router.json` öğrenilen katsayıları, `validation.json` paket skorlarını ve katman sayılarını içerir. İlk başarılı koşu `runs/faz1-two-stage-trainval-20261217-r2/` dizinindedir.
+
+Windows üzerinde `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1` ve `MKL_NUM_THREADS=1` ile ilk koşu 19 saniye sürdü. Tekrar koşusu 25 saniyede tamamlandı, Python işleminin tepe fiziksel belleği 700 MB oldu. Üç JSON dosyasının da SHA-256 özeti ilk koşuyla eşleşti.
