@@ -355,6 +355,49 @@ def test_two_stage_replay_uses_train_cv_and_deferred_val_mask(fx: Fixture, tmp_p
         main(fx.routing_args(out)[1:])
 
 
+def test_train_auroc_search_ignores_validation_payloads(
+    fx: Fixture, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts import faz1_router_auroc as search
+
+    monkeypatch.setattr(search, "GRID", [search.GRID[0], search.GRID[20]])
+    # Five independent triples, each with all three tiers represented.
+    data = search.read_jsonl(fx.data)
+    for idx, item in enumerate(data[:15]):
+        item["template_id"] = f"triple-{idx // 3}"
+    _write_jsonl(fx.data, data)
+    cache = json.loads(fx.embedding_manifest.read_text(encoding="utf-8"))
+    cache["model"] = "qwen3-embedding-8b"
+    fx.embedding_manifest.write_text(json.dumps(cache), encoding="utf-8")
+    rows = []
+    for row in search.read_jsonl(fx.labels):
+        hits = 3 if row["oracle_label"] == "small" else 0
+        row.update(
+            scorer_version="v1.4",
+            agent_scoring="first_step",
+            repeat_scores_by_tier={"small": [100] * hits + [0] * (3 - hits)},
+        )
+        rows.append(row)
+    _write_jsonl(fx.labels, rows)
+    out = tmp_path / "cv"
+    assert search.main(fx.routing_args(out)[1:]) == 0
+    diagnostics = json.loads((out / "diagnostics.json").read_text())
+    assert diagnostics["records"] == 16 * 9
+    assert diagnostics["fit"] == {"0": 11, "3": 5}
+    for path in (fx.data, fx.labels, fx.embeddings):
+        _write_jsonl(
+            path,
+            [
+                row
+                for row in search.read_jsonl(path)
+                if row["item_id"] in {it.item_id for it in fx.train}
+            ],
+        )
+    rerun = tmp_path / "rerun"
+    assert search.main(fx.routing_args(rerun)[1:]) == 0
+    assert (out / "cv.json").read_bytes() == (rerun / "cv.json").read_bytes()
+
+
 def test_load_trainval_items_splits_by_pinned_membership(fx: Fixture) -> None:
     from scripts.faz1_val_analysis import load_trainval_items
 
