@@ -8,7 +8,8 @@ import logging
 import os
 import random
 import secrets
-from contextlib import AsyncExitStack
+from collections.abc import Awaitable, Callable
+from contextlib import AbstractAsyncContextManager, AsyncExitStack, nullcontext
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -42,9 +43,28 @@ TIERS = ("small", "medium", "large")
 EVREN = "https://evren-llmapi.ssyz.org.tr/v1"
 ROUTER = Path("runs/t02-router-20261217/router.json")
 MODEL_SHA = "bc13255f59a1db46a229d0a5e57901ea075d16a89edb1df9fe9ad492da34e41b"
-ROOT = Path("runs/t02-online-20261217")
+# Protocol amendment 2026-12-19: the first live run (runs/t02-online-20261217) stopped on
+# large-tier HTTP 503s; the amended run writes to a fresh directory.
+ROOT = Path("runs/t02-online-r2-20261219")
 LIMIT = 3_000_000
 MIN_ERROR_DENOMINATOR = 20
+# Capacity responses (HTTP 503/429) are retried inside the same request with bounded waits;
+# other failures are never retried. One large-tier call runs at a time across all policies.
+CAPACITY_CODES = frozenset({"upstream_overloaded", "upstream_rate_limited"})
+CAPACITY_WAIT_S = 15.0
+CAPACITY_MAX_WAIT_S = 120.0
+CAPACITY_MAX_TOTAL_WAIT_S = 1800.0
+TIER_CONCURRENCY = {"large": 1}
+
+
+def capacity_delay(attempt: int, retry_after: str | None) -> float:
+    """Exponential backoff, raised to a numeric Retry-After hint, capped per wait."""
+    delay = min(CAPACITY_MAX_WAIT_S, CAPACITY_WAIT_S * float(2 ** min(attempt, 16)))
+    try:
+        hint = float(retry_after) if retry_after is not None else 0.0
+    except ValueError:
+        hint = 0.0
+    return min(CAPACITY_MAX_WAIT_S, max(delay, hint))
 
 
 @dataclass
@@ -139,6 +159,8 @@ class Budget:
     finished: int = 0
     errors: int = 0
     stop: str | None = None
+    capacity_retries: int = 0
+    capacity_wait_s: float = 0.0
 
     def reserve(self, payload: Obj) -> int:
         # UTF-8 bytes plus chat template headroom; no cached token credit in flight.
@@ -178,7 +200,12 @@ class ObservedUpstream(UpstreamClient):
     """Observe actual wire requests and usage without changing submitted payloads."""
 
     def __init__(
-        self, data: RunInput, budget: Budget, *, transport: httpx.AsyncBaseTransport | None = None
+        self,
+        data: RunInput,
+        budget: Budget,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ):
         key = os.environ["SAYZEK_UPSTREAM_API_KEY"] if transport is None else None
         super().__init__(base_url=EVREN, api_key=key, timeout_s=600, transport=transport)
@@ -186,11 +213,40 @@ class ObservedUpstream(UpstreamClient):
         self.budget = budget
         self.models = {t.name: t for t in data.ctx.tiers.values()}
         self.embedding_revision: str | None = None
+        self.sleep = sleep
+        self.limits = {tier: asyncio.Semaphore(n) for tier, n in TIER_CONCURRENCY.items()}
+
+    def _limit(self, tier: str) -> AbstractAsyncContextManager[Any]:
+        return self.limits.get(tier) or nullcontext()
+
+    async def _chat_with_capacity_retry(self, payload: Obj, hop: Obj) -> Obj:
+        """Retry only capacity responses, never past the total wait or a stopping run."""
+        attempt = 0
+        waited = 0.0
+        while True:
+            try:
+                return await super().chat_completion(payload)
+            except GatewayError as exc:
+                if exc.code not in CAPACITY_CODES or self.budget.stop:
+                    raise
+                delay = capacity_delay(attempt, exc.retry_after)
+                if waited + delay > CAPACITY_MAX_TOTAL_WAIT_S:
+                    raise
+            attempt += 1
+            waited += delay
+            hop.update(capacity_retries=attempt, capacity_wait_s=waited)
+            self.budget.capacity_retries += 1
+            self.budget.capacity_wait_s += delay
+            await self.sleep(delay)
 
     async def _observe(self, payload: Obj, *, embed: bool) -> Obj:
+        tier = "embedding" if embed else self.models[payload["model"]].tier
+        async with self._limit(tier):
+            return await self._observe_call(payload, embed=embed, tier=tier)
+
+    async def _observe_call(self, payload: Obj, *, embed: bool, tier: str) -> Obj:
         trace = current.get(Trace())
         item = trace.item
-        tier = "embedding" if embed else self.models[payload["model"]].tier
         if item is not None:
             expected = (
                 {"model": "qwen3-embedding-8b", "input": item.prompt}
@@ -205,7 +261,9 @@ class ObservedUpstream(UpstreamClient):
         trace.hops.append(hop)
         try:
             body = await (
-                super().embeddings(payload) if embed else super().chat_completion(payload)
+                super().embeddings(payload)
+                if embed
+                else self._chat_with_capacity_retry(payload, hop)
             )
             usage = body.get("usage") or {}
             tin = usage.get("prompt_tokens")

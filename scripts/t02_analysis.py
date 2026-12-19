@@ -230,7 +230,10 @@ def _policy_report(
     offline_tiers: Counter[str] = Counter()
     online_cr = offline_cr = 0.0
     online_chat_weighted = online_embedding_weighted = offline_weighted = 0.0
+    online_chat_raw = 0
+    offline_raw = 0.0
     hops_without_usage = 0
+    capacity_retries = 0
     for row, item in zip(success, evaluated, strict=True):
         tier = str(row["tier"])
         online_tiers[tier] += 1
@@ -238,15 +241,19 @@ def _policy_report(
         own_scores: list[float] = []
         own_costs: list[float] = []
         own_weighted: list[float] = []
+        own_raw: list[int] = []
         for rep in REPEATS:
             path = offline_path(policy, item, rep, lookup, decisions)
             offline_tiers[path[-1][0]] += 1
             own_scores.append(record_score(item, path[-1][1]))
             own_costs.append(sum(record_cost(rec, prices[t]) for t, rec in path))
             own_weighted.append(sum(record_weighted(rec) for _, rec in path))
+            own_raw.append(sum(rec.tokens_in + rec.tokens_out for _, rec in path))
         offline_cr += _mean(own_costs)
         offline_weighted += _mean(own_weighted)
+        offline_raw += _mean([float(v) for v in own_raw])
         for hop in row.get("hops", []):
+            capacity_retries += int(hop.get("capacity_retries", 0))
             if "weighted" not in hop:
                 hops_without_usage += 1
                 continue
@@ -254,6 +261,7 @@ def _policy_report(
                 online_embedding_weighted += float(hop["weighted"])
                 continue
             online_chat_weighted += float(hop["weighted"])
+            online_chat_raw += int(hop["tokens_in"]) + int(hop["tokens_out"])
             online_cr += chat_cost(
                 int(hop["tokens_in"]), int(hop["tokens_out"]), prices[hop["tier"]]
             )
@@ -299,6 +307,7 @@ def _policy_report(
         "n_failed": len(rows) - len(success),
         "n_missing": len(items) - len(rows),
         "packages": dict(Counter(it.package for it in evaluated)),
+        "capacity_retries": capacity_retries,
         "primary": compare("offline_mean"),
         "sensitivity_repeat0": compare("offline_repeat0"),
         "macro": {
@@ -311,6 +320,8 @@ def _policy_report(
             "online_cr": online_cr,
             "offline_cr": offline_cr,
             "diff_cr": online_cr - offline_cr,
+            "online_chat_raw_tokens": online_chat_raw,
+            "offline_raw_tokens": offline_raw,
             "online_chat_weighted_tokens": online_chat_weighted,
             "offline_weighted_tokens": offline_weighted,
             "online_embedding_weighted_tokens": online_embedding_weighted,
@@ -362,6 +373,8 @@ def analyze(
             "unconfirmed_reserved": run_summary.get("unconfirmed"),
             "errors": run_summary.get("errors"),
             "finished": run_summary.get("finished"),
+            "capacity_retries": run_summary.get("capacity_retries"),
+            "capacity_wait_s": run_summary.get("capacity_wait_s"),
         },
         "policies": {
             policy: _policy_report(
@@ -424,19 +437,27 @@ def render_markdown(result: Mapping[str, Any]) -> list[str]:
         "",
         "## Maliyet (aynı başarılı öğeler)",
         "",
-        "| Yapılandırma | Çevrimiçi CR | Çevrimdışı CR | Fark | Sohbet ağırlıklı token "
-        "| Embedding ağırlıklı token |",
-        "| --- | ---: | ---: | ---: | ---: | ---: |",
+        "| Yapılandırma | Çevrimiçi CR | Çevrimdışı CR | Fark | Çevrimiçi ham sohbet token "
+        "| Çevrimdışı ham token | Sohbet ağırlıklı token | Embedding ağırlıklı token |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for policy, rep in result["policies"].items():
         c = rep["cost"]
         lines.append(
             f"| {policy} | {_fmt(c['online_cr'], 4)} | {_fmt(c['offline_cr'], 4)} "
-            f"| {_fmt(c['diff_cr'], 4)} | {_fmt(c['online_chat_weighted_tokens'])} "
+            f"| {_fmt(c['diff_cr'], 4)} | {c['online_chat_raw_tokens']} "
+            f"| {_fmt(c['offline_raw_tokens'])} | {_fmt(c['online_chat_weighted_tokens'])} "
             f"| {_fmt(c['online_embedding_weighted_tokens'])} |"
         )
     lines.append("")
-    lines.append(f"Embedding fiyatı bilinmiyor: {TODO}.")
+    lines.append(
+        f"Embedding fiyatı bilinmiyor: {TODO}. Ham token sayıları önbellek indiriminden "
+        "bağımsızdır; ağırlıklı token farkları önek önbelleği isabetlerini yansıtır."
+    )
+    lines.append(
+        f"Kapasite yeniden denemesi: {run.get('capacity_retries')}, toplam bekleme "
+        f"{_fmt(run.get('capacity_wait_s'))} sn."
+    )
     decisions = result["policies"]["B3c"].get("decisions")
     if decisions:
         lines += [

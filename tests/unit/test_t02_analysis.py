@@ -246,6 +246,34 @@ def test_costs_use_actual_chat_hops_and_keep_embedding_separate() -> None:
     assert cost["online_chat_weighted_tokens"] == pytest.approx(15.0 * len(items))
     assert cost["online_embedding_weighted_tokens"] == pytest.approx(3.0 * len(items))
     assert cost["embedding_cost"] == "TODO(ölçülecek)"
+    # Raw chat tokens ignore the provider's prefix-cache discount (amendment 2026-12-19).
+    assert cost["online_chat_raw_tokens"] == 15 * len(items)
+    assert cost["offline_raw_tokens"] == pytest.approx(15 * len(items))
+
+
+def test_raw_tokens_ignore_cache_discount_and_retries_are_reported() -> None:
+    items = make_items()
+    rows = all_rows(items)
+    for r in rows:
+        for hop in r["hops"]:
+            if hop["tier"] != "embedding":
+                hop.update(cached=8, weighted=7.24, capacity_retries=1)
+    result = run(
+        items,
+        rows,
+        run_summary={
+            "stop": None,
+            "weighted_tokens": 1.0,
+            "capacity_retries": 3,
+            "capacity_wait_s": 45.0,
+        },
+    )
+    cost = result["policies"]["B4"]["cost"]
+    assert cost["online_chat_raw_tokens"] == 15 * len(items)
+    assert cost["online_chat_weighted_tokens"] == pytest.approx(7.24 * len(items))
+    assert result["policies"]["B4"]["capacity_retries"] == len(items)
+    assert result["run"]["capacity_retries"] == 3
+    assert result["run"]["capacity_wait_s"] == 45.0
 
 
 def test_b4_reports_offline_and_online_tier_distributions() -> None:

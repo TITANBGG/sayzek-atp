@@ -1,5 +1,6 @@
 """T02 canonical request parity and live stopping rules, without external I/O."""
 
+import asyncio
 import json
 from pathlib import Path
 from typing import Any
@@ -8,16 +9,24 @@ import httpx
 import pytest
 from scripts.faz1_val_analysis import build_store_context
 from scripts.t02_online import (
+    CAPACITY_MAX_TOTAL_WAIT_S,
+    CAPACITY_MAX_WAIT_S,
+    CAPACITY_WAIT_S,
+    ROOT,
     Budget,
     ObservedUpstream,
     RunInput,
+    Trace,
     canonical,
+    capacity_delay,
     client_for,
+    current,
     gateway_config,
     measure,
     request_body,
 )
 
+from sayzek.gateway.errors import GatewayError
 from sayzek.router import RoutingContext, TwoStageEmbeddingRouter, load_tier_capabilities
 from sayzek.sim.b0_b1 import RouteItem
 from sayzek.sim.collect import RevisionDriftError
@@ -196,3 +205,164 @@ async def test_full_mock(tmp_path: Path) -> None:
     assert len((root / "responses.jsonl").read_text("utf-8").splitlines()) == 3
     with pytest.raises(FileExistsError):
         await measure(data, root, transport=httpx.MockTransport(mock))
+
+
+# --- Protocol amendment 2026-12-19: capacity retries and one large call at a time. ---
+
+
+def ok_body(data: RunInput, payload: dict[str, Any]) -> dict[str, Any]:
+    result: dict[str, Any] = response(payload).json()
+    model = next(t for t in data.ctx.tiers.values() if t.name == payload["model"])
+    result["usage"]["evren"] = {"routed_model": model.revision.split("@")[1]}
+    return result
+
+
+def recording_sleep(log: list[float]) -> Any:
+    async def sleep(delay: float) -> None:
+        log.append(delay)
+
+    return sleep
+
+
+@pytest.mark.parametrize(
+    ("attempt", "retry_after", "expected"),
+    [
+        (0, None, CAPACITY_WAIT_S),
+        (1, None, 2 * CAPACITY_WAIT_S),
+        (10, None, CAPACITY_MAX_WAIT_S),
+        (0, "90", 90.0),
+        (0, "100000", CAPACITY_MAX_WAIT_S),
+        (0, "soon", CAPACITY_WAIT_S),
+        (2, "1", 4 * CAPACITY_WAIT_S),
+    ],
+)
+def test_capacity_delay(attempt: int, retry_after: str | None, expected: float) -> None:
+    assert capacity_delay(attempt, retry_after) == expected
+
+
+@pytest.mark.parametrize("status", [503, 429])
+async def test_capacity_errors_are_retried_then_succeed(tmp_path: Path, status: int) -> None:
+    data = fixture(tmp_path)
+    calls = []
+
+    def mock(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        if len(calls) <= 2:
+            return httpx.Response(status, json={"error": {"message": "busy"}})
+        return httpx.Response(200, json=ok_body(data, json.loads(request.content)))
+
+    waits: list[float] = []
+    budget = Budget()
+    upstream = ObservedUpstream(
+        data, budget, transport=httpx.MockTransport(mock), sleep=recording_sleep(waits)
+    )
+    trace = Trace()
+    token = current.set(trace)
+    try:
+        await upstream.chat_completion({"model": data.ctx.tiers["large"].name, "max_tokens": 1})
+    finally:
+        current.reset(token)
+        await upstream.aclose()
+    assert waits == [CAPACITY_WAIT_S, 2 * CAPACITY_WAIT_S]
+    assert trace.hops[0]["capacity_retries"] == 2
+    assert trace.hops[0]["capacity_wait_s"] == 3 * CAPACITY_WAIT_S
+    assert budget.capacity_retries == 2 and budget.capacity_wait_s == 3 * CAPACITY_WAIT_S
+    assert budget.used == 6 and budget.reserved == 0 and budget.unconfirmed == 0
+
+
+async def test_capacity_retries_are_bounded(tmp_path: Path) -> None:
+    data = fixture(tmp_path)
+
+    def mock(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(503, json={"error": {"message": "busy"}})
+
+    waits: list[float] = []
+    budget = Budget()
+    upstream = ObservedUpstream(
+        data, budget, transport=httpx.MockTransport(mock), sleep=recording_sleep(waits)
+    )
+    try:
+        with pytest.raises(GatewayError) as exc:
+            await upstream.chat_completion({"model": data.ctx.tiers["large"].name, "max_tokens": 1})
+    finally:
+        await upstream.aclose()
+    assert exc.value.code == "upstream_overloaded"
+    assert waits and sum(waits) <= CAPACITY_MAX_TOTAL_WAIT_S
+    assert sum(waits) + capacity_delay(len(waits), None) > CAPACITY_MAX_TOTAL_WAIT_S
+    assert budget.reserved == 0 and budget.unconfirmed > 0
+
+
+async def test_other_errors_and_embeddings_are_not_retried(tmp_path: Path) -> None:
+    data = fixture(tmp_path)
+
+    def mock(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(500 if "messages" in json.loads(request.content) else 503)
+
+    waits: list[float] = []
+    upstream = ObservedUpstream(
+        data, Budget(), transport=httpx.MockTransport(mock), sleep=recording_sleep(waits)
+    )
+    try:
+        with pytest.raises(GatewayError) as chat_exc:
+            await upstream.chat_completion(
+                {"model": data.ctx.tiers["small"].name, "messages": [], "max_tokens": 1}
+            )
+        with pytest.raises(GatewayError) as embed_exc:
+            await upstream.embeddings({"model": "qwen3-embedding-8b", "input": "x"})
+    finally:
+        await upstream.aclose()
+    assert chat_exc.value.code == "upstream_error"
+    assert embed_exc.value.code == "upstream_overloaded"
+    assert waits == []
+
+
+async def test_retries_end_once_the_run_is_stopping(tmp_path: Path) -> None:
+    data = fixture(tmp_path)
+    budget = Budget()
+
+    def mock(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(503)
+
+    async def sleep(_delay: float) -> None:
+        budget.stop = "errors"
+
+    upstream = ObservedUpstream(data, budget, transport=httpx.MockTransport(mock), sleep=sleep)
+    try:
+        with pytest.raises(GatewayError):
+            await upstream.chat_completion({"model": data.ctx.tiers["large"].name, "max_tokens": 1})
+    finally:
+        await upstream.aclose()
+    assert budget.capacity_retries == 1
+
+
+async def test_only_one_large_call_runs_at_a_time(tmp_path: Path) -> None:
+    data = fixture(tmp_path)
+    active: dict[str, int] = {"small": 0, "large": 0}
+    peak: dict[str, int] = {"small": 0, "large": 0}
+    tiers = {t.name: t.tier for t in data.ctx.tiers.values()}
+
+    async def mock(request: httpx.Request) -> httpx.Response:
+        payload = json.loads(request.content)
+        tier = tiers[payload["model"]]
+        active[tier] += 1
+        peak[tier] = max(peak[tier], active[tier])
+        await asyncio.sleep(0.02)
+        active[tier] -= 1
+        return httpx.Response(200, json=ok_body(data, payload))
+
+    upstream = ObservedUpstream(data, Budget(), transport=httpx.MockTransport(mock))
+    try:
+        await asyncio.gather(
+            *(
+                upstream.chat_completion({"model": data.ctx.tiers[tier].name, "max_tokens": 1})
+                for tier in ("large", "large", "large", "small", "small")
+            )
+        )
+    finally:
+        await upstream.aclose()
+    assert peak == {"small": 2, "large": 1}
+
+
+def test_live_records_go_to_a_new_directory() -> None:
+    assert Path("runs/t02-online-20261217") != ROOT
+    assert Path("runs/t02-online-r2-20261219") == ROOT
