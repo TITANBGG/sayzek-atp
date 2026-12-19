@@ -13,6 +13,7 @@ from scripts.t02_online import (
     RunInput,
     canonical,
     client_for,
+    gateway_config,
     measure,
     request_body,
 )
@@ -103,6 +104,41 @@ def test_budget_and_error_boundary() -> None:
     assert budget.stop is None
     budget.finish(False)
     assert budget.stop == "errors"
+
+
+def test_error_rate_waits_for_twenty_completed_requests() -> None:
+    budget = Budget()
+    budget.finish(False)
+    for _ in range(18):
+        budget.finish(True)
+    assert budget.finished == 19
+    assert budget.stop is None
+    budget.finish(True)
+    assert budget.stop is None  # 1/20 is exactly 5%, not above it.
+    budget.finish(False)
+    assert budget.stop == "errors"
+
+
+def test_error_rate_stops_at_twentieth_request_when_above_five_percent() -> None:
+    budget = Budget()
+    for _ in range(18):
+        budget.finish(True)
+    budget.finish(False)
+    assert budget.stop is None
+    budget.finish(False)
+    assert budget.stop == "errors"
+
+
+def test_gateway_config_forces_redaction(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SAYZEK_REDACT_PAYLOADS", "false")
+    data = fixture(tmp_path)
+    for policy in ("B1", "B3c", "B4"):
+        cfg = gateway_config(policy, data, tmp_path)
+        assert cfg.redact_payloads is True
+        assert cfg.cache.enabled is False
+
+
+def test_budget_limit_boundary() -> None:
     budget = Budget()
     budget.used = 2_999_999
     with pytest.raises(RuntimeError, match="budget"):

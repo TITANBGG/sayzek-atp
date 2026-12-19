@@ -25,9 +25,10 @@ from scripts.faz1_val_analysis import (
     load_trainval_items,
 )
 
+from sayzek.cache.semantic import CacheConfig
 from sayzek.cascade import CascadeConfig
 from sayzek.gateway import ApiKeyPolicy, UpstreamClient, create_app
-from sayzek.gateway.app import load_runtime_config
+from sayzek.gateway.app import GatewayRuntimeConfig, load_runtime_config
 from sayzek.gateway.errors import GatewayError
 from sayzek.gateway.routing import AUTO_MODEL, RoutingConfig
 from sayzek.sim.b0_b1 import RouteItem, build_effective_request_body, repeat_seed
@@ -43,6 +44,7 @@ ROUTER = Path("runs/t02-router-20261217/router.json")
 MODEL_SHA = "bc13255f59a1db46a229d0a5e57901ea075d16a89edb1df9fe9ad492da34e41b"
 ROOT = Path("runs/t02-online-20261217")
 LIMIT = 3_000_000
+MIN_ERROR_DENOMINATOR = 20
 
 
 @dataclass
@@ -96,13 +98,11 @@ def request_body(policy: str, item: RouteItem, ctx: StoreContext) -> Obj:
     return body
 
 
-def client_for(
-    policy: str, data: RunInput, root: Path, upstream: UpstreamClient
-) -> httpx.AsyncClient:
-    """Use the same process-local ASGI transport as the immutable collector."""
-    key = secrets.token_urlsafe(32)
+def gateway_config(policy: str, data: RunInput, root: Path) -> GatewayRuntimeConfig:
+    """Pin redaction on and cache off regardless of the caller's environment."""
     cfg = load_runtime_config(gateway_yaml=root / "no-gateway.yaml")
-    cfg.api_keys = [ApiKeyPolicy(key=key, tenant="t02", rpm_limit=1000, daily_budget_usd=100)]
+    cfg.redact_payloads = True
+    cfg.cache = CacheConfig(enabled=False)
     cfg.telemetry_path = root / f"{policy}.jsonl"
     cfg.routing = RoutingConfig(enabled=policy == "B3c", router_path=data.router)
     cfg.cascade = CascadeConfig(
@@ -111,6 +111,16 @@ def client_for(
         temperatures_by_tier={"small": 0.50, "medium": 0.50},
         collection_defaults=True,
     )
+    return cfg
+
+
+def client_for(
+    policy: str, data: RunInput, root: Path, upstream: UpstreamClient
+) -> httpx.AsyncClient:
+    """Use the same process-local ASGI transport as the immutable collector."""
+    key = secrets.token_urlsafe(32)
+    cfg = gateway_config(policy, data, root)
+    cfg.api_keys = [ApiKeyPolicy(key=key, tenant="t02", rpm_limit=1000, daily_budget_usd=100)]
     app = create_app(cfg, upstream_client=upstream)
     return httpx.AsyncClient(
         base_url="http://127.0.0.1",
@@ -147,7 +157,8 @@ class Budget:
     def finish(self, success: bool) -> None:
         self.finished += 1
         self.errors += int(not success)
-        if self.errors * 20 > self.finished:
+        # Judge the >5% rate only once 20 requests have completed (owner decision 2026-12-19).
+        if self.finished >= MIN_ERROR_DENOMINATOR and self.errors * 20 > self.finished:
             self.stop = self.stop or "errors"
 
 
