@@ -18,5 +18,6 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 12 | [13-classification-altin-adaylari.md](13-classification-altin-adaylari.md) | Model yanıtlarının aynı yanlış seçenekte birleştiği `46` `classification` sorusunda altın etiketi doğrula | ~1–1,5 saat | [ ] |
 | 14 | [14-gece-raporu-2026-12-17.md](14-gece-raporu-2026-12-17.md) | 2026-12-17 Faz 1 gece çalışması: ölçüm raporları, açık kararlar ve kontrol durumu | 10 dk | [ ] |
 | 15 | [15-t09-pilot.md](15-t09-pilot.md) | T09 eşiklerini ve bütçeyi değerlendir, kör etiketleyiciyi belirle, 31 Ocak 2027'ye kadar RQ4 kararını kaydet | 10 dk + etiketleyici için yaklaşık 54–90 dk | [ ] |
+| 16 | [16-test-boyutu-karari.md](16-test-boyutu-karari.md) | Test boyutu için A (büyüt) / B (yeniden değerlendir) / C (1.176 ile sınırlı raporla) kararı; nihai sayı comparison etiketlerinden sonra | 15 dk okuma | [ ] |
 
 Bunlar bitince Faz 0'ı benim tarafımda nasıl kapatacağımı [04-faz0-kapanis-plani.md](04-faz0-kapanis-plani.md) dosyasında yazdım; orada senden ayrıca bir şey istemiyorum, yalnızca takip için.
