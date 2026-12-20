@@ -93,6 +93,33 @@ def records(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
+def test_read_sheet_accepts_excel_bom_and_export_columns(tmp_path: Path) -> None:
+    path = tmp_path / "blind.csv"
+    with path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(
+            [
+                "row_id",
+                "item_id",
+                "soru",
+                "kaynaklar",
+                "rubrik_maddeleri",
+                "yanit",
+                *[f"R{i}" for i in range(1, 7)],
+                "genel_puan",
+                "not",
+            ]
+        )
+        rubric = format_rubric_items(["a", "b"])
+        writer.writerow(
+            ["CAL-0001", "cmp-01", "question", "sources", rubric, "answer", *([""] * 8)]
+        )
+
+    rows = read_sheet(path)
+    assert list(rows) == ["CAL-0001"]
+    assert rows["CAL-0001"].item_id == "cmp-01"
+
+
 def test_blind_only_and_no_key(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
