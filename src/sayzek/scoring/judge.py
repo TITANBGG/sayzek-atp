@@ -54,6 +54,7 @@ class JudgeRawResponse(BaseModel):
     """Raw completion payload returned by any `JudgeBackend` implementation."""
 
     text: str
+    returned_model: str | None = None
     tokens_in: int = 0
     tokens_out: int = 0
 
