@@ -12,6 +12,20 @@ Faz 1 kalibrasyonunu bekliyor. Model katmanları kilitlendi (ADR-004, `2026-12-0
 
 **Karar 4 = Seçenek 3 (`2026-12-07` proje sahibi kararı):** `comparison` paketi için **EVREN dışında bağımsız model ailesinden bir LLM yargıç** seçilir ve [`comparison_cal100_v1.jsonl`](../../data/routebench/calibration/comparison_cal100_v1.jsonl) (≥ 100 `train` öğesi) üzerinde insan puanlarıyla kalibre edilir (**`κ ≥ 0,80`** ve uzunluk yanlılığı raporu zorunludur). Bağımsız yargıç bu kalibrasyonu geçemezse geri dönüş planı **Seçenek 4a**'dır (`comparison` yanıtları toplanıp saklanır). Harici yargıç sağlayıcısı, model kimliği ve bütçe onayı `TODO(proje sahibi)` olarak açıktır; bu ADR'nin durumu kalibrasyon sonucu doğrulanana kadar `Önerilen` kalır.
 
+### Kalibrasyon kapısı (yargıç koşulmadan önce sabitlenir)
+
+**Karar** `TODO(proje sahibi)`
+
+**Uzunluk yanlılığı kabul ölçütü** `TODO(proje sahibi)`
+
+κ ≥ 0,80 eşiği korunur. [Sahip görevi 16](../proje-sahibi/16-comparison-yargic-kararlari.md) uyarınca aşağıdaki ölçülerden biri ilk çağrıdan önce seçilir.
+
+- **`pass80_kappa` (`pass80`, önerilen birincil)** insanın ve yargıcın genel puanlarının ≥ 80 olup olmadığına ilişkin Cohen κ değeridir. Oracle yeterlilik kararını doğrudan ölçer. Aynı tarafta kalan büyük puan farklarını gizleyebilir ve sınıflar dengesizse kararsız olabilir.
+- **`criterion_kappa` (`criterion`)** tüm etkin rubrik maddelerindeki ikili kararları birleştirerek Cohen κ hesaplar. Aynı genel puana farklı maddeler üzerinden ulaşan değerlendirmeleri ayırt eder. Çok maddeli yanıtların etkisi daha büyüktür.
+- **Quadratic weighted κ (`quadratic`)** 0–100 puanları karşılaştırır ve büyük farkları karesel ağırlıkla cezalandırır. 79 ve 80 gibi birbirine yakın puanlar ayrı oracle etiketleri üretse bile bu farkın etkisi küçük kalır.
+
+Analizci **Karar** satırı açıkken veya `--gate` verilmediğinde `passes=null` döndürür. Sabitlenmiş kararla çelişen bir seçenek hata verir. Doğrusal ağırlıklı κ ve uzunluk korelasyonları da raporlanır. Geçersiz satırlar katmanlara göre sayılır ve puan istatistiklerinden çıkarılır. Oran tüm satırların %5’ini aşarsa kalibrasyon geçersizdir. Anthropic veya Claude için rol ayrımı raporda beyan edilir.
+
 ## Alternatifler
 - **Değerlendirilen büyük katmanı yargıç yapma:** Kendi çıktılarını kayırma riski taşır (anti-hedef).
 - **Tamamen insan puanlaması:** ~2.930 soru × 3 katman × 3 tekrar (~26.000 çağrı; `PREREG.md` §4b `K3`) ölçeğinde pratik değildir.
