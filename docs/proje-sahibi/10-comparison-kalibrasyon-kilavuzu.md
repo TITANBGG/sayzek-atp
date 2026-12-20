@@ -4,23 +4,32 @@
 
 ---
 
-## 1. Kalibrasyon Seti ve Kör Döküm Dosyaları
+## 1. Kalibrasyon seti ve kör sayfalar
 
-- **Seçim betiği:** [`scripts/build_comparison_calibration_set.py`](../../scripts/build_comparison_calibration_set.py) (`seed=42`, model çıktısına bakılmadan yalnız veri alanlarından deterministik seçim).
-- **Dondurulmuş kalibrasyon veri seti:** [`data/routebench/calibration/comparison_cal100_v1.jsonl`](../../data/routebench/calibration/comparison_cal100_v1.jsonl)
-  - **Öğe sayısı:** `100` (`67` farklı şablon, şablon başına en fazla `2` öğe).
-  - **Zorluk dağılımı (`train` ile orantılı):** `25 easy` + `25 medium` + `50 hard`.
-  - **Bölünme kuralı:** Yalnızca `train` (`0 val`, `0 test`; şablon/kaynak sızıntısı yok).
-  - **SHA-256:** `eecf28cd076059480853700ee15548e882d65c3469b81a7aeda114c243ed1913` ([`.sha256`](../../data/routebench/calibration/comparison_cal100_v1.sha256)).
-- **Kör puanlama CSV üreteci:** [`scripts/export_comparison_labeling_sheet.py`](../../scripts/export_comparison_labeling_sheet.py)
-  - Her kalibrasyon öğesi için model katmanını ve model adını **tamamen gizler** (`row_id = CAL-0001..`), yanıt sırasını öğe içinde `seed` ile karıştırır ve yanıtı depoda olmayan öğeleri atlayıp sayısını loglar.
-  - Üretilen sütunlar: `row_id, item_id, soru, kaynaklar, rubrik_maddeleri, yanit, R1..Rn, genel_puan, not`.
-  - **Gizli eşleme dosyası (`*_key.csv`):** Ayrı yazılır; değerlendiricilere **gönderilmez** ve git deposuna **asla** eklenmez.
-- **Duman deposu örnek çıktısı:** `runs/store-v1` içindeki `10` duman `comparison` öğesinden **`2`** öğe (`rb1-cmp-003-04`, `rb1-cmp-108-03`) bu `100` öğelik kalibrasyon setine düşmüştür; `repeat_idx=0` için üretilen `6` satırlık örnek kör sayfa [`smoke_sample_blind_sheet.csv`](../../data/routebench/calibration/smoke_sample_blind_sheet.csv) dosyasında yer alır.
+D1 ve D2 birbirinden bağımsız olarak **300 yanıtı** puanlar. Her kişi yalnız kendi CSV’sini ve bu kılavuzu alır. Her satırda yalnız o satırın soru, kaynak, rubrik ve yanıtını kullan. Aynı sorunun diğer yanıtlarını sıralama veya birbiriyle kıyaslama.
+
+| Dosya | Kapsam | Kullanım |
+| --- | --- | --- |
+| `runs/comparison_cal/sheet_d1.csv` | 300 satır | Yalnız D1 |
+| `runs/comparison_cal/sheet_d2.csv` | 300 satır | Yalnız D2 |
+| `runs/comparison_cal/cal100_r0_blind.csv` | 100 öğe × 3 yanıt, 0 eksik | Değiştirilmeden saklanan asıl sayfa |
+| `runs/comparison_cal/cal100_r012_blind.csv` | 900 satır, 0 eksik | Bilgi amaçlı, gönderilmez |
+
+**Dosya bütünlüğü.** Birincil sayfanın ve iki teslim kopyasının başlangıç baytları aynıdır. Üçü de UTF-8 BOM içerir. Her kopyada 1.158 etkin R hücresi ve değiştirilmemesi gereken 642 `N/A` hücresi vardır. `runs/comparison_cal/SHA256SUMS` başlangıç dosyalarının, gizli eşlemenin ve kalibrasyon JSONL’sinin özetlerini içerir. Doldurulmuş kopyaların özeti değişir. Eşleme dosyaları (`*_key.csv`) ve özet listesi koordinatörde kalır.
+
+**Öğe seçimi.** [Dondurulmuş küme](../../data/routebench/calibration/comparison_cal100_v1.jsonl) için [sabitlenen SHA-256](../../data/routebench/calibration/comparison_cal100_v1.sha256) doğrulandı. [Seçim betiği](../../scripts/build_comparison_calibration_set.py) model yanıtlarına bakmadan `seed=42` ile 67 şablondan 25 kolay, 25 orta ve 50 zor öğe seçti. Şablon başına en çok iki öğe var. Draft4 bölüm manifestine göre 100 öğenin tamamı eğitim bölümünde. Doğrulama veya test bölümünden öğe yok. Eğitim ve doğrulama dosyasıyla karşılaştırıldığında 100 sorunun da istemleri ve rubrikleri aynı.
+
+**Yanıt seçimi.** [Dışa aktarım betiği](../../scripts/export_comparison_labeling_sheet.py) kayıtları salt okunur `runs/store-v1` deposundan [draft4 yapılandırması](../../configs/experiments/routebench-v1-draft4-trainval-think.yaml) ve `configs/models.yaml` ile hesaplanan kesin anahtarlarla buldu. Birincil sayfada yalnız `repeat_idx=0` kullanıldı. Öğeler kimlik sırasındadır. Yanıtlar her öğe içinde `seed=42` ile karıştırıldı. `--require-complete` ve `--excel-bom` seçenekleri iki dökümde de açıktı.
+
+### Körlük denetimi
+
+Birincil sayfada düşünme izi, model kimliği veya kendini tanıtma ifadesi bulunmadı. Hiçbir katmanın bir sıradaki payı %45’i aşmadı. 32 yanıt çıktı sınırına ulaştı. Bunlardan biri boştu. Yalnız boşluk içeren yanıt yoktu. Yanıtlar depodaki halleriyle aktarıldı. Satır kimlikleri ve çok satırlı hücreler CSV’den geri okunarak doğrulandı. Yanıt uzunluğundan kalite veya kimlik çıkarma.
 
 ---
 
 ## 2. Puanlama Kuralları
+
+> Yalnızca etkin R sütunlarını doldur. `N/A` hücrelerini olduğu gibi bırak. `genel_puan` isteğe bağlıdır. Teslimlerin analizinde genel puan R hücrelerinden yeniden hesaplanır. Girilen değer tutarsızsa analiz hata verir.
 
 1. **Rubrik maddesi başına ikili puanlama (`R1..Rk` → `0` veya `1`):**
    - `1`: Aday yanıt (`yanit`), ilgili rubrik maddesindeki temel olguyu, sayısal değeri, yönü veya ilişkiyi `kaynaklar` ile çelişmeden doğru biçimde ifade ediyor.
@@ -93,44 +102,38 @@
 
 ---
 
-## 5. `Cohen κ` ve Uzunluk Yanlılığı Hesaplama Adımı
+## 5. Teslimden sonra uyum ve uzunluk denetimi
 
-`D1` ve `D2` doldurulmuş kör sayfaları (`sheet_d1.csv`, `sheet_d2.csv`) teslim ettikten sonra uyuşma ve uzunluk yanlılığı [`src/sayzek/stats/agreement.py`](../../src/sayzek/stats/agreement.py) içindeki `cohen_kappa` ile hesaplanır:
+Bu adımı koordinatör yürütür. İki sayfanın `row_id` kümeleri, sabit sütunları ve `N/A` yerleri asıl kör sayfayla karşılaştırılır. Eksik, yinelenen veya değiştirilmiş satırlar düzeltilmeden hesaplama yapılmaz. Değerlendiriciler aynı satır ve madde sırasıyla eşleştirilir.
 
-1. **İki düzeyde `κ` hesaplanır:**
-   - **İkili karar (`genel_puan ≥ 80`) uyumu (`ADR-010` / `PREREG.md` §2 eşiği):** Tüm ortak satırlarda `cohen_kappa(d1_pass, d2_pass)` (`hedef κ ≥ 0,80`).
-   - **Madde düzeyinde (`R1..Rk` ∈ `{0, 1}`) uyum:** Tüm aktif rubrik hücreleri birleştirilerek madde başı ikili `κ`.
-2. **Uzunluk–puan korelasyonu (`ADR-010`):** Geri çözüm (`decode_blind_sheet`) sonrasında katman/uzunluk bilgisiyle `len(yanit)` ile `genel_puan` arasındaki korelasyon (Spearman/Pearson) raporlanır.
-3. **Örnek doğrulama komutu (yerelde çalıştırılır):**
+1. Her değerlendirici için etkin hücrelerin tamamının `0` veya `1` olduğu kontrol edilir. Genel puan §2’deki formülle yeniden hesaplanır. Boş `genel_puan` kabul edilir. Girilmiş bir değer hesapla uyuşmazsa analiz hata verir.
+2. [Cohen κ](../../src/sayzek/stats/agreement.py) hem `genel_puan ≥ 80` kararları için (hedef κ ≥ 0,80) hem de tüm etkin madde çiftleri bir araya getirilerek hesaplanır. `N/A` hücreleri dışarıda kalır.
+3. İki teslim tamamlandıktan sonra koordinatör eşlemeyi açar ve yanıtın karakter sayısıyla puan arasındaki Spearman korelasyonunu inceler. Katman bazında raporlama yalnız bu aşamada yapılır.
+
+Koordinatör için örnek hücre kontrolü aşağıdadır. Girdi, asıl sayfayla eşleştirilmiş tek bir satırın etkin R hücreleridir.
 
 ```python
-import csv
-from pathlib import Path
-from sayzek.stats.agreement import cohen_kappa
-
-def load_labels(path: Path) -> tuple[list[int], list[str]]:
-    binary_pass, item_cells = [], []
-    with path.open("r", encoding="utf-8", newline="") as handle:
-        for row in csv.DictReader(handle):
-            binary_pass.append(1 if float(row["genel_puan"]) >= 80.0 else 0)
-            for k, v in row.items():
-                if k.startswith("R") and v in {"0", "1"}:
-                    item_cells.append(v)
-    return binary_pass, item_cells
-
-p1, r1 = load_labels(Path("runs/cal_d1.csv"))
-p2, r2 = load_labels(Path("runs/cal_d2.csv"))
-print("pass@80 kappa:", cohen_kappa(p1, p2), "rubric-item kappa:", cohen_kappa(r1, r2))
+def checked_score(cells: list[str], supplied: str) -> int:
+    if not cells or any(value not in {"0", "1"} for value in cells):
+        raise ValueError("Missing or invalid criterion")
+    score = round(100 * sum(map(int, cells)) / len(cells))
+    if supplied.strip() and float(supplied) != score:
+        raise ValueError("Inconsistent overall score")
+    return score
 ```
 
 ---
 
 ## 6. Raporlama
 
-1. **Uyarılar:**
-   - `comparison_cal100_v1.jsonl` seçiminde `v1_draft2` `train` içindeki tüm `81` şablondan zorluk hedeflerine göre (`25/25/50`) `seed=42` ile örnekleme yapılmış, `67` benzersiz şablon kapsanmıştır; şablon başına tavan `2`'dir.
-   - `smoke_sample_blind_sheet.csv` içindeki yanıtlar duman koşusunun yalnızca kalibrasyon setiyle kesişen `2` öğesinden (`repeat_idx=0`, `6` satır) üretilmiştir; gizli eşleme dosyası commite dahil edilmemiştir.
-2. **Doğrulayamadıklarım:**
-   - Stage 3 oracle koşusu henüz tamamlanmadığından `100` öğenin tamamı (`900` yanıt) üzerindeki canlı döküm ve gerçek `D1`/`D2` `κ` ölçümü henüz yapılamamıştır.
-3. **Test edilmeyen varsayımlar:**
-   - Seçilen `25/25/50` zorluk dağılımlı `100` `train` öğesinin tüm `comparison` kümesinin (`val` ve `test` dahil) rubrik çeşitliliğini yeterince temsil ettiği varsayılmıştır.
+**Uyarılar**
+
+Dışa aktarım tamamlandı. Boş ve kesilmiş yanıtlar §2.4 kapsamındadır. Yanıt metni üzerinde düzeltme yapılmadı.
+
+**Doğrulayamadıklarım**
+
+D1 ve D2 puanları henüz teslim edilmedi. İnsanlar arası κ ve uzunluk–puan ilişkisi teslimlerden sonra ölçülecek.
+
+**Test edilmeyen varsayımlar**
+
+Seçilen eğitim öğelerindeki rubrik çeşitliliğinin tüm karşılaştırma paketini ne kadar temsil ettiği bilinmiyor.
