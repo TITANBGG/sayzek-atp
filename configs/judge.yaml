@@ -1,0 +1,19 @@
+# ADR-010. Sağlayıcı olarak openai-compatible veya anthropic kullanın.
+provider: TODO(proje sahibi)
+base_url: TODO(proje sahibi)
+model_id: TODO(proje sahibi)
+pinned_model_revision: TODO(proje sahibi)
+judge_version: TODO(proje sahibi)
+prompt_version: judge-v1.0
+temperature: 0
+max_tokens: 1024
+max_parse_retries: 2
+budget_usd_cap: TODO(proje sahibi)
+price_in_per_1m: TODO(proje sahibi)
+price_out_per_1m: TODO(proje sahibi)
+price_source_url: TODO(proje sahibi)
+price_checked_date: TODO(proje sahibi)
+concurrency: 1
+# Yalnız destekleyen Chat Completions uçlarında etkinleştirin.
+seed: null
+json_mode: false
