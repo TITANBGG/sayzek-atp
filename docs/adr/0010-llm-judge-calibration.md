@@ -18,7 +18,7 @@ Faz 1 kalibrasyonunu bekliyor. Model katmanları kilitlendi (ADR-004, `2026-12-0
 
 **Uzunluk yanlılığı kabul ölçütü** `TODO(proje sahibi)`
 
-κ ≥ 0,80 eşiği korunur. [Sahip görevi 16](../proje-sahibi/16-comparison-yargic-kararlari.md) uyarınca aşağıdaki ölçülerden biri ilk çağrıdan önce seçilir.
+κ ≥ 0,80 eşiği korunur. [Sahip görevi 17](../proje-sahibi/17-comparison-yargic-kararlari.md) uyarınca aşağıdaki ölçülerden biri ilk çağrıdan önce seçilir.
 
 - **`pass80_kappa` (`pass80`, önerilen birincil)** insanın ve yargıcın genel puanlarının ≥ 80 olup olmadığına ilişkin Cohen κ değeridir. Oracle yeterlilik kararını doğrudan ölçer. Aynı tarafta kalan büyük puan farklarını gizleyebilir ve sınıflar dengesizse kararsız olabilir.
 - **`criterion_kappa` (`criterion`)** tüm etkin rubrik maddelerindeki ikili kararları birleştirerek Cohen κ hesaplar. Aynı genel puana farklı maddeler üzerinden ulaşan değerlendirmeleri ayırt eder. Çok maddeli yanıtların etkisi daha büyüktür.

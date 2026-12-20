@@ -1,4 +1,4 @@
-# 16 — Bağımsız comparison yargıcı için dört karar
+# 17 — Bağımsız comparison yargıcı için dört karar
 
 İlk yargıç çağrısından önce senden şunu yapmanı istiyorum. Aşağıdaki dört kararı kaydet ve [ADR-010](../adr/0010-llm-judge-calibration.md) ile [yargıç yapılandırmasını](../../configs/judge.yaml) birlikte gözden geçir. Bu hazırlık tek başına kalibrasyonu başlatmaz.
 
