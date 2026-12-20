@@ -8,7 +8,7 @@ from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PositiveFloat
 
 from sayzek.cascade.confidence import extract_logprob_confidence
 from sayzek.cascade.tools import validate_tool_calls_against_schema
@@ -53,6 +53,8 @@ class CascadeConfig(BaseModel):
     tier_order: list[str] = Field(default_factory=lambda: ["small", "medium", "large"])
     max_escalations: int = Field(default=2, ge=0, le=2)
     confidence_threshold: float = Field(default=0.70, ge=0.0, le=1.0)
+    temperatures_by_tier: dict[str, PositiveFloat] = Field(default_factory=dict)
+    collection_defaults: bool = False
     max_request_budget_usd: float | None = Field(default=None, ge=0.0)
     request_logprobs: bool = True
     top_logprobs: int = Field(default=5, ge=1, le=20)
@@ -321,7 +323,13 @@ class CascadeEngine:
             )
             hop_payload = deep_merge_dicts(tier_defaults, payload)
             hop_payload["model"] = tier_model.id
-            hop_payload["stream"] = False
+            if self.config.collection_defaults and "stream" not in payload:
+                # Collector v1 omits stream and chooses the output cap after tier selection.
+                hop_payload.pop("stream", None)
+                if "max_tokens" not in payload and "max_completion_tokens" not in payload:
+                    hop_payload["max_tokens"] = output_token_cap(payload, tier_model)
+            else:
+                hop_payload["stream"] = False
             hop_payload.pop("stream_options", None)
             if self.config.request_logprobs:
                 hop_payload.setdefault("logprobs", True)
@@ -340,7 +348,9 @@ class CascadeEngine:
             total_cached += u_cached
             total_usd += hop_cost
 
-            conf_info = extract_logprob_confidence(response_json)
+            conf_info = extract_logprob_confidence(
+                response_json, temperature=self.config.temperatures_by_tier.get(tier_name, 1.0)
+            )
             if conf_info.n_tokens == 0 and self.config.allow_missing_logprobs:
                 confidence = 1.0
             else:
