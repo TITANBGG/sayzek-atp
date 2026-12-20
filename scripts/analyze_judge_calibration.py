@@ -73,7 +73,7 @@ class JudgeCostEstimate(BaseModel):
 
 
 def _read_csv_by_row_id(path: Path) -> dict[str, dict[str, str]]:
-    with path.open("r", encoding="utf-8", newline="") as handle:
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
     out: dict[str, dict[str, str]] = {}
     for row in rows:
