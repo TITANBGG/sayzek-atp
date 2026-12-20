@@ -1,0 +1,174 @@
+"""Synthetic blind sheets only. The runner never contacts a provider here."""
+
+import asyncio
+import csv
+import hashlib
+import json
+import logging
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from scripts.export_comparison_labeling_sheet import format_rubric_items
+from scripts.run_comparison_judge import (
+    BudgetExceeded,
+    dry_run,
+    main,
+    read_sheet,
+    run_judge,
+)
+
+from sayzek.scoring.judge import JudgeRawResponse
+from sayzek.scoring.judge_backends import ModelRevisionDriftError
+from sayzek.scoring.judge_config import JudgeConfig
+
+OK = '{"criteria":[{"index":1,"score":1,"reason":"ok"},{"index":2,"score":0}]}'
+
+
+class Fake:
+    def __init__(self, *answers: str) -> None:
+        self.answers = iter(answers)
+        self.calls: list[tuple[str, str]] = []
+
+    async def complete(
+        self, system_prompt: str, user_prompt: str, *, model_id: str
+    ) -> JudgeRawResponse:
+        self.calls.append((system_prompt, user_prompt))
+        await asyncio.sleep(0)
+        text = next(self.answers)
+        if text == "stop":
+            raise RuntimeError("interrupted")
+        return JudgeRawResponse(
+            text=text,
+            returned_model="changed" if text == "drift" else "pinned",
+            tokens_in=20,
+            tokens_out=10,
+        )
+
+
+def config(**changes: object) -> JudgeConfig:
+    fields = yaml.safe_load(Path("configs/judge.yaml").read_bytes())
+    fields.update(
+        provider="anthropic",
+        base_url="https://example.invalid",
+        model_id="alias",
+        pinned_model_revision="pinned",
+        judge_version="test",
+        budget_usd_cap=1,
+        price_in_per_1m=1,
+        price_out_per_1m=2,
+        price_source_url="https://example.invalid/pricing",
+        price_checked_date="2026-12-01",
+        max_parse_retries=1,
+    )
+    return JudgeConfig.model_validate({**fields, **changes})
+
+
+def sheet(root: Path, *answers: str, extra: str = "not") -> Path:
+    path = root / "blind.csv"
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(
+            ["row_id", "item_id", "soru", "kaynaklar", "rubrik_maddeleri", "yanit", "R1", extra]
+        )
+        for idx, answer in enumerate(answers):
+            w.writerow(
+                [
+                    str(idx),
+                    "foo",
+                    "question",
+                    "sources",
+                    format_rubric_items(["a", "b"]),
+                    answer,
+                    "1",
+                    "hidden",
+                ]
+            )
+    return path
+
+
+def records(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def test_blind_only_and_no_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.delenv("SAYZEK_JUDGE_API_KEY", raising=False)
+    path = sheet(tmp_path, "one", "two")
+    caplog.set_level(logging.INFO)
+    assert main(["dry-run", "--sheet", str(path)]) == 0
+    assert "TODO(ölçülecek)" in caplog.text
+    estimate = dry_run(read_sheet(path), config())
+    assert estimate["rows"] == 2 and estimate["tokens_in_upper"] > 0
+    assert 0 <= estimate["cost_usd_min"] < estimate["cost_usd_max"]
+    for cmd in ("dry-run", "run"):
+        with pytest.raises(SystemExit):
+            main([cmd, "--sheet", str(path), "--key-csv", "secret.csv"])
+    with pytest.raises(ValueError, match="blind"):
+        read_sheet(sheet(tmp_path, "one", extra="tier"))
+    with pytest.raises(ValueError, match="rubric"):
+        path = sheet(tmp_path, "one")
+        path.write_text(path.read_text().replace("2) b", "3) b"))
+        read_sheet(path)
+
+
+async def test_resume_replay_and_invalid(tmp_path: Path) -> None:
+    path = sheet(tmp_path, "one", "two", "one")
+    out = tmp_path / "test"
+    backend = Fake("broken", OK, "bad", "stop")
+    with pytest.raises(RuntimeError, match="interrupted"):
+        await run_judge(path, config(), backend, tmp_path)
+    assert len(records(out / "calls.jsonl")) == 3
+    original = (out / "calls.jsonl").read_bytes()
+    backend = Fake("bad")
+    await run_judge(path, config(), backend, tmp_path)
+    assert len(backend.calls) == 1
+    system, user = backend.calls[0]
+    assert "hidden" not in user and "1) a\n2) b" in user
+    key = hashlib.sha256(("judge-v1.0aliaspinned" + system + user).encode()).hexdigest()
+    calls = records(out / "calls.jsonl")
+    assert len(calls) == 4 and (out / "calls.jsonl").read_bytes().startswith(original)
+    (invalid,) = records(out / "invalid.jsonl")
+    assert invalid["status"] == "invalid" and invalid["overall_score"] is None
+    assert invalid["call_key"] == key and invalid["tokens_in"] == 40
+    assert invalid["cost_usd"] == pytest.approx(0.00008)
+    scores = records(out / "scores.jsonl")
+    assert {r["row_id"] for r in scores} == {"0", "2"}
+    assert scores[0]["overall_score"] == 50 and scores[0]["criteria"][0]["reason"] == "ok"
+    assert scores[0]["call_key"] == scores[1]["call_key"]
+    await run_judge(path, config(), Fake(), tmp_path)
+    assert records(out / "calls.jsonl") == calls and records(out / "scores.jsonl") == scores
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["tokens_in"] == 80 and manifest["tokens_out"] == 40
+    assert manifest["cost_usd"] == pytest.approx(0.00016)
+    assert manifest["disclosure_required"] and manifest["invalid_count"] == 1
+    assert manifest["input_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert manifest["git_commit"] and manifest["config_sha256"] and manifest["finished_at"]
+    with pytest.raises(ValueError, match="judge_version"):
+        await run_judge(path, config(pinned_model_revision="new"), Fake(), tmp_path)
+
+
+@pytest.mark.parametrize("concurrency", [1, 2])
+async def test_budget_counts_retries_and_restarts(tmp_path: Path, concurrency: int) -> None:
+    one = sheet(tmp_path, "a")
+    estimate = dry_run(read_sheet(one), config(max_parse_retries=0))
+    cfg = config(budget_usd_cap=estimate["cost_usd_max"], concurrency=concurrency)
+    path = sheet(tmp_path, "a", "b")
+    backend = Fake("bad")
+    for _ in range(2):
+        with pytest.raises(BudgetExceeded):
+            await run_judge(path, cfg, backend, tmp_path)
+        assert len(backend.calls) == 1
+    assert len(records(tmp_path / "test/calls.jsonl")) == 1
+    await run_judge(path, config(), Fake(OK, OK), tmp_path)
+    assert len(records(tmp_path / "test/scores.jsonl")) == 2
+
+
+async def test_drift_stops_run(tmp_path: Path) -> None:
+    backend = Fake("drift", OK)
+    with pytest.raises(ModelRevisionDriftError):
+        await run_judge(sheet(tmp_path, "one", "two"), config(), backend, tmp_path)
+    assert len(backend.calls) == 1
+    assert not records(tmp_path / "test/scores.jsonl")

@@ -228,6 +228,10 @@ class RubricJudge:
             prompt.user_prompt,
             model_id=self.model_id,
         )
+        return self.score_response(item, raw)
+
+    def score_response(self, item: JudgeInput, raw: JudgeRawResponse) -> JudgeResult:
+        """Score a received response while allowing callers to journal failed attempts."""
         verdicts, overall = parse_judge_json(
             raw.text,
             len(item.rubric),
@@ -237,7 +241,7 @@ class RubricJudge:
             item_id=item.item_id,
             model_id=self.model_id,
             provider=self.provider,
-            prompt_version=prompt.prompt_version,
+            prompt_version=JUDGE_PROMPT_VERSION,
             criteria=verdicts,
             overall_score=overall,
             tokens_in=raw.tokens_in,
