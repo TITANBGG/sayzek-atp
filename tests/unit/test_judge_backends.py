@@ -137,3 +137,28 @@ async def test_retry_after_and_backoff(monkeypatch: pytest.MonkeyPatch) -> None:
     ) as b:
         assert (await b.complete("s", "u", model_id="alias")).tokens_in == 10
     assert sleep.await_args_list == [call(5), call(2)]
+
+
+@pytest.mark.parametrize("header,expected", [("Thu, 01 Jan 1970 00:00:10 GMT", 8), ("bad", 1)])
+async def test_retry_http_date_and_malformed_usage(
+    monkeypatch: pytest.MonkeyPatch, header: str, expected: int
+) -> None:
+    monkeypatch.setenv(KEY, SECRET)
+    monkeypatch.setattr("time.time", lambda: 2)
+    sleep = AsyncMock()
+    monkeypatch.setattr("asyncio.sleep", sleep)
+    replies = iter(
+        [
+            httpx.Response(503, headers={"Retry-After": header}),
+            httpx.Response(200, json={"model": "stable", "usage": {}}),
+        ]
+    )
+    async with OpenAICompatibleJudgeBackend(
+        base_url="https://judge.invalid",
+        pinned_model_revision="stable",
+        max_tokens=20,
+        transport=httpx.MockTransport(lambda _: next(replies)),
+    ) as b:
+        with pytest.raises(JudgeHTTPError, match="Malformed"):
+            await b.complete("s", "u", model_id="alias")
+    sleep.assert_awaited_once_with(expected)

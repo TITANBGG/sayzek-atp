@@ -36,6 +36,9 @@ def test_hand_computed_gates(
     tmp_path: Path, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     human, scores, key = example(tmp_path)
+    adr = tmp_path / "adr.md"
+    adr.write_text("**Karar** `TODO(proje sahibi)`\n")
+    monkeypatch.setattr(analyzer, "ADR_PATH", adr)
     rep = analyzer.analyze_calibration(human, scores, key_path=key, gate="quadratic")
     assert rep.pass80_kappa == pytest.approx(0)  # observed = expected = 1/2
     assert rep.criterion_kappa == pytest.approx(7 / 15)  # observed 6/8, expected 34/64
@@ -43,9 +46,7 @@ def test_hand_computed_gates(
     assert rep.weighted_kappa_linear == pytest.approx(3 / 7)  # 1 - 25/43.75
     assert rep.passes is None and rep.passes_adr010_kappa is None
     assert "TODO" in caplog.text
-    adr = tmp_path / "adr.md"
-    adr.write_text("**Karar** \x60pass80\x60\n")
-    monkeypatch.setattr(analyzer, "ADR_PATH", adr)
+    adr.write_text("**Karar** `pass80`\n")
     assert analyzer.analyze_calibration(human, scores, gate="pass80").passes is False
     with pytest.raises(ValueError, match="ADR-010"):
         analyzer.analyze_calibration(human, scores, gate="criterion")
@@ -77,3 +78,47 @@ def test_invalid_threshold(tmp_path: Path, n: int, valid: bool) -> None:
         assert "geçersiz kalibrasyon" in rep.model_dump_json()
     if n == 1:
         assert rep.pass80_kappa is None and rep.mean_judge_score is None
+
+
+@pytest.mark.parametrize("gate", ["criterion", "pass80", "quadratic"])
+def test_cli_pinned_gate_and_exact_threshold(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, gate: str
+) -> None:
+    human, scores, key = example(tmp_path, n=2)
+    human.write_text(
+        "row_id,item_id,yanit,R1,R2,R3,R4,R5,genel_puan\n"
+        "0,item,a,1,1,1,1,0,80\n1,item,b,0,0,0,0,0,0\n"
+    )
+    scores.write_text(
+        "".join(
+            json.dumps(
+                {
+                    "row_id": str(i),
+                    "overall_score": score,
+                    "criteria": [{"index": j, "score": int(i == 0 and j < 5)} for j in range(1, 6)],
+                }
+            )
+            + "\n"
+            for i, score in enumerate((80, 0))
+        )
+    )
+    adr = tmp_path / "adr.md"
+    adr.write_text(f"**Karar** `{gate}`\n")
+    monkeypatch.setattr(analyzer, "ADR_PATH", adr)
+    output = tmp_path / "analysis.json"
+    args = [
+        "analyze",
+        "--human-csv",
+        str(human),
+        "--judge-jsonl",
+        str(scores),
+        "--key-csv",
+        str(key),
+        "--out-json",
+        str(output),
+    ]
+    assert analyzer.main(args) == 0
+    assert json.loads(output.read_bytes())["passes"] is None
+    assert analyzer.main([*args, "--gate", gate]) == 0
+    report = json.loads(output.read_bytes())
+    assert report["passes"] is True and report["pass80_kappa"] == 1
