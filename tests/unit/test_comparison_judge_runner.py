@@ -8,6 +8,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 import yaml
 from scripts.export_comparison_labeling_sheet import format_rubric_items
@@ -20,7 +21,7 @@ from scripts.run_comparison_judge import (
 )
 
 from sayzek.scoring.judge import JudgeRawResponse
-from sayzek.scoring.judge_backends import ModelRevisionDriftError
+from sayzek.scoring.judge_backends import ModelRevisionDriftError, OpenAICompatibleJudgeBackend
 from sayzek.scoring.judge_config import JudgeConfig
 
 OK = '{"criteria":[{"index":1,"score":1,"reason":"ok"},{"index":2,"score":0}]}'
@@ -172,3 +173,54 @@ async def test_drift_stops_run(tmp_path: Path) -> None:
         await run_judge(sheet(tmp_path, "one", "two"), config(), backend, tmp_path)
     assert len(backend.calls) == 1
     assert not records(tmp_path / "test/scores.jsonl")
+
+
+async def test_http_drift_is_charged_and_blocks_resume(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    secret = "test-credential"
+    monkeypatch.setenv("SAYZEK_JUDGE_API_KEY", secret)
+    path = sheet(tmp_path, "one", "two")
+    requests = 0
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        nonlocal requests
+        requests += 1
+        return httpx.Response(
+            200,
+            json={
+                "model": "new-version",
+                "usage": {"prompt_tokens": 7, "completion_tokens": 3},
+                "choices": [{"message": {"content": OK}}],
+            },
+        )
+
+    async with OpenAICompatibleJudgeBackend(
+        base_url="https://example.invalid/v1",
+        pinned_model_revision="pinned",
+        max_tokens=10,
+        transport=httpx.MockTransport(respond),
+    ) as b:
+        for _ in range(2):
+            with pytest.raises(ModelRevisionDriftError):
+                await run_judge(path, config(provider="openai"), b, tmp_path)
+        assert requests == 1
+        assert secret not in repr(vars(b))
+    (attempt,) = records(tmp_path / "test/calls.jsonl")
+    assert attempt["status"] == "drift" and attempt["returned_model"] == "new-version"
+    manifest = json.loads((tmp_path / "test/manifest.json").read_bytes())
+    assert manifest["tokens_in"] == 7 and manifest["tokens_out"] == 3
+    assert manifest["status"] == "stopped"
+
+
+async def test_journal_recovers_missing_projection(tmp_path: Path) -> None:
+    path = sheet(tmp_path, "one", "two")
+    await run_judge(path, config(concurrency=2), Fake(OK, OK), tmp_path)
+    out = tmp_path / "test"
+    # Simulate interruption between committing the second call and emitting its score.
+    scores = out / "scores.jsonl"
+    expected = records(scores)
+    scores.write_bytes(scores.read_bytes().splitlines(keepends=True)[0])
+    await run_judge(path, config(), Fake(), tmp_path)
+    assert records(scores) == expected
+    assert len(records(out / "calls.jsonl")) == 2

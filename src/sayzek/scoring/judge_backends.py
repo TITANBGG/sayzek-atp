@@ -10,6 +10,7 @@ from types import TracebackType
 from typing import Any, Self
 
 import httpx
+from pydantic import SecretStr
 
 from sayzek.scoring.judge import JudgeRawResponse
 
@@ -20,6 +21,10 @@ class JudgeHTTPError(RuntimeError):
 
 class ModelRevisionDriftError(RuntimeError):
     """Stop the entire run on missing or changed model identity."""
+
+    def __init__(self, message: str, *, usage: JudgeRawResponse | None = None) -> None:
+        super().__init__(message)
+        self.usage = usage
 
 
 def _delay(header: str | None, attempt: int) -> float:
@@ -50,7 +55,7 @@ class _HTTPJudge(ABC):
         secret = os.environ.get("SAYZEK_JUDGE_API_KEY", "").strip()
         if not secret or not secret.isascii() or not secret.isprintable():
             raise ValueError("Missing or invalid SAYZEK_JUDGE_API_KEY")
-        self._secret = secret
+        self._secret = SecretStr(secret)
         self.revision = pinned_model_revision
         self.max_tokens = max_tokens
         self.seed = seed
@@ -104,15 +109,35 @@ class _HTTPJudge(ABC):
                 await asyncio.sleep(_delay(retry_after, attempt))
         raise JudgeHTTPError(error)
 
+    def _drift_usage(self, data: object) -> JudgeRawResponse:
+        # Preserve reported billing without retaining content from a different model.
+        envelope = data if isinstance(data, dict) else {}
+        model = envelope.get("model")
+        if not isinstance(model, str) or self._secret.get_secret_value() in model:
+            model = None
+        usage = envelope.get("usage")
+        if not isinstance(usage, dict):
+            usage = {}
+        incoming = usage.get("prompt_tokens", usage.get("input_tokens"))
+        outgoing = usage.get("completion_tokens", usage.get("output_tokens"))
+        return JudgeRawResponse(
+            text="",
+            returned_model=model,
+            tokens_in=incoming if type(incoming) is int and incoming >= 0 else 0,
+            tokens_out=outgoing if type(outgoing) is int and outgoing >= 0 else 0,
+        )
+
     def _decode(self, response: httpx.Response) -> JudgeRawResponse:
         try:
             data = response.json()
             if not isinstance(data, dict) or data.get("model") != self.revision:
-                raise ModelRevisionDriftError("Judge model revision missing or changed")
+                raise ModelRevisionDriftError(
+                    "Judge model revision missing or changed", usage=self._drift_usage(data)
+                )
             text, incoming, outgoing = self._extract(data)
             if (
                 not isinstance(text, str)
-                or self._secret in text
+                or self._secret.get_secret_value() in text
                 or any(type(n) is not int or n < 0 for n in (incoming, outgoing))
             ):
                 raise JudgeHTTPError("Invalid judge response or usage")
@@ -133,7 +158,9 @@ class OpenAICompatibleJudgeBackend(_HTTPJudge):
         if self.json_mode:
             body["response_format"] = {"type": "json_object"}
         return await self.client.post(
-            "chat/completions", json=body, headers={"Authorization": f"Bearer {self._secret}"}
+            "chat/completions",
+            json=body,
+            headers={"Authorization": f"Bearer {self._secret.get_secret_value()}"},
         )
 
     def _extract(self, data: dict[str, Any]) -> tuple[str, int, int]:
@@ -152,7 +179,10 @@ class AnthropicMessagesJudgeBackend(_HTTPJudge):
         body["system"] = system
         return await self.client.post(
             self.client.base_url.copy_with(path="/v1/messages"),
-            headers={"x-api-key": self._secret, "anthropic-version": "2023-06-01"},
+            headers={
+                "x-api-key": self._secret.get_secret_value(),
+                "anthropic-version": "2023-06-01",
+            },
             json=body,
         )
 

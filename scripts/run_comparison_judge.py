@@ -245,12 +245,25 @@ class _Ledger:
             self.invalid += int(invalid)
 
 
+async def _attempt(ledger: _Ledger, judge: RubricJudge, key: str, prompt: JudgePrompt) -> None:
+    """Commit each completed response before yielding control to the scheduler."""
+    try:
+        raw = await judge.backend.complete(
+            prompt.system_prompt, prompt.user_prompt, model_id=judge.model_id
+        )
+    except ModelRevisionDriftError as exc:
+        if exc.usage is not None:
+            ledger.record(key, exc.usage, judge)
+        raise
+    ledger.record(key, raw, judge)
+
+
 async def _process(ledger: _Ledger, judge: RubricJudge) -> None:
     cfg = ledger.cfg
     cap = cfg.budget_usd_cap
     assert isinstance(cap, Decimal)
     queue = deque(key for key, ids in ledger.ids.items() if ids[0] not in ledger.done)
-    pending: dict[asyncio.Task[JudgeRawResponse], tuple[str, Decimal]] = {}
+    pending: dict[asyncio.Task[None], tuple[str, Decimal]] = {}
     try:
         while queue or pending:
             while queue and len(pending) < cfg.concurrency:
@@ -263,16 +276,12 @@ async def _process(ledger: _Ledger, judge: RubricJudge) -> None:
                         break
                     raise BudgetExceeded("Next call would exceed budget_usd_cap")
                 queue.popleft()
-                task = asyncio.create_task(
-                    judge.backend.complete(
-                        prompt.system_prompt, prompt.user_prompt, model_id=cfg.model_id
-                    )
-                )
+                task = asyncio.create_task(_attempt(ledger, judge, key, prompt))
                 pending[task] = (key, upper)
             completed, _ = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
             for task in completed:
                 key, _ = pending.pop(task)
-                ledger.record(key, task.result(), judge)
+                task.result()
                 if ledger.ids[key][0] not in ledger.done:
                     queue.appendleft(key)
     finally:
