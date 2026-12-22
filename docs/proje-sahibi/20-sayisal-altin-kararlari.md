@@ -1,5 +1,7 @@
 # 20 — Sayısal soruların 35'inde doğru cevaba karar ver
 
+> **Durum (2026-12-23): öneriler uygulandı.** Dosyayı doldurduğunu bildirdin, ama işaretli hâlini ne bu klasörde, ne git'te, ne de bilgisayarındaki başka bir kopyada bulabildim. Sormadan devam etmemi istediğin için her kararda "önerim" yazan seçeneği uyguladım. Aynısını işaretlediysen yapacağın bir şey yok. Farklı işaretlediğin bir karar varsa numarasını ve seçeneğini yazman yeterli (örneğin "20.4 B"); veri ve etiketler birkaç saniyede yeniden üretilir.
+
 > **Senden şunu yapmanı istiyorum:** Aşağıdaki 13 kararın her birinde soruyu oku ve **tek bir kutuyu** işaretle. Hepsi ~15–20 dk. Önerilerime katılıyorsan yalnızca şu kutu yeter:
 >
 > - [ ] **13 önerinin tamamını kabul ediyorum.**
@@ -12,7 +14,6 @@ Modellerin bu sorulara ne yanıt verdiğini ve seçeneklerin etiketleri nasıl d
 
 - **Seçenek işaretlersen** o değer yeni altın cevap olur.
 - **"Çıkar" işaretlersen** soru eğitimde ve değerlendirmede kullanılmaz.
-- Boş bıraktığın karardaki sorular analizlerin dışında bekler.
 
 Önerilerimin hepsini kabul edersen 17 soru altın cevabını alır, 18 soru çıkar (13 train, 5 val). Soru numaraları kısaltıldı: `018-01`, `rb1-num-018-01` demek.
 

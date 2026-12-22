@@ -3,7 +3,7 @@
 > **Senden şunu yapmanı istiyorum:** Aşağıdaki 3 kararı işaretle, sonra paketi önce **gizli**
 > olarak Hugging Face'e yükle ve kontrol et. Herkese açma kararı sende. Tahmini süre: 15–20 dk.
 
-> **Bekle (`2026-12-23`):** Bu paketteki 392 sayısal sorunun 55'inin altın cevabı yanlış. [20 numaralı kararlar](20-sayisal-altin-kararlari.md) işlenip paket yeniden üretilene kadar yükleme.
+> **Bekle (`2026-12-23`):** Bu paketteki 392 sayısal sorunun 55'inin altın cevabı yanlış. Düzeltilmiş veri hazır (`numfix2`), ama paket ondan henüz yeniden üretilmedi; üretilene kadar yükleme.
 
 ## Paket hazır mı?
 
