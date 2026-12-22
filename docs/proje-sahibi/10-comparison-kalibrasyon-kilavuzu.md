@@ -110,17 +110,14 @@ Bu adımı koordinatör yürütür. İki sayfanın `row_id` kümeleri, sabit sü
 2. [Cohen κ](../../src/sayzek/stats/agreement.py) hem `genel_puan ≥ 80` kararları için (hedef κ ≥ 0,80) hem de tüm etkin madde çiftleri bir araya getirilerek hesaplanır. `N/A` hücreleri dışarıda kalır.
 3. İki teslim tamamlandıktan sonra koordinatör eşlemeyi açar ve yanıtın karakter sayısıyla puan arasındaki Spearman korelasyonunu inceler. Katman bazında raporlama yalnız bu aşamada yapılır.
 
-Koordinatör için örnek hücre kontrolü aşağıdadır. Girdi, asıl sayfayla eşleştirilmiş tek bir satırın etkin R hücreleridir.
+Bu adımlar [`scripts/check_comparison_returns.py`](../../scripts/check_comparison_returns.py) ile yürütülür. Türkçe Excel’in yazdığı `;` ayırıcısı ve hücre içindeki CRLF satır sonları kabul edilir. Bunun dışında sabit bir sütunda, bir `N/A` hücresinde veya satır kümesinde değişiklik varsa betik satır kimliklerini ve sütunları listeleyip çıkış kodu `1` ile durur. Sabit metin değişmişse, örneğin Excel `=` ile başlayan bir yanıtı formül saymışsa, değerlendiriciden yalnız R hücrelerini asıl sayfaya aktarmasını değil, düzeltilmiş dosyayı yeniden göndermesini iste.
 
-```python
-def checked_score(cells: list[str], supplied: str) -> int:
-    if not cells or any(value not in {"0", "1"} for value in cells):
-        raise ValueError("Missing or invalid criterion")
-    score = round(100 * sum(map(int, cells)) / len(cells))
-    if supplied.strip() and float(supplied) != score:
-        raise ValueError("Inconsistent overall score")
-    return score
+```powershell
+uv run python scripts/check_comparison_returns.py check --original runs/comparison_cal/cal100_r0_blind.csv --returned runs/comparison_cal/sheet_d1.csv
+uv run python scripts/check_comparison_returns.py agreement --original runs/comparison_cal/cal100_r0_blind.csv --d1 runs/comparison_cal/sheet_d1.csv --d2 runs/comparison_cal/sheet_d2.csv --out-json runs/comparison_cal/human_agreement.json
 ```
+
+Yargıçla karşılaştırmada [`analyze_judge_calibration.py analyze`](../../scripts/analyze_judge_calibration.py) komutuna `--blind-sheet runs/comparison_cal/cal100_r0_blind.csv` verilir. Böylece insan sayfası aynı denetimden geçer ve uzunluk–puan korelasyonundaki yanıt uzunlukları Excel’den dönen kopyadan değil asıl sayfadan alınır.
 
 ---
 
