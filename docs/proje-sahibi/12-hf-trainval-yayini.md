@@ -3,6 +3,8 @@
 > **Senden şunu yapmanı istiyorum:** Aşağıdaki 3 kararı işaretle, sonra paketi önce **gizli**
 > olarak Hugging Face'e yükle ve kontrol et. Herkese açma kararı sende. Tahmini süre: 15–20 dk.
 
+> **Bekle (`2026-12-23`):** Bu paketteki 392 sayısal sorunun 55'inin altın cevabı yanlış. [20 numaralı kararlar](20-sayisal-altin-kararlari.md) işlenip paket yeniden üretilene kadar yükleme.
+
 ## Paket hazır mı?
 
 Evet. Paket `2026-12-10` tarihinde **`v1_draft4`** verisiyle (en kısa kapsama indirilmiş `extraction` altın cevapları) `scripts/build_trainval_release.py` ile yerelde yeniden üretildi (EVREN'e çağrı yapılmadı):
