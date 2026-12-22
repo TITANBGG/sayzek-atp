@@ -4,6 +4,8 @@ Senden bir karar istiyorum. **Test koşulmadan önce** verilmeli. Bu belge karar
 
 **Sorun:** `PREREG.md` §4c test boyutunu küçük ve büyük model arasındaki farktan hesaplıyor (geçici sonuç **2.816**). RQ1 ise yönlendiriciyi büyük modelle karşılaştırıyor. Aynı formül B3c ile **1.192** veriyor. Mevcut test bölümü 1.176 öğe. [Rapor](../reports/olcumler/2026-12-22-1.4-gorev-turu-taban-cizgisi/README.md)
 
+Bu karar [16 numaralı belgedeki](16-test-boyutu-karari.md) büyütme kararından önce gelir. Buradaki A / B / C, oradaki seçeneklerden ayrıdır.
+
 | Seçenek | Sonuç | Bedeli |
 | --- | --- | --- |
 | A · §4c aynen kalsın | Ön kayda tam uyum | 2.816 test için veri büyütme ya da yalnızca `fark + GA` raporu |
