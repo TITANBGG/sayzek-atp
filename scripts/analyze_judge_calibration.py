@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import logging
 import re
+import sys
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -23,6 +23,12 @@ from sayzek.sim.b0_b1 import (
 from sayzek.stats.agreement import cohen_kappa, spearman_correlation, weighted_cohen_kappa
 from sayzek.store import ImmutableParquetStore, KeyVersion
 from sayzek.tokens import upper_token_estimate
+
+_ROOT = Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from scripts.check_comparison_returns import read_rows, score_cells, validate_return  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -85,8 +91,7 @@ class JudgeCostEstimate(BaseModel):
 
 
 def _read_csv_by_row_id(path: Path) -> dict[str, dict[str, str]]:
-    with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        rows = list(csv.DictReader(handle))
+    _, rows = read_rows(path)
     out: dict[str, dict[str, str]] = {}
     for row in rows:
         rid = str(row.get("row_id", "")).strip()
@@ -122,24 +127,23 @@ def _read_judge_jsonl(path: Path) -> dict[str, dict[str, Any]]:
     return out
 
 
-def _human_cells(row: dict[str, str]) -> list[int]:
+def _human_cells(row: dict[str, str]) -> tuple[list[int], int]:
+    """Return active cells and the score recomputed from them (blank `genel_puan` allowed)."""
     columns = sorted(int(k[1:]) for k in row if re.fullmatch(r"R[1-9]\d*", k))
-    cells: list[int] = []
+    raw: list[str] = []
     for i in columns:
         value = (row[f"R{i}"] or "").strip()
         if value == "N/A":
             continue
-        if value not in {"0", "1"} or i != len(cells) + 1:
+        if value not in {"0", "1"} or i != len(raw) + 1:
             raise ValueError(f"Invalid R{i} for {row['row_id']}")
-        cells.append(int(value))
-    if not cells or (
-        row.get("rubrik_maddeleri") and len(row["rubrik_maddeleri"].splitlines()) != len(cells)
+        raw.append(value)
+    if not raw or (
+        row.get("rubrik_maddeleri") and len(row["rubrik_maddeleri"].splitlines()) != len(raw)
     ):
         raise ValueError(f"Rubric count mismatch for {row['row_id']}")
-    expected = round(100 * sum(cells) / len(cells))
-    if float(row.get("genel_puan") or "nan") != expected:
-        raise ValueError(f"genel_puan mismatch for {row['row_id']}, expected {expected}")
-    return cells
+    cells, score = score_cells(row["row_id"], raw, row.get("genel_puan") or "")
+    return list(cells), score
 
 
 def _decision(gate: str | None, metrics: dict[str, float | None], valid: bool) -> bool | None:
@@ -165,9 +169,20 @@ def analyze_calibration(
     key_path: Path | None = None,
     invalid_path: Path | None = None,
     gate: str | None = None,
+    blind_sheet: Path | None = None,
 ) -> JudgeCalibrationAnalysis:
-    """Compute weighted Cohen kappa, length-score Spearman rho, and per-tier judge bias."""
+    """Compute weighted Cohen kappa, length-score Spearman rho, and per-tier judge bias.
+
+    With `blind_sheet`, the returned human CSV must match the untouched original and response
+    lengths come from the original rather than from the spreadsheet round trip.
+    """
     human_rows = _read_csv_by_row_id(human_csv_path)
+    original_lengths: dict[str, int] = {}
+    if blind_sheet is not None:
+        validated = validate_return(blind_sheet, human_csv_path)
+        original_lengths = {rid: row.response_chars for rid, row in validated.items()}
+    else:
+        logger.warning("No --blind-sheet; response lengths are read from the returned human CSV")
     judge_rows = _read_judge_jsonl(judge_jsonl_path)
     sibling = judge_jsonl_path.with_name("invalid.jsonl")
     if invalid_path is None and judge_jsonl_path.name == "scores.jsonl" and sibling.exists():
@@ -218,18 +233,18 @@ def analyze_calibration(
             "item_id"
         ):
             raise ValueError(f"Key item_id mismatch for {rid}")
-        cells = _human_cells(hrow)
+        cells, h_score = _human_cells(hrow)
         if jrow.get("status") == "invalid":
             invalid_by_tier[tier] += 1
             continue
         verdicts, _ = parse_judge_json(json.dumps({"criteria": jrow.get("criteria")}), len(cells))
         human_cells.extend(cells)
         judge_cells.extend(v.score for v in verdicts)
-        h_val = float(hrow["genel_puan"])
+        h_val = float(h_score)
         j_val = float(jrow["overall_score"])
         if not 0 <= j_val <= 100:
             raise ValueError(f"Invalid overall_score for {rid}")
-        resp_len = len(str(hrow.get("yanit", "")))
+        resp_len = original_lengths.get(rid, len(str(hrow.get("yanit", ""))))
 
         human_scores.append(h_val)
         judge_scores.append(j_val)
@@ -405,6 +420,11 @@ def build_parser() -> argparse.ArgumentParser:
     an.add_argument("--key-csv", type=Path, default=None)
     an.add_argument("--gate", choices=GATES)
     an.add_argument("--invalid-jsonl", type=Path)
+    an.add_argument(
+        "--blind-sheet",
+        type=Path,
+        help="Untouched original blind sheet; validates the return and supplies lengths.",
+    )
     an.add_argument("--out-json", type=Path, default=None)
 
     est = sub.add_parser("estimate-cost", help="Estimate comparison judge token/cost from store.")
@@ -428,6 +448,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             key_path=args.key_csv,
             gate=args.gate,
             invalid_path=args.invalid_jsonl,
+            blind_sheet=args.blind_sheet,
         )
         payload = rep.model_dump_json(indent=2)
     else:
