@@ -28,6 +28,7 @@ from sayzek.sim.routebench import (
     _RunState,
     _sample_variable,
     build_component_plan,
+    build_generation_prompt,
     format_gold_number,
     format_tr_number,
     generate_routebench_draft,
@@ -346,6 +347,15 @@ def _valid_numeric_spec() -> dict[str, Any]:
             },
         ]
     }
+
+
+def test_formula_language_can_round_up() -> None:
+    """Without `ceil`, "how many racks are needed" templates used `//` and stored 9 for 9.6."""
+    assert safe_eval_formula("ceil(kalan / raf)", {"kalan": 240, "raf": 25}) == 10.0
+    assert safe_eval_formula("ceil(kalan / raf)", {"kalan": 250, "raf": 25}) == 10.0
+    # 0.1 * 3 / 0.1 is 3.0000000000000004 in floating point; that noise must not add a unit.
+    assert safe_eval_formula("ceil(oran * 3 / oran)", {"oran": 0.1}) == 3.0
+    assert "// % ** round ceil abs min max" in build_generation_prompt(_sample_slot("numeric"))
 
 
 def test_numeric_validator_and_instantiation_produces_8_exact_items() -> None:

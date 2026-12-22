@@ -339,6 +339,8 @@ def build_component_plan(
 
 _ALLOWED_FUNCS: dict[str, Callable[..., float]] = {
     "round": lambda val, ndigits=0: float(round(float(val), int(ndigits))),
+    # Rounded first so that floating-point noise (3.0000000000000004) does not add a unit.
+    "ceil": lambda val: float(math.ceil(round(float(val), 9))),
     "abs": lambda val: float(abs(float(val))),
     "min": lambda *args: float(min(args)),
     "max": lambda *args: float(max(args)),
@@ -1073,9 +1075,9 @@ def build_generation_prompt(slot: ComponentSlot, *, extra_note: str | None = Non
             "Tanımlanan HER değişken `formula` içinde "
             "mutlaka kullanılmalıdır (hiçbir kullanılmayan değişken bırakma). "
             "`formula` yalnızca saf Python aritmetiği "
-            "(`+ - * / // % ** round abs min max`) içermeli, sonucu sıfıra düşen veya belirsiz "
-            "durum bırakmadan kesin pozitif üretmeli ve sıfıra bölme riski taşımamalıdır. Temiz "
-            "sayılar için gerekirse `choice` kullan. "
+            "(`+ - * / // % ** round ceil abs min max`) içermeli, sonucu sıfıra düşen veya "
+            "belirsiz durum bırakmadan kesin pozitif üretmeli ve sıfıra bölme riski "
+            "taşımamalıdır. Temiz sayılar için gerekirse `choice` kullan. "
             "Genel 'fabrika saatlik üretim hızı ve fire oranı' kalıbını tekrarlama; verilen "
             "alana ve senaryo tipine özgü somut değişkenler kur.\n"
             'JSON şeması: {"variants": [{"difficulty": "easy|medium|hard", '
