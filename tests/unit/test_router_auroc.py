@@ -2,9 +2,17 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
-from scripts.faz1_router_auroc import GRID, fit_candidate, select_finalists, soft_target
+from scripts.faz1_router_auroc import (
+    GRID,
+    cache_outcomes,
+    fit_candidate,
+    label_scores,
+    select_finalists,
+    soft_target,
+)
 
 from sayzek.router import RoutingContext, TierCapabilities, TwoStageEmbeddingRouter
 from sayzek.sim.b0_b1 import RouteItem
@@ -120,3 +128,36 @@ def test_compare_router_reports_detects_historical_numeric_drift(tmp_path: Path)
     path.write_text(path.read_text().replace("81.0", "81.0000001"))
     with pytest.raises(ValueError, match="mean"):
         compare_reports(old, new)
+
+
+def test_outcomes_can_use_the_scores_of_a_gold_scenario(tmp_path: Path) -> None:
+    item = RouteItem(
+        item_id="q1",
+        package="numeric",
+        prompt="?",
+        gold_answer="10",
+        scorer_type="numeric",
+        template_id="t",
+        source_group_id="g",
+        difficulty="easy",
+    )
+    record = SimpleNamespace(
+        response_text="12", tool_calls_json=None, tokens_in=1_000_000, tokens_out=0
+    )
+    pricing = SimpleNamespace(price_per_1m_in_usd=2.0, price_per_1m_out_usd=1.0)
+    store = SimpleNamespace(
+        record=lambda *_: record, tiers=dict.fromkeys(("small", "medium", "large"), pricing)
+    )
+    full = dict.fromkeys(("small", "medium", "large"), [100.0, 100.0, 0.0])
+    path = tmp_path / "oracle_labels.jsonl"
+    row = {"item_id": "q1", "status": "labeled", "repeat_scores_by_tier": full}
+    path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Store/oracle mismatch"):
+        cache_outcomes([item], store, {"q1": "small"})  # type: ignore[arg-type]
+    table = cache_outcomes([item], store, {"q1": "small"}, label_scores(path))  # type: ignore[arg-type]
+    assert [table["q1", "large", rep] for rep in range(3)] == [
+        (100.0, 2.0),
+        (100.0, 2.0),
+        (0.0, 2.0),
+    ]

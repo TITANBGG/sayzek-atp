@@ -169,12 +169,28 @@ def load_training(
 
 
 type Outcomes = dict[tuple[str, str, int], tuple[float, float]]
+type LabelScores = Mapping[str, Mapping[str, Sequence[float]]]
+
+
+def label_scores(path: Path) -> LabelScores:
+    """Repeat scores of the label file, for labels that a gold scenario rescored."""
+    return {
+        row["item_id"]: row["repeat_scores_by_tier"]
+        for row in read_jsonl(path)
+        if row["status"] == "labeled"
+    }
 
 
 def cache_outcomes(
-    items: Sequence[RouteItem], store: StoreContext, labels: Mapping[str, str]
+    items: Sequence[RouteItem],
+    store: StoreContext,
+    labels: Mapping[str, str],
+    scenario: LabelScores | None = None,
 ) -> Outcomes:
-    """Read and score each response once. Verify all three repeats against oracle labels."""
+    """Read and score each response once. Verify all three repeats against oracle labels.
+
+    With `scenario`, the scores come from the label file and only the costs from the store.
+    """
     table: Outcomes = {}
     for item in items:
         sufficient = {}
@@ -182,11 +198,15 @@ def cache_outcomes(
             scores = []
             for rep in REPEATS:
                 rec = store.record(item, tier, rep)
-                score = score_item(
-                    item,
-                    rec.response_text,
-                    tool_calls_json=rec.tool_calls_json,
-                    agent_scoring=AGENT_SCORING,
+                score = (
+                    scenario[item.item_id][tier][rep]
+                    if scenario is not None
+                    else score_item(
+                        item,
+                        rec.response_text,
+                        tool_calls_json=rec.tool_calls_json,
+                        agent_scoring=AGENT_SCORING,
+                    )
                 )
                 scores.append(score)
                 table[item.item_id, tier, rep] = score, _record_cost_usd(rec, store.tiers[tier])
@@ -260,7 +280,8 @@ def validate_finalist(args: argparse.Namespace) -> None:
     oracle = load_oracle_labels(args.labels)
     truth = {it.item_id: oracle[it.item_id].label for it in scored}
     store = build_store_context(args.config, args.models, args.store)
-    table = cache_outcomes(scored, store, truth)
+    scenario = label_scores(args.labels) if args.scores_from_labels else None
+    table = cache_outcomes(scored, store, truth, scenario)
     b1_macro, b1_cr = policy_totals(scored, table, dict.fromkeys(truth, "large"))
     scores = {}
     choices = {}
@@ -290,6 +311,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     add_routing_inputs(parser)
     parser.add_argument("--validate", action="store_true", help="Evaluate only the pinned finalist")
+    parser.add_argument(
+        "--scores-from-labels",
+        action="store_true",
+        help="Use the repeat scores of a gold scenario instead of the official scorer",
+    )
     args = parser.parse_args(argv)
     args.out_dir.mkdir(parents=True, exist_ok=False)
     if args.validate:
@@ -301,7 +327,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     tiers = load_tier_capabilities(args.models)
     logger.info("Caching %d training responses", len(scored) * 9)
     table = cache_outcomes(
-        scored, build_store_context(args.config, args.models, args.store), labels
+        scored,
+        build_store_context(args.config, args.models, args.store),
+        labels,
+        label_scores(args.labels) if args.scores_from_labels else None,
     )
     b1_score, b1_cost = policy_totals(scored, table, dict.fromkeys(labels, "large"))
     rows: list[dict[str, Any]] = []
