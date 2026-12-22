@@ -6,6 +6,7 @@ import argparse
 import csv
 import json
 import logging
+import re
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -13,18 +14,20 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from sayzek.scoring.judge import JudgeInput, build_judge_prompt
+from sayzek.scoring.judge import JudgeInput, build_judge_prompt, parse_judge_json
 from sayzek.sim.b0_b1 import (
     load_route_items,
     load_tier_pricing,
     resolve_output_key,
 )
-from sayzek.stats.agreement import spearman_correlation, weighted_cohen_kappa
+from sayzek.stats.agreement import cohen_kappa, spearman_correlation, weighted_cohen_kappa
 from sayzek.store import ImmutableParquetStore, KeyVersion
 from sayzek.tokens import upper_token_estimate
 
 logger = logging.getLogger(__name__)
 
+ADR_PATH = Path(__file__).resolve().parents[1] / "docs/adr/0010-llm-judge-calibration.md"
+GATES = ("pass80", "criterion", "quadratic")
 ADR010_KAPPA_MIN = 0.80
 _TODO_PRICE = "TODO(proje sahibi)"
 
@@ -47,13 +50,22 @@ class JudgeCalibrationAnalysis(BaseModel):
     n_rows: int
     weighted_kappa_quadratic: float | None
     weighted_kappa_linear: float | None
-    passes_adr010_kappa: bool
+    pass80_kappa: float | None
+    criterion_kappa: float | None
+    gate: str | None
+    passes: bool | None
+    passes_adr010_kappa: bool | None
+    invalid_count: int
+    invalid_rate: float
+    invalid_by_tier: dict[str, int]
+    calibration_valid: bool
+    invalid_reason: str | None
     length_score_spearman_human: float | None
     length_score_spearman_judge: float | None
     length_score_spearman_residual: float | None
-    mean_human_score: float
-    mean_judge_score: float
-    mean_bias: float
+    mean_human_score: float | None
+    mean_judge_score: float | None
+    mean_bias: float | None
     per_tier_bias: dict[str, TierBiasSummary] = Field(default_factory=dict)
 
 
@@ -73,7 +85,7 @@ class JudgeCostEstimate(BaseModel):
 
 
 def _read_csv_by_row_id(path: Path) -> dict[str, dict[str, str]]:
-    with path.open("r", encoding="utf-8", newline="") as handle:
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
     out: dict[str, dict[str, str]] = {}
     for row in rows:
@@ -95,7 +107,11 @@ def _read_judge_jsonl(path: Path) -> dict[str, dict[str, Any]]:
         if not stripped:
             continue
         rec = json.loads(stripped)
-        if not isinstance(rec, dict) or "row_id" not in rec or "overall_score" not in rec:
+        if (
+            not isinstance(rec, dict)
+            or "row_id" not in rec
+            or (rec.get("status") != "invalid" and "overall_score" not in rec)
+        ):
             msg = f"Each line in {path} must be a JSON object with `row_id` and `overall_score`"
             raise ValueError(msg)
         rid = str(rec["row_id"]).strip()
@@ -106,15 +122,63 @@ def _read_judge_jsonl(path: Path) -> dict[str, dict[str, Any]]:
     return out
 
 
+def _human_cells(row: dict[str, str]) -> list[int]:
+    columns = sorted(int(k[1:]) for k in row if re.fullmatch(r"R[1-9]\d*", k))
+    cells: list[int] = []
+    for i in columns:
+        value = (row[f"R{i}"] or "").strip()
+        if value == "N/A":
+            continue
+        if value not in {"0", "1"} or i != len(cells) + 1:
+            raise ValueError(f"Invalid R{i} for {row['row_id']}")
+        cells.append(int(value))
+    if not cells or (
+        row.get("rubrik_maddeleri") and len(row["rubrik_maddeleri"].splitlines()) != len(cells)
+    ):
+        raise ValueError(f"Rubric count mismatch for {row['row_id']}")
+    expected = round(100 * sum(cells) / len(cells))
+    if float(row.get("genel_puan") or "nan") != expected:
+        raise ValueError(f"genel_puan mismatch for {row['row_id']}, expected {expected}")
+    return cells
+
+
+def _decision(gate: str | None, metrics: dict[str, float | None], valid: bool) -> bool | None:
+    """Use the ADR decision line as the sole source of the gate selection."""
+    adr = ADR_PATH.read_text(encoding="utf-8")
+    decisions = re.findall(r"^\*\*Karar\*\* `([^`]+)`\s*$", adr, re.MULTILINE)
+    if len(decisions) != 1 or decisions[0] not in GATES:
+        logger.warning("ADR-010 gate TODO or ambiguous; passes=null")
+        return None
+    if gate is None:
+        logger.warning("No --gate supplied; passes=null")
+        return None
+    if gate != decisions[0]:
+        raise ValueError("Requested gate does not match ADR-010")
+    value = metrics[gate]
+    return valid and value is not None and value >= ADR010_KAPPA_MIN
+
+
 def analyze_calibration(
     human_csv_path: Path,
     judge_jsonl_path: Path,
     *,
     key_path: Path | None = None,
+    invalid_path: Path | None = None,
+    gate: str | None = None,
 ) -> JudgeCalibrationAnalysis:
     """Compute weighted Cohen kappa, length-score Spearman rho, and per-tier judge bias."""
     human_rows = _read_csv_by_row_id(human_csv_path)
     judge_rows = _read_judge_jsonl(judge_jsonl_path)
+    sibling = judge_jsonl_path.with_name("invalid.jsonl")
+    if invalid_path is None and judge_jsonl_path.name == "scores.jsonl" and sibling.exists():
+        invalid_path = sibling
+    if invalid_path is not None:
+        invalid_rows = _read_judge_jsonl(invalid_path)
+        if judge_rows.keys() & invalid_rows.keys() or any(
+            rec.get("status") != "invalid" for rec in invalid_rows.values()
+        ):
+            raise ValueError("Duplicate or non-invalid row in invalid.jsonl")
+        judge_rows.update(invalid_rows)
     key_rows = _read_csv_by_row_id(key_path) if key_path is not None else {}
 
     if set(human_rows.keys()) != set(judge_rows.keys()):
@@ -123,13 +187,16 @@ def analyze_calibration(
             f"and {judge_jsonl_path} ({len(judge_rows)})"
         )
         raise ValueError(msg)
-    if key_rows and not set(human_rows.keys()).issubset(set(key_rows.keys())):
+    if key_path is not None and not set(human_rows.keys()).issubset(set(key_rows.keys())):
         msg = f"Some row_ids from {human_csv_path} are missing in {key_path}"
         raise ValueError(msg)
     if not human_rows:
         msg = "Calibration dataset has zero rows"
         raise ValueError(msg)
 
+    human_cells: list[int] = []
+    judge_cells: list[int] = []
+    invalid_by_tier: dict[str, int] = defaultdict(int)
     human_scores: list[float] = []
     judge_scores: list[float] = []
     lengths: list[int] = []
@@ -142,12 +209,26 @@ def analyze_calibration(
         if "item_id" in jrow and str(jrow["item_id"]) != str(hrow.get("item_id", "")):
             msg = f"item_id mismatch for {rid}"
             raise ValueError(msg)
-        raw_h = str(hrow.get("genel_puan", "")).strip()
-        if not raw_h:
-            msg = f"Missing `genel_puan` for row_id={rid!r} in {human_csv_path}"
-            raise ValueError(msg)
-        h_val = float(raw_h)
+        tier = "unknown"
+        if key_rows and rid in key_rows:
+            tier = str(key_rows[rid].get("tier") or "unknown")
+        elif "tier" in jrow:
+            tier = str(jrow["tier"] or "unknown")
+        if rid in key_rows and key_rows[rid].get("item_id", hrow.get("item_id")) != hrow.get(
+            "item_id"
+        ):
+            raise ValueError(f"Key item_id mismatch for {rid}")
+        cells = _human_cells(hrow)
+        if jrow.get("status") == "invalid":
+            invalid_by_tier[tier] += 1
+            continue
+        verdicts, _ = parse_judge_json(json.dumps({"criteria": jrow.get("criteria")}), len(cells))
+        human_cells.extend(cells)
+        judge_cells.extend(v.score for v in verdicts)
+        h_val = float(hrow["genel_puan"])
         j_val = float(jrow["overall_score"])
+        if not 0 <= j_val <= 100:
+            raise ValueError(f"Invalid overall_score for {rid}")
         resp_len = len(str(hrow.get("yanit", "")))
 
         human_scores.append(h_val)
@@ -155,16 +236,24 @@ def analyze_calibration(
         lengths.append(resp_len)
         residuals.append(j_val - h_val)
 
-        tier = "unknown"
-        if key_rows and rid in key_rows:
-            tier = str(key_rows[rid].get("tier") or "unknown")
-        elif "tier" in jrow:
-            tier = str(jrow["tier"] or "unknown")
         tier_groups[tier].append((h_val, j_val, resp_len))
 
-    kappa_q = weighted_cohen_kappa(human_scores, judge_scores, weights="quadratic")
-    kappa_l = weighted_cohen_kappa(human_scores, judge_scores, weights="linear")
-    passes = kappa_q is not None and kappa_q >= ADR010_KAPPA_MIN
+    invalid_count = sum(invalid_by_tier.values())
+    rate = invalid_count / len(human_rows)
+    valid = rate <= 0.05
+    reason = None if valid else "geçersiz kalibrasyon (invalid > %5)"
+    if reason:
+        logger.warning("%s", reason)
+    n = len(human_scores)
+    kappa_q = weighted_cohen_kappa(human_scores, judge_scores, weights="quadratic") if n else None
+    kappa_l = weighted_cohen_kappa(human_scores, judge_scores, weights="linear") if n else None
+    pass80 = (
+        cohen_kappa([v >= 80 for v in human_scores], [v >= 80 for v in judge_scores]) if n else None
+    )
+    criterion = cohen_kappa(human_cells, judge_cells) if n else None
+    passes = _decision(
+        gate, {"pass80": pass80, "criterion": criterion, "quadratic": kappa_q}, valid
+    )
 
     per_tier: dict[str, TierBiasSummary] = {}
     for tier, entries in sorted(tier_groups.items()):
@@ -183,11 +272,19 @@ def analyze_calibration(
             mean_response_chars=mean_chars,
         )
 
-    n = len(human_scores)
-    mean_h_all = sum(human_scores) / n
-    mean_j_all = sum(judge_scores) / n
+    mean_h_all = sum(human_scores) / n if n else None
+    mean_j_all = sum(judge_scores) / n if n else None
     return JudgeCalibrationAnalysis(
         n_rows=n,
+        pass80_kappa=pass80,
+        criterion_kappa=criterion,
+        gate=gate,
+        passes=passes,
+        invalid_count=invalid_count,
+        invalid_rate=rate,
+        invalid_by_tier=invalid_by_tier,
+        calibration_valid=valid,
+        invalid_reason=reason,
         weighted_kappa_quadratic=kappa_q,
         weighted_kappa_linear=kappa_l,
         passes_adr010_kappa=passes,
@@ -196,7 +293,9 @@ def analyze_calibration(
         length_score_spearman_residual=spearman_correlation(lengths, residuals),
         mean_human_score=mean_h_all,
         mean_judge_score=mean_j_all,
-        mean_bias=mean_j_all - mean_h_all,
+        mean_bias=mean_j_all - mean_h_all
+        if mean_j_all is not None and mean_h_all is not None
+        else None,
         per_tier_bias=per_tier,
     )
 
@@ -304,6 +403,8 @@ def build_parser() -> argparse.ArgumentParser:
     an.add_argument("--human-csv", type=Path, required=True)
     an.add_argument("--judge-jsonl", type=Path, required=True)
     an.add_argument("--key-csv", type=Path, default=None)
+    an.add_argument("--gate", choices=GATES)
+    an.add_argument("--invalid-jsonl", type=Path)
     an.add_argument("--out-json", type=Path, default=None)
 
     est = sub.add_parser("estimate-cost", help="Estimate comparison judge token/cost from store.")
@@ -321,7 +422,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     args = build_parser().parse_args(argv)
     if args.command == "analyze":
-        rep = analyze_calibration(args.human_csv, args.judge_jsonl, key_path=args.key_csv)
+        rep = analyze_calibration(
+            args.human_csv,
+            args.judge_jsonl,
+            key_path=args.key_csv,
+            gate=args.gate,
+            invalid_path=args.invalid_jsonl,
+        )
         payload = rep.model_dump_json(indent=2)
     else:
         est = estimate_comparison_judge_cost(
