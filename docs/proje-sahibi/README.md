@@ -21,6 +21,7 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 16 | [16-test-boyutu-karari.md](16-test-boyutu-karari.md) | Test boyutu için A (büyüt) / B (yeniden değerlendir) / C (1.176 ile sınırlı raporla) kararı; nihai sayı comparison etiketlerinden sonra | 15 dk okuma | [ ] |
 | 17 | [17-comparison-yargic-kararlari.md](17-comparison-yargic-kararlari.md) | Bağımsız yargıç için κ kapısını, uzunluk ölçütünü, sağlayıcı ve bütçeyi, anahtar oturumunu belirle | — | [ ] |
 | 18 | [18-comparison-kalibrasyon-gonderimi.md](18-comparison-kalibrasyon-gonderimi.md) | Kapsamı ve teslim tarihini belirle, kör sayfaları D1 ve D2’ye ayrı gönder | 10 dk + kişi başına 3 sa 45 dk–7 sa 30 dk (r=0 varsayımı) | [ ] |
+| 19 | [19-test-boyutu-karsilastirma-karari.md](19-test-boyutu-karsilastirma-karari.md) | Test boyutu küçük–büyük farkından mı, yönlendirici–büyük farkından mı hesaplansın (A / B / C); 16 numaralı karardan önce yanıtla | 5 dk | [ ] |
 | 20 | [20-sayisal-altin-kararlari.md](20-sayisal-altin-kararlari.md) | Cevabı okumaya bağlı 35 sayısal soru için 13 karar. Öneriler uygulandı; yalnızca farklı bir seçenek işaretlediysen bildir | 5 dk | [ ] |
 
 Bunlar bitince Faz 0'ı benim tarafımda nasıl kapatacağımı [04-faz0-kapanis-plani.md](04-faz0-kapanis-plani.md) dosyasında yazdım; orada senden ayrıca bir şey istemiyorum, yalnızca takip için.
