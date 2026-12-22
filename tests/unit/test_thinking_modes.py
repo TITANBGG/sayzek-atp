@@ -4,10 +4,20 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from sayzek.sim import RouteItem
+from sayzek.sim.b0_b1 import resolve_output_key
+from sayzek.store import OutputRecord
+
+_ROOT = Path(__file__).resolve().parents[2]
+_MODELS = _ROOT / "configs/models.yaml"
+_CONFIGS = {
+    "current": _ROOT / "configs/experiments/routebench-v1-draft4-trainval-think.yaml",
+    "flipped": _ROOT / "configs/experiments/routebench-v1-draft4-numfix2-thinking-flip.yaml",
+}
 
 
 def _item(package: str, number: int) -> RouteItem:
@@ -84,14 +94,12 @@ def test_flipped_config_reverses_the_thinking_mode_of_every_tier() -> None:
         load_tier_pricing,
     )
 
-    root = Path(__file__).resolve().parents[2]
-    models = root / "configs/models.yaml"
     default_body = load_runtime_config(
-        gateway_yaml=Path("no-gateway.yaml"), models_yaml=models
+        gateway_yaml=Path("no-gateway.yaml"), models_yaml=_MODELS
     ).default_body
 
     def modes(name: str) -> dict[str, tuple[bool, int]]:
-        path = root / "configs/experiments" / name
+        path = _CONFIGS[name]
         sampling, per_tier = load_sampling_config(load_yaml_config(path), path)
         bodies = {
             tier: build_effective_request_body(
@@ -102,7 +110,7 @@ def test_flipped_config_reverses_the_thinking_mode_of_every_tier() -> None:
                 default_body=default_body,
                 seed=42000,
             )
-            for tier, pricing in load_tier_pricing(models).items()
+            for tier, pricing in load_tier_pricing(_MODELS).items()
         }
         assert {(b["temperature"], b["top_p"]) for b in bodies.values()} == {(0.7, 0.95)}
         return {
@@ -111,7 +119,172 @@ def test_flipped_config_reverses_the_thinking_mode_of_every_tier() -> None:
         }
 
     off, on = (False, 256), (True, 4096)
-    current = modes("routebench-v1-draft4-trainval-think.yaml")
+    current = modes("current")
     assert current == {"small": off, "medium": off, "large": on}
-    flipped = modes("routebench-v1-draft4-numfix2-thinking-flip.yaml")
+    flipped = modes("flipped")
     assert flipped == {"small": on, "medium": on, "large": off}
+
+
+def _put(store: Path, config: str, item: RouteItem, tier: str, repeat: int, **fields: Any) -> None:
+    from scripts.faz1_val_analysis import build_store_context
+
+    ctx = build_store_context(_CONFIGS[config], _MODELS, store)
+    keys = {**ctx.lookup_kwargs(), "tier_sampling_params": ctx.tier_sampling_params.get(tier)}
+    revision = ctx.tiers[tier].revision
+    record: dict[str, Any] = {
+        "content_hash": resolve_output_key(
+            item=item, tier=ctx.tiers[tier], model_revision=revision, repeat_idx=repeat, **keys
+        ),
+        "item_id": item.item_id,
+        "tier": tier,
+        "model_name": ctx.tiers[tier].name,
+        "model_revision": revision,
+        "sampling_params_json": "{}",
+        "repeat_idx": repeat,
+        "response_text": item.gold_answer,
+        "tokens_in": 100,
+        "tokens_out": 10,
+        "latency_ms": 100.0,
+        "finish_reason": "stop",
+    }
+    ctx.store.put(OutputRecord.model_validate(record | fields))
+
+
+def _analysis_args(tmp_path: Path) -> list[str]:
+    """Six questions with stored answers of the small and large tier in both thinking modes."""
+    val = [_item("numeric", 2), _item("numeric", 3), _item("extraction", 6)]
+    train = [_item("numeric", 4), _item("numeric", 5), _item("extraction", 8)]
+    for item in [*val, *train]:
+        numeric = item.package == "numeric"
+        for repeat in range(3):
+            # Small, thinking off: numbers are right in one of the three repeats.
+            text = "99" if numeric and repeat else item.gold_answer
+            _put(tmp_path / "old", "current", item, "small", repeat, response_text=text)
+            # Large, thinking on: every number is right, the train extraction is empty.
+            cut = {"response_text": "", "finish_reason": "length"} if item in train[2:] else {}
+            _put(tmp_path / "old", "current", item, "large", repeat, tokens_out=500, **cut)
+        # Small, thinking on: one wrong number.
+        text = "99" if item == train[1] else item.gold_answer
+        fields = {"response_text": text, "tokens_out": 1000, "latency_ms": 7000.0}
+        _put(tmp_path / "new", "flipped", item, "small", 0, **fields)
+        # Large, thinking off: the right number is there, but it is not the final one.
+        text = f"Sonuç {item.gold_answer}, sağlaması 99" if numeric else item.gold_answer
+        _put(tmp_path / "new", "flipped", item, "large", 0, response_text=text)
+    _write_ids(tmp_path / "items", "train", train)
+    _write_ids(tmp_path / "items", "validation", val)
+    data = tmp_path / "data.jsonl"
+    rows = [*train, *val, _item("comparison", 90)]
+    _write_ids(tmp_path / "items", "train", [*train, rows[-1]])
+    data.write_text("".join(it.model_dump_json() + "\n" for it in rows), encoding="utf-8")
+    options = {
+        "--data": data,
+        "--release-items-dir": tmp_path / "items",
+        "--models": _MODELS,
+        "--config": _CONFIGS["current"],
+        "--store": tmp_path / "old",
+        "--flip-config": _CONFIGS["flipped"],
+        "--flip-store": tmp_path / "new",
+        "--tiers": "small,large",
+        "--out": tmp_path / "analysis.json",
+    }
+    return ["analyze", *(str(part) for pair in options.items() for part in pair)]
+
+
+def test_analyze_compares_all_arms_on_the_same_weighted_questions(tmp_path: Path) -> None:
+    from scripts.thinking_modes import main
+
+    assert main(_analysis_args(tmp_path)) == 0
+    result = json.loads((tmp_path / "analysis.json").read_text(encoding="utf-8"))
+
+    assert result["n_questions"] == {"pooled": 6, "val": 3, "train": 3}
+    assert result["missing"] == {"small/off": 0, "small/on": 0, "large/off": 0, "large/on": 0}
+    # Numeric weighs 200/450 and extraction 250/450, whatever the number of questions.
+    scores = {arm: rows["pooled"]["score"] for arm, rows in result["arms"].items()}
+    assert scores == pytest.approx(
+        {
+            "small/off": (200 * 100 / 3 + 250 * 100) / 450,
+            "small/on": (200 * 75 + 250 * 100) / 450,
+            "large/off": (200 * 0 + 250 * 100) / 450,
+            "large/on": (200 * 100 + 250 * 50) / 450,
+        }
+    )
+    assert result["arms"]["small/on"]["pooled"]["packages"] == {"extraction": 100, "numeric": 75}
+    primary = result["contrasts"]["small/on - large/on"]
+    assert {name: row["diff"] for name, row in primary.items()} == pytest.approx(
+        {"pooled": 50 / 3, "val": 0.0, "train": 100 / 3}
+    )
+    assert primary["pooled"]["packages"] == {"extraction": 50, "numeric": -25}
+    assert primary["pooled"]["ci_low"] <= 50 / 3 <= primary["pooled"]["ci_high"]
+    assert primary["pooled"]["n_clusters"] == 4
+    assert set(result["contrasts"]) == {
+        "small/on - large/on",
+        "small/on - small/off",
+        "large/on - large/off",
+        "large/off - small/off",
+    }
+
+
+def test_analyze_reports_cost_latency_and_answer_problems(tmp_path: Path) -> None:
+    from scripts.thinking_modes import main
+
+    assert main(_analysis_args(tmp_path)) == 0
+    result = json.loads((tmp_path / "analysis.json").read_text(encoding="utf-8"))
+
+    arms = {name: rows["pooled"] for name, rows in result["arms"].items()}
+    small_on, large_on = 0.0000378 + 0.001285, 0.0005293 + 0.0083175
+    assert arms["small/on"]["cost_cr"] == pytest.approx(small_on)
+    assert arms["large/on"]["cost_cr"] == pytest.approx(large_on)
+    assert arms["small/on"]["latency_ms"] == {"p50": 7000.0, "p95": 7000.0}
+    assert (arms["large/on"]["n_answers"], arms["small/on"]["n_answers"]) == (18, 6)
+    assert (arms["large/on"]["empty"], arms["large/on"]["truncated"]) == (3, 3)
+    assert (arms["small/on"]["empty"], arms["small/on"]["truncated"]) == (0, 0)
+    # The right number stands in every answer of the large tier without thinking.
+    assert arms["large/off"]["packages"]["numeric"] == 0
+    assert arms["large/off"]["format_upper_bound"] == {"numeric": 100}
+    assert result["primary"]["cost_ratio"] == pytest.approx(small_on / large_on)
+
+
+def test_analyze_drops_a_question_that_one_arm_did_not_answer(tmp_path: Path) -> None:
+    from scripts.thinking_modes import main
+
+    args = _analysis_args(tmp_path)
+    for path in (tmp_path / "new").rglob("*.parquet"):
+        import pyarrow.parquet as pq
+
+        row = pq.read_table(path).to_pylist()[0]
+        if (row["item_id"], row["tier"]) == ("num-05", "small"):
+            path.unlink()
+    assert main(args) == 0
+    result = json.loads((tmp_path / "analysis.json").read_text(encoding="utf-8"))
+    assert result["n_questions"] == {"pooled": 5, "val": 3, "train": 2}
+    assert result["missing"] == {"small/off": 0, "small/on": 1, "large/off": 0, "large/on": 0}
+    assert result["arms"]["small/on"]["pooled"]["packages"]["numeric"] == 100
+    assert result["arms"]["large/on"]["pooled"]["n_answers"] == 15
+
+
+def test_format_upper_bound_accepts_a_gold_label_anywhere_in_the_answer() -> None:
+    from scripts.thinking_modes import format_upper_bound
+
+    item = _item("numeric", 1).model_copy(
+        update={"scorer_type": "label", "gold_answer": "Kısmen Uygun"}
+    )
+    assert format_upper_bound(item, "Etiket: KISMEN UYGUN, çünkü süre aşılmış.") == 100
+    assert format_upper_bound(item, "Uygun") == 0
+
+
+@pytest.mark.parametrize(
+    ("ci_low", "ci_high", "cost_ratio", "expected"),
+    [
+        (-3.0, 5.0, 0.6, "small_on_within_margin_and_cheaper"),
+        (-3.0, 5.0, 0.61, "small_on_within_margin_not_cheaper"),
+        (-3.1, 5.0, 0.2, "inconclusive"),
+        (-9.0, -3.0, 0.2, "inconclusive"),
+        (-9.0, -3.1, 0.2, "large_better_beyond_thinking"),
+    ],
+)
+def test_reading_follows_the_rules_fixed_before_collection(
+    ci_low: float, ci_high: float, cost_ratio: float, expected: str
+) -> None:
+    from scripts.thinking_modes import reading
+
+    assert reading(ci_low, ci_high, cost_ratio) == expected
