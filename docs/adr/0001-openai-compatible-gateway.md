@@ -9,6 +9,14 @@ Proje çekirdeği, Python içi bir SDK sarmalayıcı kütüphane yerine HTTP üz
 - `X-Agent-Step` gibi özel HTTP başlıkları yalnızca isteğe bağlı ipucudur, zorunlu değildir.
 - İstek başına API anahtarı → kiracı eşlemesi, rate limit, günlük bütçe, OpenAI biçimli hata gövdeleri (`400`, `401`, `413`, `429`, `502`, `503`, `504`; tam liste `docs/compat-matrix.md`) ve istemci kopmasında upstream iptali (`asyncio.CancelledError`) ağ geçidi katmanında uygulanır.
 
+## Uygulama notu (17 Aralık 2026)
+
+`routing.enabled` varsayılan olarak kapalıdır. Açıldığında `/v1/models` yerel `sayzek-auto` adını da listeler. Otomatik seçim standart `model` alanıyla istenir. Özel başlık veya istemci kodu gerekmez. Kayıtlı model adları saf geçişi korur. Sağlayıcının `auto` modeli kullanılmaz. Yönlendirme açıkken cascade ve önbellek kapalı olmalıdır.
+
+Başlangıçta `routing.router_path` bir kez yüklenir. Aday 26 için proje sahibinin onayıyla sabit eğitim girdileri ve ayarları kullanıldı. `uv run python -m scripts.export_finalist --out-dir runs/t02-router-20261217` komutu, sayısal kütüphaneler tek iş parçacığındayken yalnızca 244 katman ve 244 skorun tamamı birebir eşleşirse yeni dosya yazar. Doğrulanan dosyanın SHA-256 değeri `bc13255f59a1db46a229d0a5e57901ea075d16a89edb1df9fe9ad492da34e41b`. [Faz 1.4 kaydı](../reports/olcumler/2026-12-17-1.4-yonlendirici-auroc/README.md) korunur.
+
+Son kullanıcı iletisinin metni `qwen3-embedding-8b` ile 730 ms bütçede işlenir. Yetenek filtresi uygulanır. İstemci sınır vermemişse seçilen modelin çıkış sınırı ve kayıtlı düşünme ayarı kullanılır. Yükleme hatası başlangıçta hata düzeyinde kaydedilir. Yükleme, embedding veya puanlama hatalarında desteklenen yedek katman (varsayılan `large`) seçilir. Yedek uygun değilse destekleyen en yüksek katman kullanılır. Hiçbiri uygun değilse 400 döner. Telemetri 1.1 içinde `route_decision` ve başarılı seçimde `scores.small_sufficiency_score` yazılır.
+
 ## Alternatifler
 - **Yalnızca Python kütüphanesi / SDK sarmalayıcı:** LangGraph veya n8n gibi dış araçlarla ve dil bağımsız istemcilerle doğrudan çalışamaz; telemetri ve bütçe denetimi istemciye dağılır.
 - **Ters vekil + harici plugin (Nginx/Envoy):** Önbellek uygunluğu, Türkçe morfoloji guard ve cascade mantığını ifade etmek için uygun değildir.
