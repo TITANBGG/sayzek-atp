@@ -5,6 +5,9 @@ Yeni özellikler, optimizasyonlar veya kapsam dışı fikirler aktif faza eklenm
 ## RQ4 sonrası
 - `2026-12-17` — T09 kararı uygun olursa adım çıkarımını ağ geçidine bağlamayı değerlendir. İkinci bir ajan mimarisinde aktarılabilirlik çalışması ayrı örneklem ve mimari kararı gerektirir.
 
+## Yönlendirme ve cascade
+- `2026-12-17` — Yönlendiriciyle ilk basamağı seçip cascade ile yükseltmenin kalite ve maliyet etkisi ayrı bir deneyde incelenebilir. T02 üç düzeni ayrı tutar.
+
 ## Plan v3'ten Bilerek Kapsam Dışı Bırakılanlar
 - Çok turlu konuşmalarda anlamsal önbellekleme (v1'de bypass edilir; ablasyon olarak yalnızca son N mesaj hash'i denenebilir).
 - Yeni bir LLM eğitmek veya ince ayar (fine-tuning) yapmak.

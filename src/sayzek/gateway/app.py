@@ -46,7 +46,9 @@ from sayzek.config import (
 )
 from sayzek.gateway.auth import ApiKeyPolicy, AuthAndQuotaGuard
 from sayzek.gateway.errors import GatewayError, gateway_error_to_response
+from sayzek.gateway.routing import AUTO_MODEL, AutomaticRouter, RoutingConfig
 from sayzek.gateway.upstream import UpstreamClient
+from sayzek.router import DEFAULT_TIER_ORDER, TierCapabilities
 from sayzek.telemetry import (
     CostRecord,
     JsonlTelemetryWriter,
@@ -69,6 +71,10 @@ class ModelInfo(BaseModel):
     tier: str = "small"
     revision: str = "TODO(ölçülecek)"
     owned_by: str = "sayzek-atp"
+    context_window: int = Field(default=8192, gt=0)
+    supports_tools: bool = True
+    supports_logprobs: bool = True
+    supports_structured_output: bool = True
     price_per_1m_in_usd: float = Field(default=0.0, ge=0.0)
     price_per_1m_out_usd: float = Field(default=0.0, ge=0.0)
     extra_body: dict[str, Any] = Field(default_factory=dict)
@@ -102,6 +108,7 @@ class GatewayRuntimeConfig(BaseModel):
     models: list[ModelInfo] = Field(default_factory=list)
     default_body: dict[str, Any] = Field(default_factory=dict)
     cascade: CascadeConfig = Field(default_factory=CascadeConfig)
+    routing: RoutingConfig = Field(default_factory=RoutingConfig)
     cache: CacheConfig = Field(default_factory=CacheConfig)
     max_request_bytes: int = Field(default=DEFAULT_MAX_REQUEST_BYTES, ge=1)
 
@@ -124,6 +131,7 @@ def load_runtime_config(
     models: list[ModelInfo] = []
     default_body: dict[str, Any] = {}
     cascade_config = CascadeConfig()
+    routing_config = RoutingConfig()
     cache_config = CacheConfig()
     telemetry_path = Path("runs/gateway-telemetry.jsonl")
     redact_payloads = settings.redact_payloads
@@ -147,6 +155,8 @@ def load_runtime_config(
             upstream_pool_timeout_s = float(gw_cfg["upstream_pool_timeout_s"])
         if isinstance(gw_cfg.get("cascade"), Mapping):
             cascade_config = CascadeConfig.model_validate(gw_cfg["cascade"])
+        if "routing" in gw_cfg:
+            routing_config = RoutingConfig.model_validate(gw_cfg["routing"])
         if isinstance(gw_cfg.get("cache"), Mapping):
             cache_config = CacheConfig.model_validate(gw_cfg["cache"])
         if "max_request_bytes" in gw_cfg:
@@ -190,6 +200,10 @@ def load_runtime_config(
                 models.append(
                     ModelInfo(
                         id=str(spec.get("name", tier_name)),
+                        context_window=spec.get("context_window", 8192),
+                        supports_tools=spec.get("supports_tools", True),
+                        supports_logprobs=spec.get("supports_logprobs", True),
+                        supports_structured_output=spec.get("supports_structured_output", True),
                         tier=str(tier_name),
                         revision=str(spec.get("revision", "TODO(ölçülecek)")),
                         price_per_1m_in_usd=float(spec.get("price_per_1m_in_usd", 0.0)),
@@ -213,6 +227,7 @@ def load_runtime_config(
         models=models,
         default_body=default_body,
         cascade=cascade_config,
+        routing=routing_config,
         cache=cache_config,
         max_request_bytes=max_request_bytes,
     )
@@ -608,6 +623,16 @@ def create_app(
     """Create the OpenAI-compatible gateway; `embedder` overrides the cache embedding client."""
     now: Callable[[], float] = clock or time.perf_counter
     runtime = config or load_runtime_config()
+    by_tier = {m.tier: m for m in runtime.models}
+    if runtime.routing.enabled:
+        if runtime.cascade.enabled or runtime.cache.enabled:
+            raise ValueError("Routing cannot run with cascade or cache")
+        if (
+            set(by_tier) != set(DEFAULT_TIER_ORDER)
+            or len(runtime.models) != 3
+            or len({m.id for m in runtime.models} | {AUTO_MODEL}) != 4
+        ):
+            raise ValueError("Routing requires distinct models for each tier and a free alias")
     guard = AuthAndQuotaGuard(runtime.api_keys)
     writer = JsonlTelemetryWriter(runtime.telemetry_path)
     worker_lock = SingleWorkerLock(runtime.telemetry_path)
@@ -624,6 +649,16 @@ def create_app(
         pool_timeout_s=runtime.upstream_pool_timeout_s,
     )
     model_map: dict[str, ModelInfo] = {m.id: m for m in runtime.models}
+    router = None
+    if runtime.routing.enabled:
+        router = AutomaticRouter(
+            runtime.routing,
+            {
+                m.tier: TierCapabilities.model_validate({**m.model_dump(), "name": m.id})
+                for m in runtime.models
+            },
+            embedder or UpstreamEmbedder(upstream, model="qwen3-embedding-8b"),
+        )
     cascade_engine: CascadeEngine | None = None
     if runtime.cascade.enabled:
         tier_models = {m.tier: m for m in runtime.models}
@@ -682,7 +717,7 @@ def create_app(
                     "object": "model",
                     "owned_by": model.owned_by,
                 }
-                for model in runtime.models
+                for model in (runtime.models + ([ModelInfo(id=AUTO_MODEL)] if router else []))
             ],
         }
 
@@ -729,7 +764,7 @@ def create_app(
             )
 
         model_info = model_map.get(model_id)
-        if model_info is None:
+        if model_info is None and not (router and model_id == AUTO_MODEL):
             raise GatewayError(
                 status_code=400,
                 message=f"Model '{model_id}' is not registered in gateway configuration.",
@@ -744,6 +779,17 @@ def create_app(
         is_stream = bool(raw_body.get("stream", False))
         route_hint = f"passthrough:{agent_step}" if agent_step else "passthrough"
         timer = StageTimer(clock=now)
+        route_scores = None
+        if router and model_id == AUTO_MODEL:
+            tier, route_hint, route_scores = await router.select(raw_body, timer, agent_step)
+            model_info = by_tier[tier]
+            raw_body["model"] = model_info.id
+            if (
+                not any(raw_body.get(k) for k in _TOKEN_LIMIT_FIELDS)
+                and model_info.max_output_tokens
+            ):
+                raw_body["max_tokens"] = model_info.max_output_tokens
+        assert model_info is not None
         hook = _CacheHook()
 
         async def _serve_cache_hit(
@@ -816,6 +862,7 @@ def create_app(
                     prompt_sha=prompt_sha,
                     prompt_text=prompt_text,
                     route_hint=route_hint,
+                    route_scores=route_scores,
                     timer=timer,
                     upstream=upstream,
                     guard=guard,
@@ -903,6 +950,7 @@ def create_app(
                     tenant=policy.tenant,
                     user_hash=hash_text(policy.key),
                     route_decision=route_hint,
+                    scores=route_scores,
                     tier=model_info.tier if model_info else None,
                     model_revision=model_info.revision if model_info else None,
                     tokens_in=tokens_in,
@@ -964,6 +1012,7 @@ async def _handle_streaming_completion(
     prompt_sha: str,
     prompt_text: str | None,
     route_hint: str,
+    route_scores: dict[str, float] | None = None,
     timer: StageTimer,
     upstream: UpstreamClient,
     guard: AuthAndQuotaGuard,
@@ -1018,6 +1067,7 @@ async def _handle_streaming_completion(
             tenant=policy.tenant,
             user_hash=hash_text(policy.key),
             route_decision=route_hint,
+            scores=route_scores,
             tier=model_info.tier if model_info else None,
             model_revision=model_info.revision if model_info else None,
             tokens_in=tokens_in,

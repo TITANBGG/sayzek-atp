@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import codecs
 import csv
 import hashlib
 import json
@@ -11,6 +12,7 @@ from pathlib import Path
 from typing import Literal
 
 import pytest
+from scripts.analyze_judge_calibration import analyze_calibration
 from scripts.build_comparison_calibration_set import (
     build_comparison_calibration_set,
     select_comparison_calibration_items,
@@ -25,6 +27,7 @@ from scripts.export_comparison_labeling_sheet import (
     format_rubric_items,
     split_prompt_sources_and_question,
 )
+from scripts.export_comparison_labeling_sheet import main as export_main
 
 from sayzek.sim import split_route_items
 from sayzek.sim.b0_b1 import RouteItem, load_route_items
@@ -365,3 +368,115 @@ def test_build_cli_writes_verified_calibration_file(tmp_path: Path) -> None:
     assert rc == 0
     assert out_path.read_bytes() == CALIBRATION_JSONL.read_bytes()
     assert out_path.with_suffix(".sha256").exists()
+
+
+def test_require_complete_rejects_partial_item_before_writing(tmp_path: Path) -> None:
+    """An item with any missing tier or repeat must fail before either CSV is opened."""
+    item = _make_comparison_item("cmp-01", template_id="t", source_group_id="s", difficulty="easy")
+    cal = tmp_path / "cal.jsonl"
+    write_calibration_jsonl([item], cal)
+    store = ImmutableParquetStore(tmp_path / "store")
+    for tier in ("small", "medium", "large"):
+        store.put(
+            OutputRecord(
+                content_hash=hashlib.sha256(tier.encode()).hexdigest(),
+                item_id=item.item_id,
+                tier=tier,
+                model_name="test",
+                model_revision="rev",
+                sampling_params_json="{}",
+                repeat_idx=0,
+                response_text="ok",
+                tokens_in=1,
+                tokens_out=1,
+                latency_ms=1,
+            )
+        )
+    sheet = tmp_path / "blind.csv"
+    key = tmp_path / "private.csv"
+    with pytest.raises(ValueError, match="cmp-01.*large.*1"):
+        export_comparison_labeling_sheet(
+            cal, store.root_dir, sheet, key, repeats=(0, 1), require_complete=True
+        )
+    assert not sheet.exists() and not key.exists()
+    assert (
+        export_comparison_labeling_sheet(
+            cal, store.root_dir, sheet, key, repeats=(0,), require_complete=True
+        ).total_rows
+        == 3
+    )
+    assert not sheet.read_bytes().startswith(codecs.BOM_UTF8)
+    assert not key.read_bytes().startswith(codecs.BOM_UTF8)
+
+
+def test_bom_round_trip_and_analysis(tmp_path: Path) -> None:
+    """Multiline Turkish CSVs round-trip through the CLI, decoder and calibration analyzer."""
+    item = _make_comparison_item("cmp-02", template_id="t", source_group_id="s", difficulty="hard")
+    cal = tmp_path / "cal.jsonl"
+    write_calibration_jsonl([item], cal)
+    store = ImmutableParquetStore(tmp_path / "store")
+    answer = 'İçerik, "örnek"\nİkinci satır'
+    store.put(
+        OutputRecord(
+            content_hash="a" * 64,
+            item_id=item.item_id,
+            tier="large",
+            model_name="test",
+            model_revision="rev",
+            sampling_params_json="{}",
+            repeat_idx=0,
+            response_text=answer,
+            tokens_in=1,
+            tokens_out=1,
+            latency_ms=1,
+        )
+    )
+    blind = tmp_path / "blind.csv"
+    key = tmp_path / "private.csv"
+    assert (
+        export_main(
+            [
+                "--calibration",
+                str(cal),
+                "--store",
+                str(store.root_dir),
+                "--repeats",
+                "0",
+                "--out",
+                str(blind),
+                "--key-out",
+                str(key),
+                "--excel-bom",
+            ]
+        )
+        == 0
+    )
+    assert blind.read_bytes().startswith(codecs.BOM_UTF8)
+    assert key.read_bytes().startswith(codecs.BOM_UTF8)
+    (row,) = decode_blind_sheet(blind, key)
+    assert row["yanit"] == answer
+    assert row["row_id"] == "CAL-0001"
+    assert "\n" in row["kaynaklar"] and "\n" in row["rubrik_maddeleri"]
+    with blind.open(encoding="utf-8-sig", newline="") as f:
+        (original,) = csv.DictReader(f, strict=True)
+    original.update(R1="1", R2="0", genel_puan="50")
+    human = tmp_path / "human.csv"
+    with human.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(original))
+        writer.writeheader()
+        writer.writerow(original)
+    records = tmp_path / "judge.jsonl"
+    records.write_text(
+        json.dumps(
+            dict(
+                row_id="CAL-0001",
+                item_id="cmp-02",
+                overall_score=50,
+                criteria=[dict(index=1, score=1), dict(index=2, score=0)],
+            )
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    report = analyze_calibration(human, records, key_path=key)
+    assert report.n_rows == 1 and report.per_tier_bias["large"].mae == 0

@@ -17,12 +17,13 @@ Bu belge, SAYZEK-ATP ağ geçidinin (`src/sayzek/gateway/`) OpenAI uyumlu uç no
 | Parametre / Başlık | Durum | Davranış / Not |
 | :--- | :--- | :--- |
 | `model` (str), `messages` (boş olmayan list) | **Desteklenir (zorunlu)** | Eksik veya geçersiz tipte ise `400 invalid_request_error` döner |
+| `model="sayzek-auto"` | **İsteğe bağlı** | `routing.enabled` açıldığında listelenir. Son kullanıcı metninden alınan embedding ile uygun katman seçilir. Yükleme, embedding veya puanlama hatasında desteklenen yedek katmana geçilir. |
 | `stream` | **Desteklenir** | Cascade açıkken tamponlanır (aşağıda §Cascade). Saf geçişte `true` ise `text/event-stream` (`data: ...\n\n` + `data: [DONE]\n\n`); istemci kopmasında upstream iptal edilir. Upstream ilk byte'tan **önce** hata verirse istemci SSE yerine aşağıdaki tablodaki HTTP hata kodunu (ve varsa `Retry-After`) alır; ilk byte'tan sonraki hatalar `data: {"error": ...}` olayı olarak gelir |
 | `stream_options` | **Gateway tarafından zorlanır** | Akışlı isteklerde `include_usage` her zaman `true` yapılır (istemci `false` gönderse bile), çünkü maliyet ve bütçe `usage` olmadan hesaplanamaz. İstemci, sonda `choices: []` ve `usage` içeren bir chunk alır |
 | `tools`, `tool_choice` | **Desteklenir (pass-through)** | Upstream'e aynen iletilir; SSE `tool_calls` delta parçaları `openai` SDK tarafından eksiksiz birleştirilir |
 | `temperature`, `top_p`, `max_tokens`, `stop`, `seed` | **Desteklenir (pass-through)** | Upstream model sunucusuna iletilir. `max_tokens` / `max_completion_tokens` pozitif tam sayı değilse `400 invalid_value` döner (S4 bütçe rezervasyonu bu değeri kullanır) |
 | `chat_template_kwargs` | **Varsayılan eklenir** | İstemci göndermezse `configs/models.yaml` → `defaults.extra_body` değeri eklenir (EVREN için `enable_thinking: false`); istemcinin değeri asla ezilmez |
-| `response_format`, `logprobs`, `top_logprobs` | **Pass-through (modele bağlı)** | Saf geçişte upstream'e aynen iletilir. Cascade açıkken istemci vermemişse `logprobs: true` ve `top_logprobs: 5` eklenir (güven sinyali, ADR-007). Ağ geçidinde parametre düzeyinde yetenek filtresi yoktur; `CapabilityFilter` yalnız yönlendiricide (`src/sayzek/router/`) katman seçerken kullanılır |
+| `response_format`, `logprobs`, `top_logprobs` | **Pass-through (modele bağlı)** | Saf geçişte upstream'e aynen iletilir. Cascade açıkken istemci vermemişse `logprobs: true` ve `top_logprobs: 5` eklenir (güven sinyali, ADR-007). Otomatik seçimde `CapabilityFilter` araç, logprob, yapısal çıktı ve bağlam gereksinimlerini denetler. |
 | `Authorization: Bearer <key>` | **Zorunlu** | Eksik/geçersiz anahtarda `401 authentication_error`; kiracı, RPM ve günlük bütçe eşlemesi uygulanır |
 | `X-Agent-Step` | **İsteğe bağlı ipucu** | Zorunlu değildir; gönderilirse telemetride `route_decision` alanına ipucu olarak işlenir. `^[A-Za-z0-9_-]{1,64}$` dışındaki değer yok sayılır (yalnız uzunluğu loglanır, `400` dönülmez; ADR-001) |
 | Çok turlu / `tools` içeren isteklerde önbellek | **Bypass (Faz 2)** | Önbellek henüz yoktur (Sert Kapı 2); Faz 2'de ADR-006 uyarınca bypass edilecektir |
@@ -34,6 +35,7 @@ Tüm hatalar `{"error": {"message": ..., "type": ..., "param": ..., "code": ...}
 | HTTP Kodu | Senaryo | OpenAI Hata Türü (`type`) | Örnek `code` |
 | :--- | :--- | :--- | :--- |
 | `400` | Geçersiz JSON, eksik `model`/`messages`, kayıtsız `model`, geçersiz `Content-Length`, pozitif tam sayı olmayan `max_tokens`/`max_completion_tokens`; upstream `4xx` (401/403/429 hariç) | `invalid_request_error` | `invalid_json`, `invalid_request`, `model_not_found`, `invalid_value`, `upstream_bad_request` |
+| `400` | Otomatik seçimde istenen yetenekleri ve bağlam uzunluğunu destekleyen katman yok | `invalid_request_error` | `no_eligible_tier` |
 | `401` | Eksik, hatalı biçimli veya tanımsız Bearer API anahtarı | `authentication_error` | `invalid_api_key` |
 | `413` | İstek gövdesi `configs/gateway.yaml` → `max_request_bytes` (varsayılan 4 MiB) sınırını aşıyor; upstream'e gidilmez (ADR-001) | `invalid_request_error` | `request_too_large` |
 | `429` | Anahtar bazlı RPM limiti, UTC günlük bütçe aşımı veya upstream `429` (EVREN hız/token kotası) | `rate_limit_error` | `rate_limit_exceeded`, `daily_budget_exceeded`, `upstream_rate_limited` |

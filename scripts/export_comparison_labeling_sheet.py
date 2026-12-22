@@ -7,7 +7,7 @@ import csv
 import json
 import logging
 import random
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -152,6 +152,8 @@ def export_comparison_labeling_sheet(
     repeats: Sequence[int] = (0, 1, 2),
     config_path: Path | None = None,
     models_path: Path = DEFAULT_MODELS,
+    require_complete: bool = False,
+    excel_bom: bool = False,
 ) -> ExportSummary:
     """Export blind model responses for calibration items to CSV plus a separate key CSV."""
     items = sorted(load_route_items(calibration_path), key=lambda it: it.item_id)
@@ -171,6 +173,25 @@ def export_comparison_labeling_sheet(
         )
     else:
         records_by_item = _collect_records_from_store_scan(items, store, repeats)
+
+    if require_complete:
+        tiers = load_tier_pricing(models_path)
+        expected = {(it.item_id, tier, rep) for it in items for tier in tiers for rep in repeats}
+        actual = Counter(
+            (rec.item_id, rec.tier, rec.repeat_idx)
+            for records in records_by_item.values()
+            for rec in records
+        )
+        missing = sorted(expected - actual.keys())
+        unexpected = sorted(actual.keys() - expected)
+        duplicate = sorted(k for k, count in actual.items() if count > 1)
+        if not expected or len(expected) != len(items) * len(tiers) * len(repeats):
+            raise ValueError("Require distinct items, tiers and repeats, all non-empty")
+        if missing or unexpected or duplicate:
+            raise ValueError(
+                f"Incomplete calibration export (item, tier, repeat): "
+                f"missing={missing}, unexpected={unexpected}, duplicate={duplicate}"
+            )
 
     rubric_cols = [f"R{idx}" for idx in range(1, max_rubric + 1)]
     sheet_fields = [
@@ -246,13 +267,14 @@ def export_comparison_labeling_sheet(
             )
 
     sheet_path.parent.mkdir(parents=True, exist_ok=True)
-    with sheet_path.open("w", encoding="utf-8", newline="") as handle:
+    encoding = "utf-8-sig" if excel_bom else "utf-8"
+    with sheet_path.open("w", encoding=encoding, newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=sheet_fields)
         writer.writeheader()
         writer.writerows(sheet_rows)
 
     key_path.parent.mkdir(parents=True, exist_ok=True)
-    with key_path.open("w", encoding="utf-8", newline="") as handle:
+    with key_path.open("w", encoding=encoding, newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=key_fields)
         writer.writeheader()
         writer.writerows(key_rows)
@@ -280,9 +302,9 @@ def export_comparison_labeling_sheet(
 
 def decode_blind_sheet(sheet_path: Path, key_path: Path) -> list[dict[str, str]]:
     """Join a blind labeling CSV sheet with its secret key CSV by `row_id`."""
-    with sheet_path.open("r", encoding="utf-8", newline="") as handle:
+    with sheet_path.open("r", encoding="utf-8-sig", newline="") as handle:
         sheet_rows = list(csv.DictReader(handle))
-    with key_path.open("r", encoding="utf-8", newline="") as handle:
+    with key_path.open("r", encoding="utf-8-sig", newline="") as handle:
         key_rows = list(csv.DictReader(handle))
 
     key_by_row: dict[str, dict[str, str]] = {}
@@ -332,6 +354,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--repeats", type=str, default="0,1,2")
     parser.add_argument("--config", type=Path, default=None)
+    parser.add_argument(
+        "--require-complete",
+        action="store_true",
+        help="Require exactly one record for every item, tier and repeat.",
+    )
+    parser.add_argument(
+        "--excel-bom", action="store_true", help="Write both CSV files with a UTF-8 BOM for Excel."
+    )
     parser.add_argument("--models", type=Path, default=DEFAULT_MODELS)
     return parser
 
@@ -350,6 +380,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         repeats=repeats,
         config_path=args.config,
         models_path=args.models,
+        require_complete=args.require_complete,
+        excel_bom=args.excel_bom,
     )
     return 0
 

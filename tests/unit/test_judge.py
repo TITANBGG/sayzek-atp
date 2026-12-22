@@ -221,10 +221,19 @@ def test_analyze_judge_calibration_and_cost_estimator(tmp_path: Path) -> None:
         ("CAL-0006", "cmp-2", "large", "en uzun kapsamlı analiz metni ve maddeleri", "100", 100.0),
     ]
     with human_csv.open("w", encoding="utf-8", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["row_id", "item_id", "yanit", "genel_puan"])
+        w = csv.DictWriter(fh, fieldnames=["row_id", "item_id", "yanit", "genel_puan", "R1", "R2"])
         w.writeheader()
         for rid, iid, _tier, resp, h_score, _j_score in rows:
-            w.writerow({"row_id": rid, "item_id": iid, "yanit": resp, "genel_puan": h_score})
+            w.writerow(
+                {
+                    "row_id": rid,
+                    "item_id": iid,
+                    "yanit": resp,
+                    "genel_puan": h_score,
+                    "R1": int(int(h_score) >= 50),
+                    "R2": int(int(h_score) == 100),
+                }
+            )
 
     with key_csv.open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["row_id", "item_id", "tier"])
@@ -234,7 +243,18 @@ def test_analyze_judge_calibration_and_cost_estimator(tmp_path: Path) -> None:
 
     judge_jsonl.write_text(
         "".join(
-            json.dumps({"row_id": rid, "item_id": iid, "overall_score": j_score}) + "\n"
+            json.dumps(
+                {
+                    "row_id": rid,
+                    "item_id": iid,
+                    "overall_score": j_score,
+                    "criteria": [
+                        {"index": 1, "score": int(j_score >= 50)},
+                        {"index": 2, "score": int(j_score == 100)},
+                    ],
+                }
+            )
+            + "\n"
             for rid, iid, _tier, _resp, _h_score, j_score in rows
         ),
         encoding="utf-8",
@@ -244,7 +264,8 @@ def test_analyze_judge_calibration_and_cost_estimator(tmp_path: Path) -> None:
     assert rep.n_rows == 6
     assert rep.weighted_kappa_quadratic == pytest.approx(1.0)
     assert rep.weighted_kappa_linear == pytest.approx(1.0)
-    assert rep.passes_adr010_kappa is True
+    assert rep.passes_adr010_kappa is None
+    assert rep.pass80_kappa == rep.criterion_kappa == 1.0
     assert set(rep.per_tier_bias.keys()) == {"large", "medium", "small"}
     assert rep.per_tier_bias["large"].bias == pytest.approx(0.0)
     assert rep.length_score_spearman_judge is not None
