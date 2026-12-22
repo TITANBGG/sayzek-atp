@@ -1,0 +1,57 @@
+# Stage 04: every tier with the opposite thinking setting (small and medium on, large off).
+# Together with the stored outputs of routebench-v1-draft4-trainval-think this separates the
+# effect of the model from the effect of thinking. This is a measurement, not a new tier
+# definition: PREREG section 2 (K4) stays as it is. Protocol, fixed before collection:
+# docs/superpowers/specs/2026-12-23-thinking-modes-design.md
+# The data file is written by `scripts/thinking_modes.py prepare`: the 1,358 scorable questions
+# of train_val_1750_v1_draft4_numfix2.jsonl, validation first, each split shuffled with seed 42.
+schema_version: 1
+
+experiment_id: "routebench-v1-draft4-numfix2-thinking-flip"
+seed: 42
+key_version: "v1"
+data_version: "tr-routebench-v1-draft4-numfix2-scorable1358"
+data_path: "runs/thinking-modes-20261223/items.jsonl"
+models_config: "configs/models.yaml"
+output_store_dir: "runs/store-v1"
+runs_dir: "runs"
+baselines:
+  - "B0"
+  - "B1"
+prompt_version: "v1.0"
+scorer_version: "v1.4"
+
+sampling_params:
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 256
+
+tier_sampling_params:
+  small:
+    max_tokens: 4096
+    chat_template_kwargs:
+      enable_thinking: true
+  medium:
+    max_tokens: 4096
+    chat_template_kwargs:
+      enable_thinking: true
+  large:
+    max_tokens: 256
+    chat_template_kwargs:
+      enable_thinking: false
+
+collect:
+  repeats: 1  # repeat 0 of every question first; see the protocol
+  concurrency: 2  # EVREN allows two concurrent requests per key
+  max_retries: 8
+  retry_base_delay_s: 2.0
+  retry_max_delay_s: 60.0
+  max_total_wait_s: 300.0
+  retry_jitter_ratio: 0.25
+  timeout_s: 600
+  request_logprobs: true
+  top_logprobs: 5
+  daily_token_quota: 10000000
+  cached_input_weight: 0.03
+  per_item_token_cap: 1906  # a third of the cap used for three repeats
+  wrapper_wait_s: 300.0

@@ -1,0 +1,60 @@
+# 4. aşama · Fark modelden mi, düşünme modundan mı geliyor?
+
+23 Aralık 2026 · Toplama başlamadan sabitlenen ölçüm protokolü
+
+## Soru
+
+Bugüne kadarki bütün karşılaştırmalarda küçük ve orta katman düşünmeden, büyük katman düşünerek yanıt verdi (`PREREG.md` §2, Karar K4). İki şey birlikte değiştiği için büyük katmanın üstünlüğünün modelden mi, düşünme modundan mı geldiği bilinmiyor. Küçük model düşünerek aynı kaliteye ulaşıyorsa pahalı katmana yönlendirmenin gerekçesi zayıflar.
+
+## Kollar
+
+| Katman | Düşünme kapalı, en çok 256 token | Düşünme açık, en çok 4.096 token |
+| :--- | :--- | :--- |
+| `small` (`gemma-4-31b`) | var | **toplanacak** |
+| `medium` (`qwen3.8-flash-next`) | var | **toplanacak** (ikincil) |
+| `large` (`glm-5.3`) | **toplanacak** | var |
+
+"Var" olan yanıtlar `runs/store-v1` içindedir (soru başına 3 tekrar). Yeni kollarda yalnızca düşünme ayarı ve token sınırı değişir; istem, araçlar, `temperature = 0.7`, `top_p = 0.95` ve tohumlar aynıdır. Yapılandırma: `configs/experiments/routebench-v1-draft4-numfix2-thinking-flip.yaml`.
+
+## Sorular ve sıra
+
+- `numfix2` sürümünün puanlanabilir 1.358 sorusu: val 239, train 1.119; 295 bağlı bileşen. Henüz puanlanamayan 392 `comparison` sorusu yok. Test bölümü açılmaz.
+- Önce val, sonra train; ikisi de 42 tohumuyla karıştırılır. Toplama yarıda kalırsa eldeki yanıtlar yine rastgele bir örneklem olur.
+- Her yeni kolda önce **tek tekrar** (0 numaralı, tohum 42000) alınır. EVREN akış başına yaklaşık 15 token/sn hızla ve aynı anda en çok iki isteğe yanıt veriyor. Üç kolun üç tekrarı yaklaşık 36 saat, tek tekrarı 12 saat sürer. Kollar arasındaki fark için yeni soru, aynı sorunun yeni tekrarından daha çok bilgi verir.
+- Katman sırası: `large`, `small`, `medium`.
+
+## Ölçüler
+
+1. **Puan.** Resmî puanlayıcı (`v1.4`, ajanlarda `first_step`) ve `numfix2` altınları. Bir kolun soru puanı, saklanan tekrarlarının ortalamasıdır (eski kollarda 3, yenilerde 1). Makro puan, dört pakete yeniden ölçeklenmiş `PREREG.md` §3 ağırlıklarını kullanır. Boş ve kesilmiş yanıtlar resmî puanlamadaki gibi 0 alır; çözülemeyen sorular dahildir.
+2. **Farklar.** Eşleştirilmiş fark ve %95 güven aralığı. Aralık, bağlı bileşenleri 10.000 kez yeniden örnekleyen bootstrap ile bulunur (tohum 42).
+   - **Birincil fark:** `small` açık − `large` açık, train ve val birlikte. Karşılaştırılan kolların hiçbirinde veriye göre ayarlanan bir şey yok; bu yüzden train soruları da val kadar geçerli. Val ve train ayrıca tek tek raporlanır.
+   - **Düşünmenin etkisi:** her katmanda açık − kapalı.
+   - **Modelin etkisi:** aynı düşünme ayarında `large` − `small` ve `large` − `medium`.
+   - Paket bazında farklar betimseldir.
+3. **Maliyet ve gecikme.** `configs/models.yaml` fiyatlarıyla istek başına CR (önbellek indirimi ve gündüz çarpanı yok), aynı paket ağırlıklarıyla. Gecikmede ortanca ve P95.
+4. **Tanı.** Boş ve kesilmiş yanıt sayısı. Ayrıca biçim duyarlılığı: `numeric` ve `classification` için altın cevap yanıtın herhangi bir yerinde geçiyorsa doğru sayan bir üst sınır. Bu üst sınır, düşük puanın bilgi eksikliğinden mi yoksa istenen biçime uymamaktan mı geldiğini gösterir; sonuç olarak kullanılmaz.
+
+## Yorum kuralları
+
+Birincil farkın güven aralığına göre:
+
+- **Alt sınır ≥ −3 puan:** Küçük model düşünerek büyük katmanın en çok 3 puan gerisinde. İstek başına maliyeti de büyük katmanın en çok %60'ıysa, katman tanımının değiştirilmesi proje sahibine yazılı öneri olarak sunulur.
+- **Üst sınır < −3 puan:** Büyük modelin düşünmeden bağımsız, 3 puanı aşan bir üstünlüğü var. Katman tanımı bu açıdan savunulabilir.
+- **Diğer durumlar:** Sonuç belirsizdir. Kalan iki tekrar toplanır ve analiz bir kez daha, aynı kurallarla yapılır.
+
+3 puan ve %60, `PREREG.md`'deki `δ_max = 3` ve en az %40 maliyet düşüşü hedeflerinden alınmış ölçeklerdir. Bu ölçüm ön kaydı değiştirmez.
+
+## Neyi değiştirmez
+
+Bu aşamada katman tanımı, oracle etiketleri, yönlendiriciler ve `PREREG.md` değişmez. K4'ü değiştirmek ayrı bir karardır.
+
+## Bu belge yazılmadan önce görülenler
+
+- 6 Aralık duman koşusu (50 train sorusu, 10'u sayısal): sayısal puan `large` kapalı 23,3, `small` kapalı 46,7, `large` açık 90,0.
+- 23 Aralık'taki altı çağrılık uygunluk denemesi (2 soru × 3 katman): EVREN düşünme ayarını üç katmanda da uyguluyor. `num-035-06` sorusunda `small` açık ve `medium` açık doğru, `large` kapalı yanlış; `agn-001-01` sorusunda üçü de aynı aracı çağırdı.
+
+Kollar, farklar ve eşikler bu sonuçlara göre seçilmedi; tek tekrarla başlama kararı denemede görülen hız yüzünden alındı.
+
+## Bütçe
+
+Tek tekrarın tahmini: `large` kapalı 0,5 M, `small` açık 0,9 M, `medium` açık 1,0 M ağırlıklı token; toplam yaklaşık 2,4 M (günlük kota 10 M). Toplayıcı mevcut kota ve kapasite korumalarıyla çalışır, revizyon değişirse durur (Sert Kapı 8). Yanıtlar değişmez depoya eklenir; var olan kayıtların üzerine yazılmaz.
