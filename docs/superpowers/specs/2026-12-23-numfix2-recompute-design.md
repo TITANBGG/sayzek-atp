@@ -50,3 +50,9 @@ Ana sonuç 2. hesaptır; 1. hesap eski iddianın düzeltmesidir. Ölçütü geç
 ## Neyi değiştirmez
 
 `PREREG.md`, seçim eşikleri, test bölümü ve ağ geçidinin kullandığı yönlendirici dosyası değişmez. Yeni eğitilen yönlendiricinin ağ geçidine alınması ayrı bir karardır.
+
+## Val çalıştırılmadan önce eklenen kayıt: eğitim sonucu
+
+40 adayın hiçbiri AUROC ≥ 0,758 sınırını geçmedi. En yüksek kat dışı AUROC yine aday 26'da: 0,7435 (17 Aralık'ta 0,7600). Bütün adaylar makro ve maliyet koşullarını sağladı; aday 26 için makro 88,46 (B1 87,75), yanıt maliyeti 2,527 CR (B1 9,422 CR).
+
+Protokole göre val'de **yalnızca aday 26** değerlendirilecek ve seçim kuralını geçemediği yazılacak. Eğitim çıktısı `runs/numfix2-auroc-train-20261223/cv.json`, SHA-256 `d436faa97fcc69499d07271db245ae799fbaaae330c275e9250964528ab0d4d6`.
