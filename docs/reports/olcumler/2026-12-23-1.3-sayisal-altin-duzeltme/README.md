@@ -11,7 +11,7 @@
 
 Kalan 374 sorunun 48'inde oracle etiketi değişti. Hiçbir modelin çözemediği (`unsolvable`) sayısal soru sayısı 72'den 11'e indi; aradaki 61 sorunun 17'si çıkarılanlardandı.
 
-Test boyutu önerisi (1.1) ile yönlendirici, cascade ve maliyet sonuçları (1.4, 1.5, 1.6) eski altınlarla hesaplandı. Yeniden hesaplanana kadar kesin sonuç olarak kullanılmamalılar.
+Test boyutu önerisi (1.1) ile yönlendirici, cascade ve maliyet sonuçları (1.4, 1.5, 1.6) eski altınlarla hesaplandı. Bunlar düzeltilmiş altınlarla [yeniden hesaplandı](../2026-12-23-1.4-yeniden-hesap/README.md); eski sayılar kullanılmamalı.
 
 ## 1. Denetim sonucu
 

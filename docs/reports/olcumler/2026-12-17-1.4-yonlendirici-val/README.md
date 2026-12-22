@@ -1,4 +1,7 @@
 # Faz 1.4 — Offline yönlendirici val raporu (2026-12-17)
+
+> **Güncelleme (23 Aralık 2026):** Sayılar, yanlış sayısal altınlar içeren `v1_draft4` ile hesaplandı ve artık geçerli değil. Güncel tablo [yeniden hesap raporunda](../2026-12-23-1.4-yeniden-hesap/README.md).
+>
 > İki aşamalı yönlendiricinin güncel sonuçları [AUROC taraması ve B3c raporunda](../2026-12-17-1.4-yonlendirici-auroc/README.md) yer alıyor.
 
 ## Kapsam ve yöntem

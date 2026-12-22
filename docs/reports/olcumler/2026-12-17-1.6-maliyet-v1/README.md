@@ -1,4 +1,7 @@
 # Faz 1.6 — Maliyet modeli v1 (2026-12-17)
+
+> **Güncelleme (23 Aralık 2026):** Sayılar, yanlış sayısal altınlar içeren `v1_draft4` ile hesaplandı. Güncel maliyet tablosu [yeniden hesap raporunda](../2026-12-23-1.4-yeniden-hesap/README.md).
+>
 > Yeni B3c satırının trafik karışımı ve fiyat duyarlılığı [AUROC taraması ve B3c raporunda](../2026-12-17-1.4-yonlendirici-auroc/README.md) yer alıyor.
 
 ## Kapsam

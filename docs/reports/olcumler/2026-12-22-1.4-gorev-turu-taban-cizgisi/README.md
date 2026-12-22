@@ -1,5 +1,7 @@
 # Faz 1.4 / 1.1 — Görev türü taban çizgisi ve politika bazında test boyutu (2026-12-22)
 
+> **Güncelleme (23 Aralık 2026):** Sayılar, yanlış sayısal altınlar içeren `v1_draft4` ile hesaplandı. Düzeltilmiş veride kural 89,23 puan ve %63,8 düşüş veriyor, B3c'nin kalite ölçütü ise tutmuyor. Test boyutu küçük–büyük farkıyla 3.154, B3c ile 1.311 (yeniden eğitilen) ya da 1.471 (17 Aralık kararları); ayrıntı [yeniden hesap raporunda](../2026-12-23-1.4-yeniden-hesap/README.md).
+
 **Yalnızca görev türüne bakan bir kural, `val`'de B3c ile aynı kaliteyi verdi.** B3c'nin gözlenen avantajı maliyette. Ayrıca §4c formülü yönlendirici ile B1 arasındaki farka uygulanınca gereken test boyutu 2.816 yerine 1.192 çıkıyor. Bu ikinci sonuç bir duyarlılık analizidir. `PREREG.md` değiştirilmedi.
 
 ## Yöntem

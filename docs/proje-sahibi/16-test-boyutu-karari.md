@@ -2,6 +2,13 @@
 
 **20 Aralık 2026 · Karar bekleniyor · 2. rapor 26 Şubat 2027**
 
+> **Güncelleme (23 Aralık 2026):** Sayısal altınlar düzeltilince geçici öneri **3.154** test öğesine çıktı (toplam 7.885); [rapor](../reports/olcumler/2026-12-23-1.4-yeniden-hesap/README.md). Aşağıdaki metin 17 Aralık'ın 2.816 sayısına göre yazıldı. Aynı yöntemle yeni karşılıkları:
+>
+> - **A:** 4.941 yeni öğe (1.978'i test), 55.053 çağrı, yaklaşık 28,16 milyon ağırlıklı token, 226,6 saat (seri çalışmada yaklaşık 12,9 gün).
+> - **C:** Çağrı, token ve süre değişmez. 1.176 öğede güç, ikili hesapta %48,5'ten %45,0'a, sürekli hesapta %53,9'dan %50,4'e iner.
+>
+> Seçenekler ve öneri değişmedi. Sayı, `comparison` etiketleri gelince yine değişecek.
+
 **Henüz onaylanmış bir test boyutu yok.** Bu belge, proje sahibinin A, B ve C yolları arasında seçim yapmasına yardımcı olmak için hazırlandı. [17 Aralık raporundaki](../reports/olcumler/2026-12-17-1.1-test-boyutu/README.md) **2.816** sayısı, 68 `comparison` öğesi hariç tutularak 244 doğrulama öğesiyle yapılan geçici hesaptır. Bu hesaba göre mevcut 1.176 öğe %80 güç için yetersiz kalır ve 1.640 ek test öğesi gerekir.
 
 Nihai boyut, `comparison` etiketleri eklendikten sonra bu etiketleri de kullanan `test-size` komutu yeniden çalıştırılarak belirlenecek. Puanlama ve kalibrasyon süreci [09 · Puanlama seçenekleri](09-comparison-puanlama-secenekleri.md), [10 · Kalibrasyon kılavuzu](10-comparison-kalibrasyon-kilavuzu.md) ve [ADR-010](../adr/0010-llm-judge-calibration.md) belgelerinde açıklanıyor. Gereksinim 1.176 veya altına inerse ve yeterli sayıda öğe puanlanabiliyorsa büyütmeye gerek kalmaz. [Mevcut test bölümündeki 260 karşılaştırma öğesi](09-comparison-puanlama-secenekleri.md) puanlanamazsa yalnız 916 öğe kalır. Bu durumda paket karışımını kendiliğinden değiştiremeyiz. Aşağıdaki maliyetler 2.816 için planlama senaryosudur. Veri üretimi, test koşusu ve etiketleme izni vermez.

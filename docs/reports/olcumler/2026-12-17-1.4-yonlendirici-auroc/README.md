@@ -1,5 +1,7 @@
 # Faz 1.4 · İki aşamalı yönlendiricinin AUROC ve maliyet sonuçları
 
+> **Güncelleme (23 Aralık 2026):** Sayılar, yanlış sayısal altınlar içeren `v1_draft4` ile hesaplandı ve artık geçerli değil. Düzeltilmiş veride **kalite hedefi tutmuyor**; ayrıntı [yeniden hesap raporunda](../2026-12-23-1.4-yeniden-hesap/README.md).
+
 17 Aralık 2026 · TR-RouteBench v1_draft4 · Puanlayıcı v1.4
 
 **Doğrulamada AUROC 0,7480’den 0,7702’ye yükseldi.** Eğitimde seçilen 26 numaralı aday 0,80 hedefinin 0,0298 altında kaldı. Önceki iki aşamalı modele göre yanıt maliyeti %22,71 düştü ve makro skor 0,44 puan azaldı. Aday, önceden belirlenen seçim kuralıyla `B3c_two_stage` adıyla ana analize girdi.

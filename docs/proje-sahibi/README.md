@@ -23,5 +23,6 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 18 | [18-comparison-kalibrasyon-gonderimi.md](18-comparison-kalibrasyon-gonderimi.md) | Kapsamı ve teslim tarihini belirle, kör sayfaları D1 ve D2’ye ayrı gönder | 10 dk + kişi başına 3 sa 45 dk–7 sa 30 dk (r=0 varsayımı) | [ ] |
 | 19 | [19-test-boyutu-karsilastirma-karari.md](19-test-boyutu-karsilastirma-karari.md) | Test boyutu küçük–büyük farkından mı, yönlendirici–büyük farkından mı hesaplansın (A / B / C); 16 numaralı karardan önce yanıtla | 5 dk | [ ] |
 | 20 | [20-sayisal-altin-kararlari.md](20-sayisal-altin-kararlari.md) | Cevabı okumaya bağlı 35 sayısal soru için 13 karar. Öneriler uygulandı; yalnızca farklı bir seçenek işaretlediysen bildir | 5 dk | [ ] |
+| 21 | [21-ertelenen-kararlar.md](21-ertelenen-kararlar.md) | Ertelediğim önemli kararlar: RQ1'in ana yönlendiricisi, testteki sayısal şablonların denetimi ve bekleyen diğer kararların listesi | 10 dk | [ ] |
 
 Bunlar bitince Faz 0'ı benim tarafımda nasıl kapatacağımı [04-faz0-kapanis-plani.md](04-faz0-kapanis-plani.md) dosyasında yazdım; orada senden ayrıca bir şey istemiyorum, yalnızca takip için.
