@@ -3,38 +3,65 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
 import json
 import logging
 import random
-from collections import Counter, defaultdict
-from collections.abc import Sequence
+from collections import defaultdict
+from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font
+from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
+from sayzek.scoring.metrics import (
+    exact_label_score,
+    numbered_options_from_prompt,
+    numeric_tolerance_score,
+    parse_turkish_number,
+)
 from sayzek.sim.b0_b1 import RouteItem, load_route_items
 from sayzek.stats.agreement import cohen_kappa
+from sayzek.stats.intervals import wilson_ci
 
 logger = logging.getLogger(__name__)
 
 REVIEW_LABELS: tuple[str, ...] = ("dogru", "hatali", "belirsiz")
 KAPPA_THRESHOLD: float = 0.80
 
-BLIND_HEADERS: list[str] = [
-    "sira",
-    "paket",
-    "zorluk",
-    "soru",
-    "onerilen_altin",
-    "ek_bilgi",
-    "karar",
-    "not",
-]
+# One tab per package, in the order to fill them: an unfinished kit still covers the first ones.
+KIT_TABS: dict[str, str] = {
+    "numeric": "1 Sayısal",
+    "extraction": "2 Bilgi çıkarma",
+    "classification": "3 Sınıflandırma",
+    "agent": "4 Ajan",
+    "comparison": "5 Karşılaştırma",
+}
+# Raters answer these themselves: seeing the proposed gold first would anchor them.
+ANSWER_PACKAGES: frozenset[str] = frozenset({"numeric", "classification"})
+KIT_WIDTHS: dict[str, int] = {"sira": 6, "soru": 90, "cevabiniz": 16, "karar": 12, "not": 36}
+KIT_GUIDE: tuple[str, ...] = (
+    "Amaç: Sorulara yazılmış doğru cevapların gerçekten doğru olup olmadığını görmek.",
+    "Her soru türü ayrı sekmede. Sekmeleri soldan sağa doldurun. Bitiremezseniz olduğu gibi "
+    "geri gönderin, doldurduğunuz satırlar kullanılır.",
+    "1 Sayısal: Soruyu kendiniz çözün. Sonucu yalnızca sayı olarak cevabiniz sütununa yazın. "
+    "Hesap makinesi kullanabilirsiniz.",
+    "2 Bilgi çıkarma: Önce cevabı metinden kendiniz bulun, sonra önerilen cevaba bakın. "
+    "karar sütununda dogru, hatali veya belirsiz seçin.",
+    "3 Sınıflandırma: Metne en uygun seçeneğin numarasını (1, 2, 3 gibi) cevabiniz sütununa yazın.",
+    "4 Ajan: Görevi yapmak için ilk olarak hangi araç, hangi bilgilerle çağrılmalı? Beklenen "
+    "1. adım buysa dogru, değilse hatali seçin. Başka bir ilk adım da aynı ölçüde doğruysa "
+    "belirsiz seçin.",
+    "5 Karşılaştırma: Önerilen cevap kaynaklara göre doğru ve soru için yeterli mi? Puanlama "
+    "maddelerinden biri soruda istenmeyen bir ayrıntı arıyorsa numarasını not sütununa yazın.",
+    "Bir sorunun tek cevabı yoksa cevabiniz sütununu boş bırakın ve nedenini not sütununa yazın. "
+    "hatali ve belirsiz kararlarında da kısa bir not yazın.",
+    "Yapay zekâ kullanmayın, diğer değerlendiriciyle konuşmayın. Satırların sırasını ve sira "
+    "numaralarını değiştirmeyin.",
+)
 
 JUDGE_CAL_HEADERS: list[str] = [
     "sira",
@@ -128,73 +155,69 @@ def sample_stratified_items(
     return selected
 
 
-def _render_extra_info(item: RouteItem) -> str:
-    if item.package == "comparison" and item.rubric:
-        return "\n".join(f"- {criterion}" for criterion in item.rubric)
-    if item.package == "agent" and item.agent_spec:
-        raw_tools = item.agent_spec.get("tools") or []
-        tool_names = [str(tool.get("name", "")) for tool in raw_tools if isinstance(tool, dict)]
-        raw_trace = item.agent_spec.get("expected_tool_trace") or []
-        trace_names = [str(step.get("name", "")) for step in raw_trace if isinstance(step, dict)]
-        return f"Araçlar: {', '.join(tool_names)} | İz: {' -> '.join(trace_names)}"
-    return ""
+def _numbered(lines: Iterable[str]) -> str:
+    return "\n".join(f"{i}. {line}" for i, line in enumerate(lines, start=1))
 
 
-def _write_blind_xlsx(path: Path, rater: str, rows: Sequence[tuple[int, RouteItem]]) -> None:
+def _proposal(item: RouteItem) -> dict[str, str]:
+    """Return the columns a rater has to judge; empty where the gold must stay hidden."""
+    if item.package in ANSWER_PACKAGES:
+        return {}
+    if item.package == "agent":
+        steps = (item.agent_spec or {}).get("expected_tool_trace") or []
+        calls = []
+        for step in steps:
+            arguments = (step.get("arguments") or {}).items()
+            typed = (f"{name}={json.dumps(value, ensure_ascii=False)}" for name, value in arguments)
+            calls.append(f"{step['name']}({', '.join(typed)})")
+        return {"beklenen_adimlar": _numbered(calls)}
+    if item.package == "comparison":
+        return {
+            "onerilen_cevap": item.gold_answer,
+            "puanlama_maddeleri": _numbered(item.rubric or []),
+        }
+    return {"onerilen_cevap": item.gold_answer}
+
+
+def _write_kit(path: Path, rater: str, rows: Sequence[tuple[int, RouteItem]]) -> None:
     workbook = Workbook()
-    sheet = workbook.active
-    assert sheet is not None
-    sheet.title = "inceleme"
-    sheet.append(BLIND_HEADERS)
-    for cell in sheet[1]:
-        cell.font = Font(bold=True)
+    guide = workbook.active
+    assert guide is not None
+    guide.title = "Yönerge"
+    guide.column_dimensions["A"].width = 110
+    for line in (f"Değerlendirici: {rater}", *KIT_GUIDE):
+        guide.append([line])
+        guide.cell(guide.max_row, 1).alignment = Alignment(wrap_text=True, vertical="top")
 
-    for sira, item in rows:
-        sheet.append(
-            [
-                sira,
-                item.package,
-                item.difficulty,
-                item.prompt,
-                item.gold_answer,
-                _render_extra_info(item),
-                None,
-                None,
-            ]
+    for package, title in KIT_TABS.items():
+        mine = [(sira, item) for sira, item in rows if item.package == package]
+        if not mine:
+            continue
+        sheet = workbook.create_sheet(title)
+        entry = "cevabiniz" if package in ANSWER_PACKAGES else "karar"
+        sheet.append(["sira", "soru", *_proposal(mine[0][1]), entry, "not"])
+        for sira, item in mine:
+            sheet.append([sira, item.prompt, *_proposal(item).values()])
+        for column, cells in enumerate(sheet.iter_cols(max_col=sheet.max_column), start=1):
+            header = str(cells[0].value)
+            cells[0].font = Font(bold=True)
+            sheet.column_dimensions[get_column_letter(column)].width = KIT_WIDTHS.get(header, 40)
+            for cell in cells[1:]:
+                cell.alignment = Alignment(wrap_text=True, vertical="top")
+        sheet.freeze_panes = "A2"
+        if package in ANSWER_PACKAGES:
+            continue
+        choices = DataValidation(
+            type="list",
+            formula1='"' + ",".join(REVIEW_LABELS) + '"',
+            allow_blank=True,
+            showErrorMessage=True,
+            errorTitle="Geçersiz karar",
+            error="Listeden seçin: " + ", ".join(REVIEW_LABELS),
         )
-
-    for col, width in zip("ABCDEFGH", (6, 15, 10, 58, 32, 42, 14, 30), strict=True):
-        sheet.column_dimensions[col].width = width
-    for r in range(2, len(rows) + 2):
-        for col in ("D", "E", "F", "H"):
-            sheet[f"{col}{r}"].alignment = Alignment(wrap_text=True, vertical="top")
-    sheet.freeze_panes = "A2"
-
-    validation = DataValidation(
-        type="list",
-        formula1='"' + ",".join(REVIEW_LABELS) + '"',
-        allow_blank=True,
-        showErrorMessage=True,
-        errorTitle="Geçersiz karar",
-        error="Listeden seçin: " + ", ".join(REVIEW_LABELS),
-    )
-    sheet.add_data_validation(validation)
-    if rows:
-        validation.add(f"G2:G{len(rows) + 1}")
-
-    info = workbook.create_sheet("bilgi")
-    for line in (
-        f"Değerlendirici kodu: {rater}",
-        (
-            "Görev: Her satırdaki soru ile önerilen altın cevabı "
-            "(ve varsa rubrik/araç bilgisini) inceleyin."
-        ),
-        "karar sütununda açılır listeden seçin: dogru / hatali / belirsiz.",
-        "hatali veya belirsiz seçiminde lütfen not sütununa kısa gerekçe yazın.",
-        "Kurallar: diğer değerlendiriciyle tartışmayın; sırayı ve sira numaralarını değiştirmeyin.",
-    ):
-        info.append([line])
-    info.column_dimensions["A"].width = 92
+        sheet.add_data_validation(choices)
+        letter = get_column_letter(sheet.max_column - 1)
+        choices.add(f"{letter}2:{letter}{sheet.max_row}")
     workbook.save(path)
 
 
@@ -203,121 +226,140 @@ def export_blind(
     *,
     out_dir: Path,
     n: int = 200,
+    listed: Sequence[str] = (),
     seed: int = 42,
     raters: Sequence[str] = ("D1", "D2"),
     input_sha256: str = "",
 ) -> Path:
-    """Export paired blind verification sheets and the alignment key JSONL."""
-    if not raters:
-        msg = "At least one rater must be specified"
+    """Write one gold-check workbook per rater and the key that joins them again.
+
+    Questions in `listed` replace the random share of their package; the other packages fill the
+    kit up to `n` with a random sample spread over their components.
+    """
+    by_id = {it.item_id: it for it in items}
+    if unknown := [item_id for item_id in listed if item_id not in by_id]:
+        msg = f"Listed questions are not in the dataset: {unknown[:5]}"
         raise ValueError(msg)
+    chosen = [by_id[item_id] for item_id in dict.fromkeys(listed)]
+    covered = {it.package for it in chosen}
+    if n > len(chosen):
+        others = [it for it in items if it.package not in covered]
+        chosen += sample_stratified_items(others, n - len(chosen), seed=seed)
+    random.Random(seed + 101).shuffle(chosen)
+    order = list(KIT_TABS)
+    chosen.sort(key=lambda it: order.index(it.package))
+    rows = list(enumerate(chosen, start=1))
+
     out_dir.mkdir(parents=True, exist_ok=True)
-    sampled = sample_stratified_items(items, n, seed=seed)
-    order_rng = random.Random(seed + 101)
-    ordered = list(sampled)
-    order_rng.shuffle(ordered)
-    numbered = [(idx, item) for idx, item in enumerate(ordered, start=1)]
-
     for rater in raters:
-        clean_rater = rater.strip()
-        if not clean_rater:
-            msg = "Rater identifier must be non-empty"
-            raise ValueError(msg)
-        _write_blind_xlsx(out_dir / f"blind_{clean_rater}.xlsx", clean_rater, numbered)
-
+        _write_kit(out_dir / f"altin_kontrol_{rater}.xlsx", rater, rows)
     key_path = out_dir / "blind_key.jsonl"
-    key_lines = [
-        json.dumps(
-            {
+    with key_path.open("w", encoding="utf-8", newline="\n") as fh:
+        for sira, item in rows:
+            record = {
                 "sira": sira,
                 "item_id": item.item_id,
                 "package": item.package,
+                "sample": "listed" if item.package in covered else "random",
                 "template_id": item.template_id,
                 "source_group_id": item.source_group_id,
                 "difficulty": item.difficulty,
                 "gold_answer": item.gold_answer,
+                "options": numbered_options_from_prompt(item.prompt),
                 "input_sha256": input_sha256,
-            },
-            ensure_ascii=False,
-        )
-        + "\n"
-        for sira, item in numbered
-    ]
-    key_path.write_text("".join(key_lines), encoding="utf-8")
+            }
+            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
     return key_path
 
 
-def _parse_decision_matrix(matrix: Sequence[Sequence[str]], source_name: str) -> dict[int, str]:
-    header_idx: int | None = None
-    col_map: dict[str, int] = {}
-    for idx, row in enumerate(matrix):
-        normalized = [cell.strip().lower() for cell in row]
-        if "sira" in normalized and "karar" in normalized:
-            header_idx = idx
-            col_map = {name: pos for pos, name in enumerate(normalized) if name}
-            break
-    if header_idx is None:
-        msg = f"Missing 'sira' and 'karar' headers in {source_name}"
+class Rating(NamedTuple):
+    """One rater's view of one gold: the derived verdict, what was typed and the note."""
+
+    verdict: str
+    answer: str
+    note: str
+
+
+def _verdict(value: Any, row: dict[str, Any]) -> tuple[str, str]:
+    """Return `(verdict, answer)` for a typed cell; raise ValueError when it is unreadable."""
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    text = str(value).strip()
+    package, gold = row["package"], row["gold_answer"]
+    if package == "numeric":
+        number = value if isinstance(value, (int, float)) else parse_turkish_number(text)
+        if number is None:
+            msg = f"{text!r} is not a number"
+            raise ValueError(msg)
+        return ("dogru" if numeric_tolerance_score(number, gold) else "hatali"), text
+    if package == "classification":
+        options = row["options"]
+        for option in options:
+            if exact_label_score(text, option, options=options):
+                return ("dogru" if exact_label_score(option, gold) else "hatali"), option
+        msg = f"{text!r} is not one of the {len(options)} options"
         raise ValueError(msg)
-
-    sira_col = col_map["sira"]
-    karar_col = col_map["karar"]
-    allowed = set(REVIEW_LABELS)
-    decisions: dict[int, str] = {}
-    for raw_row in matrix[header_idx + 1 :]:
-        if all(not cell.strip() for cell in raw_row):
-            continue
-        if max(sira_col, karar_col) >= len(raw_row):
-            msg = f"Truncated row in {source_name}: {raw_row!r}"
-            raise ValueError(msg)
-        raw_sira = raw_row[sira_col].strip()
-        raw_karar = raw_row[karar_col].strip().lower()
-        try:
-            sira = int(float(raw_sira)) if "." in raw_sira else int(raw_sira)
-        except ValueError as exc:
-            msg = f"Invalid integer sira {raw_sira!r} in {source_name}"
-            raise ValueError(msg) from exc
-        if sira in decisions:
-            msg = f"Duplicate sira {sira} in {source_name}"
-            raise ValueError(msg)
-        if raw_karar not in allowed:
-            msg = (
-                f"Invalid karar {raw_karar!r} at sira={sira} in {source_name}; "
-                f"expected {REVIEW_LABELS}"
-            )
-            raise ValueError(msg)
-        decisions[sira] = raw_karar
-    return decisions
+    if text.lower() not in REVIEW_LABELS:
+        msg = f"{text!r} is not one of {REVIEW_LABELS}"
+        raise ValueError(msg)
+    return text.lower(), text.lower()
 
 
-def _read_rater_decisions(path: Path) -> dict[int, str]:
-    if path.suffix.lower() != ".xlsx":
-        with path.open("r", encoding="utf-8-sig", newline="") as fh:
-            matrix = [[cell for cell in row] for row in csv.reader(fh)]
-        return _parse_decision_matrix(matrix, str(path))
-
+def _read_ratings(path: Path, key: dict[int, dict[str, Any]]) -> dict[int, Rating]:
+    """Read one returned workbook; rows left without an answer and a note were not reached."""
+    ratings: dict[int, Rating] = {}
+    seen: set[int] = set()
     workbook = load_workbook(path, data_only=True, read_only=True)
     try:
         for sheet in workbook.worksheets:
-            matrix = [
-                [
-                    ""
-                    if v is None
-                    else str(int(v) if isinstance(v, float) and v.is_integer() else v)
-                    for v in row
-                ]
-                for row in sheet.iter_rows(values_only=True)
-            ]
-            try:
-                return _parse_decision_matrix(matrix, str(path))
-            except ValueError as exc:
-                if "Missing 'sira' and 'karar'" in str(exc):
+            header, *body = list(sheet.iter_rows(values_only=True)) or [()]
+            if "sira" not in header:
+                continue
+            entry = "cevabiniz" if "cevabiniz" in header else "karar"
+            for cells in body:
+                row = dict(zip(header, cells, strict=False))
+                if not any(cells):
                     continue
-                raise
+                typed = row["sira"]
+                sira = int(typed) if isinstance(typed, (int, float)) else 0
+                if sira not in key or sira in seen:
+                    msg = f"{path.name}, {sheet.title}: unknown or repeated sira {typed}"
+                    raise ValueError(msg)
+                seen.add(sira)
+                value, note = row.get(entry), str(row.get("not") or "").strip()
+                if value is None or not str(value).strip():
+                    if note:
+                        ratings[sira] = Rating("belirsiz", "", note)
+                    continue
+                try:
+                    verdict, answer = _verdict(value, key[sira])
+                except ValueError as exc:
+                    msg = f"{path.name}, {sheet.title}, sira {sira}: {exc}"
+                    raise ValueError(msg) from exc
+                ratings[sira] = Rating(verdict, answer, note)
     finally:
         workbook.close()
-    msg = f"No worksheet with 'sira' and 'karar' columns found in {path}"
-    raise ValueError(msg)
+    return ratings
+
+
+def _rounded_kappa(first: Sequence[str], second: Sequence[str]) -> float | None:
+    kappa = cohen_kappa(first, second)
+    return None if kappa is None else round(kappa, 4)
+
+
+def _agreement(pairs: Sequence[tuple[Rating, Rating]]) -> dict[str, Any]:
+    first, second = [a.verdict for a, _ in pairs], [b.verdict for _, b in pairs]
+    both = list(zip(first, second, strict=True))
+    rejected, confirmed = both.count(("hatali", "hatali")), both.count(("dogru", "dogru"))
+    return {
+        "n_both": len(both),
+        "observed_agreement": round(sum(a == b for a, b in both) / len(both), 4),
+        "cohen_kappa": _rounded_kappa(first, second),
+        "rejected_by_both": rejected,
+        "rejected_by_both_ci95_pct": wilson_ci(rejected, len(both)),
+        "not_confirmed": len(both) - confirmed,
+        "not_confirmed_ci95_pct": wilson_ci(len(both) - confirmed, len(both)),
+    }
 
 
 def score_kappa(
@@ -327,69 +369,54 @@ def score_kappa(
     rater_b_path: Path,
     threshold: float = KAPPA_THRESHOLD,
 ) -> dict[str, Any]:
-    """Compute overall and per-package Cohen's κ across two aligned blind review sheets."""
-    key_rows = [
-        json.loads(line)
-        for line in key_path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
-    if not key_rows:
-        msg = f"Empty blind key file: {key_path}"
-        raise ValueError(msg)
+    """Compare two returned kits: agreement, error-rate bounds and the questions to settle.
 
-    expected_sira = {int(r["sira"]) for r in key_rows}
-    dec_a = _read_rater_decisions(rater_a_path)
-    dec_b = _read_rater_decisions(rater_b_path)
-    if set(dec_a) != expected_sira:
-        msg = f"Rater A indices ({len(dec_a)}) do not match blind key ({len(expected_sira)})"
+    Only questions both raters dealt with count. `rejected_by_both` is the lower and
+    `not_confirmed` the upper bound of the number of wrong golds before settling.
+    """
+    lines = key_path.read_text(encoding="utf-8").splitlines()
+    key = {int(row["sira"]): row for row in map(json.loads, lines)}
+    first, second = (_read_ratings(path, key) for path in (rater_a_path, rater_b_path))
+    shared = sorted(first.keys() & second.keys())
+    if not shared:
+        msg = f"{rater_a_path.name} and {rater_b_path.name} share no question"
         raise ValueError(msg)
-    if set(dec_b) != expected_sira:
-        msg = f"Rater B indices ({len(dec_b)}) do not match blind key ({len(expected_sira)})"
-        raise ValueError(msg)
-
-    sorted_key = sorted(key_rows, key=lambda r: int(r["sira"]))
-    seq_a = [dec_a[int(r["sira"])] for r in sorted_key]
-    seq_b = [dec_b[int(r["sira"])] for r in sorted_key]
-    overall_obs = sum(1 for a, b in zip(seq_a, seq_b, strict=True) if a == b) / len(sorted_key)
-    overall_kappa = cohen_kappa(seq_a, seq_b)
-
-    by_pkg: dict[str, list[tuple[str, str]]] = defaultdict(list)
-    disagreements: list[dict[str, Any]] = []
-    for row, a, b in zip(sorted_key, seq_a, seq_b, strict=True):
-        pkg = str(row["package"])
-        by_pkg[pkg].append((a, b))
-        if a != b:
-            disagreements.append(
-                {
-                    "sira": int(row["sira"]),
-                    "item_id": str(row["item_id"]),
-                    "package": pkg,
-                    "rater_a": a,
-                    "rater_b": b,
-                }
-            )
 
     per_package: dict[str, dict[str, Any]] = {}
-    for pkg in sorted(by_pkg):
-        pairs = by_pkg[pkg]
-        pa = [p[0] for p in pairs]
-        pb = [p[1] for p in pairs]
-        per_package[pkg] = {
-            "n": len(pairs),
-            "observed_agreement": round(sum(1 for a, b in pairs if a == b) / len(pairs), 4),
-            "cohen_kappa": (None if (k := cohen_kappa(pa, pb)) is None else round(k, 4)),
-        }
+    for package in KIT_TABS:
+        mine = [sira for sira in shared if key[sira]["package"] == package]
+        if not mine:
+            continue
+        pairs = [(first[sira], second[sira]) for sira in mine]
+        rows = [row for row in key.values() if row["package"] == package]
+        summary = {"sample": rows[0]["sample"], "n_questions": len(rows), **_agreement(pairs)}
+        if package == "classification":
+            summary["option_kappa"] = _rounded_kappa(
+                [a.answer for a, _ in pairs], [b.answer for _, b in pairs]
+            )
+        per_package[package] = summary
 
+    overall = _agreement([(first[sira], second[sira]) for sira in shared])
+    kappa = overall["cohen_kappa"]
     return {
-        "n_items": len(sorted_key),
         "threshold": threshold,
-        "observed_agreement": round(overall_obs, 4),
-        "cohen_kappa": None if overall_kappa is None else round(overall_kappa, 4),
-        "passed": overall_kappa is not None and overall_kappa >= threshold,
-        "rater_a_counts": dict(Counter(seq_a)),
-        "rater_b_counts": dict(Counter(seq_b)),
+        "passed": kappa is not None and kappa >= threshold,
+        "n_questions": len(key),
+        **{name: overall[name] for name in ("n_both", "observed_agreement", "cohen_kappa")},
         "per_package": per_package,
-        "disagreements": disagreements,
+        "to_settle": [
+            {
+                "sira": sira,
+                "item_id": key[sira]["item_id"],
+                "package": key[sira]["package"],
+                "gold_answer": key[sira]["gold_answer"],
+                "verdicts": [first[sira].verdict, second[sira].verdict],
+                "answers": [first[sira].answer, second[sira].answer],
+                "notes": [first[sira].note, second[sira].note],
+            }
+            for sira in shared
+            if {first[sira].verdict, second[sira].verdict} != {"dogru"}
+        ],
     }
 
 
@@ -501,10 +528,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__ or "TR-RouteBench human review CLI.")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    p_blind = subparsers.add_parser("export-blind", help="Export 200-item stratified blind pack.")
-    p_blind.add_argument("--input", type=Path, default=Path("data/routebench/v1_draft.jsonl"))
+    p_blind = subparsers.add_parser("export-blind", help="Export the gold-check workbooks.")
+    p_blind.add_argument("--input", type=Path, required=True)
     p_blind.add_argument("--out-dir", type=Path, required=True)
     p_blind.add_argument("--n", type=int, default=200)
+    p_blind.add_argument(
+        "--ids",
+        type=Path,
+        help="Text file of item ids that replace the random sample of their package",
+    )
     p_blind.add_argument("--seed", type=int, default=42)
     p_blind.add_argument("--raters", nargs="+", default=["D1", "D2"])
 
@@ -520,23 +552,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_cal = subparsers.add_parser(
         "export-judge-cal", help="Export ADR-010 comparison calibration set."
     )
-    p_cal.add_argument("--input", type=Path, default=Path("data/routebench/v1_draft.jsonl"))
+    p_cal.add_argument("--input", type=Path, required=True)
     p_cal.add_argument("--out-dir", type=Path, required=True)
     p_cal.add_argument("--n", type=int, default=100)
     p_cal.add_argument("--seed", type=int, default=42)
 
     args = parser.parse_args(argv)
     if args.command == "export-blind":
-        items = load_route_items(args.input)
         key_path = export_blind(
-            items,
+            load_route_items(args.input),
             out_dir=args.out_dir,
             n=args.n,
+            listed=args.ids.read_text(encoding="utf-8").split() if args.ids else (),
             seed=args.seed,
             raters=args.raters,
             input_sha256=_sha256_file(args.input),
         )
-        logger.info("exported blind review pack (%d items) -> %s", args.n, key_path)
+        logger.info("exported gold-check kit (%d questions) -> %s", args.n, key_path)
         return 0
 
     if args.command == "score-kappa":
@@ -551,11 +583,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
         logger.info(
-            "blind kappa=%.4s threshold=%.2f passed=%s disagreements=%d",
-            str(report["cohen_kappa"]),
+            "kappa=%s threshold=%.2f shared=%d to_settle=%d",
+            report["cohen_kappa"],
             args.threshold,
-            report["passed"],
-            len(report["disagreements"]),
+            report["n_both"],
+            len(report["to_settle"]),
         )
         return 0 if report["passed"] else 1
 
