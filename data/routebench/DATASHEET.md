@@ -24,7 +24,7 @@
 | `agent` | `state_match` | 82 | 328 (11.1%) | `m=4` |
 
 ## Altın Cevap Kaynağı ve Doğrulama
-- **`numeric` (`m = 8`):** Taslak üretici yalnızca parametrik problem şablonu ve formül üretir; somut sayılar ve altın cevaplar AST-kısıtlı güvenli hesaplayıcı (`safe_eval_formula`) ile kodda deterministik hesaplanır (`numeric_specs_v1.jsonl`). Binlik ayırıcısız yazılır (`PREREG.md` §2b).
+- **`numeric` (`m = 8`):** Taslak üretici yalnızca parametrik problem şablonu ve formül üretir; somut sayılar ve altın cevaplar AST-kısıtlı güvenli hesaplayıcı (`safe_eval_formula`) ile kodda deterministik hesaplanır (`numeric_specs_v1.jsonl`). Binlik ayırıcısız yazılır (`PREREG.md` §2b). Hesap deterministiktir, ama formülün soruyu doğru yanıtladığı `v1_draft4`'e kadar denetlenmedi (bkz. `numfix1` değişiklik notu).
 - **`extraction` (`em_f1`):** Her altın cevabın kurgusal metin içinde birebir (verbatim) geçtiği otomatik doğrulanır. `v1_draft4` itibarıyla altın cevap, soruyu yanıtlayan en kısa birebir kapsamdır (sondaki hâl/iyelik ekleri ve soruyu tekrar eden yüklemler atılır; `kaç X` sorularında sayılan ad `X` korunur).
 - **`comparison` (`rubric`):** Her soru 2–6 atomik olgusal rubrik maddesi içerir; uzunluğu ödüllendiren rubrik ifadeleri otomatik reddedilir (`ADR-010`).
 - **`classification` (`label`):** Kapalı Türkçe etiket kümesi doğrulamalıdır.
@@ -33,7 +33,16 @@
 ## Bilinen Sınırlılıklar ve Uyarılar
 - **ADR-010 Yargıç–Üretici Ayrımı:** `deepseek-v4.1-flash` burada taslak soru üretici olarak kullanıldığı için `comparison` paketindeki rubriklerin insan kalibrasyon setinde (≥ 100 öğe) uzunluk yanlılığı ve uyum açısından doğrulanması zorunludur.
 - **`rb1-ext-055-03` sorusu metinden yanıtlanamaz:** Metin Selin Yıldırım'ın test seçeneğini hangi tarihte onayladığını söylemiyor; altın cevap `17 Mart` imha seçeneğinin tarihidir. Uydurma bir düzeltme yerine öğe olduğu gibi bırakıldı; `v1` dondurulmadan önce yeniden yazılmalı ya da çıkarılmalıdır (`train` bölünmesinde).
+- **Sayısal altın hataları (`2026-12-23`):** `v1_draft4` train+val bölümündeki `392` sayısal altının `55`'i yanlıştır. `39`'u `numfix1` sürümünde düzeltildi; `35` soru (`16` yanlış altın, `19` belirsiz soru) proje sahibinin kararını bekliyor. Test bölümündeki `33` sayısal şablon (`264` soru) denetlenmedi; dondurmadan önce model yanıtı üretilmeden ayrı bir kör denetim gerekir.
 - **Dondurma Kapısı:** `data/routebench/test/` henüz dondurulmamıştır; T03 `strict` bölünmesi ve nihai `ICC_val` test boyutu kontrolü (Faz 1.1 + Faz 1.3 + Faz 1.8) sonrasında dondurulacaktır.
+
+## Değişiklik Notu (`train_val_1768_v1_draft4` → `train_val_1768_v1_draft4_numfix1`, sayısal altın cevaplar, `2026-12-23`)
+- **Kapsam:** Yalnızca train+val için ara geliştirme sürümü. `v1_draft4.jsonl`, `train_val_1768_v1_draft4.jsonl` ve test bölümü değişmedi.
+- **Gerekçe:** Formülleri şablonla birlikte dil modeli yazmıştı ve soruyla karşılaştırılmamıştı. `392` sayısal soru metninden yeniden çözüldü (`scripts/numeric_gold_solutions.py`).
+- **Değişen:** `39` `numeric` öğesinin yalnızca `gold_answer` alanı; diğer `1.729` satır bayt düzeyinde aynıdır. İstemler aynı kaldığı için saklanan yanıtlar yeniden kullanılır.
+- **Bekleyen:** `35` soru eski altınını taşır ve kararlar (`docs/proje-sahibi/20-sayisal-altin-kararlari.md`) işlenene kadar analizlerin dışında tutulmalıdır.
+- **Dosyalar:** `train_val_1768_v1_draft4_numfix1.jsonl` (SHA-256 `1c92a0954032dbb9f09144ae903c5ee4f168b191cf29b7a1d79a680ad630a484`) ve her sorunun denetim kaydı `numeric_gold_audit_v1_draft4_numfix1.jsonl` (SHA-256 `90c12c5dbb31c26ce0bcfa299b6d42c89d41b73e0e279a51d4128a61f9b7dfae`).
+- **Rapor:** `docs/reports/olcumler/2026-12-23-1.3-sayisal-altin-duzeltme/README.md`
 
 ## Değişiklik Notu (`v1_draft3` → `v1_draft4`, en kısa `extraction` altın cevapları, `2026-12-10`)
 - **Gerekçe:** Faz 1.3 oracle etiketlemesinde `extraction` paketindeki `80` `unsolvable` öğenin kök nedeni, altın cevapların metinden ek ve yüklemleriyle kopyalanmış olmasıydı (ör. `Emre Yalçın'a devredildi`); istem `Yalnızca cevabı yaz; cümle kurma.` dediği için modellerin doğru çıplak cevapları token F1 `< 80` alıyordu. Proje sahibi `2026-12-10` tarihinde **Seçenek 1**'i (altın cevapları düzelt; puanlayıcıyı değiştirme) seçti. Karar **hiçbir test koşusundan önce** alındı ve bölünmeden bağımsız olarak `816` `extraction` öğesinin tamamına (`test` dahil) aynı kuralla uygulandı; puanlayıcı (`em_f1`, eşik `80`) değişmedi.
