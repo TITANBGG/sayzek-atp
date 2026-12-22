@@ -1,15 +1,15 @@
 """Audit the numeric golds of the train/validation split and write a corrected copy.
 
 `build` compares every stored numeric gold with the second solution in
-`scripts.numeric_gold_solutions`. It writes one audit record per question and a copy of the dataset
-in which only certain errors are replaced; the source file stays as it is. An error is certain
-when the question has one answer and the gold is not it. If the right value depends on how the
-question is read, the gold stays and the item is listed as pending for the project owner. A
-wrong gold that no documented defect in `DEFECTS` explains stops the build.
+`scripts.numeric_gold_solutions`. It writes one audit record per question and a new dataset; the
+source file stays as it is. A gold is replaced when the question has one answer and the gold is
+not it. If the right value depends on how the question is read, `DECISIONS` says whether the gold
+follows one reading or the question leaves the dataset. A wrong gold that no documented defect in
+`DEFECTS` explains stops the build.
 
-`labels` recomputes the numeric oracle labels from the stored train/validation responses with the
-old and the new golds. It calls no model, reads no test data, and stops if the old golds do not
-reproduce the official labels.
+`labels` rebuilds `oracle_labels.jsonl` for the new golds from the stored train/validation
+responses. It calls no model, reads no test data, and stops if the old golds do not reproduce the
+official labels.
 """
 
 from __future__ import annotations
@@ -57,7 +57,12 @@ logger = logging.getLogger(__name__)
 _DATA = Path("data/routebench")
 _ID_PREFIX = "rb1-num-"
 
-Status = Literal["verified", "corrected", "pending_wrong", "pending_ambiguous"]
+Status = Literal[
+    "verified",  # the stored gold is right
+    "corrected",  # the stored gold was wrong and the question has one answer
+    "decided",  # the question allows several answers; the gold follows a decision
+    "excluded",  # the question has no single answer; it is not in the new dataset
+]
 Cause = Literal[
     "unit_error",  # distance used where a duration is needed
     "other_question",  # the formula answers a different question
@@ -76,9 +81,10 @@ class NumericGoldRecord(BaseModel):
     item_id: str
     status: Status
     old_gold: str
-    new_gold: str
+    new_gold: str | None  # None for excluded questions
     solution: str
     other_readings: dict[str, str]
+    decision: str | None = None  # key in DECISIONS
     cause: Cause | None = None
     note: str | None = None
 
@@ -97,10 +103,14 @@ class Defect:
 
 @dataclass(frozen=True)
 class Decision:
-    """A question about the meaning of some items that only the project owner can settle."""
+    """How the items whose answer depends on the reading are treated.
+
+    `use_solution` makes the solution the gold; otherwise the items leave the dataset.
+    """
 
     items: tuple[str, ...]
     question: str
+    use_solution: bool
 
 
 def _one_decimal(value: Fraction) -> Fraction:
@@ -305,59 +315,74 @@ DEFECTS: dict[str, Defect] = {
     ),
 }
 
-# Keys are the decision numbers in docs/proje-sahibi/20-sayisal-altin-kararlari.md.
+# Keys are the decision numbers in docs/proje-sahibi/20-sayisal-altin-kararlari.md. The owner
+# reported the file as filled in, but no copy with marks was found. The options recommended there
+# are applied (2026-12-23); to change one, edit it here and run `build` and `labels` again.
 DECISIONS: dict[str, Decision] = {
     "20.1": Decision(
         ("018-01", "082-06", "082-07", "082-08"),
         "'Her saat başında mola' çalışma saati kadar mola mı, bir eksiği mi?",
+        use_solution=True,
     ),
     "20.2": Decision(
         ("024-06", "024-07"),
         "'Kaç fazladır' sorusunda sayı daha azsa cevap negatif mi, farkın büyüklüğü mü?",
+        use_solution=True,
     ),
     "20.3": Decision(
         ("039-03", "039-04", "039-05"),
         "İadeler net çıktıdan ayrıca mı düşülür, fire içinde zaten düşülmüş müdür?",
+        use_solution=True,
     ),
     "20.4": Decision(
         ("051-06", "051-07", "051-08"),
         "İki günde iki ayrı parti mi var, tek parti iki kez mi fire veriyor?",
+        use_solution=True,
     ),
     "20.5": Decision(
         ("066-03", "066-04"),
         "Kesirli gün mü yazılır, yukarı yuvarlanmış tam gün mü?",
+        use_solution=True,
     ),
     "20.6": Decision(
         ("080-06", "080-07", "080-08"),
         "Yarım dolan raf gereken raflara sayılır mı?",
+        use_solution=True,
     ),
     "20.7": Decision(
         ("066-06", "066-07", "066-08"),
         "Soru 'tüm değerler tam sayıdır' diyor ama sonuç kesirli; soru çıkarılsın mı?",
+        use_solution=False,
     ),
     "20.8": Decision(
         ("014-05", "014-07", "014-08"),
         "Oturum molaları günlük eğitim sınırına dahil mi?",
+        use_solution=False,
     ),
     "20.9": Decision(
         ("049-06", "049-07", "049-08"),
         "Kademe yüzdeleri neyin yüzdesi? Soru bunu söylemiyor.",
+        use_solution=False,
     ),
     "20.10": Decision(
         ("057-06", "057-07", "057-08"),
         "Ek sipariş kalan bütçeden mi ödeniyor, bütçe dışından mı?",
+        use_solution=False,
     ),
     "20.11": Decision(
         ("062-05",),
         "45 dakikada bir mola, toplam süreye göre mi çalışılan süreye göre mi sayılır?",
+        use_solution=False,
     ),
     "20.12": Decision(
         ("067-07", "067-08"),
         "Aşım cezası hangi birim fiyat üzerinden? Soru bunu söylemiyor.",
+        use_solution=False,
     ),
     "20.13": Decision(
         ("073-06", "073-07", "073-08"),
         "İndirim eşiği siparişin tamamına mı, her ürün türüne ayrı mı?",
+        use_solution=False,
     ),
 }
 _DECISION_BY_ITEM = {item: key for key, decision in DECISIONS.items() for item in decision.items}
@@ -388,30 +413,28 @@ def _audit_item(item: RouteItem) -> NumericGoldRecord:
         other_readings={name: value for name, value in readings.items() if value != solution},
     )
     short_id = item.item_id.removeprefix(_ID_PREFIX)
-    decision = _DECISION_BY_ITEM.get(short_id)
-    if decision is not None and gold in {solution, *readings.values()}:
-        note = f"Karar {decision}: {DECISIONS[decision].question}"
-        return record.model_copy(update={"status": "pending_ambiguous", "note": note})
-    if gold == solution:
+    key = _DECISION_BY_ITEM.get(short_id)
+    if key is None and gold == solution:
         return record
     if short_id in _WHOLE_COUNTS and gold == _text(down(solve(item))):
         return record.model_copy(update={"note": _WHOLE_COUNT_NOTE})
 
-    defect = DEFECTS.get(variant_key(item))
-    if defect is None or gold != _text(defect.faulty(*question_numbers(item.prompt))):
-        msg = f"{item.item_id}: gold {gold}, solution {solution}; document the defect in DEFECTS"
-        raise ValueError(msg)
-    if decision is not None:
-        note = f"{defect.reason} Karar {decision}: {DECISIONS[decision].question}"
-        update = {"status": "pending_wrong", "cause": defect.cause, "note": note}
-    else:
-        update = {
-            "status": "corrected",
-            "new_gold": solution,
-            "cause": defect.cause,
-            "note": defect.reason,
-        }
-    return record.model_copy(update=update)
+    update: dict[str, Any] = {"status": "corrected", "new_gold": solution}
+    notes = []
+    if gold not in {solution, *readings.values()} or key is None:
+        defect = DEFECTS.get(variant_key(item))
+        if defect is None or gold != _text(defect.faulty(*question_numbers(item.prompt))):
+            msg = f"{item.item_id}: gold {gold}, solution {solution}; document it in DEFECTS"
+            raise ValueError(msg)
+        update["cause"] = defect.cause
+        notes.append(defect.reason)
+    if key is not None:
+        decision = DECISIONS[key]
+        update["status"] = "decided" if decision.use_solution else "excluded"
+        update["new_gold"] = solution if decision.use_solution else None
+        update["decision"] = key
+        notes.append(f"Karar {key}: {decision.question}")
+    return record.model_copy(update=update | {"note": " ".join(notes)})
 
 
 def audit_numeric_golds(items: Iterable[RouteItem]) -> list[NumericGoldRecord]:
@@ -420,27 +443,28 @@ def audit_numeric_golds(items: Iterable[RouteItem]) -> list[NumericGoldRecord]:
 
 
 def build(src: Path, dst: Path, audit_out: Path) -> list[NumericGoldRecord]:
-    """Write the audit records and a copy of `src` with only the certain errors replaced."""
+    """Write the audit records and a copy of `src` with the new golds, without excluded items."""
     if src.resolve() in {dst.resolve(), audit_out.resolve()}:
         msg = f"Refusing to overwrite the source dataset {src}"
         raise ValueError(msg)
     items = load_route_items(src)
     records = audit_numeric_golds(items)
     new_golds = {record.item_id: record.new_gold for record in records}
-    fixed = (
-        item.model_copy(update={"gold_answer": new_golds.get(item.item_id, item.gold_answer)})
+    fixed = [
+        item.model_copy(update={"gold_answer": gold})
         for item in items
-    )
+        if (gold := new_golds.get(item.item_id, item.gold_answer)) is not None
+    ]
     dst.write_bytes("".join(it.model_dump_json() + "\n" for it in fixed).encode("utf-8"))
     audit_out.write_bytes("".join(r.model_dump_json() + "\n" for r in records).encode("utf-8"))
     return records
 
 
-# --- Effect on the oracle labels ---------------------------------------------------
+# --- New oracle labels --------------------------------------------------------------
 
 
-def _label(gold: str, answers: Mapping[str, Sequence[str]]) -> tuple[str, dict[str, float]]:
-    """Oracle label and mean score per tier when `gold` is the reference."""
+def _label(gold: str, answers: Mapping[str, Sequence[str]]) -> dict[str, Any]:
+    """The fields of an `oracle_labels.jsonl` row that depend on the gold."""
     threshold = threshold_for_scorer("numeric")
     scores = {
         tier: [numeric_tolerance_score(answer, gold) for answer in answers[tier]]
@@ -449,42 +473,57 @@ def _label(gold: str, answers: Mapping[str, Sequence[str]]) -> tuple[str, dict[s
     sufficient = {
         tier: is_sufficient(values, correct_threshold=threshold) for tier, values in scores.items()
     }
-    means = {tier: sum(values) / len(values) for tier, values in scores.items()}
-    return oracle_label(sufficient, DEFAULT_TIER_ORDER).label, means
-
-
-def _summary(rows: Sequence[Mapping[str, Any]], when: str) -> dict[str, Any]:
-    counts = Counter(row[when][0] for row in rows)
+    label = oracle_label(sufficient, DEFAULT_TIER_ORDER)
     return {
+        "oracle_label": label.label,
+        "non_monotonic": label.non_monotonic,
+        "sufficient_by_tier": sufficient,
+        "repeat_scores_by_tier": scores,
+    }
+
+
+def _summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    counts = Counter(row["oracle_label"] for row in rows)
+    scores = {
+        tier: [score for row in rows for score in row["repeat_scores_by_tier"][tier]]
+        for tier in DEFAULT_TIER_ORDER
+    }
+    return {
+        "n": len(rows),
         "labels": {label: counts[label] for label in (*DEFAULT_TIER_ORDER, UNSOLVABLE)},
         "mean_score": {
-            tier: sum(row[when][1][tier] for row in rows) / len(rows) if rows else None
-            for tier in DEFAULT_TIER_ORDER
+            tier: sum(values) / len(values) if values else None for tier, values in scores.items()
         },
     }
 
 
-def _view(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    return {"n": len(rows), "before": _summary(rows, "before"), "after": _summary(rows, "after")}
+def _views(changes: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    undecided = [change for change in changes if change["record"].decision is None]
+    return {
+        "before": _summary([change["before"] for change in changes]),
+        "after": _summary([change["after"] for change in changes if change["after"]]),
+        "undecided_before": _summary([change["before"] for change in undecided]),
+        "undecided_after": _summary([change["after"] for change in undecided]),
+    }
 
 
-def label_effect(
+def relabel(
     records: Sequence[NumericGoldRecord],
     outputs: Iterable[Mapping[str, Any]],
-    official: Iterable[Mapping[str, Any]],
-) -> dict[str, Any]:
-    """Compare the numeric oracle labels under the old and the new golds.
+    official: Sequence[Mapping[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Return the official label rows under the new golds and a summary of what changed.
 
     `outputs` are release rows (train/validation responses), `official` the rows of
-    `oracle_labels.jsonl`. Raises if the responses are not the labeled ones or if the old golds
-    do not reproduce the official label.
+    `oracle_labels.jsonl`. Rows of excluded questions are left out. Raises if the responses are
+    not the labeled ones or if the old golds do not reproduce the official row.
     """
     by_item: dict[str, dict[str, list[Mapping[str, Any]]]] = {}
     for row in outputs:
         by_item.setdefault(str(row["item_id"]), {}).setdefault(str(row["tier"]), []).append(row)
     official_by_id = {str(row["item_id"]): row for row in official}
 
-    rows: list[dict[str, Any]] = []
+    changes: dict[str, dict[str, Any]] = {}
     for record in records:
         expected = official_by_id[record.item_id]
         answers: dict[str, list[str]] = {}
@@ -497,43 +536,62 @@ def label_effect(
             answers[tier] = [str(r["response_text"] or "") for r in repeats]
             split = str(repeats[0]["split"])
         before = _label(record.old_gold, answers)
-        if before[0] != expected["oracle_label"]:
-            msg = (
-                f"official label not reproduced for {record.item_id}: "
-                f"{expected['oracle_label']} != {before[0]}"
-            )
+        if any(expected[field] != value for field, value in before.items()):
+            msg = f"official label not reproduced for {record.item_id}: {before}"
             raise ValueError(msg)
-        after = _label(record.new_gold, answers)
-        rows.append({"record": record, "split": split, "before": before, "after": after})
+        after = None if record.new_gold is None else _label(record.new_gold, answers)
+        changes[record.item_id] = {
+            "record": record,
+            "split": split,
+            "before": before,
+            "after": after,
+        }
 
-    groups = {"all": rows}
-    for name in ("train", "validation"):
-        groups[name] = [row for row in rows if row["split"] == name]
-    moved = [row for row in rows if row["before"][0] != row["after"][0]]
-    transitions = Counter(f"{row['before'][0]} -> {row['after'][0]}" for row in moved)
-    return {
+    rows = []
+    for row in official:
+        change = changes.get(str(row["item_id"]))
+        if change is None:
+            rows.append(dict(row))
+        elif change["after"] is not None:
+            rows.append(dict(row) | change["after"])
+
+    kept = [change for change in changes.values() if change["after"] is not None]
+    moved = [c for c in kept if c["before"]["oracle_label"] != c["after"]["oracle_label"]]
+    effect = {
         "views": {
-            name: {
-                "all_items": _view(group),
-                "without_pending": _view(
-                    [row for row in group if not row["record"].status.startswith("pending")]
-                ),
-            }
-            for name, group in groups.items()
+            "all": _views(list(changes.values())),
+            **{
+                name: _views([change for change in changes.values() if change["split"] == name])
+                for name in ("train", "validation")
+            },
         },
-        "transitions": dict(sorted(transitions.items())),
+        "transitions": dict(
+            sorted(
+                Counter(
+                    f"{c['before']['oracle_label']} -> {c['after']['oracle_label']}" for c in moved
+                ).items()
+            )
+        ),
+        "excluded_old_labels": dict(
+            Counter(
+                change["before"]["oracle_label"]
+                for change in changes.values()
+                if change["after"] is None
+            )
+        ),
         "changed_labels": [
             {
-                "item_id": row["record"].item_id,
-                "split": row["split"],
-                "old_gold": row["record"].old_gold,
-                "new_gold": row["record"].new_gold,
-                "before": row["before"][0],
-                "after": row["after"][0],
+                "item_id": change["record"].item_id,
+                "split": change["split"],
+                "old_gold": change["record"].old_gold,
+                "new_gold": change["record"].new_gold,
+                "before": change["before"]["oracle_label"],
+                "after": change["after"]["oracle_label"],
             }
-            for row in moved
+            for change in moved
         ],
     }
+    return rows, effect
 
 
 # --- Command line ------------------------------------------------------------------
@@ -553,7 +611,7 @@ def cmd_build(args: argparse.Namespace) -> None:
 
 
 def cmd_labels(args: argparse.Namespace) -> None:
-    """Write `label_effect.json` into a new directory."""
+    """Write `oracle_labels.jsonl` and `label_effect.json` into a new directory."""
     if args.out_dir.exists():
         msg = f"Output directory already exists: {args.out_dir}"
         raise ValueError(msg)
@@ -563,13 +621,18 @@ def cmd_labels(args: argparse.Namespace) -> None:
         for name in ("train.jsonl", "validation.jsonl")
         for row in _read_jsonl(args.outputs_dir / name)
     ]
-    effect = label_effect(records, outputs, _read_jsonl(args.labels))
+    rows, effect = relabel(records, outputs, _read_jsonl(args.labels))
     args.out_dir.mkdir(parents=True)
+    (args.out_dir / "oracle_labels.jsonl").write_text(
+        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
+        encoding="utf-8",
+        newline="\n",
+    )
     (args.out_dir / "label_effect.json").write_text(
         json.dumps(effect, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     logger.info("Label changes: %s", effect["transitions"])
-    logger.info("Wrote %s", args.out_dir / "label_effect.json")
+    logger.info("Wrote %d labels to %s", len(rows), args.out_dir)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -579,15 +642,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     fix = commands.add_parser("build", help="Write the audit records and the corrected dataset.")
     fix.add_argument("--src", type=Path, default=_DATA / "train_val_1768_v1_draft4.jsonl")
-    fix.add_argument("--dst", type=Path, default=_DATA / "train_val_1768_v1_draft4_numfix1.jsonl")
+    fix.add_argument("--dst", type=Path, default=_DATA / "train_val_1750_v1_draft4_numfix2.jsonl")
     fix.add_argument(
-        "--audit-out", type=Path, default=_DATA / "numeric_gold_audit_v1_draft4_numfix1.jsonl"
+        "--audit-out", type=Path, default=_DATA / "numeric_gold_audit_v1_draft4_numfix2.jsonl"
     )
     fix.set_defaults(run=cmd_build)
 
-    labels = commands.add_parser("labels", help="Compare oracle labels under old and new golds.")
+    labels = commands.add_parser("labels", help="Rebuild oracle_labels.jsonl for the new golds.")
     labels.add_argument(
-        "--audit", type=Path, default=_DATA / "numeric_gold_audit_v1_draft4_numfix1.jsonl"
+        "--audit", type=Path, default=_DATA / "numeric_gold_audit_v1_draft4_numfix2.jsonl"
     )
     labels.add_argument("--labels", type=Path, required=True, help="Official oracle_labels.jsonl.")
     labels.add_argument(

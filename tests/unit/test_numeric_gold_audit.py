@@ -23,8 +23,8 @@ from sayzek.sim.routebench import format_gold_number
 
 RB = Path(__file__).resolve().parents[2] / "data/routebench"
 SRC = RB / "train_val_1768_v1_draft4.jsonl"
-FIXED = RB / "train_val_1768_v1_draft4_numfix1.jsonl"
-AUDIT = RB / "numeric_gold_audit_v1_draft4_numfix1.jsonl"
+FIXED = RB / "train_val_1750_v1_draft4_numfix2.jsonl"
+AUDIT = RB / "numeric_gold_audit_v1_draft4_numfix2.jsonl"
 SRC_SHA256 = "4f365674ddfd74f37f4d3b08b28a9e3a6f33c4282af48560bfb4ebe4c582a10e"
 
 CORRECTED = {
@@ -70,8 +70,49 @@ CORRECTED = {
 }
 # The ±1% scoring tolerance hid these four; comparing at two decimals finds them.
 HIDDEN_BY_TOLERANCE = {"022-01", "022-08", "034-06", "034-07"}
-# The stored gold fits no reading of the question; the right value depends on the reading.
-PENDING_WRONG = {
+# The question allows several answers; the gold is the option applied from decision file 20.
+DECIDED = {
+    "018-01": ("20.1", "10", "11"),
+    "024-06": ("20.2", "56", "-56"),
+    "024-07": ("20.2", "40", "-40"),
+    "039-03": ("20.3", "475.20", "756.80"),
+    "039-04": ("20.3", "302.40", "327.60"),
+    "039-05": ("20.3", "438.90", "617.10"),
+    "051-06": ("20.4", "703.80", "1593"),
+    "051-07": ("20.4", "1003.20", "2196"),
+    "051-08": ("20.4", "1504.80", "3294"),
+    "066-03": ("20.5", "16.60", "12.60"),
+    "066-04": ("20.5", "3.67", "1.67"),
+    "080-06": ("20.6", "30", "31"),
+    "080-07": ("20.6", "91", "93"),
+    "080-08": ("20.6", "46", "48"),
+    "082-06": ("20.1", "15080", "320"),
+    "082-07": ("20.1", "22830", "390"),
+    "082-08": ("20.1", "19860", "300"),
+}
+# The question has no single answer until its text is fixed, so it leaves the dataset.
+EXCLUDED = {
+    "014-05": "20.8",
+    "014-07": "20.8",
+    "014-08": "20.8",
+    "049-06": "20.9",
+    "049-07": "20.9",
+    "049-08": "20.9",
+    "057-06": "20.10",
+    "057-07": "20.10",
+    "057-08": "20.10",
+    "062-05": "20.11",
+    "066-06": "20.7",
+    "066-07": "20.7",
+    "066-08": "20.7",
+    "067-07": "20.12",
+    "067-08": "20.12",
+    "073-06": "20.13",
+    "073-07": "20.13",
+    "073-08": "20.13",
+}
+# Decision items whose stored gold fits no reading of the question at all.
+FITS_NO_READING = {
     "014-07",
     "014-08",
     "039-03",
@@ -88,28 +129,6 @@ PENDING_WRONG = {
     "082-06",
     "082-07",
     "082-08",
-}
-# The question allows several answers and the stored gold is one of them.
-PENDING_AMBIGUOUS = {
-    "014-05",
-    "018-01",
-    "024-06",
-    "024-07",
-    "049-06",
-    "049-07",
-    "049-08",
-    "051-06",
-    "051-07",
-    "051-08",
-    "062-05",
-    "067-07",
-    "067-08",
-    "073-06",
-    "073-07",
-    "073-08",
-    "080-06",
-    "080-07",
-    "080-08",
 }
 # 212.5 and 237.5 works: the stored gold keeps the whole number.
 WHOLE_COUNTS = {"008-01", "008-05"}
@@ -170,9 +189,9 @@ def test_statuses_match_the_hand_written_lists(records: dict[str, Any]) -> None:
     for short_id, record in records.items():
         by_status.setdefault(record.status, set()).add(short_id)
     assert by_status["corrected"] == set(CORRECTED)
-    assert by_status["pending_wrong"] == PENDING_WRONG
-    assert by_status["pending_ambiguous"] == PENDING_AMBIGUOUS
-    assert len(by_status["verified"]) == 392 - 39 - 16 - 19
+    assert by_status["decided"] == set(DECIDED)
+    assert by_status["excluded"] == set(EXCLUDED)
+    assert len(by_status["verified"]) == 392 - 39 - 17 - 18
 
 
 def test_verified_golds_equal_the_solution_exactly(records: dict[str, Any]) -> None:
@@ -202,7 +221,7 @@ def test_documented_faulty_formula_reproduces_the_stored_golds(
         stored = format_gold_number(float(defect.faulty(*question_numbers(item.prompt))))
         assert stored == item.gold_answer, short_id
         checked.add(short_id)
-    assert set(CORRECTED) | PENDING_WRONG <= checked
+    assert set(CORRECTED) | FITS_NO_READING <= checked
 
 
 def test_corrected_answer_does_not_depend_on_the_reading(records: dict[str, Any]) -> None:
@@ -218,15 +237,26 @@ def test_corrected_answer_does_not_depend_on_the_reading(records: dict[str, Any]
     assert disputed == {"082-03", "082-04", "082-05"}
 
 
-def test_pending_golds_stay_unchanged_and_really_depend_on_the_reading(
-    records: dict[str, Any],
+@pytest.mark.parametrize("short_id", sorted(DECIDED))
+def test_decided_gold_is_the_option_from_the_decision_file(
+    short_id: str, records: dict[str, Any]
 ) -> None:
-    for short_id in PENDING_WRONG | PENDING_AMBIGUOUS:
+    record = records[short_id]
+    assert (record.decision, record.old_gold, record.new_gold) == DECIDED[short_id]
+
+
+def test_excluded_questions_have_no_gold(records: dict[str, Any]) -> None:
+    assert {k: records[k].decision for k in EXCLUDED} == EXCLUDED
+    assert all(records[k].new_gold is None for k in EXCLUDED)
+
+
+def test_decisions_cover_only_questions_with_several_readings(records: dict[str, Any]) -> None:
+    assert {k for k, r in records.items() if r.decision} == set(DECIDED) | set(EXCLUDED)
+    for short_id in {*DECIDED, *EXCLUDED}:
         record = records[short_id]
         readings = {record.solution, *record.other_readings.values()}
-        assert record.new_gold == record.old_gold
         assert len(readings) > 1, short_id
-        assert (record.old_gold in readings) == (short_id in PENDING_AMBIGUOUS), short_id
+        assert (record.old_gold not in readings) == (short_id in FITS_NO_READING), short_id
         assert record.note
 
 
@@ -248,19 +278,20 @@ def test_undocumented_mismatch_stops_the_audit(
         audit_numeric_golds([broken])
 
 
-def test_fixed_dataset_changes_only_the_corrected_golds() -> None:
+def test_new_dataset_differs_only_by_the_audit_outcomes() -> None:
     assert hashlib.sha256(SRC.read_bytes()).hexdigest() == SRC_SHA256
     assert b"\r" not in FIXED.read_bytes()
-    old_lines = SRC.read_text(encoding="utf-8").splitlines()
-    new_lines = FIXED.read_text(encoding="utf-8").splitlines()
+    rows = [json.loads(line) for line in SRC.read_text(encoding="utf-8").splitlines()]
+    kept = [row for row in rows if _short(row["item_id"]) not in EXCLUDED]
+    fixed = [json.loads(line) for line in FIXED.read_text(encoding="utf-8").splitlines()]
+    assert (len(rows), len(fixed)) == (1768, 1750)
     changed = {}
-    for old_line, new_line in zip(old_lines, new_lines, strict=True):
-        if old_line == new_line:
+    for old, new in zip(kept, fixed, strict=True):
+        if old == new:
             continue
-        old, new = json.loads(old_line), json.loads(new_line)
         changed[_short(old["item_id"])] = (old.pop("gold_answer"), new.pop("gold_answer"))
         assert old == new
-    assert changed == CORRECTED
+    assert changed == CORRECTED | {k: (old, new) for k, (_, old, new) in DECIDED.items()}
 
 
 def test_committed_files_equal_a_fresh_build(tmp_path: Path) -> None:
@@ -283,17 +314,33 @@ def test_build_refuses_to_overwrite_the_source(tmp_path: Path) -> None:
     assert hashlib.sha256(src.read_bytes()).hexdigest() == SRC_SHA256
 
 
-# --- Effect on oracle labels ------------------------------------------------------
+# --- New oracle labels ------------------------------------------------------------
 
 ANSWERS = {
     # Small tier answers the corrected value; the old gold called the item unsolvable.
     "rb1-num-050-06": {"small": "3 3 8", "medium": "5 2 3", "large": "3 3 3"},
     # Unchanged gold: medium is the cheapest sufficient tier before and after.
     "rb1-num-048-01": {"small": "34 34 35", "medium": "35 35 1", "large": "35 35 35"},
-    # Pending question: counted with the old gold, dropped in the "without_pending" view.
+    # Decided gold 320: only the large tier answers it.
     "rb1-num-082-06": {"small": "300 300 300", "medium": "1 1 1", "large": "320 320 320"},
+    # Excluded question: counted before, absent from the new labels.
+    "rb1-num-049-06": {"small": "960000 960000 1", "medium": "1 1 1", "large": "1 1 1"},
 }
-SPLITS = {"rb1-num-050-06": "validation", "rb1-num-048-01": "train", "rb1-num-082-06": "train"}
+OLD_LABELS = {
+    "rb1-num-050-06": "unsolvable",
+    "rb1-num-048-01": "medium",
+    "rb1-num-082-06": "unsolvable",
+    "rb1-num-049-06": "small",
+}
+OLD_SCORES = {
+    "rb1-num-050-06": {"small": [0, 0, 0], "medium": [0, 0, 0], "large": [0, 0, 0]},
+    "rb1-num-048-01": {"small": [0, 0, 100], "medium": [100, 100, 0], "large": [100, 100, 100]},
+    "rb1-num-082-06": {"small": [0, 0, 0], "medium": [0, 0, 0], "large": [0, 0, 0]},
+    "rb1-num-049-06": {"small": [100, 100, 0], "medium": [0, 0, 0], "large": [0, 0, 0]},
+}
+SPLITS = {item_id: "train" for item_id in ANSWERS} | {"rb1-num-050-06": "validation"}
+# A row of another package must be copied as it is.
+OTHER_ROW = {"item_id": "rb1-ext-001-01", "package": "extraction", "oracle_label": "small"}
 
 
 def _outputs() -> list[dict[str, Any]]:
@@ -313,71 +360,99 @@ def _outputs() -> list[dict[str, Any]]:
 
 
 def _official() -> list[dict[str, Any]]:
-    labels = {
-        "rb1-num-050-06": "unsolvable",
-        "rb1-num-048-01": "medium",
-        "rb1-num-082-06": "unsolvable",
-    }
-    return [
+    numeric = [
         {
             "item_id": item_id,
             "package": "numeric",
             "oracle_label": label,
+            "non_monotonic": label == "small",  # small is enough, medium is not
+            "sufficient_by_tier": {t: sum(s) >= 200 for t, s in OLD_SCORES[item_id].items()},
+            "repeat_scores_by_tier": OLD_SCORES[item_id],
             "content_hashes_by_tier": {
                 tier: [f"{item_id}/{tier}/{r}" for r in range(3)] for tier in ANSWERS[item_id]
             },
         }
-        for item_id, label in labels.items()
+        for item_id, label in OLD_LABELS.items()
     ]
+    return [OTHER_ROW, *numeric]
 
 
-def _effect_records(records: dict[str, Any]) -> list[Any]:
+def _relabel_records(records: dict[str, Any]) -> list[Any]:
     return [records[_short(item_id)] for item_id in ANSWERS]
 
 
+def test_relabel_rewrites_only_rows_with_a_new_gold(records: dict[str, Any]) -> None:
+    from scripts.fix_numeric_golds import relabel
+
+    rows, _ = relabel(_relabel_records(records), _outputs(), _official())
+
+    old = {row["item_id"]: row for row in _official()}
+    new = {row["item_id"]: row for row in rows}
+    assert list(new) == [item_id for item_id in old if item_id != "rb1-num-049-06"]
+    assert new["rb1-ext-001-01"] == OTHER_ROW
+    assert new["rb1-num-048-01"] == old["rb1-num-048-01"]
+    assert new["rb1-num-050-06"] == old["rb1-num-050-06"] | {
+        "oracle_label": "small",
+        "non_monotonic": True,
+        "sufficient_by_tier": {"small": True, "medium": False, "large": True},
+        "repeat_scores_by_tier": {
+            "small": [100, 100, 0],
+            "medium": [0, 0, 100],
+            "large": [100, 100, 100],
+        },
+    }
+    assert new["rb1-num-082-06"]["oracle_label"] == "large"
+
+
 def test_label_effect_compares_before_and_after(records: dict[str, Any]) -> None:
-    from scripts.fix_numeric_golds import label_effect
+    from scripts.fix_numeric_golds import relabel
 
-    effect = label_effect(_effect_records(records), _outputs(), _official())
+    _, effect = relabel(_relabel_records(records), _outputs(), _official())
 
-    assert effect["transitions"] == {"unsolvable -> small": 1}
-    assert effect["changed_labels"] == [
-        {
-            "item_id": "rb1-num-050-06",
-            "split": "validation",
-            "old_gold": "9",
-            "new_gold": "3",
-            "before": "unsolvable",
-            "after": "small",
-        }
-    ]
-    everything = effect["views"]["all"]["all_items"]
-    assert everything["n"] == 3
-    assert everything["before"]["labels"] == {"small": 0, "medium": 1, "large": 0, "unsolvable": 2}
-    assert everything["after"]["labels"] == {"small": 1, "medium": 1, "large": 0, "unsolvable": 1}
-    assert everything["after"]["mean_score"]["large"] == pytest.approx(200 / 3)
-    without_pending = effect["views"]["all"]["without_pending"]
-    assert without_pending["n"] == 2
-    assert without_pending["after"]["labels"]["unsolvable"] == 0
-    assert effect["views"]["validation"]["all_items"]["n"] == 1
-
-
-def test_label_effect_needs_the_official_labels_reproduced(records: dict[str, Any]) -> None:
-    from scripts.fix_numeric_golds import label_effect
-
-    official = _official()
-    official[0]["oracle_label"] = "large"
-    with pytest.raises(ValueError, match="official label not reproduced for rb1-num-050-06"):
-        label_effect(_effect_records(records), _outputs(), official)
+    assert effect["transitions"] == {"unsolvable -> large": 1, "unsolvable -> small": 1}
+    assert effect["excluded_old_labels"] == {"small": 1}
+    assert effect["changed_labels"][0] == {
+        "item_id": "rb1-num-050-06",
+        "split": "validation",
+        "old_gold": "9",
+        "new_gold": "3",
+        "before": "unsolvable",
+        "after": "small",
+    }
+    views = effect["views"]["all"]
+    assert {name: view["n"] for name, view in views.items()} == {
+        "before": 4,
+        "after": 3,
+        "undecided_before": 2,
+        "undecided_after": 2,
+    }
+    assert views["before"]["labels"] == {"small": 1, "medium": 1, "large": 0, "unsolvable": 2}
+    assert views["after"]["labels"] == {"small": 1, "medium": 1, "large": 1, "unsolvable": 0}
+    assert views["after"]["mean_score"]["large"] == pytest.approx(100)
+    assert views["undecided_after"]["labels"]["large"] == 0
+    assert effect["views"]["validation"]["after"]["n"] == 1
 
 
-def test_label_effect_rejects_outputs_of_another_run(records: dict[str, Any]) -> None:
-    from scripts.fix_numeric_golds import label_effect
+def test_relabel_needs_the_official_labels_reproduced(records: dict[str, Any]) -> None:
+    from scripts.fix_numeric_golds import relabel
+
+    for field, wrong in (
+        ("oracle_label", "large"),
+        ("repeat_scores_by_tier", OLD_SCORES["rb1-num-048-01"]),
+    ):
+        official = _official()
+        official[1][field] = wrong
+        with pytest.raises(ValueError, match="official label not reproduced for rb1-num-050-06"):
+            relabel(_relabel_records(records), _outputs(), official)
+
+
+def test_relabel_rejects_outputs_of_another_run(records: dict[str, Any]) -> None:
+    from scripts.fix_numeric_golds import relabel
 
     outputs = _outputs()
     outputs[0]["content_hash"] = "other-run"
     with pytest.raises(ValueError, match="content hash mismatch for rb1-num-050-06/small"):
-        label_effect(_effect_records(records), outputs, _official())
+        relabel(_relabel_records(records), outputs, _official())
 
 
 def test_labels_command_writes_a_new_directory_once(
@@ -391,15 +466,22 @@ def test_labels_command_writes_a_new_directory_once(
         path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
         return path
 
-    audit = write("audit.jsonl", [r.model_dump() for r in _effect_records(records)])
+    audit = write("audit.jsonl", [r.model_dump() for r in _relabel_records(records)])
     labels = write("oracle_labels.jsonl", _official())
     write("outputs/train.jsonl", [r for r in _outputs() if r["split"] == "train"])
     write("outputs/validation.jsonl", [r for r in _outputs() if r["split"] == "validation"])
-    out_dir = tmp_path / "effect"
+    out_dir = tmp_path / "labels"
     args = ["labels", "--audit", str(audit), "--labels", str(labels)]
     args += ["--outputs-dir", str(tmp_path / "outputs"), "--out-dir", str(out_dir)]
 
     assert main(args) == 0
     effect = json.loads((out_dir / "label_effect.json").read_text(encoding="utf-8"))
-    assert effect["transitions"] == {"unsolvable -> small": 1}
+    assert effect["transitions"] == {"unsolvable -> large": 1, "unsolvable -> small": 1}
+    lines = (out_dir / "oracle_labels.jsonl").read_text(encoding="utf-8").splitlines()
+    assert [json.loads(line)["oracle_label"] for line in lines] == [
+        "small",
+        "small",
+        "medium",
+        "large",
+    ]
     assert main(args) == 1
