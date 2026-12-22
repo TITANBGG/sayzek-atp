@@ -40,3 +40,26 @@ uv run python scripts/routebench_review.py export-blind --input data/routebench/
 ## Puanlama
 
 `score-kappa` iki dolu kiti karşılaştırır. Sayısal cevap resmî puanlayıcının toleransıyla (%1), sınıflandırma cevabı resmî etiket eşlemesiyle altına uyuyorsa `dogru`, uymuyorsa `hatali` sayılır. Boş bırakılıp not yazılan satır `belirsiz`, notsuz boş satır yapılmamış sayılır. Rapor her pakette uyumu, κ'yı ve hata oranının iki sınırını verir: ikisinin de reddettiği altınlar (alt sınır) ve en az birinin onaylamadığı altınlar (üst sınır).
+
+## Duyarlılık analizi
+
+23 Aralık 2026'da, tam denetim cevapları altınlarla karşılaştırıldıktan sonra, ama hiçbir yeni puan veya etiket hesaplanmadan önce yazıldı. Soru şu: 3. aşamanın sonuçları kusurlu altınlara ve katı puanlamaya ne kadar bağlı?
+
+Resmî puanlayıcı (`v1.4`), veri dosyası ve etiketler değişmez. İki senaryo ayrı klasörlerde hesaplanır ve yalnızca bu soruyu yanıtlar. Senaryolardan yeni yönlendirici, eşik veya hedef seçilmez.
+
+| Senaryo | Sorular | Neyi doğru sayar |
+| :--- | :--- | :--- |
+| **T (toleranslı)** | 1.358 sorunun hepsi | Savunulabilir her cevabı |
+| **K (kesin küme)** | Altını tek cevap olarak doğrulanmış sorular | Aynı kuralları, geriye kalan sorularda |
+
+Kurallar:
+
+1. **Sınıflandırma.** T'de altın, benim ilk tercihim ve önceden yazdığım diğer savunulabilir seçenekler doğrudur. Yanlış bulunan altın listeden çıkar. K'de yanlış ve belirsiz sorular yoktur.
+2. **Ajan.** İlk çağrı, kabul edilen ilk adımlardan biri olmalıdır. Sonraki her çağrı altın izdeki ayrı bir adıma uymalıdır, sıra aranmaz. Serbest metin argümanlarının değeri karşılaştırılmaz: `aciklama`, `body`, `description`, `gerekce`, `iade_nedeni`, `iptal_nedeni`, `issue_description`, `mesaj`, `message`, `neden`, `note`, `notes`, `reason`, `resolution_note`, `scope`, `subject`. İsteğe bağlı bir argüman iki taraftan birinde yoksa karşılaştırılmaz. `include_history` hiçbir görevde geçmediği için hiç karşılaştırılmaz. Diğer bütün argümanlar birebir uymalıdır.
+3. **Bilgi çıkarma.** Resmî puanı geçen cevap doğrudur. Geçemeyen farklı cevapları katman adını görmeden okurum. Sorulan bilgiyi eksiksiz ve çelişkisiz veren cevap aynı içerik sayılır. Fazladan kelime, metinde geçiyor ve cevabı değiştirmiyorsa kabul edilir. Eksik kelime, soru onu zaten söylüyorsa (örneğin birim) veya yalnızca ek ya da niteleme ise kabul edilir.
+4. **Sayısal.** Resmî tolerans kalır. T'de sayısal denetimde kaydedilmiş diğer okumalar da kabul edilir. K'de kararla çözülen 17 ve başka okuması olan 27 soru yoktur.
+5. **Karşılaştırma.** Puanlanmadığı için iki senaryoda da yer almaz.
+
+Her senaryo için 3. aşamanın çıktıları aynı komutlarla yeniden üretilir: katmanların paket başarısı, etiket dağılımı, B1, görev türü kuralı, eğitim bölümünde yeniden aranan yönlendirici, maliyet ve AUROC.
+
+3. aşamanın dört hükmü şunlardır: kalite şartı sağlanmıyor (B1 − yönlendirici farkının üst sınırı 3 puanı aşıyor), maliyet şartı sağlanıyor (tasarruf en az %40), AUROC hedefi sağlanmıyor ve yönlendiricinin görev türü kuralından üstün olduğu gösterilemiyor. İki senaryoda da aynı kalan hüküm altın kalitesinden bağımsız sayılır. Değişen hüküm "altın kalitesine bağlı" diye raporlanır ve düzeltilmiş veriyle yeniden bakılmadan ana iddiada kullanılmaz.
