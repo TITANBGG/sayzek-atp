@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "parent_manifest": "split_manifest_v1_draft4.json",
+  "data_sha256": "430d76aeeb8669d5c403b13834dfe1c7c3dec6f9f2ea84fc2908f8e2ca57a13a",
+  "counts": {
+    "train": 1443,
+    "val": 307
+  },
+  "membership_sha256": {
+    "train": "5a7dda4cf257f570bee5fff46ebb6b3b4d5214dd97b48032c5b071e60b849112",
+    "val": "08820ea9f1dc7319eea60be1c752a224da3953c7277d2541ac8f0a9837110bce"
+  }
+}
