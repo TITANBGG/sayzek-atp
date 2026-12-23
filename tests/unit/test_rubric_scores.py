@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -49,7 +50,14 @@ class ReadingJudge:
 class Case:
     """A stored run of two comparison questions, its blind sheet and the verdicts."""
 
-    def __init__(self, tmp_path: Path, answers: dict[str, str], **fields: Any) -> None:
+    def __init__(
+        self,
+        tmp_path: Path,
+        answers: dict[str, str],
+        *,
+        tiers: Sequence[str] = TIERS,
+        **fields: Any,
+    ) -> None:
         self.root = tmp_path
         self.fx: Fixture = _build(tmp_path)
         rows = read_jsonl(self.fx.data)
@@ -60,7 +68,7 @@ class Case:
         self.items = [RouteItem.model_validate(r) for r in rows if r["scorer_type"] == "rubric"]
         ctx = build_store_context(self.fx.config, self.fx.models, self.fx.store)
         for item in self.items:
-            for tier in TIERS:
+            for tier in tiers:
                 for repeat in range(3):
                     info = ctx.tiers[tier]
                     key = resolve_output_key(
@@ -100,6 +108,7 @@ class Case:
             config_path=self.fx.config,
             models_path=self.fx.models,
             require_complete=True,
+            tiers=tiers,
         )
         asyncio.run(run_judge(self.sheet, config(), ReadingJudge(), tmp_path / "judge"))
         self.judge_dir = tmp_path / "judge" / "test"
@@ -223,6 +232,26 @@ def test_a_partial_sheet_does_not_pass_as_the_whole_run(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="9 answers are not in the sheet.*cmp-77"):
         case.run()
+
+
+def test_a_run_of_one_tier_is_scored_on_its_own(tmp_path: Path) -> None:
+    """The thinking-off answers exist for the large tier only."""
+    case = Case(tmp_path, ANSWERS, tiers=("large",))
+
+    with pytest.raises(ValueError, match="12 answers are not in the sheet"):
+        case.run()
+    rows = case.run("large.json", "--tiers", "large")
+    assert {(row["tier"], row["score"]) for row in rows} == {("large", 100.0)}
+    assert len(rows) == 6
+
+
+def test_labels_need_the_answers_of_every_tier(tmp_path: Path) -> None:
+    case = Case(tmp_path, ANSWERS)
+    labels = ["--labels", str(case.fx.labels), "--labels-out", str(tmp_path / "n")]
+
+    with pytest.raises(SystemExit):
+        case.run("scores.json", "--tiers", "large", *labels)
+    assert not (tmp_path / "scores.json").exists()
 
 
 def test_verdicts_on_other_rubric_lines_are_refused(tmp_path: Path) -> None:

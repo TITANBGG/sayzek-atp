@@ -14,6 +14,7 @@ import hashlib
 import logging
 import shutil
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any
 
@@ -27,19 +28,40 @@ from sayzek.store import OutputRecord, compute_record_sha256
 logger = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True)
+class Experiment:
+    """Answers that the plan takes from one experiment; the plan may give only the repeats."""
+
+    repeats: int
+    tiers: Sequence[str] = DEFAULT_TIER_ORDER
+    packages: Sequence[str] | None = None  # `None`: all
+    data: str | None = None  # `None`: the question file of the store section
+
+
+def _experiment(name: str, entry: int | Mapping[str, Any]) -> Experiment:
+    if isinstance(entry, int):
+        return Experiment(entry)
+    if unknown := set(entry) - {field.name for field in fields(Experiment)}:
+        msg = f"Unknown options of {name}: {sorted(unknown)}"
+        raise ValueError(msg)
+    return Experiment(**entry)
+
+
 def scored_answers(plan: Mapping[str, Any], root: Path) -> list[OutputRecord]:
     """Stored answers that the plan needs; a missing one raises `KeyError` with its name."""
     store = plan["store"]
     judged = judged_scores(root / store["labels"])
-    items = [it for it in load_route_items(Path(store["data"])) if is_scored(it, judged)]
     answers: list[OutputRecord] = []
-    for config, repeats in store["experiments"].items():
+    for config, entry in store["experiments"].items():
+        experiment = _experiment(config, entry)
         ctx = build_store_context(Path(config), Path(store["models"]), root / store["root"])
         answers += [
             ctx.record(item, tier, repeat)
-            for item in items
-            for tier in DEFAULT_TIER_ORDER
-            for repeat in range(repeats)
+            for item in load_route_items(Path(experiment.data or store["data"]))
+            if is_scored(item, judged)
+            and (experiment.packages is None or item.package in experiment.packages)
+            for tier in experiment.tiers
+            for repeat in range(experiment.repeats)
         ]
     return answers
 

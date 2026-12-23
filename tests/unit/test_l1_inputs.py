@@ -66,6 +66,31 @@ def test_store_check_covers_every_experiment_with_its_own_repeats(plan: dict[str
     assert {row.repeat_idx for row in answers[234:]} == {0}
 
 
+def test_an_experiment_may_hold_only_some_tiers_and_packages(plan: dict[str, Any]) -> None:
+    """The thinking-off run asked comparison questions to the large tier only."""
+    shutil.copyfile("exp.yaml", "second.yaml")
+    part = {"repeats": 1, "tiers": ["large"], "packages": ["numeric"]}
+    plan["store"]["experiments"]["second.yaml"] = part
+    added = l1_inputs.scored_answers(plan, Path("local"))[234:]
+    assert {(row.tier, row.repeat_idx) for row in added} == {("large", 0)}
+    assert added and all(row.item_id.startswith("num-") for row in added)
+
+
+def test_an_experiment_may_answer_another_question_file(plan: dict[str, Any]) -> None:
+    shutil.copyfile("exp.yaml", "second.yaml")
+    first = Path("train_val.jsonl").read_text("utf-8").split("\n")[0]
+    Path("other.jsonl").write_text(first + "\n", "utf-8")
+    plan["store"]["experiments"]["second.yaml"] = {"repeats": 1, "data": "other.jsonl"}
+    added = l1_inputs.scored_answers(plan, Path("local"))[234:]
+    assert [row.item_id for row in added] == [json.loads(first)["item_id"]] * 3
+
+
+def test_a_mistyped_experiment_option_is_refused(plan: dict[str, Any]) -> None:
+    plan["store"]["experiments"]["exp.yaml"] = {"repeats": 3, "tier": ["large"]}
+    with pytest.raises(ValueError, match="tier"):
+        l1_inputs.scored_answers(plan, Path("local"))
+
+
 def test_judged_comparison_questions_need_their_answers_too(
     plan: dict[str, Any], caplog: pytest.LogCaptureFixture
 ) -> None:

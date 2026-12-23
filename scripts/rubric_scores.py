@@ -31,6 +31,7 @@ from scripts.faz1_val_analysis import StoreContext, build_store_context, read_js
 from sayzek.router.types import DEFAULT_TIER_ORDER
 from sayzek.scoring.judge import rubric_score
 from sayzek.sim.b0_b1 import RouteItem
+from sayzek.sim.collect import parse_tiers_arg
 from sayzek.sim.oracle_pipeline import build_oracle_labels
 
 logger = logging.getLogger(__name__)
@@ -57,6 +58,7 @@ def score_answers(
     repeats: int,
     rows: Sequence[Mapping[str, str]],
     verdicts: Mapping[str, Sequence[int] | None],
+    tiers: Sequence[str] = DEFAULT_TIER_ORDER,
 ) -> list[dict[str, Any]]:
     """Score every answer of the run; `rows` is the sheet joined with its key.
 
@@ -65,7 +67,7 @@ def score_answers(
     expected = [
         (item_id, tier, repeat)
         for item_id in sorted(questions)
-        for tier in DEFAULT_TIER_ORDER
+        for tier in tiers
         for repeat in range(repeats)
     ]
     judged = {(row["item_id"], row["tier"], int(row["repeat_idx"])): row for row in rows}
@@ -169,11 +171,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--models", type=Path, default=Path("configs/models.yaml"))
     parser.add_argument("--store", type=Path, default=Path("runs/store-v1"))
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument(
+        "--tiers", type=parse_tiers_arg, help="Tiers that the experiment asked; default: all"
+    )
     parser.add_argument("--labels", type=Path, help="Label file with waiting comparison rows")
     parser.add_argument("--labels-out", type=Path, help="New label file with those rows filled")
     args = parser.parse_args(argv)
     if (args.labels is None) != (args.labels_out is None):
         parser.error("--labels and --labels-out belong together")
+    if args.labels is not None and args.tiers is not None:
+        parser.error("A label needs the answers of every tier")
     questions = {
         row["item_id"]: row for row in read_jsonl(args.data) if row["scorer_type"] == "rubric"
     }
@@ -184,6 +191,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         args.repeats,
         decode_blind_sheet(args.sheet, args.key),
         read_verdicts(args.judge_dir, args.sheet),
+        args.tiers or DEFAULT_TIER_ORDER,
     )
     _write_new(args.out, json.dumps(scores, ensure_ascii=False, indent=1) + "\n")
     if args.labels is not None:

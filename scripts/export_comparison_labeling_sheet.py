@@ -8,7 +8,7 @@ import json
 import logging
 import random
 from collections import Counter, defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -17,12 +17,14 @@ from sayzek.config import load_yaml_config
 from sayzek.gateway.app import load_runtime_config
 from sayzek.sim.b0_b1 import (
     RouteItem,
+    TierPricing,
     load_route_items,
     load_sampling_config,
     load_tier_pricing,
     parse_key_version,
     resolve_output_key,
 )
+from sayzek.sim.collect import filter_tiers, parse_tiers_arg
 from sayzek.store import ImmutableParquetStore, OutputRecord
 
 logger = logging.getLogger(__name__)
@@ -85,6 +87,7 @@ def _collect_records_from_config(
     config_path: Path,
     models_path: Path,
     repeats: Sequence[int],
+    tiers: Mapping[str, TierPricing],
 ) -> dict[str, list[OutputRecord]]:
     cfg = load_yaml_config(config_path)
     key_version = parse_key_version(cfg.get("key_version", "v1"))
@@ -94,7 +97,6 @@ def _collect_records_from_config(
     request_logprobs = bool(collect_cfg.get("request_logprobs", True))
     top_logprobs = int(collect_cfg.get("top_logprobs", 5))
     sampling_params, tier_sampling_params = load_sampling_config(cfg, config_path)
-    tiers = load_tier_pricing(models_path)
     default_body = load_runtime_config(
         gateway_yaml=Path("configs/nonexistent-gateway.yaml"), models_yaml=models_path
     ).default_body
@@ -127,12 +129,13 @@ def _collect_records_from_store_scan(
     items: Sequence[RouteItem],
     store: ImmutableParquetStore,
     repeats: Sequence[int],
+    tiers: Mapping[str, TierPricing],
 ) -> dict[str, list[OutputRecord]]:
     wanted_ids = {it.item_id for it in items}
     wanted_repeats = set(repeats)
     grouped: dict[tuple[str, str, int], list[OutputRecord]] = defaultdict(list)
     for rec in store.iter_all():
-        if rec.item_id in wanted_ids and rec.repeat_idx in wanted_repeats:
+        if rec.item_id in wanted_ids and rec.repeat_idx in wanted_repeats and rec.tier in tiers:
             grouped[(rec.item_id, rec.tier, rec.repeat_idx)].append(rec)
 
     by_item: dict[str, list[OutputRecord]] = defaultdict(list)
@@ -154,10 +157,12 @@ def export_comparison_labeling_sheet(
     models_path: Path = DEFAULT_MODELS,
     require_complete: bool = False,
     excel_bom: bool = False,
+    tiers: Sequence[str] | None = None,
 ) -> ExportSummary:
     """Export blind model responses for calibration items to CSV plus a separate key CSV.
 
     Questions of other packages in the file are left out, so it may be a whole data file.
+    `tiers` limits the sheet to the tiers that an experiment asked; the default is all of them.
     """
     items = sorted(
         (it for it in load_route_items(calibration_path) if it.scorer_type == "rubric"),
@@ -173,16 +178,16 @@ def export_comparison_labeling_sheet(
         raise ValueError(msg)
 
     store = ImmutableParquetStore(store_dir)
+    wanted = filter_tiers(load_tier_pricing(models_path), tiers)
     if config_path is not None:
         records_by_item = _collect_records_from_config(
-            items, store, config_path, models_path, repeats
+            items, store, config_path, models_path, repeats, wanted
         )
     else:
-        records_by_item = _collect_records_from_store_scan(items, store, repeats)
+        records_by_item = _collect_records_from_store_scan(items, store, repeats, wanted)
 
     if require_complete:
-        tiers = load_tier_pricing(models_path)
-        expected = {(it.item_id, tier, rep) for it in items for tier in tiers for rep in repeats}
+        expected = {(it.item_id, tier, rep) for it in items for tier in wanted for rep in repeats}
         actual = Counter(
             (rec.item_id, rec.tier, rec.repeat_idx)
             for records in records_by_item.values()
@@ -191,7 +196,7 @@ def export_comparison_labeling_sheet(
         missing = sorted(expected - actual.keys())
         unexpected = sorted(actual.keys() - expected)
         duplicate = sorted(k for k, count in actual.items() if count > 1)
-        if not expected or len(expected) != len(items) * len(tiers) * len(repeats):
+        if not expected or len(expected) != len(items) * len(wanted) * len(repeats):
             raise ValueError("Require distinct items, tiers and repeats, all non-empty")
         if missing or unexpected or duplicate:
             raise ValueError(
@@ -359,6 +364,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--key-out", type=Path, default=DEFAULT_KEY_OUT)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--repeats", type=str, default="0,1,2")
+    parser.add_argument("--tiers", type=parse_tiers_arg, help="For example `large`; default: all")
     parser.add_argument("--config", type=Path, default=None)
     parser.add_argument(
         "--require-complete",
@@ -388,6 +394,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         models_path=args.models,
         require_complete=args.require_complete,
         excel_bom=args.excel_bom,
+        tiers=args.tiers,
     )
     return 0
 
