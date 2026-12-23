@@ -161,11 +161,89 @@ def test_served_message_is_compared_by_its_text() -> None:
     }
     records = [{"key": f"{key}|1|{group}", "score": 1.0} for key, group in served.items()]
     scores = {row.key: 0.5 for row in rows}
-    trial = report.end_to_end_report(load_study_config(CONFIG), rows, scores, records)
+    trial = report.end_to_end_report(load_study_config(CONFIG), rows, scores, records, top_k=1)
     point = trial["no_false_hit"]
     assert (point["paraphrase_hits"], point["paraphrases"]) == (2, 3)
     assert (point["false_hits_on_traps"], point["wrong_topic_served"]) == (0, 1)
     assert point["wrong_topic_pairs"] == [["yakın g2", "Kargom çıktı mı?"]]
+
+
+def test_asking_only_the_nearest_message_loses_hits_and_saves_calls() -> None:
+    rows = _twin_rows()
+    nearest = {
+        "pool/g0-yakin": ["g2", "g0"],  # its own message is only the second one
+        "pool/g1-yakin": ["g1", "g2"],
+        "pool/g2-yakin": ["g2", "g0"],
+        "pool/g0-tuzak_1": ["g0", "g1"],
+    }
+    accepted = {"pool/g0-yakin|2|g0", "pool/g1-yakin|1|g1", "pool/g2-yakin|1|g2"}
+    keys = [f"{q}|{rank}|{g}" for q, groups in nearest.items() for rank, g in enumerate(groups, 1)]
+    records = [{"key": key, "score": 1.0 if key in accepted else float("-inf")} for key in keys]
+    scores = {row.key: 0.5 for row in rows}
+    two, one = (
+        report.end_to_end_report(load_study_config(CONFIG), rows, scores, records, top_k=k)
+        for k in (2, 1)
+    )
+    assert (two["no_false_hit"]["paraphrase_hits"], one["no_false_hit"]["paraphrase_hits"]) == (
+        3,
+        2,
+    )
+    assert two["no_false_hit"]["calls_per_message"] == 1.5
+    assert one["no_false_hit"]["calls_per_message"] == 1.0
+
+
+def test_border_report_counts_the_pairs_the_blind_check_removed() -> None:
+    dropped = [
+        {"pair_id": "a", "label": "hard_negative", "blind_answer": "belirsiz"},
+        {"pair_id": "b", "label": "hard_negative", "blind_answer": "belirsiz"},
+        {"pair_id": "c", "label": "positive", "blind_answer": "hayir"},
+    ]
+    scores = {"llm_small": {"dropped/a": 2.0, "dropped/b": 0.5, "dropped/c": -1.0}}
+    limits = {"llm_small": {"no_false_hit": 2.0, "one_percent": 1.0, "untuned": 0.0}}
+    counts = {"no_false_hit": 0, "one_percent": 1, "untuned": 2}
+    nothing = {"no_false_hit": 0, "one_percent": 0, "untuned": 0}
+    assert report.border_report(dropped, scores, limits) == {
+        "llm_small": {
+            "hard_negative/belirsiz": {"pairs": 2, **counts},
+            "positive/hayir": {"pairs": 1, **nothing},
+        }
+    }
+
+
+def test_border_command_applies_the_thresholds_of_the_study(tmp_path: Path) -> None:
+    pair = {
+        "pair_id": "g1-tuzak_1",
+        "source_group_id": "g1",
+        "category": "negation",
+        "label": "hard_negative",
+        "query_a": "Kargom geldi mi?",
+        "query_b": "Kargom gelmedi mi?",
+        "blind_answer": "belirsiz",
+    }
+    _jsonl(tmp_path / "dropped.jsonl", [pair])
+    record = {"scorer": "llm_small", "key": "dropped/g1-tuzak_1", "score": 0.7, "revision": "m@1"}
+    _jsonl(tmp_path / "scores.jsonl", [record])
+    points = {"no_false_hit": {"threshold": 1.0}, "one_percent": {"threshold": 0.5}}
+    study = json.dumps({"scorers": {"llm_small": points}})
+    (tmp_path / "analysis.json").write_text(study, "utf-8")
+    out = tmp_path / "border.json"
+    names = {
+        "--dropped": "dropped.jsonl",
+        "--scores": "scores.jsonl",
+        "--analysis": "analysis.json",
+    }
+    arguments = [part for flag, name in names.items() for part in (flag, str(tmp_path / name))]
+    assert report.main(["border", *arguments, "--out", str(out)]) == 0
+    assert json.loads(out.read_text("utf-8")) == {
+        "llm_small": {
+            "hard_negative/belirsiz": {
+                "pairs": 1,
+                "no_false_hit": 0,
+                "one_percent": 1,
+                "untuned": 1,
+            }
+        }
+    }
 
 
 def test_refuses_incomplete_or_mixed_scores() -> None:
@@ -280,6 +358,9 @@ def test_whole_report_recommends_the_fastest_suitable_verifier(tmp_path: Path) -
     trial = result["end_to_end"]["llm_small"]["no_false_hit"]
     assert trial["paraphrase_hits"] == trial["paraphrases"] == GROUPS
     assert (trial["false_hits_on_traps"], trial["wrong_topic_served"]) == (1, 1)
+    nearest_only = result["end_to_end_nearest_only"]["llm_small"]["no_false_hit"]
+    assert (nearest_only["paraphrase_hits"], nearest_only["calls_per_message"]) == (GROUPS, 1.0)
+    assert nearest_only["false_hits_on_traps"] == 0  # the trap was accepted for its second message
     latency = result["latency"]["llm_small"]
     assert latency["p50_ms"] == 302
     assert latency["list_price_cr"] == pytest.approx((100 * 0.378 + 1.285) / 1e6)

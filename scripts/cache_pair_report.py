@@ -1,8 +1,9 @@
 """Compare the cache pair scorers and size the RQ2 test (stage 07).
 
 `analyze` turns the scores of `scripts/score_cache_pairs.py` into cross-validated false hits and
-paraphrase hits, an outside check, retrieval ranks and an end-to-end trial. `size` tabulates how
-many traps the RQ2 test needs. Reading rules were fixed before scoring in
+paraphrase hits, an outside check, retrieval ranks and an end-to-end trial. `border` applies the
+chosen thresholds to the pairs that the blind check removed. `size` tabulates how many traps the
+RQ2 test needs. Reading rules were fixed before scoring in
 docs/superpowers/specs/2026-12-23-cache-paraphrase-design.md
 """
 
@@ -392,8 +393,10 @@ def end_to_end_report(
     rows: Sequence[PairRow],
     scores: Mapping[str, float],
     records: Sequence[Mapping[str, Any]],
+    *,
+    top_k: int,
 ) -> dict[str, Any]:
-    """Serve the first accepted of the nearest messages, with the fold thresholds.
+    """Serve the first accepted of the `top_k` nearest messages, with the fold thresholds.
 
     Two topics can store the same message, and a trap can repeat another topic's message word for
     word. Served messages are therefore compared by their text, not by their topic.
@@ -411,7 +414,9 @@ def end_to_end_report(
     asked = [row for row in pool if row.category != "ascii_mixed"]
     if {row.key for row in asked} != set(order):
         raise ValueError("The candidate scores do not cover the pool")
-    candidates = {key: [group for _, group in sorted(ranked)] for key, ranked in order.items()}
+    candidates = {
+        key: [group for _, group in sorted(ranked)][:top_k] for key, ranked in order.items()
+    }
     report = {}
     for name, share in OPERATING_POINTS.items():
         limits = fold_thresholds(pool, scores, folds, allowed_share=share)
@@ -419,10 +424,14 @@ def end_to_end_report(
         def accept(query: str, group: str, limits: Mapping[int, float] = limits) -> bool:
             return found[query][group] > limits[folds[by_key[query].group]]
 
-        served = {
-            key: None if group is None else message[group]
-            for key, group in first_accepted(candidates, accept).items()
-        }
+        chosen = first_accepted(candidates, accept)
+        served = {key: None if group is None else message[group] for key, group in chosen.items()}
+        calls = [
+            next(
+                (rank for rank, group in enumerate(groups, 1) if group == chosen[key]), len(groups)
+            )
+            for key, groups in candidates.items()
+        ]
         paraphrases = [row for row in asked if row.positive]
         traps = [row for row in asked if not row.positive]
         wrong_topic = [r for r in asked if served[r.key] not in (None, r.stored, r.incoming)]
@@ -433,10 +442,29 @@ def end_to_end_report(
             "traps": len(traps),
             "false_hits_on_traps": false_hits,
             "false_hit_upper": upper_bound(false_hits, len(traps)),
+            "calls_per_message": float(np.mean(calls)),
             "wrong_topic_served": len(wrong_topic),
             "wrong_topic_pairs": [[r.incoming, served[r.key]] for r in wrong_topic],
         }
     return report
+
+
+def border_report(
+    dropped: Sequence[Mapping[str, Any]],
+    scores: Mapping[str, Mapping[str, float]],
+    limits: Mapping[str, Mapping[str, float]],
+) -> dict[str, dict[str, dict[str, int]]]:
+    """Count the accepted pairs among those the blind check removed, by intent and blind answer."""
+    result = {}
+    for scorer, values in scores.items():
+        table: dict[str, Counter[str]] = defaultdict(Counter)
+        for pair in dropped:
+            row = table[f"{pair['label']}/{pair['blind_answer']}"]
+            row["pairs"] += 1
+            for point, limit in limits[scorer].items():
+                row[point] += values[f"dropped/{pair['pair_id']}"] > limit
+        result[scorer] = {kind: dict(row) for kind, row in sorted(table.items())}
+    return result
 
 
 def latency_report(
@@ -503,11 +531,29 @@ def analyze(cfg: StudyConfig, rows: Sequence[PairRow], out_dir: Path) -> dict[st
             for name, spec in cfg.scorers.items()
             if spec.kind == "embedding" and name in scores
         },
-        "end_to_end": {
-            name: end_to_end_report(cfg, rows, scores[name], records)
-            for name, records in candidates.items()
+        **{
+            title: {
+                name: end_to_end_report(cfg, rows, scores[name], records, top_k=top_k)
+                for name, records in candidates.items()
+            }
+            for title, top_k in (
+                ("end_to_end", cfg.end_to_end_top_k),
+                ("end_to_end_nearest_only", 1),  # added after the protocol
+            )
         },
     }
+
+
+def _border(args: argparse.Namespace) -> dict[str, Any]:
+    scorers = json.loads(args.analysis.read_text(encoding="utf-8"))["scorers"]
+    scores = scores_by_scorer(read_records(args.scores), load_pairs("dropped", args.dropped))
+    limits = {
+        # a yes that is likelier than a no has log-odds above zero
+        name: {point: float(scorers[name][point]["threshold"]) for point in OPERATING_POINTS}
+        | {"untuned": 0.0}
+        for name in scores
+    }
+    return border_report(read_records(args.dropped), scores, limits)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -520,12 +566,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     study.add_argument("--pairs", nargs="+", required=True, metavar="SOURCE=PATH")
     study.add_argument("--scores-dir", type=Path, required=True)
     study.add_argument("--out", type=Path, required=True)
+    border = commands.add_parser("border", allow_abbrev=False)
+    border.add_argument("--dropped", type=Path, required=True)
+    border.add_argument("--scores", type=Path, required=True)
+    border.add_argument("--analysis", type=Path, required=True)
+    border.add_argument("--out", type=Path, required=True)
     size = commands.add_parser("size", allow_abbrev=False)
     size.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "size":
             result: Any = size_table(SIZES, TRUE_RATES)
+        elif args.command == "border":
+            result = _border(args)
         else:
             rows = [
                 row
