@@ -23,7 +23,9 @@
 
 "Gereken oran", %40 düşüş için büyük modelin token başına maliyetinin küçüğünkinin en az kaç katı olması gerektiğidir. Cascade'de bu oran 1'in altında: büyük model token başına küçük kadar ucuz olsaydı bile cascade hedefi tutardı.
 
-Bütün politikalar [cost_views.csv](../2026-12-23-1.4-temel-cizgiler/tablolar/cost_views.csv) dosyasında.
+Bütün politikalar [cost_views.csv](../2026-12-23-1.4-temel-cizgiler/tablolar/cost_views.csv) dosyasında. Tek istek görünümünün kalite–maliyet eğrisi:
+
+![Tek istekte GPU-saniye ile kalite. Yatayda B1'in GPU-saniyesinin yüzdesi, dikeyde B1'e göre puan farkı ve %95 güven aralığı](../2026-12-23-1.4-temel-cizgiler/tablolar/quality_cost_gpu.svg)
 
 ## 2. Tek istek görünümü nasıl hesaplandı?
 

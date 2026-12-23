@@ -97,3 +97,7 @@ steps:
     run: >-
       scripts.rq1_table {routing} --routing-dir {out}/routing --search-dir {out}/search
       --size-dir {out}/test-size --t02-dir {out}/online --out-dir {out}/tables
+  # The quality-cost curve of each cost view, drawn from the tables.
+  figures:
+    after: [tables]
+    run: scripts.rq1_figures --tables {out}/tables --out-dir {out}/tables

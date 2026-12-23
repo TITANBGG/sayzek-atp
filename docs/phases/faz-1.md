@@ -23,7 +23,7 @@ TR-RouteBench v1'i (oransal taban 900 soru; nihai boyut `PREREG.md` §4b `K3` il
 | 1.11 | RouteBench test dondurma (SHA-256 `README.md`'de) ve RQ1 tek koşu (Pareto, AUC, GA, paket bazında, AUROC `≥ 0,80`) | Test kümesi tek kez koşuldu; 2. rapor tabloları `make reproduce` ile üretiliyor *(`2026-12-23`: koşunun yolu hazır, test açılmadı. `scripts/frozen_test.py` dondurma, izin ve açılış defterini, `scripts/embed_prompts.py` embedding'i üstleniyor. Provada val soruları test yerine geçti ve aynı tablolar çıktı. [Kılavuz ve takvim](../runbooks/rq1-test-kosusu.md): dondurma 10 Şubat, koşu 12–14 Şubat, açılış 17 Şubat. Sahip kararlarını bekliyor.)* | 1.7, 1.8 | [ ] |
 
 ## Kapı (26 Şub 2027)
-- RQ1 kalite–maliyet Pareto eğrisi (iki maliyet görünümünde ayrı) ve GA'lar hazır.
+- RQ1 kalite–maliyet Pareto eğrisi (iki maliyet görünümünde ayrı) ve GA'lar hazır. *(`2026-12-23`: val eğrileri [1.4](../reports/olcumler/2026-12-23-1.4-temel-cizgiler/README.md) ve [1.6](../reports/olcumler/2026-12-23-1.6-gpu-gorunumu/README.md) raporlarında. Test koşusunda aynı komut test eğrilerini de çizer.)*
 - TR-RouteBench v1 test kümesi donduruldu ve SHA-256 `README.md`'ye işlendi.
 - RQ4 Ocak fizibilite kapısı (T09) yazılı kararı verildi.
 

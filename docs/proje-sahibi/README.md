@@ -8,7 +8,7 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 
 | Ne zaman | İş | Dosya |
 | :--- | :--- | :--- |
-| Bu hafta | Açık PR'ları sırayla birleştir: #79 → #80 → #81 → #82 → #83 → #84 → #85 → #86 → #87 → #88, sonra 4. aşamanın PR'ı. Her seferinde **Create a merge commit** | GitHub |
+| Bu hafta | Açık PR'ları sırayla birleştir: #79 → #80 → #81 → #82 → #83 → #84 → #85 → #86 → #87 → #88 → #89, sonra 4. aşamanın PR'ı. Her seferinde **Create a merge commit** | GitHub |
 | Bu hafta | D1 ve D2'ye altın kontrol kitini ve kalibrasyon sayfalarını ayrı ayrı gönder. İkisi birlikte kişi başına yaklaşık 9–14,5 saat | [22](22-altin-kontrol-kiti.md), [18](18-comparison-kalibrasyon-gonderimi.md) |
 | 4. aşamanın PR'ı açılınca | `runs/` klasörünü harici diske kopyala. Model yanıtlarının başka kopyası yok | [24](24-yedek.md) |
 | 4 Ocak 2027 | T09 pilotunun eşiklerini, bütçesini ve kör etiketleyicisini belirle | [15](15-t09-pilot.md) |

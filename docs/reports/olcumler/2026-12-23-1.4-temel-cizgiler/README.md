@@ -32,7 +32,11 @@
 - **İki basit yönlendirici başarısız.** Tek aşamalı doğrusal model her soruyu küçük modele gönderiyor. Anahtar kelime kuralının AUROC'u yazı turanın (0,5) altında.
 - **Embedding ücreti ilk kez dahil ve küçük.** kNN, iki doğrusal yönlendirici ve tahminli kural her istek için bir embedding çağrısı yapar. EVREN'in liste fiyatı 1 milyon token'a 0,037 CR, soru başına ortalama 300 token gidiyor. Bu, tasarrufu 0,1 puan azaltıyor. Önceki raporlardaki %72,5 ve %63,8 yalnızca yanıt maliyetiydi.
 
-**Kalite–maliyet sınırı.** Ucuzdan pahalıya B0, kNN, cascade, iki aşamalı B3c ve görev türü kuralı. B1 sınırın dışında: kural daha yüksek puanı üçte birinden biraz fazla maliyetle veriyor. Sınırın altında kalan alan 86,21 (en fazla 100). Soru ve bileşen sayıları [packages.csv](tablolar/packages.csv), özet sayılar [summary.csv](tablolar/summary.csv) dosyasında. GPU-saniye görünümü [ayrı raporda](../2026-12-23-1.6-gpu-gorunumu/README.md).
+**Kalite–maliyet eğrisi.** Ucuzdan pahalıya B0, kNN, cascade, iki aşamalı B3c ve görev türü kuralı. B1 eğrinin altında kalıyor: kural daha yüksek puanı üçte birinden biraz fazla maliyetle veriyor. Eğrinin altındaki alan 86,21 (en fazla 100). Soru ve bileşen sayıları [packages.csv](tablolar/packages.csv), özet sayılar [summary.csv](tablolar/summary.csv) dosyasında. GPU-saniye görünümü [ayrı raporda](../2026-12-23-1.6-gpu-gorunumu/README.md).
+
+![Fiyat ile kalite. Yatayda B1'in maliyetinin yüzdesi, dikeyde B1'e göre puan farkı ve %95 güven aralığı](tablolar/quality_cost_price.svg)
+
+İki ölçütü birden karşılayan tek uygulanabilir politika görev türü kuralı: aralığının tamamı −3 puanın üstünde ve maliyeti B1'in %60'ının altında.
 
 ## 2. Rastgele seçime göre kazanç
 
@@ -71,6 +75,8 @@ Aynı örüntü başka verilerde de bildirildi. [Lee (2026)](https://arxiv.org/a
 
 Kalite ölçütü, ilk sütundaki üst sınırın en fazla 3 olmasıdır. Uygulanabilir politikalardan yalnızca görev türü kuralı geçiyor. Bu, B3c'nin kötü olduğunu göstermez: 239 soruyla kaybın 3 puanı aşmadığı gösterilemiyor. Test bölümünün bunu gösterme gücü [test tasarımı raporunda](../2026-12-23-1.1-test-tasarimi/README.md).
 
+**Kesilen yanıtlar sonucu değiştirmiyor.** B1'in 239 yanıtından 3'ü düşünürken 4.096 token sınırına takıldı, boş kaldı ve 0 puan aldı. Bu sorular çıkarılınca B1'in tür kuralıyla farkı −1,13 [−4,75; 2,21], iki aşamalı B3c ile farkı −0,01 [−5,14; 5,90]. Bu ayrım oracle etiketleri için 8 Aralık'ta [sabitlenmişti](../2026-12-08-1.3-oracle-etiketleri/README.md). Öteki politikalar [differences.csv](tablolar/differences.csv) dosyasında (`b1_minus_policy_untruncated`), kesilen yanıt oranları [policies.csv](tablolar/policies.csv) dosyasında (`truncated_pct`).
+
 ## 4. Türü tahmin eden kural
 
 Kural basit: sayısal sorular büyük modele, kalanı küçük modele. Türü artık veri etiketinden okumuyor. 1.119 train sorusunun embedding'iyle eğitilen doğrusal model, sorunun hangi tarafa gideceğini tahmin ediyor. Ayar aranmadı.
@@ -106,7 +112,7 @@ Komut sırayla şunları yapar:
 1. 13 girdinin SHA-256 özetini [plandaki](../../../../configs/reproduce/faz1-trainval.yaml) değerlerle karşılaştırır. Eksik ya da değişmiş girdinin adını yazar ve durur.
 2. Depodaki 12.222 yanıtın (1.358 soru, üç model, üç tekrar) ortak özetini denetler.
 3. Test boyutunu, 40 yönlendirici adayının train sonuçlarını, val kararlarını, cascade kalibrasyonunu, maliyet modelini ve canlı–simülasyon karşılaştırmasını yeniden hesaplar.
-4. [Tabloları](tablolar/) yazar ve yayımlanmış sürümle hücre hücre karşılaştırır.
+4. [Tabloları ve iki eğriyi](tablolar/) yazar, yayımlanmış sürümle karşılaştırır.
 
 Kanıt, 23 Aralık: `git archive` ile çıkarılan kod, dört veri dosyası ve girdi paketi ayrı bir klasöre kondu. Test dosyaları o klasörde yoktu.
 
