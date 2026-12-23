@@ -25,5 +25,6 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 20 | [20-sayisal-altin-kararlari.md](20-sayisal-altin-kararlari.md) | Cevabı okumaya bağlı 35 sayısal soru için 13 karar. Öneriler uygulandı; yalnızca farklı bir seçenek işaretlediysen bildir | 5 dk | [ ] |
 | 21 | [21-ertelenen-kararlar.md](21-ertelenen-kararlar.md) | Ertelediğim önemli kararlar: RQ1'in ana yönlendiricisi, test altınlarının denetimi, puanlayıcı ve kusurlu altınlar, daha zor sorular ve bekleyen diğer kararların listesi | 15 dk | [ ] |
 | 22 | [22-altin-kontrol-kiti.md](22-altin-kontrol-kiti.md) | 200 soruluk kör altın kontrol kitini D1 ve D2'ye ayrı ayrı gönder, dolu hâllerini geri al | 10 dk (+ kişi başına ~5–7 saat) | [ ] |
+| 23 | [23-routellm-kaggle.md](23-routellm-kaggle.md) | Hazır RouteLLM yönlendiricisini Kaggle'da bir kez çalıştır, çıkan dosyayı geri getir *(acil değil)* | ~15 dk | [ ] |
 
 Bunlar bitince Faz 0'ı benim tarafımda nasıl kapatacağımı [04-faz0-kapanis-plani.md](04-faz0-kapanis-plani.md) dosyasında yazdım; orada senden ayrıca bir şey istemiyorum, yalnızca takip için.

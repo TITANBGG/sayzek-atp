@@ -6,6 +6,7 @@ Yeni özellikler, optimizasyonlar veya kapsam dışı fikirler aktif faza eklenm
 - `2026-12-17` — T09 kararı uygun olursa adım çıkarımını ağ geçidine bağlamayı değerlendir. İkinci bir ajan mimarisinde aktarılabilirlik çalışması ayrı örneklem ve mimari kararı gerektirir.
 
 ## Yönlendirme ve cascade
+- `2026-12-23` — **Görev türü kuralı içinde cascade (Faz 1.5):** Aynı tür içinde zor soruyu ayırdığı gösterilen tek sinyal cascade'in güveni (+2,86 puan [1,03; 4,69]). Sayısal sorularda önce küçük modeli deneyip güven düşükse büyüğe geçen, öteki türlerde küçükte kalan bir politika kuralın maliyetini düşürebilir. Val beş kez kullanıldığı için yalnızca train'de çapraz doğrulamayla denenmeli.
 - `2026-12-17` — Yönlendiriciyle ilk basamağı seçip cascade ile yükseltmenin kalite ve maliyet etkisi ayrı bir deneyde incelenebilir. T02 üç düzeni ayrı tutar.
 
 ## Plan v3'ten Bilerek Kapsam Dışı Bırakılanlar

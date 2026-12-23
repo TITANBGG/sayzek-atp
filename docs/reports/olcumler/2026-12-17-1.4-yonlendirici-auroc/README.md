@@ -114,7 +114,7 @@ Depodan 1.132 × 3 × 3 = 10.188 puan ve maliyet çifti bir kez alındı. Ajanla
 
 Ana raporun `results` dizisine hem ana senaryoda hem de çözülemezleri dışlayan duyarlılık senaryosunda `B3c_two_stage` eklendi. 1.6 tablosunda aynı kararlara ait çağrılar, trafik ağırlıkları ve B1 referansı kullanılır. İki aşamalı yönlendirici önceki Pareto ve AUC hesabının dışında ayrı bir karşılaştırma satırıdır. Böylece aynı politika kümesinin AUC'si zaman içinde izlenebilir.
 
-Önceki JSON tüketicilerinin kullandığı `B3a_rule_router` ve `B3a_embedding_lr` anahtarlarının ortak `B3a` öneki korundu. İki satırı tam adları ayırt ediyor. Öneklerden birini değiştirmek geçmiş raporların anahtarlarını değiştirirdi.
+Önceki JSON tüketicilerinin kullandığı `B3a_rule_router` ve `B3a_embedding_lr` anahtarlarının ortak `B3a` öneki korundu. İki satırı tam adları ayırt ediyor. Öneklerden birini değiştirmek geçmiş raporların anahtarlarını değiştirirdi. *(23 Aralık 2026: `B3a` adı plandaki RouteLLM'e ayrıldı; yeni koşularda bu iki satır `B3c_rule_router` ve `B3c_embedding_lr` adını taşıyor. Eski çıktı dosyaları değişmedi.)*
 
 ## Faz 1.6 maliyet görünümü
 

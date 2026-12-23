@@ -23,7 +23,7 @@ Kalite sonucunu değiştiren, yeniden eğitim değil altınlardır. 17 Aralık't
 
 ## 2. Val sonuçları
 
-239 soru, 52 bağımsız bileşen, ilk tekrar. 68 `comparison` sorusu hâlâ puansız, kalan dört paketin ağırlıkları geçici olarak yeniden ölçeklendi. Eski sütun aynı politikanın 244 soruluk `v1_draft4` puanıdır.
+239 soru, 52 bağımsız bileşen, ilk tekrar. 68 `comparison` sorusu hâlâ puansız, kalan dört paketin ağırlıkları geçici olarak yeniden ölçeklendi. Eski sütun aynı politikanın 244 soruluk `v1_draft4` puanıdır. İki `B3a` satırı bizim yönlendiricilerimizdir; [6. aşamadan](../2026-12-23-1.4-temel-cizgiler/README.md) itibaren `B3c` ile anılıyorlar, `B3a` adı plandaki gibi hazır RouteLLM'e ayrıldı.
 
 | Politika | Eski puan | Yeni puan | Yanıt maliyeti (CR) | B1'e göre düşüş | Çıkarım / sayısal / sınıflandırma / ajan |
 | :--- | ---: | ---: | ---: | ---: | :--- |

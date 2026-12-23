@@ -8,11 +8,14 @@ Bu kararların hepsi **test bölümü koşulmadan önce** verilmeli.
 
 Altınlar düzeltilince yönlendiricinin (B3c) "kalite kaybı en fazla 3 puan" iddiası val'de tutmadı: fark −0,10 puan, ama aralık [−5,12; 5,68]. Sayısal soruları büyük, kalanını küçük modele gönderen basit kural iki ölçütü de karşıladı: −1,14 [−4,73; 2,17] ve %63,8 daha ucuz. [Rapor](../reports/olcumler/2026-12-23-1.4-yeniden-hesap/README.md)
 
-- [ ] **A (önerim).** B3c ana yönlendirici kalsın, basit kural da aynı tabloda taban çizgisi olarak yayımlansın. Kuralı val'de iyi göründüğü için ana iddia yapmak, sonuca bakarak seçim yapmak olur.
+- [ ] **A.** B3c ana yönlendirici kalsın, basit kural da aynı tabloda taban çizgisi olarak yayımlansın.
 - [ ] **B.** Ana iddia basit kurala geçsin. Ağ geçidinin görev türünü istekten tahmin etmesi gerekir.
 - [ ] **C.** Önce yönlendirici geliştirilsin, ana iddia sonra seçilsin. Val'e bir kez daha bakmak gerekir.
+- [ ] **D (önerim).** İkisi sırayla sınansın: önce basit kural, o tutarsa B3c. Sıra, test açılmadan `PREREG.md`'ye yazılır. İkinci sınama yalnızca ilki geçerse yapıldığı için yanlış iddia riski artmaz. Politikalar gerçekte B1 ile aynı düzeydeyse ve altınlar bugünkü gibi kalırsa, testte kuralın geçme olasılığı %79–96, B3c'nin %72–79 ([rapor](../reports/olcumler/2026-12-23-1.1-test-tasarimi/README.md)). Bedeli: kural tutmazsa B3c için de kesin bir iddia kurulamaz.
 
 **Sonradan eklenen bilgi (23 Aralık):** [Altın denetiminde](../reports/olcumler/2026-12-23-1.2-altin-kontrolu/README.md) basit kural iki ölçütü de her hesapta karşıladı. B3c'nin kalite sonucu ise altınların kalitesine göre değişti. 3 ve 4 numaralı kararlar bunu etkiler, istersen önce onları ver.
+
+**6. aşamadan sonra (23 Aralık):** Önerim A'dan D'ye döndü. Kuralın türü etiketten bilmesi gerekmiyor: istekten tahmin eden sürüm val'deki bütün sorularda aynı kararı verdi. B3c'nin rastgeleye göre kazancının çoğu da görev türünü bilmekten geliyor. [Rapor](../reports/olcumler/2026-12-23-1.4-temel-cizgiler/README.md) Planda RQ1 "en iyi yönlendirici" için yazılı ve val'de en iyisi basit kural, yani D plana da uyuyor.
 
 Notun: …
 

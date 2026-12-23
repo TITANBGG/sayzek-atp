@@ -2,6 +2,8 @@
 
 > **Güncelleme (23 Aralık 2026):** Sayılar, yanlış sayısal altınlar içeren `v1_draft4` ile hesaplandı. Güncel maliyet tablosu [yeniden hesap raporunda](../2026-12-23-1.4-yeniden-hesap/README.md).
 >
+> **Adlar (23 Aralık 2026):** `B3a` satırları bizim yönlendiricilerimizdir ve artık `B3c` ile başlar; `B3a` adı plandaki gibi hazır RouteLLM'e ayrıldı. `B2_random` yalnızca anahtar kelime kuralının katman oranını kopyalayan tek bir çekiliştir, öteki satırların rastgele karşılığı değildir. Her politikanın kendi rastgele karşılığı [temel çizgi raporunda](../2026-12-23-1.4-temel-cizgiler/README.md).
+>
 > Yeni B3c satırının trafik karışımı ve fiyat duyarlılığı [AUROC taraması ve B3c raporunda](../2026-12-17-1.4-yonlendirici-auroc/README.md) yer alıyor.
 
 ## Kapsam
@@ -19,11 +21,11 @@ Aşağıdaki `CR/öğe` ve `CR/1M token` değerleri model kayıtlarındaki EVREN
 | B4_cascade | 79.43 | 0.00155242 | 382.0 | 4.0643 |
 | B6_oracle | 91.98 | 0.00348079 | 476.2 | 7.3101 |
 
-## Embedding y?nlendiricilerinin yan?t maliyeti
+## Embedding yönlendiricilerinin yanıt maliyeti
 
-A?a??daki tutarlar yaln?zca se?ilen yan?t modellerinin response maliyetidir. qwen3 embedding ?a?r?lar?, yerel router ?al??mas? ve GPU maliyeti dahil de?ildir.
+Aşağıdaki tutarlar yalnızca seçilen yanıt modellerinin response maliyetidir. qwen3 embedding çağrıları, yerel router çalışması ve GPU maliyeti dahil değildir.
 
-| Y?nlendirici | Makro skor | Yan?t CR/??e | Yan?t CR/1M token |
+| Yönlendirici | Makro skor | Yanıt CR/öğe | Yanıt CR/1M token |
 | :--- | ---: | ---: | ---: |
 | B3a embedding LR | 77.05 | 0.00011473 | 0.4177 |
 | B3b kNN embedding | 79.83 | 0.00058190 | 1.9304 |
