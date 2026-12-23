@@ -30,7 +30,7 @@ Toplama, etiketin ertesi günü başlar ve gece gündüz sürer. 10.584 çağrı
 - [ ] Ağ geçidinin yönlendirici dosyası son etiketlerle yenilenmiş ve `configs/gateway.yaml` içindeki yol güncellenmiş. Etiketten sonra ayar değişirse açılış reddedilir. Komutu aşağıda.
 - [ ] Ana klasörün diskinde en az 2 GB boş yer var. Koşu ayrı bir klasörde yapılacak (4. adım).
 
-Yönlendirici dosyası, son train/val tablolarının çıktı klasöründen (`$tablo`) üretilir. Komut, tablodaki val kararlarını birebir tekrarlayamazsa dosyayı yazmaz:
+Yönlendirici dosyası, son train/val tablolarının çıktı klasöründen (`$tablo`) üretilir. Komut, tablodaki val kararlarını birebir tekrarlayamazsa dosyayı yazmaz. 1. kararda ana politika basit kural olursa iki `--finalist` seçeneğinin yerine `--policy task_type_rule` yazılır:
 
 ```powershell
 $env:OPENBLAS_NUM_THREADS = '1'; $env:OMP_NUM_THREADS = '1'; $env:MKL_NUM_THREADS = '1'

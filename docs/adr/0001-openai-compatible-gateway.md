@@ -17,6 +17,8 @@ Başlangıçta `routing.router_path` bir kez yüklenir. Aday 26 için proje sahi
 
 **23 Aralık 2026:** Sayısal altınlar düzeltilince aynı aday yeni etiketlerle yeniden eğitildi ve dışa aktarıldı. Ayardaki dosya artık `runs/router-numfix2-20261223/router.json`, SHA-256 değeri `e44574f07d3355209e7d5b82fdde90d213793e55acc5c707bc3f21c85886e194`. [Güncel tablolardaki](../reports/olcumler/2026-12-23-1.4-temel-cizgiler/README.md) 239 val kararının hepsini ağ geçidinde de birebir verdi, eski dosya bunların 11'inde başka katman seçiyordu. T02 ölçümü eski dosyayla yapıldı ve onunla kalıyor. Etiketler yine değişirse aynı komut yeni karar dosyasıyla çalıştırılır (`--finalist`, `--finalist-sha256`).
 
+Ağ geçidi, tablodaki basit görev türü kuralını da çalıştırabiliyor (`--policy task_type_rule`). İstek türünü söylemediği için bir sınıflandırıcı katmanı istemin embedding'inden tahmin ediyor. Ağ geçidinden geçirilen 307 val sorusunun hepsinde tablodaki katmanı seçti. Beş görev türünden hiçbirine benzemeyen bir istek de bu türlerden birinin katmanına gider. Hangi yönlendiricinin kullanılacağı proje sahibinin [1. kararına](../proje-sahibi/21-ertelenen-kararlar.md) bağlı.
+
 Son kullanıcı iletisinin metni `qwen3-embedding-8b` ile 730 ms bütçede işlenir. Yetenek filtresi uygulanır. İstemci sınır vermemişse seçilen modelin çıkış sınırı ve kayıtlı düşünme ayarı kullanılır. Yükleme hatası başlangıçta hata düzeyinde kaydedilir. Yükleme, embedding veya puanlama hatalarında desteklenen yedek katman (varsayılan `large`) seçilir. Yedek uygun değilse destekleyen en yüksek katman kullanılır. Hiçbiri uygun değilse 400 döner. Telemetri 1.1 içinde `route_decision` ve başarılı seçimde `scores.small_sufficiency_score` yazılır.
 
 ## Alternatifler

@@ -19,11 +19,12 @@ from scripts.rq1_table import (
     difference,
     embedding_cost,
     expected_random,
+    fit_rule,
+    follow,
     frontier,
     gpu_seconds,
     load_win_rates,
     needed_ratio,
-    predict_rule,
     replica_gpus,
     search_rows,
     summarise,
@@ -329,9 +330,8 @@ def test_predicted_rule_learns_the_tier_of_the_task_type() -> None:
     vectors = {it.item_id: [3.0, 0.0] if it.package == "numeric" else [0.0, 3.0] for it in train}
     val = [_item("v1", "agent"), _item("v2", "numeric")]
     vectors |= {"v1": [0.1, 2.9], "v2": [2.8, 0.2]}
-    choices, small = predict_rule(
-        train, val, vectors, {"numeric": "large", "agent": "small"}, tiers
-    )
+    router = fit_rule(train, vectors, {"numeric": "large", "agent": "small"}, tiers)
+    choices, small = follow(router, val, vectors)
     assert choices == {"v1": "small", "v2": "large"}
     assert small["v1"] > 0.5 > small["v2"]
 

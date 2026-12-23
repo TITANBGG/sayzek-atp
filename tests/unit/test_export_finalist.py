@@ -12,7 +12,7 @@ from scripts.export_finalist import check_decisions, read_finalist
 from scripts.faz1_val_analysis import read_jsonl
 from tests.unit.test_faz1_val_analysis import _build, _write_jsonl, judge_comparison
 
-from sayzek.router import TwoStageEmbeddingRouter
+from sayzek.router import EmbeddingLogisticRouter, RoutingContext, TwoStageEmbeddingRouter
 from sayzek.router.types import load_tier_capabilities
 
 
@@ -30,8 +30,14 @@ def test_decisions_must_be_equal_to_the_last_digit(tmp_path: Path) -> None:
         read_finalist(path)
 
 
+@pytest.fixture
+def one_thread(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+        monkeypatch.setenv(name, "1")
+
+
 def test_the_router_of_new_labels_is_exported_with_its_own_decisions(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, one_thread: None
 ) -> None:
     """Golds, tiers and judge scores change the labels; the gateway needs the router of the last."""
     fx = _build(tmp_path)
@@ -54,9 +60,6 @@ def test_the_router_of_new_labels_is_exported_with_its_own_decisions(
     decisions = json.loads(finalist.read_text("utf-8"))["decisions"]
     assert "cmp-01" in decisions  # a judge has scored it
 
-    for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
-        monkeypatch.setenv(name, "1")
-
     def export(folder: str, pin: str) -> Path:
         out = tmp_path / folder
         chosen = ["--finalist", str(finalist), "--finalist-sha256", pin]
@@ -69,3 +72,32 @@ def test_the_router_of_new_labels_is_exported_with_its_own_decisions(
     with pytest.raises(ValueError, match="SHA"):
         export("other", "0" * 64)
     assert not (tmp_path / "other").exists()
+
+
+def test_the_task_type_rule_is_exported_from_the_train_labels(
+    tmp_path: Path, one_thread: None
+) -> None:
+    """The gateway sees no task type, so the file predicts its tier like the row of the table."""
+    fx = _build(tmp_path)
+    judge_comparison(fx)
+    rows = read_jsonl(fx.labels)
+    for row in rows:
+        # Small fails numeric questions, every other task type is easy.
+        small = 0.0 if row["item_id"].startswith("num-") else 100.0
+        row["repeat_scores_by_tier"] = {"small": [small] * 3, "medium": [small] * 3}
+        row["repeat_scores_by_tier"]["large"] = [100.0] * 3
+    _write_jsonl(fx.labels, rows)
+    out = tmp_path / "rule"
+    assert export_finalist.main([*fx.routing_args(out)[1:], "--policy", "task_type_rule"]) == 0
+
+    saved = json.loads((out / "router.json").read_text("utf-8"))
+    router = EmbeddingLogisticRouter.from_dict(saved, load_tier_capabilities(fx.models))
+    assert router.name == "task_type_rule_predicted"
+    vectors = {row["item_id"]: row["embedding"] for row in read_jsonl(fx.embeddings)}
+    chosen = {
+        it.item_id: router.score(
+            it.prompt, RoutingContext(embedding=vectors[it.item_id])
+        ).selected_tier
+        for it in fx.train
+    }
+    assert {chosen[it.item_id] for it in fx.train if it.package == "numeric"} == {"large"}

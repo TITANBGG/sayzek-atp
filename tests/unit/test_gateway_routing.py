@@ -15,7 +15,7 @@ from sayzek.cascade import CascadeConfig
 from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, create_app
 from sayzek.gateway.app import load_runtime_config
 from sayzek.gateway.routing import RoutingConfig
-from sayzek.router import RoutingContext, TwoStageEmbeddingRouter
+from sayzek.router import EmbeddingLogisticRouter, RoutingContext, TwoStageEmbeddingRouter
 from sayzek.router.types import load_tier_capabilities
 from sayzek.telemetry import read_records
 
@@ -202,6 +202,24 @@ async def test_routed_stream_preserves_decision(tmp_path: Path) -> None:
             assert "[DONE]" in response.text
     (row,) = read_records(cfg.telemetry_path)
     assert row.route_decision == "router:two_stage:small" and row.scores
+
+
+async def test_the_task_type_rule_is_served_as_well(tmp_path: Path) -> None:
+    """Owner decision 1 may make the simple rule the main policy of RQ1."""
+    cfg = config(tmp_path)
+    rule = EmbeddingLogisticRouter(
+        load_tier_capabilities(Path("configs/models.yaml")), name="task_type_rule_predicted"
+    ).fit([[1.0, 0.0], [0.0, 1.0]], ["small", "large"])
+    cfg.routing.router_path.write_text(json.dumps(rule.to_dict()), encoding="utf-8")
+    with respx.mock() as mock:
+        mock.post(EMBED).mock(side_effect=[vector([1.0, 0.0]), vector([0.0, 1.0])])
+        mock.post(CHAT).respond(200, json=ANSWER)
+        async with client(cfg) as c:
+            for _ in range(2):
+                assert (await c.post("/v1/chat/completions", json=BODY)).status_code == 200
+    assert [(row.tier, row.route_decision) for row in read_records(cfg.telemetry_path)] == [
+        (tier, f"router:task_type_rule_predicted:{tier}") for tier in ("small", "large")
+    ]
 
 
 def test_config_conflicts(tmp_path: Path) -> None:

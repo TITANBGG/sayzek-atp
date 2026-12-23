@@ -51,7 +51,7 @@ from scripts.faz1_val_analysis import (
 from scripts.power_simulation import Sample, t_interval
 from scripts.t02_analysis import record_cost, record_score
 
-from sayzek.router import EmbeddingLogisticRouter
+from sayzek.router import BaseRouter, EmbeddingLogisticRouter
 from sayzek.router.types import DEFAULT_TIER_ORDER, TierCapabilities, load_tier_capabilities
 from sayzek.scoring.oracle import UNSOLVABLE
 from sayzek.sim.b0_b1 import RouteItem, TierPricing
@@ -149,17 +149,22 @@ def cheapest_arms(
     return rule
 
 
-def predict_rule(
+def fit_rule(
     train: Sequence[RouteItem],
-    items: Sequence[RouteItem],
     vectors: Mapping[str, Sequence[float]],
     rule: Mapping[str, str],
     tiers: Mapping[str, TierCapabilities],
-) -> tuple[dict[str, str], dict[str, float]]:
-    """Follow the task-type rule without the package label: learn its tier from the embedding."""
-    router = EmbeddingLogisticRouter(tiers, name=PREDICTED).fit(
+) -> EmbeddingLogisticRouter:
+    """The task-type rule without the package label: learn its tier from the embedding."""
+    return EmbeddingLogisticRouter(tiers, name=PREDICTED).fit(
         [vectors[it.item_id] for it in train], [rule[it.package] for it in train]
     )
+
+
+def follow(
+    router: BaseRouter, items: Sequence[RouteItem], vectors: Mapping[str, Sequence[float]]
+) -> tuple[dict[str, str], dict[str, float]]:
+    """The tier that a router chooses for every question and its score for the small one."""
     choices, small = {}, {}
     for it in items:
         context = _routing_context_for_item(it).model_copy(
@@ -785,8 +790,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         RULE: {it.item_id: [rule[it.package]] for it in val},
     }
     small_probability = {RULE: task_type_probability(train, small_is_enough, val)}
-    predicted, small_probability[PREDICTED] = predict_rule(
-        train, [*train, *val], vectors, rule, tiers
+    predicted, small_probability[PREDICTED] = follow(
+        fit_rule(train, vectors, rule, tiers), [*train, *val], vectors
     )
     found[PREDICTED] = {it.item_id: [predicted[it.item_id]] for it in val}
     agreement = {
