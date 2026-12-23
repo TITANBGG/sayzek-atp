@@ -4,16 +4,18 @@
 
 ## 1. Kapsamı seç
 
-- [ ] **r=0, 300 satır (önerilen).** 100 ayrı eğitim öğesi ADR-010’un en az 100 öğe koşulunu karşılıyor. Her öğenin üç yanıtı ayrı ayrı puanlanıyor. Tekrarlar aynı öğeye ait olduğu için bağımsız öğe sayısını artırmıyor. Kişi başına 300 × 45–90 saniye, yani **3 saat 45 dakika–7 saat 30 dakika**.
+- [x] **r=0, 300 satır (önerilen).** 100 ayrı eğitim öğesi ADR-010’un en az 100 öğe koşulunu karşılıyor. Her öğenin üç yanıtı ayrı ayrı puanlanıyor. Tekrarlar aynı öğeye ait olduğu için bağımsız öğe sayısını artırmıyor. Kişi başına 300 × 45–90 saniye, yani **3 saat 45 dakika–7 saat 30 dakika**.
 - [ ] **r=0,1,2, 900 satır.** Kişi başına 900 × 45–90 saniye, yani **11 saat 15 dakika–22 saat 30 dakika**. Bu kapsamı seçersen gönderimden önce iki teslim kopyasının, kılavuzun ve başlangıç özetlerinin yeni kapsama göre hazırlanmasını iste. Bilgi amaçlı tam sayfayı gönderme.
 
 [Görev 09](09-comparison-puanlama-secenekleri.md) yanıt başına 45–90 saniye varsayıyor. Süreler bu varsayımdan hesaplandı. Gerçek etiketleme süresi ölçülmedi.
 
 ## 2. Teslim tarihini belirle
 
-[Haftalık kapasite](../scope.md) §4’te hâlâ `TODO(proje sahibi)`. D1 haftada ___ saat, D2 haftada ___ saat ayırabilir. İki değerlendiricinin teslim tarihi ne olsun? ___
+**Karar (2026-12-22, proje sahibi):** Kapsam r=0, 300 satır. Teslim tarihi **10 Ocak 2027**. Gönderim, proje sahibinin hesabında hazırlanan iki ayrı Gmail taslağıyla yapılır. Taslaklar proje sahibi gözden geçirip gönderene kadar gönderilmez.
 
-Önerim en geç **5 Şubat 2027**. 26 Şubat 2027’den geriye doğru 7 gün rapor ve son kontroller, 7 gün yargıç kalibrasyonu ve inceleme, 7 gün insan uyumu ve uzlaştırma ayırınca 26 Şubat − 21 gün = 5 Şubat kalıyor. Bu bir planlama önerisidir. 20 Aralık 2026 ile 5 Şubat 2027 arasında 47 gün var. Bugün başlandığı varsayımıyla üst süre tahminini karşılamak için kişi başına haftada 300 satırda yaklaşık 1,12 saat (7,5 × 7 ÷ 47), 900 satırda yaklaşık 3,35 saat (22,5 × 7 ÷ 47) gerekir. Daha geç başlarsanız hesabı kalan gün sayısıyla yenileyin.
+22 Aralık 2026 ile 10 Ocak 2027 arasında 19 gün var. Üst süre tahminiyle (7,5 saat) kişi başına haftada yaklaşık 2,76 saat (7,5 × 7 ÷ 19) gerekir. [Haftalık kapasite](../scope.md) §4’te hâlâ `TODO(proje sahibi)`. D1 ve D2’nin bu süreyi ayırabildiği doğrulanmadı.
+
+İlk öneri en geç **5 Şubat 2027** idi. 10 Ocak bu öneriden 26 gün önce olduğundan uzlaştırma ve yargıç kalibrasyonu için ek pay kalır. 26 Şubat 2027’den geriye doğru 7 gün rapor ve son kontroller, 7 gün yargıç kalibrasyonu ve inceleme, 7 gün insan uyumu ve uzlaştırma ayırınca 26 Şubat − 21 gün = 5 Şubat kalıyor. Bu bir planlama önerisidir. 20 Aralık 2026 ile 5 Şubat 2027 arasında 47 gün var. Bugün başlandığı varsayımıyla üst süre tahminini karşılamak için kişi başına haftada 300 satırda yaklaşık 1,12 saat (7,5 × 7 ÷ 47), 900 satırda yaklaşık 3,35 saat (22,5 × 7 ÷ 47) gerekir. Daha geç başlarsanız hesabı kalan gün sayısıyla yenileyin.
 
 ## 3. Ayrı gönder
 
