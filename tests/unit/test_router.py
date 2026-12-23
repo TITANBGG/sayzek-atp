@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import math
+import random
 from pathlib import Path
 
 import pytest
@@ -215,6 +218,40 @@ def test_embedding_logistic_router_fit_serialization_and_errors() -> None:
     no_embed_router = EmbeddingLogisticRouter.from_dict(router.to_dict(), tiers)
     with pytest.raises(ValueError, match="embed_fn"):
         no_embed_router.score("x")
+
+
+def test_embedding_logistic_router_follows_the_batch_gradient_definition() -> None:
+    """The trained weights equal batch gradient descent written out question by question."""
+    rng = random.Random(7)
+    order = ("small", "medium", "large")
+    xs = [[rng.gauss(0.0, 1.0) for _ in range(5)] for _ in range(12)]
+    ys = [order[rng.randrange(3)] for _ in xs]
+    l2, lr, epochs = 0.3, 0.4, 25
+
+    weights = [[0.0] * 5 for _ in order]
+    bias = [0.0] * 3
+    for _ in range(epochs):
+        grad_w = [[l2 * w for w in row] for row in weights]
+        grad_b = [0.0] * 3
+        for x, y in zip(xs, ys, strict=True):
+            logits = [b + math.sumprod(row, x) for row, b in zip(weights, bias, strict=True)]
+            total = sum(math.exp(z) for z in logits)
+            for c, tier in enumerate(order):
+                error = math.exp(logits[c]) / total - (tier == y)
+                grad_b[c] += error
+                grad_w[c] = [g + error * v for g, v in zip(grad_w[c], x, strict=True)]
+        bias = [b - lr * g / len(xs) for b, g in zip(bias, grad_b, strict=True)]
+        weights = [
+            [w - lr * g / len(xs) for w, g in zip(row, grad, strict=True)]
+            for row, grad in zip(weights, grad_w, strict=True)
+        ]
+
+    router = EmbeddingLogisticRouter(_sample_tiers()).fit(xs, ys, l2=l2, lr=lr, epochs=epochs)
+    fitted = router.to_dict()
+    assert fitted["bias"] == pytest.approx(bias, abs=1e-12)
+    for got, expected in zip(fitted["weights"], weights, strict=True):
+        assert got == pytest.approx(expected, abs=1e-12)
+    json.dumps(fitted)  # plain floats, not array types
 
 
 def test_knn_embedding_router_fit_ties_and_serialization() -> None:

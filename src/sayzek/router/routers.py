@@ -237,12 +237,10 @@ class EmbeddingLogisticRouter(BaseRouter):
         if dim == 0:
             msg = "Embedding vectors must be non-empty"
             raise ValueError(msg)
-        vectors: list[list[float]] = []
         for idx, vec in enumerate(embeddings):
             if len(vec) != dim:
                 msg = f"Embedding dimension mismatch at index {idx}: {len(vec)} != {dim}"
                 raise ValueError(msg)
-            vectors.append([float(x) for x in vec])
 
         tier_to_idx = {t: i for i, t in enumerate(self.tier_order)}
         targets: list[int] = []
@@ -252,33 +250,23 @@ class EmbeddingLogisticRouter(BaseRouter):
                 raise ValueError(msg)
             targets.append(tier_to_idx[lbl])
 
-        n_classes = len(self.tier_order)
-        n_samples = len(vectors)
-        weights = [[0.0] * dim for _ in range(n_classes)]
-        bias = [0.0] * n_classes
+        features = np.asarray(embeddings, dtype=np.float64)
+        n_samples = len(features)
+        one_hot = np.zeros((n_samples, len(self.tier_order)))
+        one_hot[np.arange(n_samples), targets] = 1.0
+        weights = np.zeros((len(self.tier_order), dim))
+        bias = np.zeros(len(self.tier_order))
 
         for _ in range(epochs):
-            grad_w = [[0.0] * dim for _ in range(n_classes)]
-            grad_b = [0.0] * n_classes
-            for vec, y_idx in zip(vectors, targets, strict=True):
-                logits = [bias[c] + float(math.sumprod(weights[c], vec)) for c in range(n_classes)]
-                probs = _softmax(logits)
-                for c in range(n_classes):
-                    err = probs[c] - (1.0 if c == y_idx else 0.0)
-                    grad_b[c] += err
-                    for j in range(dim):
-                        grad_w[c][j] += err * vec[j]
-
-            inv_n = 1.0 / n_samples
-            for c in range(n_classes):
-                bias[c] -= lr * (grad_b[c] * inv_n)
-                for j in range(dim):
-                    reg = l2 * weights[c][j] * inv_n
-                    weights[c][j] -= lr * (grad_w[c][j] * inv_n + reg)
+            logits = features @ weights.T + bias
+            exps = np.exp(logits - logits.max(axis=1, keepdims=True))
+            errors = exps / exps.sum(axis=1, keepdims=True) - one_hot
+            bias -= lr * errors.sum(axis=0) / n_samples
+            weights -= lr * (errors.T @ features + l2 * weights) / n_samples
 
         self._dim = dim
-        self._weights = weights
-        self._bias = bias
+        self._weights = weights.tolist()
+        self._bias = bias.tolist()
         return self
 
     def _resolve_embedding(self, query: str, context: RoutingContext) -> list[float]:
