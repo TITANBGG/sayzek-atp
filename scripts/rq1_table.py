@@ -42,6 +42,7 @@ from scripts.faz1_val_analysis import (
     read_jsonl,
 )
 from scripts.power_simulation import Sample, t_interval
+from scripts.t02_analysis import record_cost, record_score
 
 from sayzek.router import EmbeddingLogisticRouter
 from sayzek.router.types import DEFAULT_TIER_ORDER, TierCapabilities, load_tier_capabilities
@@ -60,6 +61,8 @@ type ByTier = Mapping[tuple[str, str], float]
 type Paths = Mapping[str, Sequence[str]]
 
 B1 = "B1_large"
+B1_OFF = "B1_large_thinking_off"  # second reference of PREREG section 2 (K4)
+LARGE_OFF = "large/off"  # the large tier without thinking, named as in `thinking_modes`
 RULE = "task_type_rule"
 PREDICTED = "task_type_rule_predicted"
 PACKAGES = ("extraction", "numeric", "classification", "agent")
@@ -67,6 +70,7 @@ ORDER = (
     "B0_small",
     "always_medium",
     B1,
+    B1_OFF,
     "B3a_routellm_bert",
     "B3b_knn_embedding",
     "B3c_rule_router",
@@ -229,7 +233,7 @@ def summarise(
         by_package[it.package].append(scores[it.item_id, paths[it.item_id][-1]])
     packages = {package: sum(rows) / len(rows) for package, rows in sorted(by_package.items())}
     weights = restrict_weights(PREREG_TRAFFIC_WEIGHTS, packages)
-    answered = Counter(paths[it.item_id][-1] for it in items)
+    answered = Counter(paths[it.item_id][-1].partition("/")[0] for it in items)
     return {
         "macro": sum(weights[package] * mean for package, mean in packages.items()),
         "packages": packages,
@@ -249,19 +253,24 @@ def embedding_cost(name: str, questions: int, manifest: Mapping[str, Any]) -> fl
 
 
 def compare(items: Sequence[RouteItem], policies: Mapping[str, Paths], scores: ByTier) -> Any:
-    """Differences of every policy from B1, its two random baselines and the task-type rule."""
+    """Differences of every policy from the references, random routing and the task-type rule.
+
+    `holds` applies the quality margin to the references and asks for a gain everywhere else.
+    """
 
     def values(name: str) -> list[float]:
         return [scores[it.item_id, policies[name][it.item_id][-1]] for it in items]
 
     large, rule = values(B1), values(RULE)
+    large_off = values(B1_OFF) if B1_OFF in policies else None
     result: dict[str, dict[str, dict[str, Any]]] = {}
     for name, paths in policies.items():
         own = values(name)
         rows: dict[str, dict[str, Any]] = {}
         if name != B1:
             rows["b1_minus_policy"] = difference(items, large, own)
-            rows["b1_minus_policy"]["holds"] = rows["b1_minus_policy"]["ci_high"] <= MARGIN_POINTS
+        if large_off is not None and name not in (B1, B1_OFF):
+            rows["b1_off_minus_policy"] = difference(items, large_off, own)
         choices = {key: path[-1] for key, path in paths.items()}
         if len(set(choices.values())) > 1:
             for key, per_package in (("random", False), ("package_random", True)):
@@ -270,8 +279,10 @@ def compare(items: Sequence[RouteItem], policies: Mapping[str, Paths], scores: B
         if name != RULE:
             rows["policy_minus_task_type_rule"] = difference(items, own, rule)
         for key, row in rows.items():
-            if key != "b1_minus_policy":
-                row["holds"] = row["ci_low"] > 0.0
+            against_reference = key.endswith("_minus_policy")
+            row["holds"] = (
+                row["ci_high"] <= MARGIN_POINTS if against_reference else row["ci_low"] > 0.0
+            )
         result[name] = rows
     return result
 
@@ -326,10 +337,51 @@ def search_rows(cv: Mapping[str, Any]) -> list[list[str]]:
     ]
 
 
+def thinking_rows(
+    report: Mapping[str, Any],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Arms and contrasts of the thinking-mode comparison, one row per question group."""
+    arms = [
+        {
+            "arm": arm,
+            "group": group,
+            "questions": report["n_questions"][group],
+            "score": row["score"],
+            **{package: row["packages"].get(package) for package in PACKAGES},
+            "numeric_upper_bound": row["format_upper_bound"].get("numeric"),
+            "classification_upper_bound": row["format_upper_bound"].get("classification"),
+            "cr_per_1000_requests": 1000.0 * row["cost_cr"],
+            "tokens_out": row["tokens_out_mean"],
+            "latency_p50_s": row["latency_ms"]["p50"] / 1000.0,
+            "latency_p95_s": row["latency_ms"]["p95"] / 1000.0,
+            "answers": row["n_answers"],
+            "empty": row["empty"],
+            "truncated": row["truncated"],
+        }
+        for arm, groups in report["arms"].items()
+        for group, row in groups.items()
+    ]
+    contrasts = [
+        {
+            "contrast": name,
+            "group": group,
+            "difference": row["diff"],
+            "ci_low": row["ci_low"],
+            "ci_high": row["ci_high"],
+            "components": row["n_clusters"],
+            **{package: row["packages"].get(package) for package in PACKAGES},
+        }
+        for name, groups in report["contrasts"].items()
+        for group, row in groups.items()
+    ]
+    return arms, contrasts
+
+
 def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
     rows, differences = [], []
-    b1_cost = table["policies"][B1]["cost_cr"]
+    references = [table["policies"].get(name) for name in (B1, B1_OFF)]
     for name, row in table["policies"].items():
+        cost = row["cost_cr"] + row["embedding_cr"]
         rows.append(
             [
                 name,
@@ -337,7 +389,7 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
                 *(row["packages"].get(package) for package in PACKAGES),
                 _number(row["cost_cr"], 4),
                 _number(row["embedding_cr"], 4),
-                100.0 * (1.0 - (row["cost_cr"] + row["embedding_cr"]) / b1_cost),
+                *(100.0 * (1.0 - cost / ref["cost_cr"]) if ref else None for ref in references),
                 *(_number(row["tier_pct"][tier], 1) for tier in DEFAULT_TIER_ORDER),
                 _number(row["auroc"], 4),
             ]
@@ -347,7 +399,8 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
             differences.append([name, key, *(diff[bound] for bound in bounds)])
     write_csv(
         out_dir / "policies.csv",
-        ["policy", "macro", *PACKAGES, "cost_cr", "embedding_cr", "saving_vs_b1_pct"]
+        ["policy", "macro", *PACKAGES, "cost_cr", "embedding_cr"]
+        + ["saving_vs_b1_pct", "saving_vs_b1_off_pct"]
         + [f"{tier}_pct" for tier in DEFAULT_TIER_ORDER]
         + ["auroc"],
         rows,
@@ -398,6 +451,14 @@ def _write_step_tables(args: argparse.Namespace) -> None:
             + ["macro", "cost_cr"],
             search_rows(read(args.search_dir / "cv.json")),
         )
+    if args.thinking_report is not None:
+        arms, contrasts = thinking_rows(read(args.thinking_report))
+        for row in arms:
+            row["cr_per_1000_requests"] = _number(row["cr_per_1000_requests"], 3)
+        for name, rows in (("thinking_arms", arms), ("thinking_contrasts", contrasts)):
+            write_csv(
+                args.out_dir / f"{name}.csv", list(rows[0]), [list(row.values()) for row in rows]
+            )
     if args.size_dir is not None:
         decision = read(args.size_dir / "sizing_report.json")["decision"]
         keys = ["n_val", "n_components", "icc_val", "icc_used", "design_effect"]
@@ -453,6 +514,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--size-dir", type=Path, help="Output of the test size rule")
     parser.add_argument("--t02-dir", type=Path, help="Output of the online/offline comparison")
     parser.add_argument("--routellm-scores", type=Path, help="Win rates of B3a from Kaggle")
+    parser.add_argument(
+        "--flip-config", type=Path, help="Experiment that stored the large tier without thinking"
+    )
+    parser.add_argument("--thinking-report", type=Path, help="Output of `thinking_modes analyze`")
     return parser
 
 
@@ -508,6 +573,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             it.item_id: ["large" if win_rates[it.item_id] >= threshold else "small"] for it in val
         }
         small_probability["B3a_routellm_bert"] = {k: 1.0 - v for k, v in win_rates.items()}
+
+    if args.flip_config is not None:
+        flipped = build_store_context(args.flip_config, args.models, args.store)
+        for it in val:
+            answer = flipped.record(it, "large", 0)
+            scores[it.item_id, LARGE_OFF] = record_score(it, answer)
+            costs[it.item_id, LARGE_OFF] = record_cost(answer, flipped.tiers["large"])
+        found[B1_OFF] = {it.item_id: [LARGE_OFF] for it in val}
 
     policies = {name: found[name] for name in ORDER if name in found}
     rows = {name: summarise(val, paths, scores, costs) for name, paths in policies.items()}

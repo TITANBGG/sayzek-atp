@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 from scripts.rq1_table import (
     cheapest_threshold,
     difference,
@@ -18,12 +19,14 @@ from scripts.rq1_table import (
     predict_rule,
     search_rows,
     summarise,
+    thinking_rows,
     write_csv,
 )
-from tests.unit.test_faz1_val_analysis import Fixture, _build
+from tests.unit.test_faz1_val_analysis import _FIRST_STEP_ONLY, Fixture, _build
 
 from sayzek.router.types import TierCapabilities
 from sayzek.sim import RouteItem
+from sayzek.sim.b0_b1 import resolve_output_key
 
 
 def _item(item_id: str, package: str, group: str | None = None) -> RouteItem:
@@ -196,6 +199,34 @@ def _with_repeat_scores(fx: Fixture) -> None:
     fx.labels.write_text("".join(json.dumps(r) + "\n" for r in rows), "utf-8")
 
 
+def _large_without_thinking(fx: Fixture) -> Path:
+    """Store one cheap answer of the large tier per validation question; every third is wrong."""
+    from scripts.faz1_val_analysis import build_store_context
+
+    config = yaml.safe_load(fx.config.read_text("utf-8"))
+    del config["tier_sampling_params"]["large"]
+    path = fx.config.with_name("flip.yaml")
+    path.write_text(yaml.safe_dump(config, sort_keys=False), "utf-8")
+    current = build_store_context(fx.config, fx.models, fx.store)
+    flipped = build_store_context(path, fx.models, fx.store)
+    for number, item in enumerate(it for it in fx.val if it.scorer_type != "rubric"):
+        right = number % 3 != 0
+        key = resolve_output_key(
+            item=item,
+            tier=flipped.tiers["large"],
+            model_revision=flipped.tiers["large"].revision,
+            repeat_idx=0,
+            **{**flipped.lookup_kwargs(), "tier_sampling_params": None},
+        )
+        changes: dict[str, Any] = {"content_hash": key, "tokens_out": 5, "tool_calls_json": None}
+        if item.scorer_type == "state_match":
+            changes |= {"response_text": "", "tool_calls_json": _FIRST_STEP_ONLY if right else None}
+        else:
+            changes |= {"response_text": item.gold_answer if right else "YANLIŞ"}
+        flipped.store.put(current.record(item, "large", 0).model_copy(update=changes))
+    return path
+
+
 def _cells(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
@@ -255,10 +286,132 @@ def test_table_covers_every_policy_and_matches_the_router_report(tmp_path: Path)
     }
     assert not random_rows & {"B0_small", "always_medium", "B1_large"}
 
+    # Without the flipped run there is no second reference.
+    assert {row["saving_vs_b1_off_pct"] for row in policies.values()} == {""}
+    assert "b1_off_minus_policy" not in {row["comparison"] for row in differences}
+    assert not (out / "thinking_arms.csv").exists()
+
     table = json.loads((out / "rq1_table.json").read_text("utf-8"))
     assert table["test_split_read"] is False
     assert table["task_type_rule"] == {"agent": "medium", "numeric": "large"}
     assert 0.0 <= table["predicted_rule_agreement_pct"]["val"] <= 100.0
+
+
+THINKING_REPORT: dict[str, Any] = {
+    "n_questions": {"pooled": 3, "val": 1, "train": 2},
+    "arms": {
+        "small/on": {
+            "val": {
+                "score": 80.0,
+                "packages": {"agent": 70.0, "numeric": 90.0},
+                "format_upper_bound": {"numeric": 95.0},
+                "cost_cr": 0.0012345,
+                "tokens_out_mean": 812.5,
+                "latency_ms": {"p50": 7000.0, "p95": 21000.0},
+                "n_answers": 1,
+                "empty": 0,
+                "truncated": 1,
+            }
+        }
+    },
+    "contrasts": {
+        "small/on - large/on": {
+            "val": {
+                "diff": -1.5,
+                "ci_low": -4.0,
+                "ci_high": 1.0,
+                "n_clusters": 52,
+                "packages": {"agent": 2.0, "numeric": -3.0},
+            }
+        }
+    },
+}
+
+
+def test_thinking_rows_keep_the_arms_and_contrasts_of_every_group() -> None:
+    arms, contrasts = thinking_rows(THINKING_REPORT)
+    assert arms == [
+        {
+            "arm": "small/on",
+            "group": "val",
+            "questions": 1,
+            "score": 80.0,
+            "extraction": None,
+            "numeric": 90.0,
+            "classification": None,
+            "agent": 70.0,
+            "numeric_upper_bound": 95.0,
+            "classification_upper_bound": None,
+            "cr_per_1000_requests": pytest.approx(1.2345),
+            "tokens_out": 812.5,
+            "latency_p50_s": 7.0,
+            "latency_p95_s": 21.0,
+            "answers": 1,
+            "empty": 0,
+            "truncated": 1,
+        }
+    ]
+    assert contrasts == [
+        {
+            "contrast": "small/on - large/on",
+            "group": "val",
+            "difference": -1.5,
+            "ci_low": -4.0,
+            "ci_high": 1.0,
+            "components": 52,
+            "extraction": None,
+            "numeric": -3.0,
+            "classification": None,
+            "agent": 2.0,
+        }
+    ]
+
+
+def test_large_without_thinking_is_a_second_reference(tmp_path: Path) -> None:
+    from scripts.faz1_val_analysis import main as routing_main
+    from scripts.rq1_table import main
+
+    fx = _build(tmp_path)
+    _with_repeat_scores(fx)
+    routing = tmp_path / "routing"
+    assert routing_main(fx.routing_args(routing)) == 0
+    flip = _large_without_thinking(fx)
+    report = tmp_path / "thinking.json"
+    report.write_text(json.dumps(THINKING_REPORT), "utf-8")
+
+    out = tmp_path / "table"
+    args = [*fx.routing_args(out)[1:], "--routing-dir", str(routing)]
+    assert main([*args, "--flip-config", str(flip), "--thinking-report", str(report)]) == 0
+
+    policies = {row["policy"]: row for row in _cells(out / "policies.csv")}
+    assert list(policies)[2:4] == ["B1_large", "B1_large_thinking_off"]
+    off = policies["B1_large_thinking_off"]
+    # Nine numeric questions with three wrong answers; the agent question is number nine: wrong.
+    assert (off["numeric"], off["agent"]) == ("66.67", "0.00")
+    assert (off["small_pct"], off["medium_pct"], off["large_pct"]) == ("0.0", "0.0", "100.0")
+    assert off["auroc"] == ""
+
+    exact = json.loads((out / "rq1_table.json").read_text("utf-8"))["policies"]
+    off_cost = exact["B1_large_thinking_off"]["cost_cr"]
+    assert 0.0 < off_cost < exact["B1_large"]["cost_cr"]
+    assert off["saving_vs_b1_off_pct"] == "0.00"
+    for name, row in exact.items():
+        saving = 100.0 * (1.0 - (row["cost_cr"] + row["embedding_cr"]) / off_cost)
+        assert float(policies[name]["saving_vs_b1_off_pct"]) == pytest.approx(saving, abs=0.006)
+
+    means = {
+        (row["policy"], row["comparison"]): float(row["mean"])
+        for row in _cells(out / "differences.csv")
+    }
+    lost = exact["B1_large"]["macro"] - exact["B1_large_thinking_off"]["macro"]
+    assert means["B1_large_thinking_off", "b1_minus_policy"] == pytest.approx(lost, abs=0.006)
+    second = {policy for policy, comparison in means if comparison == "b1_off_minus_policy"}
+    assert second == set(policies) - {"B1_large", "B1_large_thinking_off"}
+    small = exact["B1_large_thinking_off"]["macro"] - exact["B0_small"]["macro"]
+    assert means["B0_small", "b1_off_minus_policy"] == pytest.approx(small, abs=0.006)
+
+    assert [row["arm"] for row in _cells(out / "thinking_arms.csv")] == ["small/on"]
+    assert _cells(out / "thinking_contrasts.csv")[0]["difference"] == "-1.50"
 
 
 def test_table_refuses_a_router_report_with_other_scores(tmp_path: Path) -> None:
