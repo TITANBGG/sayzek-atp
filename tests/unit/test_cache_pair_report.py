@@ -116,6 +116,50 @@ def test_end_to_end_takes_the_first_accepted_candidate() -> None:
     assert served == {"q1": "g2", "q2": "g2", "q3": None}
 
 
+def _twin_rows() -> list[PairRow]:
+    """Topics g0 and g1 store the same message; a trap of g0 repeats the message of g2."""
+    stored = {"g0": "Kargom çıktı mı?", "g1": "Kargom çıktı mı?", "g2": "Kargom geldi mi?"}
+    rows = [
+        PairRow(
+            f"pool/{group}-yakin",
+            "pool",
+            group,
+            "paraphrase",
+            "yakin",
+            True,
+            text,
+            f"yakın {group}",
+        )
+        for group, text in stored.items()
+    ]
+    trap = ("entity", "tuzak_1", False, stored["g0"], stored["g2"])
+    return [*rows, PairRow("pool/g0-tuzak_1", "pool", "g0", *trap)]
+
+
+def test_retrieval_finds_a_message_shared_by_two_topics() -> None:
+    rows = _twin_rows()
+    axis = {"Kargom çıktı mı?": 0, "yakın g0": 0, "yakın g1": 0}
+    vectors = {t: np.eye(2)[axis.get(t, 1)] for r in rows for t in (r.stored, r.incoming)}
+    assert report.retrieval_report(rows, vectors)["yakin"]["1"] == 1.0
+
+
+def test_served_message_is_compared_by_its_text() -> None:
+    rows = _twin_rows()
+    served = {
+        "pool/g0-yakin": "g1",  # the same stored message: a hit
+        "pool/g1-yakin": "g1",
+        "pool/g2-yakin": "g0",  # another message: a false hit
+        "pool/g0-tuzak_1": "g2",  # an exact repeat of a stored message: not a false hit
+    }
+    records = [{"key": f"{key}|1|{group}", "score": 1.0} for key, group in served.items()]
+    scores = {row.key: 0.5 for row in rows}
+    trial = report.end_to_end_report(load_study_config(CONFIG), rows, scores, records)
+    point = trial["no_false_hit"]
+    assert (point["paraphrase_hits"], point["paraphrases"]) == (2, 3)
+    assert (point["false_hits_on_traps"], point["wrong_topic_served"]) == (0, 1)
+    assert point["wrong_topic_pairs"] == [["yakın g2", "Kargom çıktı mı?"]]
+
+
 def test_refuses_incomplete_or_mixed_scores() -> None:
     rows = _rows(2)
     records = [{"scorer": "s", "key": r.key, "score": 0.1, "revision": "m@1"} for r in rows]

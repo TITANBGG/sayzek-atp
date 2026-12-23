@@ -373,14 +373,14 @@ def retrieval_report(
 ) -> dict[str, dict[str, float]]:
     """Share of paraphrases whose own stored message is among the nearest 1, 3 and 5."""
     pool = [row for row in rows if row.source == "pool"]
-    stored = {row.stored: row.group for row in pool}
+    stored = list(dict.fromkeys(row.stored for row in pool))
     matrix = np.stack([vectors[text] for text in stored])
-    own = np.array(list(stored.values()))
     ranks: dict[str, list[int]] = defaultdict(list)
     for row in pool:
         if row.positive:
-            order = np.argsort(-(matrix @ vectors[row.incoming]), kind="stable")
-            ranks[row.variant].append(int(np.flatnonzero(own[order] == row.group)[0]) + 1)
+            similarity = matrix @ vectors[row.incoming]
+            own = similarity[stored.index(row.stored)]
+            ranks[row.variant].append(1 + int(np.sum(similarity > own)))
     return {
         variant: {str(k): sum(rank <= k for rank in found) / len(found) for k in RECALL_AT}
         for variant, found in sorted(ranks.items())
@@ -393,8 +393,13 @@ def end_to_end_report(
     scores: Mapping[str, float],
     records: Sequence[Mapping[str, Any]],
 ) -> dict[str, Any]:
-    """Serve the first accepted of the nearest messages, with the fold thresholds."""
+    """Serve the first accepted of the nearest messages, with the fold thresholds.
+
+    Two topics can store the same message, and a trap can repeat another topic's message word for
+    word. Served messages are therefore compared by their text, not by their topic.
+    """
     pool = [row for row in rows if row.source == "pool"]
+    message = {row.group: row.stored for row in pool}
     folds = assign_folds(pool, k=cfg.folds, seed=cfg.seed)
     by_key = {row.key: row for row in pool}
     found: dict[str, dict[str, float]] = defaultdict(dict)
@@ -414,18 +419,22 @@ def end_to_end_report(
         def accept(query: str, group: str, limits: Mapping[int, float] = limits) -> bool:
             return found[query][group] > limits[folds[by_key[query].group]]
 
-        served = first_accepted(candidates, accept)
+        served = {
+            key: None if group is None else message[group]
+            for key, group in first_accepted(candidates, accept).items()
+        }
         paraphrases = [row for row in asked if row.positive]
         traps = [row for row in asked if not row.positive]
-        wrong_topic = sum(served[r.key] not in (None, r.group) for r in asked)
-        false_hits = sum(served[r.key] is not None for r in traps)
+        wrong_topic = [r for r in asked if served[r.key] not in (None, r.stored, r.incoming)]
+        false_hits = sum(served[r.key] not in (None, r.incoming) for r in traps)
         report[name] = {
             "paraphrases": len(paraphrases),
-            "paraphrase_hits": sum(served[r.key] == r.group for r in paraphrases),
+            "paraphrase_hits": sum(served[r.key] == r.stored for r in paraphrases),
             "traps": len(traps),
             "false_hits_on_traps": false_hits,
             "false_hit_upper": upper_bound(false_hits, len(traps)),
-            "wrong_topic_served": wrong_topic,
+            "wrong_topic_served": len(wrong_topic),
+            "wrong_topic_pairs": [[r.incoming, served[r.key]] for r in wrong_topic],
         }
     return report
 
