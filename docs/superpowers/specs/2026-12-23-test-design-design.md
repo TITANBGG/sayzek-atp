@@ -35,3 +35,8 @@
 5. Yönlendiricinin eğitim oynaklığı ayrıca ölçülür: aday 26, 20 farklı kat bölünmesiyle yeniden eğitilir. Buradan yeni yönlendirici seçilmez.
 
 Sonuçlar ne çıkarsa çıksın raporlanır. Yöntem değişikliği önerilirse gerekçesi simülasyondur, eldeki sonuçların hangi tarafa döndüğü değil.
+
+## İlk koşudan sonra, ikinci koşudan önce eklenenler
+
+- İlk koşu 4.000 simülasyon ve 1.000 yeniden örnekleme kullandı. M0'ın yanlış geçme oranı dört durumdan birinde tam sınıra geldi: %3,50, simülasyon hatası ±0,3 puan. Karar gürültüye kalmasın diye aynı kurallar 20.000 simülasyon ve kayıtlı yöntemdeki 10.000 yeniden örneklemeyle yeniden uygulanacak. **Sonuç ne çıkarsa çıksın ikinci koşu geçerli.**
+- Üç bilgi satırı eklendi, karar kuralı değiller: §4c formülünün aynı karşılaştırmadaki sonucu, yayılım yalnızca val'deki gibi olursa güç ve %90 güç için gereken en az yeni soru.
