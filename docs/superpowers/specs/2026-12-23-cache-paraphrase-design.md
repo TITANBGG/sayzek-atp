@@ -9,7 +9,7 @@
 
 Önbellek iki mesajı "aynı istek" sayarsa birinin yanıtını ötekine verir. RQ2'nin iki hedefi var: sert negatiflerde yanlış isabet en fazla %2 (tek yönlü %95 üst sınır), gerçek parafrazlarda isabet en az %60.
 
-[ADR-009](../../adr/0009-turkish-morphology-analyzer.md)'daki imza bağımsız testte 60 tuzağın 60'ını yakaladı, ama 17 yeniden ifadenin 17'sini de reddetti. İmza iki cümlenin zaman, kişi ve iyelik özelliklerini toptan karşılaştırıyor. Başka sözcüklerle kurulan bir cümlede bu özellikler zaten farklı oluyor. İmza bu hâliyle zorunlu tutulursa %60 hedefine ulaşılamaz.
+[ADR-009](../../adr/0009-morphological-analyzer.md)'daki imza bağımsız testte 60 tuzağın 60'ını yakaladı, ama 17 yeniden ifadenin 17'sini de reddetti. İmza iki cümlenin zaman, kişi ve iyelik özelliklerini toptan karşılaştırıyor. Başka sözcüklerle kurulan bir cümlede bu özellikler zaten farklı oluyor. İmza bu hâliyle zorunlu tutulursa %60 hedefine ulaşılamaz.
 
 Embedding eşiğinin tuzakları ne kadar ayırdığı da hiç ölçülmedi ([ADR-003](../../adr/0003-embedding-model.md) bunu Faz 2'ye bıraktı).
 
