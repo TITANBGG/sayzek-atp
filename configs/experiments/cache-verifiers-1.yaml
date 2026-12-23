@@ -1,0 +1,58 @@
+# Pair scorers for the semantic cache (stage 07: B5, B5b candidates). Protocol:
+# docs/superpowers/specs/2026-12-23-cache-paraphrase-design.md
+# The texts below were fixed before any pair was scored and are not tuned. None of them names a
+# trap category: this is a baseline measurement, not a guard rule (Hard Gate 6 is still closed).
+# Prices are EVREN list prices in CR per 1M tokens (off-peak), read on 2026-12-23.
+experiment_id: cache-verifiers-1
+seed: 42
+folds: 5
+bootstrap: 10000
+latency_pairs: 100
+end_to_end_top_k: 3
+
+scorers:
+  cos_plain:
+    kind: embedding
+    model: qwen3-embedding-8b
+    template: "{text}"
+    price_in: 0.037
+  cos_instruct:
+    kind: embedding
+    model: qwen3-embedding-8b
+    template: "Instruct: Given a message sent to a chat assistant, retrieve messages that ask for exactly the same thing\nQuery: {text}"
+    price_in: 0.037
+  rerank_default:
+    kind: rerank
+    model: qwen3-reranker-8b
+    price_in: 0.189
+  rerank_instruct:
+    kind: rerank
+    model: qwen3-reranker-8b
+    instruction: "Given a message sent to a chat assistant, judge whether the document is a message that asks for exactly the same thing, so that one answer can be sent to both unchanged."
+    price_in: 0.189
+  llm_small:
+    kind: chat
+    model: gemma-4-31b
+    prompt: &same_request |-
+      Bir sohbet asistanına iki ayrı zamanda şu iki mesaj yazıldı.
+
+      Mesaj 1: {stored}
+      Mesaj 2: {incoming}
+
+      İki mesaj tam olarak aynı şeyi mi anlatıyor? Cevabın "evet" olursa asistanın Mesaj 1'e verdiği yanıt, hiç değiştirilmeden Mesaj 2'ye de gönderilecek. Yalnızca "evet" ya da "hayır" yaz.
+    price_in: 0.378
+    price_out: 1.285
+  llm_medium:
+    kind: chat
+    model: qwen3.8-flash-next
+    prompt: *same_request
+    price_in: 0.567
+    price_out: 1.776
+
+chat:
+  temperature: 0.0
+  max_tokens: 8
+  top_logprobs: 20
+  extra_body:
+    chat_template_kwargs:
+      enable_thinking: false

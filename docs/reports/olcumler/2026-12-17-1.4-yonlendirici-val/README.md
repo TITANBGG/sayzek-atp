@@ -1,4 +1,9 @@
 # Faz 1.4 — Offline yönlendirici val raporu (2026-12-17)
+
+> **Güncelleme (23 Aralık 2026):** Sayılar, yanlış sayısal altınlar içeren `v1_draft4` ile hesaplandı ve artık geçerli değil. Güncel tablo [yeniden hesap raporunda](../2026-12-23-1.4-yeniden-hesap/README.md).
+>
+> **Adlar (23 Aralık 2026):** `B3a` satırları bizim yönlendiricilerimizdir ve artık `B3c` ile başlar; `B3a` adı plandaki gibi hazır RouteLLM'e ayrıldı. `B2_random` yalnızca anahtar kelime kuralının katman oranını kopyalayan tek bir çekiliştir, öteki satırların rastgele karşılığı değildir. Kural bu raporda ve [maliyet raporunda](../2026-12-17-1.6-maliyet-v1/README.md) farklı eşiklerle koştuğu için `B2` de iki raporda farklıdır (83,68 ve 77,35). Her politikanın kendi rastgele karşılığı [temel çizgi raporunda](../2026-12-23-1.4-temel-cizgiler/README.md).
+>
 > İki aşamalı yönlendiricinin güncel sonuçları [AUROC taraması ve B3c raporunda](../2026-12-17-1.4-yonlendirici-auroc/README.md) yer alıyor.
 
 ## Kapsam ve yöntem

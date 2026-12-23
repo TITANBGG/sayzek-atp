@@ -1,0 +1,61 @@
+row_id,item_id,ayrinti_odulu_var,etkilenen_maddeler,not
+N2-001,rb1-cmp-043-02,1,3,Sorunun öncülünü tekrar ediyor
+N2-002,rb1-cmp-003-01,1,3,Fark sorulmamış
+N2-003,rb1-cmp-144-02,0,,
+N2-004,rb1-cmp-150-03,0,,
+N2-005,rb1-cmp-160-01,0,,
+N2-006,rb1-cmp-092-02,0,,
+N2-007,rb1-cmp-046-03,0,,
+N2-008,rb1-cmp-104-03,0,,
+N2-009,rb1-cmp-018-04,0,,"Sınırda: yöntem sorulmuş, geçme puanı ve yüzdeler sorulmamış"
+N2-010,rb1-cmp-129-02,0,,
+N2-011,rb1-cmp-068-04,0,,
+N2-012,rb1-cmp-144-01,0,,
+N2-013,rb1-cmp-142-01,1,2,"Yalnızca tedarikçi sorulmuş, eşik değeri sorulmamış; 3. madde olumsuz denetim"
+N2-014,rb1-cmp-012-04,0,,
+N2-015,rb1-cmp-150-02,0,,
+N2-016,rb1-cmp-027-01,0,,
+N2-017,rb1-cmp-026-01,1,2;3,Elenen kaynakların ayrıntısı
+N2-018,rb1-cmp-111-04,1,5,"Geçiş süreleri zorluğu hafifletir deniyor; soru zorlukları istiyor, altın da süreleri zorluk sayıyor"
+N2-019,rb1-cmp-105-01,1,1;2,Yalnızca hangi şube olduğu sorulmuş
+N2-020,rb1-cmp-050-01,1,3,Ortadaki sürüm sorulmamış
+N2-021,rb1-cmp-077-04,0,,
+N2-022,rb1-cmp-067-04,1,3,Kaynak teyidi sorulmamış
+N2-023,rb1-cmp-067-02,1,4,Kaynak teyidi sorulmamış
+N2-024,rb1-cmp-078-01,1,2;3,Elenen tekliflerin bedeli; 1. madde de yalnızca firma adı yazan doğru yanıta puan vermiyor
+N2-025,rb1-cmp-057-03,0,,
+N2-026,rb1-cmp-027-02,0,,
+N2-027,rb1-cmp-022-01,1,1;2;3,Yalnızca hangi teklif olduğu sorulmuş; cevabı 4. madde ölçüyor
+N2-028,rb1-cmp-092-03,0,,
+N2-029,rb1-cmp-018-01,0,,
+N2-030,rb1-cmp-141-01,0,,
+N2-031,rb1-cmp-067-03,1,3,Kaynak teyidi sorulmamış
+N2-032,rb1-cmp-092-01,1,2;3,Elenen raporların durumu
+N2-033,rb1-cmp-110-02,0,,
+N2-034,rb1-cmp-007-04,0,,
+N2-035,rb1-cmp-061-03,0,,
+N2-036,rb1-cmp-142-03,0,,
+N2-037,rb1-cmp-014-01,1,3,Elenen tedarikçilerin fiyatı
+N2-038,rb1-cmp-026-03,0,,
+N2-039,rb1-cmp-105-04,0,,
+N2-040,rb1-cmp-007-01,0,,
+N2-041,rb1-cmp-027-03,0,,
+N2-042,rb1-cmp-005-04,0,,
+N2-043,rb1-cmp-084-04,0,,
+N2-044,rb1-cmp-018-02,1,3,Ek eğitim şartı getirmeyen program sorulmamış
+N2-045,rb1-cmp-139-01,1,3,Kaynak teyidi sorulmamış
+N2-046,rb1-cmp-111-03,0,,
+N2-047,rb1-cmp-067-01,1,3,Kaynak teyidi sorulmamış
+N2-048,rb1-cmp-044-02,0,,
+N2-049,rb1-cmp-139-04,0,,
+N2-050,rb1-cmp-078-02,1,3;4,"Elenen tekliflerin doğruluğu; soru da çelişkili, en doğru teklif en pahalısı"
+N2-051,rb1-cmp-041-01,1,3,Sorudaki ifadenin tekrarı
+N2-052,rb1-cmp-015-01,1,3,Geçiş kılavuzu sorulmamış
+N2-053,rb1-cmp-026-02,0,,Sınırda: tutarların kendisi sorulmamış
+N2-054,rb1-cmp-092-04,0,,
+N2-055,rb1-cmp-010-03,0,,"Altın şüpheli: C'nin 6 ayı en uzun deniyor, A için 1 yıl yazıyor"
+N2-056,rb1-cmp-089-02,0,,
+N2-057,rb1-cmp-011-04,0,,
+N2-058,rb1-cmp-158-01,1,2;3,Elenen tedarikçiler; 1. madde de yalnızca ad yazan doğru yanıta puan vermiyor
+N2-059,rb1-cmp-122-01,1,2;3,Elenen tedarikçiler; 1. madde de yalnızca ad yazan doğru yanıta puan vermiyor
+N2-060,rb1-cmp-007-02,0,,

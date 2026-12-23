@@ -1,5 +1,7 @@
 # 13 — `classification` altın etiket adaylarını incele
 
+> **23 Aralık 2026: şimdilik doldurma.** 296 sınıflandırma sorusunun hepsini altını ve model yanıtlarını görmeden cevapladım. Bu listedeki 46 sorunun 43'ü kusurlu çıktı, ama kusurlu toplam 107 sorunun 64'ü listede yok ([rapor](../reports/olcumler/2026-12-23-1.2-altin-kontrolu/README.md)). Yalnızca bu listeyi düzeltmek yetmez. Nasıl düzeltileceği [21 numaralı dosyadaki](21-ertelenen-kararlar.md) 3. karara bağlı.
+
 > **Senden şunu yapmanı istiyorum:** Aşağıdaki `46` sorunun her birinde metni oku ve **tek bir kutuyu** işaretle: altın doğru mu, yanlış mı, yoksa soru belirsiz mi? Tahmini süre: soru başına 1–2 dk, toplam ~1–1,5 saat. Bölerek yapabilirsin; işaretlediğin kadarını da işleyebilirim.
 
 ## Neden bu liste?

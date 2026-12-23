@@ -40,6 +40,7 @@ class JudgeConfig(BaseModel):
     concurrency: int = Field(gt=0)
     seed: int | None = None
     json_mode: bool = False
+    reasoning_effort: Literal["none", "low", "medium", "high"] | None = None
 
     @property
     def disclosure_required(self) -> bool:
@@ -52,6 +53,8 @@ class JudgeConfig(BaseModel):
         assert_independent_judge_model(self.pinned_model_revision)
         if self.prompt_version != JUDGE_PROMPT_VERSION:
             raise ValueError("Unexpected judge prompt version")
+        if self.reasoning_effort is not None and self.provider.lower() == "anthropic":
+            raise ValueError("reasoning_effort is only sent to Chat Completions endpoints")
         if isinstance(self.base_url, HttpUrl) and (
             self.base_url.scheme != "https"
             or self.base_url.username

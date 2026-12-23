@@ -17,7 +17,18 @@ Bu sayılar pratik tolerans önerileri. Her 10 araç isteğinde en çok bir biç
 | Adım doğruluğu < %85 veya orta katman < %90 | RQ4 keşifsel kalsın |
 | Eksik iz, eksik etiket veya boş payda | Karar verme, eksikliği kayda geçir |
 
+**Bu eşikler doğru kararı ne sıklıkla verdirir?** 23 Aralık'ta hesaplandı ([rapor, 7. bölüm](../reports/olcumler/2026-12-23-3.1-rq3-provasi/README.md)). Tabloda modellerin gerçek başarısı bilinseydi 20 görevlik pilotun hangi kararı hangi olasılıkla vereceği var.
+
+| Küçük / orta modelin gerçek araç başarısı | Gerçek adım doğruluğu | Devam | Daralt | Keşifsel |
+| --- | ---: | ---: | ---: | ---: |
+| %95 / %95 | %90 | %91 | %3 | %6 |
+| %90 / %98 | %95 | %62 | %38 | %0 |
+| %85 / %98 | %95 | %22 | %77 | %0 |
+
+Pilot %95'lik bir modeli nadiren eliyor, ama %85'lik bir küçük model yaklaşık beşte bir olasılıkla geçebiliyor. Gerçek değer eşiğin tam üstündeyse karar yazı turaya yakın. Geçersiz yanıt görevi bitirdiği için başarısız görevler hesaba az çağrıyla giriyor. **Önerim:** eşikler kalsın, yanına hiç geçersiz yanıt vermeden biten görev sayısı da (20 üzerinden) yazılsın. Bu sayı karar kuralını değiştirmez, zayıf bir modeli görünür kılar.
+
 - [ ] Eşikler ve karar tablosu için yanıtım …
+- [ ] Temiz biten görev sayısının da raporlanması için yanıtım …
 - [ ] İki ayrı koşu için en çok 250.000'er ağırlıklı token bütçesine yanıtım …
 - [ ] Kör etiketleyici ve yedeği …
 - [ ] Onay tarihi ve ad soyad …

@@ -1,0 +1,17 @@
+policy,large_to_small_price,saving_vs_b1_pct
+B0_small,1,82.17
+B0_small,5,96.43
+B0_small,14,98.73
+B0_small,25,99.29
+B3c_two_stage,1,52.87
+B3c_two_stage,5,69.09
+B3c_two_stage,14,71.70
+B3c_two_stage,25,72.33
+B4_cascade,1,62.62
+B4_cascade,5,77.92
+B4_cascade,14,80.38
+B4_cascade,25,80.98
+B6_oracle,1,46.92
+B6_oracle,5,61.22
+B6_oracle,14,63.51
+B6_oracle,25,64.08

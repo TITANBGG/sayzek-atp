@@ -31,8 +31,13 @@ from sayzek.router import RoutingContext, TwoStageEmbeddingRouter, load_tier_cap
 from sayzek.sim.b0_b1 import RouteItem
 from sayzek.sim.collect import RevisionDriftError
 
+TODAY = ("routebench-v1-draft4-trainval-think", "models")
+# Owner decision 12, option A: the middle tier is the small model with thinking switched on.
+THINKING_MIDDLE = ("routebench-v1-draft4-thinking-middle", "models-thinking-middle")
 
-def fixture(tmp_path: Path) -> RunInput:
+
+def fixture(tmp_path: Path, registry: tuple[str, str] = TODAY) -> RunInput:
+    experiment, models = registry
     item = RouteItem(
         item_id="item",
         prompt="Bir soru",
@@ -43,12 +48,12 @@ def fixture(tmp_path: Path) -> RunInput:
         source_group_id="source",
     )
     ctx = build_store_context(
-        Path("configs/experiments/routebench-v1-draft4-trainval-think.yaml"),
-        Path("configs/models.yaml"),
+        Path(f"configs/experiments/{experiment}.yaml"),
+        Path(f"configs/{models}.yaml"),
         tmp_path / "store",
     )
     model = TwoStageEmbeddingRouter(
-        load_tier_capabilities(Path("configs/models.yaml")), feature_mode="embedding"
+        load_tier_capabilities(Path(f"configs/{models}.yaml")), feature_mode="embedding"
     ).fit(
         ["a", "b", "c"],
         ["small", "medium", "large"],
@@ -56,7 +61,15 @@ def fixture(tmp_path: Path) -> RunInput:
     )
     path = tmp_path / "model.json"
     path.write_text(json.dumps(model.to_dict()), encoding="utf-8")
-    return RunInput([item], {"item": 1}, {"item": [1.0, 0.0]}, {"item": ["small", 1.0]}, ctx, path)
+    return RunInput(
+        [item],
+        {"item": 1},
+        {"item": [1.0, 0.0]},
+        {"item": ["small", 1.0]},
+        ctx,
+        path,
+        Path(f"configs/{models}.yaml"),
+    )
 
 
 def response(payload: dict[str, Any], logprob: float = -0.4) -> httpx.Response:
@@ -180,8 +193,9 @@ async def test_revision_drift(tmp_path: Path) -> None:
     assert budget.stop == "revision" and budget.used == 34
 
 
-async def test_full_mock(tmp_path: Path) -> None:
-    data = fixture(tmp_path)
+@pytest.mark.parametrize("registry", [TODAY, THINKING_MIDDLE])
+async def test_full_mock(tmp_path: Path, registry: tuple[str, str]) -> None:
+    data = fixture(tmp_path, registry)
 
     def mock(request: httpx.Request) -> httpx.Response:
         payload = json.loads(request.content)
@@ -202,7 +216,13 @@ async def test_full_mock(tmp_path: Path) -> None:
     summary = await measure(data, root, transport=httpx.MockTransport(mock))
     assert summary["finished"] == 3 and summary["stop"] is None
     assert summary["weighted_tokens"] == 50
-    assert len((root / "responses.jsonl").read_text("utf-8").splitlines()) == 3
+    rows = [json.loads(line) for line in (root / "responses.jsonl").read_bytes().splitlines()]
+    assert {row["policy"]: [hop["tier"] for hop in row["hops"]] for row in rows} == {
+        "B1": ["large"],
+        "B3c": ["embedding", "small"],
+        "B4": ["small", "medium", "large"],
+    }
+    assert [hop["tier"] for hop in summary["probes"]] == ["small", "medium", "large"]
     with pytest.raises(FileExistsError):
         await measure(data, root, transport=httpx.MockTransport(mock))
 

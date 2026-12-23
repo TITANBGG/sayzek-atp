@@ -11,11 +11,14 @@ from typing import Any
 import httpx
 import pytest
 import yaml
+from scripts import run_comparison_judge
 from scripts.export_comparison_labeling_sheet import format_rubric_items
+from scripts.faz1_val_analysis import read_jsonl
 from scripts.run_comparison_judge import (
     BudgetExceeded,
     dry_run,
     main,
+    parse_rubric,
     read_sheet,
     run_judge,
 )
@@ -93,6 +96,13 @@ def records(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
+def test_criteria_come_back_as_they_were_exported() -> None:
+    """U+2028 and U+0085 are text; only line feeds separate the criteria."""
+    rubric = ["A daha\u2028ucuz", "B\x85hızlı"]
+    assert parse_rubric(format_rubric_items(rubric)) == rubric
+    assert parse_rubric("1) a\r\n2) b") == ["a", "b"]
+
+
 def test_read_sheet_accepts_excel_bom_and_export_columns(tmp_path: Path) -> None:
     path = tmp_path / "blind.csv"
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
@@ -142,6 +152,30 @@ def test_blind_only_and_no_key(
         read_sheet(path)
 
 
+def test_every_sheet_gets_its_own_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """All sheets go to the calibrated judge, so `judge_version` cannot tell them apart."""
+
+    class Backend(Fake):
+        def __init__(self, **_settings: object) -> None:
+            super().__init__(OK)
+
+        async def __aenter__(self) -> "Backend":
+            return self
+
+        async def __aexit__(self, *_exc: object) -> None:
+            return None
+
+    monkeypatch.setattr(run_comparison_judge, "AnthropicMessagesJudgeBackend", Backend)
+    settings = tmp_path / "judge.yaml"
+    settings.write_text(yaml.safe_dump(config().model_dump(mode="json")), "utf-8")
+    for name in ("calibration", "test"):
+        (tmp_path / name).mkdir()
+        blind = sheet(tmp_path / name, f"answer of {name}")
+        out = ["--config", str(settings), "--out-root", str(tmp_path / name)]
+        assert main(["run", "--sheet", str(blind), *out]) == 0
+        assert len(records(tmp_path / name / "test" / "scores.jsonl")) == 1
+
+
 async def test_resume_replay_and_invalid(tmp_path: Path) -> None:
     path = sheet(tmp_path, "one", "two", "one")
     out = tmp_path / "test"
@@ -176,6 +210,21 @@ async def test_resume_replay_and_invalid(tmp_path: Path) -> None:
     assert manifest["git_commit"] and manifest["config_sha256"] and manifest["finished_at"]
     with pytest.raises(ValueError, match="judge_version"):
         await run_judge(path, config(pinned_model_revision="new"), Fake(), tmp_path)
+
+
+async def test_line_separators_in_the_judge_text_do_not_break_a_resume(tmp_path: Path) -> None:
+    """JSON keeps U+2028 and U+0085 as they are, and `str.splitlines` breaks lines there."""
+    reason = OK.replace("ok", "fiyat\u2028süre\u0085")
+    path = sheet(tmp_path, "a", "b")
+    with pytest.raises(RuntimeError, match="interrupted"):
+        await run_judge(path, config(), Fake(reason, "stop"), tmp_path)
+    resumed = Fake(OK)
+    await run_judge(path, config(), resumed, tmp_path)
+    assert len(resumed.calls) == 1
+    assert [row["overall_score"] for row in read_jsonl(tmp_path / "test" / "scores.jsonl")] == [
+        50.0,
+        50.0,
+    ]
 
 
 @pytest.mark.parametrize("concurrency", [1, 2])
@@ -251,3 +300,20 @@ async def test_journal_recovers_missing_projection(tmp_path: Path) -> None:
     await run_judge(path, config(), Fake(), tmp_path)
     assert records(scores) == expected
     assert len(records(out / "calls.jsonl")) == 2
+
+
+async def test_live_run_passes_the_configured_options_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SAYZEK_JUDGE_API_KEY", "synthetic-judge-secret")
+    seen: list[OpenAICompatibleJudgeBackend] = []
+
+    async def capture(
+        sheet: Path, cfg: JudgeConfig, judge: OpenAICompatibleJudgeBackend, root: Path
+    ) -> None:
+        seen.append(judge)
+
+    monkeypatch.setattr(run_comparison_judge, "run_judge", capture)
+    cfg = config(provider="openai-compatible", reasoning_effort="none", json_mode=True, seed=7)
+    await run_comparison_judge._live(tmp_path / "blind.csv", cfg, tmp_path)
+    assert (seen[0].reasoning_effort, seen[0].json_mode, seen[0].seed) == ("none", True, 7)

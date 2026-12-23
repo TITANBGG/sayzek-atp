@@ -1,0 +1,45 @@
+# Task 1.11: second reference of PREREG section 2 (K4), B1 without thinking on the frozen test
+# split. Collect with `--tiers large`, one answer per question. The limit is that of the comparison
+# answers on train and validation: at 256 tokens the model was cut off in half of them. Short
+# answers never come near it (4 of 1,358 reached 256). Same permit as routebench-v1-test-think.
+schema_version: 1
+
+experiment_id: "routebench-v1-test-large-off"
+seed: 42
+key_version: "v1"
+data_version: "tr-routebench-v1-test"
+data_path: "data/routebench/test/v1.jsonl"
+models_config: "configs/models.yaml"
+output_store_dir: "runs/store-v1"
+runs_dir: "runs"
+baselines:
+  - "B1"
+prompt_version: "v1.0"
+scorer_version: "v1.4"
+
+sampling_params:
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 256
+
+tier_sampling_params:
+  large:
+    max_tokens: 1024
+    chat_template_kwargs:
+      enable_thinking: false
+
+collect:
+  repeats: 1
+  concurrency: 2
+  max_retries: 8
+  retry_base_delay_s: 2.0
+  retry_max_delay_s: 60.0
+  max_total_wait_s: 300.0
+  retry_jitter_ratio: 0.25
+  timeout_s: 600
+  request_logprobs: true
+  top_logprobs: 5
+  daily_token_quota: 10000000
+  cached_input_weight: 0.03
+  per_item_token_cap: 1906
+  wrapper_wait_s: 300.0

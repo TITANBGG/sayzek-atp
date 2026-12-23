@@ -2,6 +2,8 @@
 
 > **Durum (`2026-12-04`):** Kılavuz, şablon ve hash sabitleme aracı hazır. Faz 2'deki guard kodu bu dosyadaki iş bitmeden yazılamaz (Sert Kapı 6, `make test` bunu denetliyor). Acil değil; ama Faz 2 başlangıcı (27 Şubat) öncesinde bitmeli.
 
+> **Göndermeden önce (`2026-12-23`):** [21 numaralı dosyadaki](21-ertelenen-kararlar.md) 7. ve 8. kararları ver. Kişi başına çift sayısı (30 ya da 60) ve "ne aynı ne farklı" denebilen çiftlerin kuralı bunlara bağlı. Kararından sonra bu dosyayı, mesajı ve kılavuzu ben güncellerim.
+
 ## Neden ben yazmıyorum
 Guard kurallarını (Faz 2.4) muhtemelen ben yazacağım. Kuralların yakalayacağı örnekleri de ben yazarsam ölçüm iyimser çıkar; ADR-009'un ilk kararı bu yüzden geri çekilmişti. Bu yüzden bu çiftleri D1 ve D2 yazmalı, dosyayı da **ben açmadan** sen sabitlemelisin.
 

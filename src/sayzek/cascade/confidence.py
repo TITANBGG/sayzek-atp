@@ -8,6 +8,9 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+# Token that closes the thinking part of an answer: `gemma-4-31b`, then `qwen3.8` and `glm-5.3`.
+END_OF_THINKING = frozenset({"<channel|>", "</think>"})
+
 
 class LogprobConfidence(BaseModel):
     """Single-pass confidence summary derived from OpenAI/vLLM token logprobs."""
@@ -19,12 +22,26 @@ class LogprobConfidence(BaseModel):
     confidence: float = Field(ge=0.0, le=1.0)
 
 
+def _answer_tokens(choice: Mapping[str, Any]) -> list[Any]:
+    """Token entries of the answer, without the thinking that came before it."""
+    message = choice.get("message")
+    if isinstance(message, Mapping) and not (message.get("content") or message.get("tool_calls")):
+        return []  # cut off while thinking, so there is no answer to trust
+    logprobs = choice.get("logprobs")
+    content = logprobs.get("content") if isinstance(logprobs, Mapping) else None
+    if not isinstance(content, list):
+        return []
+    entries = [entry for entry in content if isinstance(entry, Mapping)]
+    ends = [i for i, entry in enumerate(entries) if entry.get("token") in END_OF_THINKING]
+    return entries[ends[-1] + 1 :] if ends else entries
+
+
 def extract_logprob_confidence(
     response_json: Mapping[str, Any],
     *,
     temperature: float = 1.0,
 ) -> LogprobConfidence:
-    """Compute bounded confidence from `choices[0].logprobs.content`."""
+    """Compute bounded confidence from the answer tokens in `choices[0].logprobs.content`."""
     if temperature <= 0.0:
         msg = f"temperature must be > 0, got {temperature}"
         raise ValueError(msg)
@@ -35,20 +52,12 @@ def extract_logprob_confidence(
     first = choices[0]
     if not isinstance(first, Mapping):
         return LogprobConfidence(n_tokens=0, confidence=0.0)
-    logprobs_obj = first.get("logprobs")
-    if not isinstance(logprobs_obj, Mapping):
-        return LogprobConfidence(n_tokens=0, confidence=0.0)
-    content = logprobs_obj.get("content")
-    if not isinstance(content, list) or not content:
-        return LogprobConfidence(n_tokens=0, confidence=0.0)
 
     logprobs: list[float] = []
     entropies: list[float] = []
     min_prob = 1.0
 
-    for entry in content:
-        if not isinstance(entry, Mapping):
-            continue
+    for entry in _answer_tokens(first):
         raw_lp = entry.get("logprob")
         if not isinstance(raw_lp, (int, float)) or isinstance(raw_lp, bool):
             continue

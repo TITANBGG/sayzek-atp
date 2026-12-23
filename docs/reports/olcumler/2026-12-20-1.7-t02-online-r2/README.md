@@ -1,5 +1,7 @@
 # Faz 1.7 · T02 ikinci canlı doğrulama (19–20 Aralık 2026)
 
+> **Güncelleme (23 Aralık 2026):** Aynı canlı yanıtlar düzeltilmiş altınlarla yeniden puanlanınca B1, B3c ve B4'ün **üçü de uyumlu** çıktı. Aşağıdaki sayılar eski altınlara ait; güncel tablo [yeniden hesap raporunda](../2026-12-23-1.4-yeniden-hesap/README.md).
+
 **B4 uyumlu. B1 ve B3c için ±3 puanlık eşdeğerlik gösterilemedi.** Üç yapılandırmanın da ortalama farkı birincil marjın içinde kaldı. Ancak B1’in %95 güven aralığı −3 puan sınırını 0,2679 puan, B3c’ninki 0,0199 puan aştı. İkinci koşu erken durmadan tamamlandı. 732 ölçüm isteğinin 727’si puanlandı.
 
 ## Soru ve kapsam

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 600" width="920" height="600" role="img" font-size="12" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Kalite–maliyet eğrisi: GPU-saniye görünümü</title>
+<rect width="920" height="600" fill="#ffffff"/>
+<text x="16.0" y="30.0" fill="#191919" font-size="17" font-weight="600">Kalite–maliyet eğrisi: GPU-saniye görünümü</text>
+<text x="16.0" y="52.0" fill="#666666">239 soru, ilk yanıt. Dikey çizgiler %95 güven aralığı.</text>
+<text x="16.0" y="70.0" fill="#666666">İki ölçütü de karşılayan politikanın noktası maliyet çizgisinin solunda, aralığının tamamı kabul sınırının üstündedir.</text>
+<text x="794.0" y="110.0" fill="#666666">Oracle, üst sınır</text>
+<circle cx="782.0" cy="106.0" r="5" fill="#ffffff" stroke="#666666" stroke-width="2"/>
+<text x="632.0" y="110.0" fill="#666666">Eğrinin altında kalan</text>
+<circle cx="620.0" cy="106.0" r="6" fill="#8c8c8c" stroke="#ffffff" stroke-width="2"/>
+<text x="500.0" y="110.0" fill="#666666">Eğriyi oluşturan</text>
+<circle cx="488.0" cy="106.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<line x1="48.0" y1="544.0" x2="896.0" y2="544.0" stroke="#e7e7e7"/>
+<text x="40.0" y="548.0" fill="#666666" text-anchor="end">−35</text>
+<line x1="48.0" y1="502.0" x2="896.0" y2="502.0" stroke="#e7e7e7"/>
+<text x="40.0" y="506.0" fill="#666666" text-anchor="end">−30</text>
+<line x1="48.0" y1="460.0" x2="896.0" y2="460.0" stroke="#e7e7e7"/>
+<text x="40.0" y="464.0" fill="#666666" text-anchor="end">−25</text>
+<line x1="48.0" y1="418.0" x2="896.0" y2="418.0" stroke="#e7e7e7"/>
+<text x="40.0" y="422.0" fill="#666666" text-anchor="end">−20</text>
+<line x1="48.0" y1="376.0" x2="896.0" y2="376.0" stroke="#e7e7e7"/>
+<text x="40.0" y="380.0" fill="#666666" text-anchor="end">−15</text>
+<line x1="48.0" y1="334.0" x2="896.0" y2="334.0" stroke="#e7e7e7"/>
+<text x="40.0" y="338.0" fill="#666666" text-anchor="end">−10</text>
+<line x1="48.0" y1="292.0" x2="896.0" y2="292.0" stroke="#e7e7e7"/>
+<text x="40.0" y="296.0" fill="#666666" text-anchor="end">−5</text>
+<line x1="48.0" y1="250.0" x2="896.0" y2="250.0" stroke="#c2c2c2"/>
+<text x="40.0" y="254.0" fill="#666666" text-anchor="end">0</text>
+<line x1="48.0" y1="208.0" x2="896.0" y2="208.0" stroke="#e7e7e7"/>
+<text x="40.0" y="212.0" fill="#666666" text-anchor="end">+5</text>
+<line x1="48.0" y1="166.0" x2="896.0" y2="166.0" stroke="#e7e7e7"/>
+<text x="40.0" y="170.0" fill="#666666" text-anchor="end">+10</text>
+<line x1="48.0" y1="124.0" x2="896.0" y2="124.0" stroke="#e7e7e7"/>
+<text x="40.0" y="128.0" fill="#666666" text-anchor="end">+15</text>
+<line x1="48.0" y1="544.0" x2="48.0" y2="549.0" stroke="#c2c2c2"/>
+<text x="48.0" y="564.0" fill="#666666" text-anchor="middle">%0</text>
+<line x1="217.6" y1="544.0" x2="217.6" y2="549.0" stroke="#c2c2c2"/>
+<text x="217.6" y="564.0" fill="#666666" text-anchor="middle">%20</text>
+<line x1="387.2" y1="544.0" x2="387.2" y2="549.0" stroke="#c2c2c2"/>
+<text x="387.2" y="564.0" fill="#666666" text-anchor="middle">%40</text>
+<line x1="556.8" y1="544.0" x2="556.8" y2="549.0" stroke="#c2c2c2"/>
+<text x="556.8" y="564.0" fill="#666666" text-anchor="middle">%60</text>
+<line x1="726.4" y1="544.0" x2="726.4" y2="549.0" stroke="#c2c2c2"/>
+<text x="726.4" y="564.0" fill="#666666" text-anchor="middle">%80</text>
+<line x1="896.0" y1="544.0" x2="896.0" y2="549.0" stroke="#c2c2c2"/>
+<text x="896.0" y="564.0" fill="#666666" text-anchor="middle">%100</text>
+<text x="16.0" y="110.0" fill="#666666">B1'e göre kalite farkı, puan</text>
+<text x="896.0" y="586.0" fill="#666666" text-anchor="end">GPU-saniye, B1'in yüzdesi</text>
+<line x1="48.0" y1="275.2" x2="896.0" y2="275.2" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="556.8" y1="124.0" x2="556.8" y2="544.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="896.0" y="290.2" fill="#666666" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="end">Kabul sınırı: −3 puan</text>
+<text x="563.8" y="135.0" fill="#666666" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="start">Maliyet hedefi: en çok %60</text>
+<line x1="57.9" y1="258.7" x2="57.9" y2="414.9" stroke="#257de0" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="57.9" y1="258.7" x2="57.9" y2="414.9" stroke="#8c8c8c" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="90.9" y1="271.3" x2="90.9" y2="428.3" stroke="#8c8c8c" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="103.7" y1="241.8" x2="103.7" y2="377.8" stroke="#257de0" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="124.9" y1="335.8" x2="124.9" y2="506.9" stroke="#8c8c8c" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="138.1" y1="205.0" x2="138.1" y2="272.3" stroke="#257de0" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="161.0" y1="232.4" x2="161.0" y2="337.7" stroke="#8c8c8c" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="191.1" y1="210.4" x2="191.1" y2="268.9" stroke="#257de0" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="212.0" y1="204.0" x2="212.0" y2="271.3" stroke="#257de0" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="223.3" y1="207.0" x2="223.3" y2="297.7" stroke="#8c8c8c" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="269.1" y1="210.3" x2="269.1" y2="268.2" stroke="#8c8c8c" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="315.3" y1="157.3" x2="315.3" y2="213.6" stroke="#666666" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="491.8" y1="239.7" x2="491.8" y2="301.4" stroke="#8c8c8c" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="896.0" y1="250.0" x2="896.0" y2="250.0" stroke="#8c8c8c" stroke-width="1.5" stroke-opacity="0.45"/>
+<line x1="57.9" y1="337.1" x2="65.9" y2="362.1" class="leader" stroke="#666666"/>
+<line x1="138.1" y1="240.4" x2="138.1" y2="199.4" class="leader" stroke="#666666"/>
+<line x1="191.1" y1="239.3" x2="199.1" y2="214.3" class="leader" stroke="#666666"/>
+<line x1="212.0" y1="239.0" x2="220.0" y2="280.0" class="leader" stroke="#666666"/>
+<polyline points="57.9,337.1 103.7,308.5 138.1,240.4 191.1,239.3 212.0,239.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g><title>Tek aşamalı (B3c): maliyet %1,2, fark −10,4 [−19,6; −1,0]</title><circle cx="57.9" cy="337.1" r="6" fill="#8c8c8c" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Hep orta: maliyet %5,1, fark −11,9 [−21,2; −2,5]</title><circle cx="90.9" cy="349.9" r="6" fill="#8c8c8c" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Hep büyük, düşünmeden: maliyet %9,1, fark −20,4 [−30,6; −10,2]</title><circle cx="124.9" cy="421.1" r="6" fill="#8c8c8c" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Cascade (B4): maliyet %13,3, fark −4,4 [−10,4; 2,1]</title><circle cx="161.0" cy="287.0" r="6" fill="#8c8c8c" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>İki aşamalı (B3c): maliyet %20,7, fark 0,1 [−5,7; 5,1]</title><circle cx="223.3" cy="249.2" r="6" fill="#8c8c8c" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Görev türü kuralı: maliyet %26,1, fark 1,1 [−2,2; 4,7]</title><circle cx="269.1" cy="240.4" r="6" fill="#8c8c8c" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Oracle (B6): maliyet %31,5, fark 7,4 [4,3; 11,0]</title><circle cx="315.3" cy="187.8" r="5" fill="#ffffff" stroke="#666666" stroke-width="2"/></g>
+<g><title>Anahtar kelime (B3c): maliyet %52,3, fark −2,1 [−6,1; 1,2]</title><circle cx="491.8" cy="268.1" r="6" fill="#8c8c8c" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Hep büyük (B1): maliyet %100,0, fark 0,0 [0,0; 0,0]</title><circle cx="896.0" cy="250.0" r="6" fill="#8c8c8c" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Hep küçük (B0): maliyet %1,2, fark −10,4 [−19,6; −1,0]</title><circle cx="57.9" cy="337.1" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>kNN (B3b): maliyet %6,6, fark −7,0 [−15,2; 1,0]</title><circle cx="103.7" cy="308.5" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Görev türü kuralı, kip seçen: maliyet %10,6, fark 1,1 [−2,6; 5,4]</title><circle cx="138.1" cy="240.4" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Hep orta, düşünerek: maliyet %16,9, fark 1,3 [−2,2; 4,7]</title><circle cx="191.1" cy="239.3" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Hep küçük, düşünerek: maliyet %19,3, fark 1,3 [−2,5; 5,5]</title><circle cx="212.0" cy="239.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/></g>
+<text x="65.9" y="373.1" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="start">Hep küçük (B0) / Tek aşamalı (B3c)</text>
+<text x="113.7" y="312.5" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="start">kNN (B3b)</text>
+<text x="138.1" y="196.4" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">Görev türü kuralı, kip seçen</text>
+<text x="199.1" y="211.3" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="start">Hep orta, düşünerek</text>
+<text x="220.0" y="291.0" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="start">Hep küçük, düşünerek</text>
+<text x="100.9" y="353.9" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="start">Hep orta</text>
+<text x="134.9" y="425.1" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="start">Hep büyük, düşünmeden</text>
+<text x="169.0" y="307.0" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="start">Cascade (B4)</text>
+<text x="231.3" y="269.2" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="start">İki aşamalı (B3c)</text>
+<text x="279.1" y="244.4" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="start">Görev türü kuralı</text>
+<text x="325.3" y="191.8" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="start">Oracle (B6)</text>
+<text x="483.8" y="288.1" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="end">Anahtar kelime (B3c)</text>
+<text x="886.0" y="254.0" fill="#191919" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="end">Hep büyük (B1)</text>
+</svg>

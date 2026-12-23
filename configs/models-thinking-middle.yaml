@@ -1,0 +1,63 @@
+# Proposed tier registry: the middle tier is `gemma-4-31b` with thinking (owner decision 12,
+# option A, docs/proje-sahibi/21-ertelenen-kararlar.md). Not in use until the owner chooses it.
+# The small and the large tier are those of `models.yaml`; its header explains the fields.
+# `id` is the name that clients use, `name` the one that EVREN knows: two tiers share a model.
+schema_version: 1
+
+defaults:
+  extra_body:
+    chat_template_kwargs:
+      enable_thinking: false
+
+tiers:
+  small:
+    name: "gemma-4-31b"
+    source_model: "google/gemma-4-31b"
+    revision: "gemma-4-31b@google/gemma-4-31b"
+    quantization: "provider-managed"
+    server: "evren"
+    base_url: "https://evren-llmapi.ssyz.org.tr/v1"
+    context_window: 262144
+    supports_tools: true
+    supports_logprobs: true
+    supports_structured_output: true
+    price_per_1m_in_usd: 0.378
+    price_per_1m_out_usd: 1.285
+    max_output_tokens: 256
+
+  medium:
+    id: "gemma-4-31b-thinking"
+    name: "gemma-4-31b"
+    source_model: "google/gemma-4-31b"
+    revision: "gemma-4-31b@google/gemma-4-31b"
+    quantization: "provider-managed"
+    server: "evren"
+    base_url: "https://evren-llmapi.ssyz.org.tr/v1"
+    context_window: 262144
+    supports_tools: true
+    supports_logprobs: true
+    supports_structured_output: true
+    price_per_1m_in_usd: 0.378
+    price_per_1m_out_usd: 1.285
+    max_output_tokens: 4096
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: true
+
+  large:
+    name: "glm-5.3"
+    source_model: "zai/glm-5.3-fp8"
+    revision: "glm-5.3@zai/glm-5.3-fp8"
+    quantization: "FP8"
+    server: "evren"
+    base_url: "https://evren-llmapi.ssyz.org.tr/v1"
+    context_window: 524288
+    supports_tools: true
+    supports_logprobs: true
+    supports_structured_output: true
+    price_per_1m_in_usd: 5.293
+    price_per_1m_out_usd: 16.635
+    max_output_tokens: 4096
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: true

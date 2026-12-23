@@ -1,7 +1,7 @@
 """Faz 1.1/1.4/1.5/1.6 offline analysis on TR-RouteBench train/val oracle outputs.
 
-Two subcommands, both reading only the train/val data file and the immutable output store
-(no model calls, never the test split):
+Two subcommands, both reading only the given data file and the immutable output store (no model
+calls). The test split comes in only through `scripts/frozen_test.py`, in the place of `val`:
 
 - `routing`: RuleRouter thresholds fitted on `train`; embedding LR/kNN routers fitted on
   cached `train` embeddings; B0-B4/B6 evaluated on `val` (Faz 1.4). Non-large temperatures
@@ -12,7 +12,8 @@ Two subcommands, both reading only the train/val data file and the immutable out
 
 Agent (`state_match`) items are scored with `first_step`, matching the official scorer v1.4
 oracle labels; `routing` fails the alignment check loudly in its report if they disagree.
-`comparison` (`rubric`) items stay deferred (ADR-010). Train/val membership is checked
+`comparison` (`rubric`) items count as soon as the label file holds their judge scores and
+stay deferred until then (ADR-010). Train/val membership is checked
 against the pinned split manifest hashes. Output directories are created exclusively.
 """
 
@@ -52,6 +53,7 @@ from sayzek.sim.baselines import (
     OfflineEvalResult,
     ScoreOverrides,
     _lookup_record,
+    _score_for_item,
     compute_oracle_table,
     evaluate_routed_policy,
     logprob_confidence_from_record,
@@ -77,6 +79,7 @@ TODO = "TODO(ölçülecek)"
 # The router report's B4 row uses a fixed, uncalibrated cascade; the calibrated one is in 1.5.
 ROUTER_REPORT_CASCADE_THRESHOLD = 0.70
 MARGIN_POINTS = 3.0
+TEST_SPLIT = "test"  # `evaluated_split` of the manifest that `frozen_test.py inputs` writes
 
 
 class CachedParquetStore(ImmutableParquetStore):
@@ -124,13 +127,28 @@ class StoreContext:
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
-    """Read a JSONL file (BOM tolerated), skipping blank lines."""
+    """Read a JSONL file (BOM tolerated), skipping blank lines.
+
+    Not `splitlines`: it also breaks at U+2028 and U+0085, which model texts may hold.
+    """
     text = path.read_text(encoding="utf-8-sig")
-    return [json.loads(line) for line in text.splitlines() if line.strip()]
+    return [json.loads(line) for line in text.split("\n") if line.strip()]
 
 
 def _membership_sha256(ids: set[str]) -> str:
     return hashlib.sha256("\n".join(sorted(ids)).encode("utf-8")).hexdigest()
+
+
+def evaluates_test(split_manifest_path: Path) -> bool:
+    """Whether the evaluated questions are the opened test split instead of validation."""
+    manifest = json.loads(split_manifest_path.read_text(encoding="utf-8"))
+    return bool(manifest.get("evaluated_split") == TEST_SPLIT)
+
+
+def _evaluated_split_line(test_split_read: bool) -> str:
+    if test_split_read:
+        return '- Değerlendirilen sorular test bölümüdür; "val" adları burada onları gösterir.'
+    return "- Test bölümü okunmadı."
 
 
 def load_trainval_items(
@@ -195,6 +213,12 @@ def load_embedding_cache(
     return embeddings, manifest
 
 
+def mean_prompt_tokens(manifest: Mapping[str, Any]) -> float:
+    """Tokens per embedded prompt; a cache cut down to fewer questions states its old mean."""
+    stated = manifest.get("mean_tokens")
+    return float(stated or manifest["total_tokens"] / manifest["items_embedded"])
+
+
 def build_store_context(config_path: Path, models_path: Path, store_path: Path) -> StoreContext:
     """Build the output-key context from the experiment config and model registry."""
     config = load_yaml_config(config_path)
@@ -232,6 +256,30 @@ def first_step_overrides(items: Sequence[RouteItem], ctx: StoreContext) -> Score
     return overrides
 
 
+def judged_scores(labels_path: Path) -> dict[tuple[str, str, int], float]:
+    """Judge scores of the comparison questions; empty until the label file holds them."""
+    return {
+        (str(row["item_id"]), tier_name, repeat_idx): float(score)
+        for row in read_jsonl(labels_path)
+        if row.get("scorer_type") == "rubric" and row["status"] == "labeled"
+        for tier_name, scores in row["repeat_scores_by_tier"].items()
+        for repeat_idx, score in enumerate(scores)
+    }
+
+
+def is_scored(item: RouteItem, outside_scores: ScoreOverrides) -> bool:
+    """Every question but a comparison question that no judge has scored yet."""
+    return (
+        item.scorer_type != "rubric"
+        or (item.item_id, DEFAULT_TIER_ORDER[0], REPEATS[0]) in outside_scores
+    )
+
+
+def has_judged_comparison(items: Sequence[RouteItem], outside_scores: ScoreOverrides) -> bool:
+    """Whether the comparison package counts: a judge has scored at least one of its questions."""
+    return any(it.scorer_type == "rubric" and is_scored(it, outside_scores) for it in items)
+
+
 def _create_out_dirs(out_dir: Path, subdirs: Sequence[str]) -> None:
     if out_dir.exists():
         msg = f"Refusing to reuse existing output directory: {out_dir}"
@@ -249,6 +297,11 @@ def _write_json(path: Path, payload: Mapping[str, Any]) -> None:
 def _write_text(path: Path, lines: Sequence[str]) -> None:
     with path.open("x", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines) + "\n")
+
+
+def answer_paths(result: OfflineEvalResult) -> dict[str, list[str]]:
+    """Tiers that every question was sent to, in order; the last one gave the answer."""
+    return {row.item_id: [call.component for call in row.calls] for row in result.item_costs}
 
 
 def _scenario(
@@ -274,9 +327,10 @@ def _two_stage_decisions(
     fit_labels: list[str],
     val: list[RouteItem],
     embeddings: Mapping[str, list[float]],
+    overrides: ScoreOverrides,
 ) -> tuple[dict[str, str], dict[str, float]]:
     """Use the sole frozen finalist (26) or replay its saved, single-look decisions."""
-    scored = [it for it in val if it.scorer_type != "rubric"]
+    scored = [it for it in val if is_scored(it, overrides)]
     if args.two_stage_replay is not None:
         replay = json.loads(args.two_stage_replay.read_text(encoding="utf-8"))
         rows = replay["decisions"]
@@ -297,13 +351,7 @@ def _two_stage_decisions(
         hits = 0
         for rep in REPEATS:
             record = ctx.record(it, "small", rep)
-            score = score_item(
-                it,
-                record.response_text,
-                tool_calls_json=record.tool_calls_json,
-                agent_scoring=AGENT_SCORING,
-            )
-            hits += score >= threshold
+            hits += _score_for_item(it, "small", rep, record, overrides) >= threshold
         rates.append(hits / len(REPEATS))
     router = TwoStageEmbeddingRouter(
         load_tier_capabilities(args.models),
@@ -328,6 +376,7 @@ def _two_stage_decisions(
 def run_routing(args: argparse.Namespace) -> int:
     """Faz 1.4 router evaluation, 1.5 cascade calibration and 1.6 cost tables."""
     _create_out_dirs(args.out_dir, ("router", "calibration", "cost"))
+    test_split_read = evaluates_test(args.split_manifest)
     train, val = load_trainval_items(args.data, args.release_items_dir, args.split_manifest)
     all_items = [*train, *val]
     ctx = build_store_context(args.config, args.models, args.store)
@@ -336,9 +385,10 @@ def run_routing(args: argparse.Namespace) -> int:
         args.embeddings, args.embedding_manifest, all_items
     )
     lookup = ctx.lookup_kwargs()
-    overrides = first_step_overrides(all_items, ctx)
+    agent_scores = first_step_overrides(all_items, ctx)
+    overrides = {**agent_scores, **judged_scores(args.labels)}
 
-    scorable = [it for it in all_items if it.scorer_type != "rubric"]
+    scorable = [it for it in all_items if is_scored(it, overrides)]
     computed = compute_oracle_table(
         scorable, ctx.store, ctx.tiers, score_overrides=overrides, **lookup
     )
@@ -347,7 +397,7 @@ def run_routing(args: argparse.Namespace) -> int:
     alignment = {
         "oracle_scorer_version": ORACLE_SCORER_VERSION,
         "agent_scoring": AGENT_SCORING,
-        "state_match_override_count": len(overrides),
+        "state_match_override_count": len(agent_scores),
         "oracle_label_comparison_count": len(comparable),
         "oracle_label_mismatch_count": len(mismatches),
         "oracle_label_mismatch_ids": mismatches,
@@ -383,7 +433,9 @@ def run_routing(args: argparse.Namespace) -> int:
     ]
     fit_labels = [labels[it.item_id].label for it in fit_items]
     fit_vectors = [embeddings[it.item_id] for it in fit_items]
-    choices, scores = _two_stage_decisions(args, ctx, fit_items, fit_labels, val, embeddings)
+    choices, scores = _two_stage_decisions(
+        args, ctx, fit_items, fit_labels, val, embeddings, overrides
+    )
     lr_router = EmbeddingLogisticRouter(capabilities, name="embedding_lr").fit(
         fit_vectors, fit_labels
     )
@@ -397,8 +449,10 @@ def run_routing(args: argparse.Namespace) -> int:
     def confidence(item: RouteItem, tier: str, record: OutputRecord) -> float:
         return logprob_confidence_from_record(item, tier, record, temperature=1.0)
 
-    def val_scenario(name: str, items: list[RouteItem]) -> tuple[dict[str, Any], OfflineEvalResult]:
-        eval_items = [it for it in items if it.scorer_type != "rubric"]
+    def val_scenario(
+        name: str, items: list[RouteItem]
+    ) -> tuple[dict[str, Any], list[OfflineEvalResult]]:
+        eval_items = [it for it in items if is_scored(it, overrides)]
         result = run_offline_baselines(
             items=eval_items,
             store=ctx.store,
@@ -431,17 +485,22 @@ def run_routing(args: argparse.Namespace) -> int:
                 (b1.total_cost_usd - extra.total_cost_usd) / b1.total_cost_usd * 100
             )
         result.results.append(extra)
-        return _scenario(name, len(items), len(eval_items), result), extra
+        return _scenario(name, len(items), len(eval_items), result), result.results
 
-    main_scenario, extra_policy = val_scenario("comparison_excluded_unsolvable_included", val)
+    judged = has_judged_comparison(val, overrides)
+    main_scenario, main_results = val_scenario(
+        f"comparison_{'included' if judged else 'excluded'}_unsolvable_included", val
+    )
+    extra_policy = main_results[-1]
     solvable_val = [
-        it
-        for it in val
-        if it.scorer_type != "rubric"
-        and it.item_id in labels
-        and labels[it.item_id].label != "unsolvable"
+        it for it in val if it.item_id in labels and labels[it.item_id].label != "unsolvable"
     ]
-    sensitivity, _ = val_scenario("comparison_and_unsolvable_excluded_sensitivity", solvable_val)
+    sensitivity, _ = val_scenario(
+        "comparison_included_unsolvable_excluded_sensitivity"
+        if judged
+        else "comparison_and_unsolvable_excluded_sensitivity",
+        solvable_val,
+    )
     scenarios = [main_scenario, sensitivity]
     router_payload = {
         "scorer_alignment": alignment,
@@ -453,13 +512,15 @@ def run_routing(args: argparse.Namespace) -> int:
             "train_comparison_deferred": selection.n_deferred,
             "embedding_tokens": embedding_manifest.get("total_tokens"),
             "embedding_credits_cr_reported": embedding_manifest.get("credits_cr"),
-            "test_split_read": False,
+            "test_split_read": test_split_read,
         },
         "rule_router_selection_on_train": selection.model_dump(mode="json"),
         "embedding_router_training_items": len(fit_items),
         "embedding_tier_counts": dict(sorted(Counter(fit_labels).items())),
         "scenarios": scenarios,
-        "comparison_owner_options": [
+        "comparison_owner_options": []
+        if judged
+        else [
             "Exclude deferred comparison items and renormalize the remaining package weights "
             "(provisional scenario).",
             "Withhold the global macro score and quality-cost AUC until owner-approved "
@@ -472,7 +533,9 @@ def run_routing(args: argparse.Namespace) -> int:
     _write_json(args.out_dir / "router" / "router_val_metrics.json", router_payload)
     _write_text(
         args.out_dir / "router" / "README.md",
-        _router_markdown(selection.model_dump(mode="json"), alignment, scenarios, len(val)),
+        _router_markdown(
+            selection.model_dump(mode="json"), alignment, scenarios, len(val), test_split_read
+        ),
     )
 
     # Faz 1.5: temperatures and B4 threshold on train; val is the held-out check.
@@ -508,7 +571,7 @@ def run_routing(args: argparse.Namespace) -> int:
             "val_items": len(val),
             "val_scored": val_cal.n_evaluated,
             "val_deferred_comparison": val_cal.n_deferred,
-            "test_split_read": False,
+            "test_split_read": test_split_read,
         },
         "temperature_calibrations": {
             tier: rep.model_dump(mode="json") for tier, rep in temperatures.items()
@@ -516,6 +579,11 @@ def run_routing(args: argparse.Namespace) -> int:
         "cascade_threshold_selection": threshold.model_dump(mode="json"),
         "val_evaluation": val_cal.model_dump(mode="json"),
     }
+    # The fixed-threshold cascade of the router report gives way to the calibrated one.
+    paths = {r.name: answer_paths(r) for r in main_results if not r.name.startswith("B4_")}
+    cascade = next(r for r in val_cal.comparison.results if r.name.startswith("B4_"))
+    paths["B4_cascade"] = answer_paths(cascade)
+    _write_json(args.out_dir / "router" / "val_decisions.json", paths)
     _write_json(args.out_dir / "calibration" / "calibration_report.json", cal_payload)
     _write_text(
         args.out_dir / "calibration" / "README.md", _calibration_markdown(cal_payload, alignment)
@@ -532,7 +600,7 @@ def run_routing(args: argparse.Namespace) -> int:
     embedding_rows = [
         row
         for row in main_scenario["results"]
-        if row["name"] in ("B3a_embedding_lr", "B3b_knn_embedding")
+        if row["name"] in ("B3c_embedding_lr", "B3b_knn_embedding")
     ]
     cost_payload = {
         "scorer_alignment": alignment,
@@ -575,6 +643,7 @@ def _router_markdown(
     alignment: Mapping[str, Any],
     scenarios: Sequence[Mapping[str, Any]],
     n_val: int,
+    test_split_read: bool,
 ) -> list[str]:
     main = scenarios[0]
     lines = [
@@ -591,9 +660,11 @@ def _router_markdown(
         f"- B4 bu raporda sabit `{ROUTER_REPORT_CASCADE_THRESHOLD:.2f}` / `T=1.0`; train "
         "kalibrasyonu 1.5 raporundadır.",
         "- AUC ve model maliyeti embedding API ücretini içermez.",
-        "- Test bölümü okunmadı.",
+        _evaluated_split_line(test_split_read),
         "",
-        "B3c ek satırdır. Pareto ve AUC önceki politika kümesiyle hesaplanır.",
+        "`B3c_two_stage` ek satırdır. Pareto ve AUC önceki politika kümesiyle hesaplanır.",
+        "`B2_random` tek bir rastgele çekiliştir ve yalnızca ilk yönlendiricinin katman "
+        "paylarını kopyalar; öteki satırların taban çizgisi değildir.",
         "",
         "| Senaryo | Politika | Makro skor | Model maliyeti (CR) | AUC [0,B1] | AUROC | "
         "Paket skorları |",
@@ -634,7 +705,7 @@ def _calibration_markdown(payload: Mapping[str, Any], alignment: Mapping[str, An
             f"`{val_eval['comparison']['pareto_auc']:.4f}`.",
             f"- Resmi oracle etiketiyle uyum: {alignment['oracle_label_comparison_count']} "
             f"öğede {alignment['oracle_label_mismatch_count']} uyuşmazlık.",
-            "- Test bölümü okunmadı.",
+            _evaluated_split_line(payload["source"]["test_split_read"]),
         ]
     )
     return lines
@@ -697,14 +768,21 @@ def _cost_markdown(payload: Mapping[str, Any]) -> list[str]:
 
 def run_test_size(args: argparse.Namespace) -> int:
     """Faz 1.1: PREREG section 4c test size recommendation from first-repeat val scores."""
+    if evaluates_test(args.split_manifest):
+        msg = "The size of the test is fixed on validation; it cannot come from the test split"
+        raise ValueError(msg)
     _create_out_dirs(args.out_dir, ("",))
     _, val = load_trainval_items(args.data, args.release_items_dir, args.split_manifest)
     ctx = build_store_context(args.config, args.models, args.store)
-    scored = [it for it in val if it.scorer_type != "rubric"]
+    judged = judged_scores(args.labels) if args.labels is not None else {}
+    scored = [it for it in val if is_scored(it, judged)]
     small_scores: list[float] = []
     large_scores: list[float] = []
     for item in scored:
         for tier_name, bucket in (("small", small_scores), ("large", large_scores)):
+            if (item.item_id, tier_name, 0) in judged:
+                bucket.append(judged[item.item_id, tier_name, 0])
+                continue
             record = ctx.record(item, tier_name, 0)
             bucket.append(
                 score_item(
@@ -732,8 +810,14 @@ def run_test_size(args: argparse.Namespace) -> int:
         },
         "decision": asdict(decision),
         "limitations": [
-            "Provisional because comparison labels remain deferred; comparison items were "
-            "excluded from val scores.",
+            *(
+                []
+                if has_judged_comparison(val, judged)
+                else [
+                    "Provisional because comparison labels remain deferred; comparison items "
+                    "were excluded from val scores."
+                ]
+            ),
             "This is a recommended test size only; it does not change PREREG.md or freeze a "
             "test set.",
         ],
@@ -804,6 +888,7 @@ def build_parser() -> argparse.ArgumentParser:
     routing.set_defaults(func=run_routing)
     size = sub.add_parser("test-size", help="Faz 1.1 PREREG §4c test size recommendation")
     _add_common(size)
+    size.add_argument("--labels", type=Path, help="Label file with the judge scores, if any")
     size.set_defaults(func=run_test_size)
     return parser
 

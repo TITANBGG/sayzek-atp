@@ -56,7 +56,7 @@ class CachePair(BaseModel):
 
 def load_cache_pairs(path: Path) -> list[CachePair]:
     """Load `CachePair` records from a JSONL file; blank lines are skipped."""
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = path.read_text(encoding="utf-8").split("\n")
     return [CachePair.model_validate_json(line) for line in lines if line.strip()]
 
 

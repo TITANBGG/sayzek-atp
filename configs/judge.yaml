@@ -17,3 +17,5 @@ concurrency: 1
 # Yalnız destekleyen Chat Completions uçlarında etkinleştirin.
 seed: null
 json_mode: false
+# Karma (isteğe bağlı düşünen) modellerde düşünmeyi kapatmak için none yazın. null iken gönderilmez.
+reasoning_effort: null

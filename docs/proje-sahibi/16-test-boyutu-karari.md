@@ -2,6 +2,15 @@
 
 **20 Aralık 2026 · Karar bekleniyor · 2. rapor 26 Şubat 2027**
 
+> **Güncelleme (23 Aralık 2026):** Sayısal altınlar düzeltilince geçici öneri **3.154** test öğesine çıktı (toplam 7.885); [rapor](../reports/olcumler/2026-12-23-1.4-yeniden-hesap/README.md). Aşağıdaki metin 17 Aralık'ın 2.816 sayısına göre yazıldı. Aynı yöntemle yeni karşılıkları:
+>
+> - **A:** 4.941 yeni öğe (1.978'i test), 55.053 çağrı, yaklaşık 28,16 milyon ağırlıklı token, 226,6 saat (seri çalışmada yaklaşık 9,4 gün).
+> - **C:** Çağrı, token ve süre değişmez. 1.176 öğede güç, ikili hesapta %48,5'ten %45,0'a, sürekli hesapta %53,9'dan %50,4'e iner.
+>
+> Seçenekler ve öneri değişmedi. Sayı, `comparison` etiketleri gelince yine değişecek.
+
+> **İkinci güncelleme (23 Aralık 2026): büyütme (A) RQ1 için gerekli görünmüyor.** Simülasyona göre mevcut 1.176 soru, RQ1'in kendi ölçütüyle yaklaşık %80 güç veriyor ([rapor](../reports/olcumler/2026-12-23-1.1-test-tasarimi/README.md)). Önce [19 numaralı dosyada](19-test-boyutu-karsilastirma-karari.md) karar ver. Orada B'yi seçersen boyut 1.176'da kalır, maliyeti aşağıdaki C satırıdır ve kalite iddiası yine kurulabilir. Daha fazla güç istersen 124 hedefli soru (çoğu ajan) gücü %79'dan %87'ye çıkarıyor. Aşağıdaki %48,5 ve %53,9'luk güç değerleri küçük–büyük farkı içindir.
+
 **Henüz onaylanmış bir test boyutu yok.** Bu belge, proje sahibinin A, B ve C yolları arasında seçim yapmasına yardımcı olmak için hazırlandı. [17 Aralık raporundaki](../reports/olcumler/2026-12-17-1.1-test-boyutu/README.md) **2.816** sayısı, 68 `comparison` öğesi hariç tutularak 244 doğrulama öğesiyle yapılan geçici hesaptır. Bu hesaba göre mevcut 1.176 öğe %80 güç için yetersiz kalır ve 1.640 ek test öğesi gerekir.
 
 Nihai boyut, `comparison` etiketleri eklendikten sonra bu etiketleri de kullanan `test-size` komutu yeniden çalıştırılarak belirlenecek. Puanlama ve kalibrasyon süreci [09 · Puanlama seçenekleri](09-comparison-puanlama-secenekleri.md), [10 · Kalibrasyon kılavuzu](10-comparison-kalibrasyon-kilavuzu.md) ve [ADR-010](../adr/0010-llm-judge-calibration.md) belgelerinde açıklanıyor. Gereksinim 1.176 veya altına inerse ve yeterli sayıda öğe puanlanabiliyorsa büyütmeye gerek kalmaz. [Mevcut test bölümündeki 260 karşılaştırma öğesi](09-comparison-puanlama-secenekleri.md) puanlanamazsa yalnız 916 öğe kalır. Bu durumda paket karışımını kendiliğinden değiştiremeyiz. Aşağıdaki maliyetler 2.816 için planlama senaryosudur. Veri üretimi, test koşusu ve etiketleme izni vermez.
@@ -10,11 +19,11 @@ Nihai boyut, `comparison` etiketleri eklendikten sonra bu etiketleri de kullanan
 
 | Seçim | İddia ve kapsam | Bugünden sonraki oracle yükü | 26 Şubat açısından |
 | --- | --- | --- | --- |
-| A · Büyüt | 2.816 test, toplam 7.040 öğe. %80 güç hedefini korur. | 47.448 çağrı, yaklaşık 24,27 milyon ağırlıklı token, 195,3 saat | Seri çalışmada yaklaşık 11,1 gün. Üretim, denetim ve insan doğrulaması ayrıca gerekir. |
+| A · Büyüt | 2.816 test, toplam 7.040 öğe. %80 güç hedefini korur. | 47.448 çağrı, yaklaşık 24,27 milyon ağırlıklı token, 195,3 saat | Seri çalışmada yaklaşık 8,1 gün. Üretim, denetim ve insan doğrulaması ayrıca gerekir. |
 | B · Etkiyi veya gücü yeniden değerlendir | Yalnız çevrimdışı duyarlılık hesabı yapılabilir. Mevcut ön kayıt güç hedefini düşürmeye veya marjı genişletmeye izin vermiyor. | Hesap için 0 çağrı, 0 token, 0 EVREN saati | Karar süresi TODO(ölçülecek). Test yapılacaksa A veya C bütçesi ayrıca gerekir. |
-| C · 1.176 ile sınırlı raporla | §4 yedek kuralıyla eşleştirilmiş fark ve %95 güven aralığı verilir. Aşağı kalmama iddiası kurulmaz. | 10.584 çağrı, yaklaşık 5,41 milyon ağırlıklı token, 43,6 saat | Seri çalışmada yaklaşık 2,5 gün. Mevcut verinin insan doğrulaması, puanlama ve dondurma işlemleri sürer. |
+| C · 1.176 ile sınırlı raporla | §4 yedek kuralıyla eşleştirilmiş fark ve %95 güven aralığı verilir. Aşağı kalmama iddiası kurulmaz. | 10.584 çağrı, yaklaşık 5,41 milyon ağırlıklı token, 43,6 saat | Seri çalışmada yaklaşık 1,8 gün. Mevcut verinin insan doğrulaması, puanlama ve dondurma işlemleri sürer. |
 
-**Öneri.** Nihai gereksinim yüksek kalırsa önce A için insan kaynağını doğrulayalım. 68 takvim günü içinde insan doğrulaması, T03, dondurma ve raporlama için süre ayrılamıyorsa C, ön kaydın izin verdiği yedek yoldur. 12 Şubat'a kadar analizleri bitirmek rapora 14 gün bırakır. Bu planlama önerisinde 20 Aralık'tan itibaren 54 gün vardır. A'da seri oracle süresi çıkarılınca diğer işler için yaklaşık 43, C'de 51,5 gün kalır. Kapasite kesintileri ve tekrar denemeler bu süreleri azaltır.
+**Öneri.** Nihai gereksinim yüksek kalırsa önce A için insan kaynağını doğrulayalım. 68 takvim günü içinde insan doğrulaması, T03, dondurma ve raporlama için süre ayrılamıyorsa C, ön kaydın izin verdiği yedek yoldur. 12 Şubat'a kadar analizleri bitirmek rapora 14 gün bırakır. Bu planlama önerisinde 20 Aralık'tan itibaren 54 gün vardır. A'da seri oracle süresi çıkarılınca diğer işler için yaklaşık 46, C'de 52 gün kalır. Kapasite kesintileri ve tekrar denemeler bu süreleri azaltır.
 
 ### A · Büyütme kapsamı
 
@@ -32,7 +41,7 @@ Plan v3 yalnızca B6 üst sınırı hedefin altında kalırsa, testten önce do�
 ## Tahminlerin dayanağı ve açık maliyetler
 
 - **Oracle.** [Yayın paketindeki](12-hf-trainval-yayini.md) `runs/release/tr-routebench-v1-draft4-trainval/outputs/{train,validation}.jsonl` dosyalarında 15.912 farklı çağrı var. Girdi 5.575.839, önbellekten okunan girdi 972.864, çıktı 3.508.159 token. `(5.575.839 − 0,97 × 972.864 + 3.508.159) / 1.768 = 4.604,25` ağırlıklı token/öğe. Toplam `latency_ms` 235.816.331 ms, dokuz çağrı başına 133,38 sn. Hesapta yuvarlama son adımda yapıldı.
-- **Takvim.** §5'e göre hafta içi 09.00–18.00 dışında ve hafta sonu tam gün toplam 123 saat/hafta kullanılabilir. Tablodaki günler `seri saat × 7 / 123` ortalamasıdır. Günde 10 milyon ağırlıklı token kotasıyla yalnız oracle yükü A'da 2,43, C'de 0,54 günlük kotaya denk gelir. Bu kota başka işlerle paylaşılır. §5'teki 1.776 token/öğe pilot tavanı ölçülen ortalamanın altındadır. [5.717 onayı](08-gece-kararlari.md) önceki eğitim ve doğrulama koşusuna aittir. Test bütçesi kesinleştirilmeden koşuya başlanmaz.
+- **Takvim.** Koşular her saatte yapılabilir (proje sahibi kararı, 23 Aralık 2026). Tablodaki günler `seri saat / 24` ile hesaplandı. Günde 10 milyon ağırlıklı token kotasıyla yalnız oracle yükü A'da 2,43, C'de 0,54 günlük kotaya denk gelir. Bu kota başka işlerle paylaşılır. §5'teki 1.776 token/öğe pilot tavanı ölçülen ortalamanın altındadır. [5.717 onayı](08-gece-kararlari.md) önceki eğitim ve doğrulama koşusuna aittir. Test bütçesi kesinleştirilmeden koşuya başlanmaz.
 - **T03.** Yerel `strict` denetimi 0 EVREN token kullanır. Tam embedding taraması için `runs/faz1.4-router-val-20261217/embedding_manifest.json` içindeki 529.874 token / 1.768 istem ve [ortalama 351,7891 ms](../reports/olcumler/2026-12-03-0.8-evren-embedding/latency_summary.md) ile tekil istek varsayımında A için yaklaşık 2,11 milyon ham token ve 41 dk, C'de 2.944 öğe yeniden taranırsa 0,88 milyon ve 17 dk öngörülür. Gerçek toplu istek süresi ve kota ağırlığı TODO(ölçülecek). Ham tahminler ağırlıklı oracle tutarlarına eklenmedi.
 - **İnsan emeği.** [Altın cevap doğrulama hızı ve haftalık kapasite](05-faz1-veri-uretimi.md) TODO(ölçülecek). [Yanıt başına 45–90 sn varsayımıyla](09-comparison-puanlama-secenekleri.md) yalnız testteki `comparison` yanıtlarını elle puanlamak C'de 260 × 9 yanıt için 29–59 saat, A'da yaklaşık `2.816 × 200 / 900 × 9` yanıt için 70–141 saat sürer. Bu bir ölçüm değildir. Yeni eğitim ve doğrulama yanıtları, ikinci etiketleme ve varsa bağımsız yargıç ayrıca bütçelenir. Yargıç tokenları ve süreleri TODO(ölçülecek).
 

@@ -48,7 +48,7 @@ class BudgetExceeded(RuntimeError):
 def parse_rubric(text: str) -> list[str]:
     """Invert the exporter's numbered, newline-separated format."""
     rubric = []
-    for i, line in enumerate(text.splitlines(), 1):
+    for i, line in enumerate(re.split(r"\r?\n", text), 1):
         prefix = f"{i}) "
         if not line.startswith(prefix) or not line[len(prefix) :].strip():
             raise ValueError("Invalid rubric numbering or empty criterion")
@@ -132,7 +132,8 @@ def dry_run(rows: Sheet, cfg: JudgeConfig) -> Record:
 
 def _entries(path: Path) -> list[Record]:
     path.touch(exist_ok=True)
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    # Not `splitlines`: it also breaks at U+2028 and U+0085, which judge texts may hold.
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line]
 
 
 def _append(path: Path, record: Record) -> None:
@@ -356,7 +357,7 @@ async def run_judge(
             _manifest(path, manifest)
 
 
-async def _live(sheet: Path, cfg: JudgeConfig) -> None:
+async def _live(sheet: Path, cfg: JudgeConfig, root: Path) -> None:
     cls = (
         AnthropicMessagesJudgeBackend
         if cfg.provider.lower() == "anthropic"
@@ -368,8 +369,9 @@ async def _live(sheet: Path, cfg: JudgeConfig) -> None:
         max_tokens=cfg.max_tokens,
         seed=cfg.seed,
         json_mode=cfg.json_mode,
+        reasoning_effort=cfg.reasoning_effort,
     ) as backend:
-        await run_judge(sheet, cfg, backend)
+        await run_judge(sheet, cfg, backend, root)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -378,6 +380,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("command", choices=("dry-run", "run"))
     parser.add_argument("--sheet", type=Path, required=True)
     parser.add_argument("--config", type=Path, default=Path("configs/judge.yaml"))
+    parser.add_argument(
+        "--out-root",
+        type=Path,
+        default=Path("runs/judge"),
+        help="Parent of the `<judge_version>` folder; one per sheet, each with its own budget cap",
+    )
     args = parser.parse_args(argv)
     offline = args.command == "dry-run"
     try:
@@ -385,7 +393,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if offline:
             logger.info("%s", json.dumps(dry_run(read_sheet(args.sheet), cfg), ensure_ascii=False))
         else:
-            asyncio.run(_live(args.sheet, cfg))
+            asyncio.run(_live(args.sheet, cfg, args.out_root))
     except (RuntimeError, ValueError, OSError) as exc:
         logger.error("%s", exc)
         return 1

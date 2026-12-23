@@ -185,6 +185,19 @@ def quality_cost_auc(
     return area / ref
 
 
+def stored_completion(record: OutputRecord) -> dict[str, Any]:
+    """The stored answer in the shape of the chat completion that the gateway sees."""
+    try:
+        logprobs = json.loads(record.logprobs_json or "null")
+    except ValueError:
+        logprobs = None
+    message = {
+        "content": record.response_text,
+        "tool_calls": json.loads(record.tool_calls_json or "null"),
+    }
+    return {"choices": [{"message": message, "logprobs": logprobs}]}
+
+
 def logprob_confidence_from_record(
     _item: RouteItem,
     _tier: str,
@@ -194,14 +207,7 @@ def logprob_confidence_from_record(
     missing_fallback: float = 0.0,
 ) -> float:
     """Compute B4 cascade confidence from stored Schema v2 `OutputRecord.logprobs_json`."""
-    if not record.logprobs_json:
-        return missing_fallback
-    try:
-        parsed = json.loads(record.logprobs_json)
-    except ValueError:
-        return missing_fallback
-    synthetic_response: dict[str, Any] = {"choices": [{"logprobs": parsed}]}
-    info = extract_logprob_confidence(synthetic_response, temperature=temperature)
+    info = extract_logprob_confidence(stored_completion(record), temperature=temperature)
     if info.n_tokens == 0:
         return missing_fallback
     return info.confidence
@@ -584,7 +590,12 @@ def run_offline_baselines(
     request_logprobs: bool = True,
     top_logprobs: int = 5,
 ) -> BaselineComparisonReport:
-    """Execute offline comparison across B0, B1, B2, B3a/B3b routers, B4 cascade, and B6."""
+    """Execute offline comparison across B0, B1, B2, B3b/B3c routers, B4 cascade, and B6.
+
+    The kNN router is B3b and our own routers are B3c; B3a is the pretrained RouteLLM router,
+    which does not run here. The B2 row is one random draw that copies the tier mix of the first
+    router only (or `b2_target_tier_probs`), so it is not a baseline for the other rows.
+    """
     if not tier_order:
         msg = "tier_order must be non-empty"
         raise ValueError(msg)
@@ -643,7 +654,7 @@ def run_offline_baselines(
 
     router_outputs: list[tuple[str, dict[str, str], list[float]]] = []
     for router in routers:
-        prefix = "B3b" if isinstance(router, KnnEmbeddingRouter) else "B3a"
+        prefix = "B3b" if isinstance(router, KnnEmbeddingRouter) else "B3c"
         selected_map: dict[str, str] = {}
         suff_scores: list[float] = []
         for item in items:

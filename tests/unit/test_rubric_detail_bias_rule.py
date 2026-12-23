@@ -128,6 +128,55 @@ def test_rule_weights_cover_all_three_conditions_and_fallback() -> None:
     assert ev_fb.fallback_last_kept is True
 
 
+@pytest.mark.parametrize(
+    ("question", "criterion"),
+    [
+        ("Üç kaynağı teslimat süresi açısından inceleyin.", "Kaynak 1'de süre 72 saattir."),
+        ("Hangi kaynaklar birbirine benzer?", "Kaynak 2 ve 3 benzerdir."),
+        ("İki teklifi yöntem açısından karşılaştırın.", "Yöntemler arasındaki fark vurgulanır."),
+        ("2025 planlarını kıyaslayınız.", "Kuzey'in 2025 yılı planının 20 olduğu belirtilir."),
+    ],
+)
+def test_requested_sources_and_differences_are_not_flagged(question: str, criterion: str) -> None:
+    from scripts.rubric_detail_bias_rule import evaluate_item_rubric_weights
+
+    item = _make_cmp("cmp-req", question=question, gold_answer="- Yanıt", rubric=[criterion, "Ek."])
+    assert evaluate_item_rubric_weights(item).rubric_weights == (1, 1)
+
+
+def test_the_current_rule_is_rechecked_on_labelled_questions(tmp_path: Path) -> None:
+    """The key holds the old predictions; a revised rule is applied to the questions again."""
+    from scripts.rubric_detail_bias_rule import evaluate_val_once
+    from scripts.rubric_detail_bias_rule import main as n2_main
+
+    items = [
+        _make_cmp(
+            "a", question="Sınır nedir?", gold_answer="-", rubric=["X.", "Kaynak 1 doğrular."]
+        ),
+        _make_cmp("b", question="Sınır nedir?", gold_answer="-", rubric=["X.", "Y."]),
+        _make_cmp("c", question="Sınır nedir?", gold_answer="-", rubric=["X.", "Z."]),
+    ]
+    item_file = tmp_path / "items.jsonl"
+    item_file.write_text("".join(it.model_dump_json() + "\n" for it in items), encoding="utf-8")
+    sheet = tmp_path / "sheet.csv"
+    sheet.write_text("row_id,item_id,ayrinti_odulu_var\nN2-1,a,1\nN2-2,b,1\n", encoding="utf-8")
+    out = tmp_path / "out.json"
+
+    assert (
+        n2_main(
+            ["recheck", "--items", str(item_file), "--sheet", str(sheet), "--out-json", str(out)]
+        )
+        == 0
+    )
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert (report["tp"], report["fn"], report["n_total"]) == (1, 1, 2)
+
+    labels = tmp_path / "val.csv"
+    labels.write_text("row_id,ayrinti_odulu_var\na,1\nb,0\nc,0\n", encoding="utf-8")
+    val = evaluate_val_once(item_file, labels, confirm_single_val_pass=True, only_val_items=True)
+    assert (val.tp, val.tn, val.n_total) == (1, 2, 3)
+
+
 def test_export_blind_sheet_excludes_val_test_and_hides_rule_outputs(tmp_path: Path) -> None:
     """Export 30+30 train-only items, omit rule/tier/difficulty from blind CSV, separate key."""
     from scripts.rubric_detail_bias_rule import export_n2_blind_sheet

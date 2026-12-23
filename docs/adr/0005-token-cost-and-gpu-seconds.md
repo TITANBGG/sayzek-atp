@@ -29,6 +29,8 @@ Maliyet modeli token bazında ve **iki ayrı görünümle** raporlanır; bu iki 
 - **Fiyat oranı duyarlılık eğrisi:** `price_ratio_curve`, oran `r` için `large` katman fiyatını `r × small` (girdi ve çıktı ayrı) yapar, diğer fiyatlar sabit kalır; politika ve taban (ör. B1) karışım maliyetini ve yüzde düşüşü verir.
 - **Offline değerlendirici bağlantısı (`2026-12-05`):** `OfflineEvalResult.item_costs` her politika için öğe başına çağrı listesini verir (B0–B3 tek çağrı, B4 cascade denenen her katman; bileşen adı katman adıdır). Alan serileştirmeden hariç tutulur, rapor JSON biçimi değişmez. Öğe listesinin token, dolar, GPU-saniye ve kalite toplamlarının mevcut toplu alanlarla birebir tuttuğu `tests/unit/test_baselines_offline.py` ile denetlenir.
 - **Kalan:** 1.3 sonrası tabloların üretimi; GPU-saniye değerleri Kaggle profilleme koşusuna kadar `None`, `qwen3-embedding-8b` fiyatı `TODO(ölçülecek)` olarak bırakılmıştır.
+- **Embedding fiyatı (`2026-12-23`):** EVREN `GET /v1/models` yanıtına göre `qwen3-embedding-8b` 1 milyon token'a `0,037 CR` (hafta içi 09:00–18:00 iki katı, çıktı ücretsiz). Altı deneme çağrısında tek soruluk her istek en az `0,0001 CR` yazıldı. `scripts/rq1_table.py` liste fiyatını embedding kullanan politikaların maliyetine ekler.
+- **GPU-saniye (`2026-12-23`):** Büyük model Kaggle'a sığmadığı için iki görünüm kayıtlı yanıtlardan hesaplandı. İzole görünüm bir üst tahmin (yanıt süresi × sunucu imzasındaki GPU sayısı), amorti görünüm yalnızca %40 düşüş için gereken en düşük büyük/küçük oranı (`cost_views.csv`). [Rapor](../reports/olcumler/2026-12-23-1.6-gpu-gorunumu/README.md). Kaggle ölçümünün yerini tutup tutmayacağı [proje sahibinin kararı](../proje-sahibi/21-ertelenen-kararlar.md) (11).
 
 ## Durum
 Kabul Edildi (`2026-12-06`)

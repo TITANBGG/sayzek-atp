@@ -75,6 +75,7 @@ class RunInput:
     decisions: dict[str, Any]
     ctx: StoreContext
     router: Path
+    models: Path = Path("configs/models.yaml")
 
 
 def load_inputs() -> RunInput:
@@ -89,7 +90,8 @@ def load_inputs() -> RunInput:
         raise ValueError("Router drift")
     vectors, _ = load_embedding_cache(args.embeddings, args.embedding_manifest, [*train, *val])
     ctx = build_store_context(args.config, args.models, args.store)
-    return RunInput(items, connected_component_ids(val), vectors, decisions, ctx, ROUTER)
+    components = connected_component_ids(val)
+    return RunInput(items, components, vectors, decisions, ctx, ROUTER, args.models)
 
 
 def canonical(item: RouteItem, tier: str, ctx: StoreContext) -> Obj:
@@ -106,6 +108,22 @@ def canonical(item: RouteItem, tier: str, ctx: StoreContext) -> Obj:
     )
 
 
+def wire_tier(payload: Obj, ctx: StoreContext) -> str:
+    """Name the tier of a wire request; the chat template tells two modes of one model apart."""
+    named = [tier for tier, model in ctx.tiers.items() if model.name == payload["model"]]
+    if len(named) > 1:
+        key = "chat_template_kwargs"
+        named = [
+            tier
+            for tier in named
+            if {**ctx.default_body, **(ctx.tier_sampling_params.get(tier) or {})}.get(key)
+            == payload.get(key)
+        ]
+    if len(named) != 1:
+        raise RuntimeError("No single tier for the request")
+    return named[0]
+
+
 def request_body(policy: str, item: RouteItem, ctx: StoreContext) -> Obj:
     """Let the gateway set tier-specific fields only after automatic selection."""
     if policy == "B1":
@@ -120,7 +138,7 @@ def request_body(policy: str, item: RouteItem, ctx: StoreContext) -> Obj:
 
 def gateway_config(policy: str, data: RunInput, root: Path) -> GatewayRuntimeConfig:
     """Pin redaction on and cache off regardless of the caller's environment."""
-    cfg = load_runtime_config(gateway_yaml=root / "no-gateway.yaml")
+    cfg = load_runtime_config(root / "no-gateway.yaml", data.models)
     cfg.redact_payloads = True
     cfg.cache = CacheConfig(enabled=False)
     cfg.telemetry_path = root / f"{policy}.jsonl"
@@ -211,7 +229,6 @@ class ObservedUpstream(UpstreamClient):
         super().__init__(base_url=EVREN, api_key=key, timeout_s=600, transport=transport)
         self.data = data
         self.budget = budget
-        self.models = {t.name: t for t in data.ctx.tiers.values()}
         self.embedding_revision: str | None = None
         self.sleep = sleep
         self.limits = {tier: asyncio.Semaphore(n) for tier, n in TIER_CONCURRENCY.items()}
@@ -240,7 +257,7 @@ class ObservedUpstream(UpstreamClient):
             await self.sleep(delay)
 
     async def _observe(self, payload: Obj, *, embed: bool) -> Obj:
-        tier = "embedding" if embed else self.models[payload["model"]].tier
+        tier = "embedding" if embed else wire_tier(payload, self.data.ctx)
         async with self._limit(tier):
             return await self._observe_call(payload, embed=embed, tier=tier)
 
@@ -278,7 +295,7 @@ class ObservedUpstream(UpstreamClient):
             if self.budget.used >= LIMIT:
                 self.budget.stop = "budget"
             if not embed:
-                model = self.models[payload["model"]]
+                model = self.data.ctx.tiers[tier]
                 hop["revision"] = _pinned_revision(model.name, body)
                 hop["fingerprint"] = body.get("system_fingerprint")
                 if hop["revision"] != model.revision:
@@ -353,9 +370,9 @@ async def measure(
             }
             token = current.set(probes)
             try:
-                for model in data.ctx.tiers.values():
+                for model in gateway_config("B1", data, root).models:
                     payload = {
-                        "model": model.name,
+                        "model": model.id,
                         "messages": [{"role": "user", "content": "Merhaba"}],
                         "max_tokens": 1,
                         "temperature": 0,
@@ -441,7 +458,7 @@ async def preflight(data: RunInput, root: Path) -> None:
                     "usage": {"prompt_tokens": 1},
                 },
             )
-        model = next(t for t in data.ctx.tiers.values() if t.name == payload["model"])
+        model = data.ctx.tiers[wire_tier(payload, data.ctx)]
         return httpx.Response(
             200,
             json={

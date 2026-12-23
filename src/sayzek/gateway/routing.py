@@ -11,7 +11,9 @@ from pydantic import BaseModel, Field
 from sayzek.cache.embedder import Embedder
 from sayzek.gateway.errors import GatewayError
 from sayzek.router import (
+    BaseRouter,
     CapabilityFilter,
+    EmbeddingLogisticRouter,
     RoutingContext,
     TierCapabilities,
     TwoStageEmbeddingRouter,
@@ -28,7 +30,7 @@ class RoutingConfig(BaseModel):
     """Routing stays dormant unless explicitly enabled."""
 
     enabled: bool = False
-    router_path: Path = Path("runs/t02-router-20261217/router.json")
+    router_path: Path = Path("runs/router-numfix2-20261223/router.json")
     fallback_tier: Literal["small", "medium", "large"] = "large"
     embed_timeout_ms: int = Field(default=730, gt=0)
 
@@ -42,13 +44,18 @@ class AutomaticRouter:
         self.config = config
         self.tiers = tiers
         self.embedder = embedder
-        self.router: TwoStageEmbeddingRouter | None = None
+        self.router: BaseRouter | None = None
+        self.label = ""
         try:
             raw = json.loads(config.router_path.read_bytes())
-            if tuple(raw["tier_order"]) != DEFAULT_TIER_ORDER or raw["feature_mode"] != "embedding":
+            features = raw.get("feature_mode", "embedding")
+            if tuple(raw["tier_order"]) != DEFAULT_TIER_ORDER or features != "embedding":
                 raise ValueError("Incompatible model")
             json.dumps(raw, allow_nan=False)
-            self.router = TwoStageEmbeddingRouter.from_dict(raw, tiers)
+            if "feature_mode" in raw:
+                self.router, self.label = TwoStageEmbeddingRouter.from_dict(raw, tiers), "two_stage"
+            else:  # one classifier, the form of the predicted task-type rule
+                self.router, self.label = EmbeddingLogisticRouter.from_dict(raw, tiers), raw["name"]
         except Exception as exc:
             logger.error(
                 "Cannot load routing model %s (%s); using fallback",
@@ -103,7 +110,7 @@ class AutomaticRouter:
                 tier = decision.selected_tier
                 return (
                     tier,
-                    f"router:two_stage:{tier}",
+                    f"router:{self.label}:{tier}",
                     {"small_sufficiency_score": decision.small_sufficiency_score},
                 )
             except TimeoutError:

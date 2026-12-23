@@ -162,3 +162,26 @@ async def test_retry_http_date_and_malformed_usage(
         with pytest.raises(JudgeHTTPError, match="Malformed"):
             await b.complete("s", "u", model_id="alias")
     sleep.assert_awaited_once_with(expected)
+
+
+@pytest.mark.parametrize("effort", [None, "none"])
+async def test_reasoning_effort_is_sent_only_when_set(
+    monkeypatch: pytest.MonkeyPatch, effort: str | None
+) -> None:
+    monkeypatch.setenv(KEY, SECRET)
+    bodies: list[dict[str, object]] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return reply()
+
+    async with OpenAICompatibleJudgeBackend(
+        base_url="https://judge.invalid/v1/",
+        pinned_model_revision="stable",
+        max_tokens=50,
+        transport=httpx.MockTransport(respond),
+        reasoning_effort=effort,
+    ) as backend:
+        await backend.complete("s", "u", model_id="alias")
+    assert bodies[0].get("reasoning_effort") == effort
+    assert ("reasoning_effort" in bodies[0]) is (effort is not None)

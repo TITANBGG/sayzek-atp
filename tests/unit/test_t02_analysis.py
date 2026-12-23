@@ -13,6 +13,7 @@ from scripts.t02_analysis import (
     record_score,
     render_markdown,
     simulate_cascade,
+    with_corrected_golds,
 )
 
 from sayzek.sim.b0_b1 import RouteItem, TierPricing
@@ -165,6 +166,15 @@ def test_simulated_cascade_uses_calibrated_temperature_and_threshold() -> None:
     assert [t for t, _ in path] == ["small", "medium", "large"]
 
 
+def test_simulated_cascade_looks_only_at_the_answer_after_the_thinking() -> None:
+    tokens = [
+        {"token": t, "logprob": lp} for t, lp in (("hm", -9.0), ("</think>", 0.0), ("x", 0.0))
+    ]
+    thought = record("x").model_copy(update={"logprobs_json": json.dumps({"content": tokens})})
+    path = simulate_cascade(item("e1"), 0, lambda _it, _tier, _rep: thought)
+    assert [tier for tier, _ in path] == ["small"]
+
+
 def test_identical_online_and_offline_scores_agree() -> None:
     items = make_items()
     result = run(items, all_rows(items))
@@ -299,3 +309,30 @@ def test_markdown_has_one_row_per_policy() -> None:
     lines = render_markdown(run(items, all_rows(items)))
     assert sum(line.startswith("| B") for line in lines) >= 3
     assert any("[-3" in line or "±3" in line for line in lines)
+
+
+def test_corrected_golds_replace_the_old_ones_and_drop_removed_questions() -> None:
+    old = make_items()
+    changed = old[0].model_copy(update={"gold_answer": "düzeltilmiş"})
+    corrected = [changed, *old[1:-1], item("başka-soru")]
+    rows = all_rows(old)
+
+    items, kept = with_corrected_golds(old, rows, corrected)
+
+    assert items == [changed, *old[1:-1]]
+    assert kept == [r for r in rows if r["item_id"] != old[-1].item_id]
+    result = analyze(
+        rows=kept,
+        items=items,
+        lookup=lookup_factory(old),
+        decisions={it.item_id: ["small", 0.9] for it in old},
+        components={it.item_id: n for n, it in enumerate(old)},
+        prices=PRICES,
+        run_summary={},
+        n_resamples=50,
+    )
+    b1 = result["policies"]["B1"]
+    assert (b1["n_target"], b1["n_success"]) == (len(old) - 1, len(old) - 1)
+    # Both the live and the stored answer still give the old gold of the changed question.
+    row_of = {r["item_id"]: r for r in b1["items"]}
+    assert (row_of[changed.item_id]["online"], row_of[changed.item_id]["offline_mean"]) == (0, 0)

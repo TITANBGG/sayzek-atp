@@ -125,7 +125,10 @@ def test_binary_auroc_and_pareto_metrics() -> None:
 
 
 def test_offline_baselines_b0_b4_b6_over_immutable_store(tmp_path: Path) -> None:
-    """Runs B0, B1, B2, B3a, B3b, B4 cascade, and B6 oracle against Parquet store."""
+    """Runs B0, B1, B2, B3b, B3c, B4 cascade, and B6 oracle against Parquet store.
+
+    B3a is reserved for the pretrained RouteLLM router, so our own routers are B3c.
+    """
     caps, pricing = _make_pricing()
     store = ImmutableParquetStore(tmp_path / "parquet_store")
     sampling: dict[str, Any] = {"temperature": 0.7}
@@ -318,8 +321,8 @@ def test_offline_baselines_b0_b4_b6_over_immutable_store(tmp_path: Path) -> None
         "B0_small",
         "B1_large",
         "B2_random",
-        "B3a_rule",
-        "B3a_embedding_lr",
+        "B3c_rule",
+        "B3c_embedding_lr",
         "B3b_knn_embedding",
         "B4_cascade@0.70",
         "B6_oracle",
@@ -338,7 +341,7 @@ def test_offline_baselines_b0_b4_b6_over_immutable_store(tmp_path: Path) -> None
     assert b6.cost_reduction_pct_vs_b1 is not None and b6.cost_reduction_pct_vs_b1 > 40.0
 
     # Embedded LR + kNN separate small-sufficient items cleanly (AUROC == 1.0 on toy pool).
-    assert by_name["B3a_embedding_lr"].auroc_small_sufficient == pytest.approx(1.0)
+    assert by_name["B3c_embedding_lr"].auroc_small_sufficient == pytest.approx(1.0)
     assert by_name["B3b_knn_embedding"].auroc_small_sufficient == pytest.approx(1.0)
 
     # B4 cascade pays cumulative multi-hop tokens and GPU seconds across tried tiers:

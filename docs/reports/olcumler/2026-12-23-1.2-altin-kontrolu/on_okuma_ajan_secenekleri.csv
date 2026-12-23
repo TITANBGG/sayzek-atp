@@ -1,0 +1,7 @@
+item_id,savunulabilir_diger
+rb1-agn-022-02,"siparis_durum_sorgula {""siparis_no"":""67890""}"
+rb1-agn-038-03,"order_lookup {""order_id"":""55902""}"
+rb1-agn-041-03,"check_expiry_risk {""product_id"":""P789"",""warehouse_id"":""W4""}"
+rb1-agn-056-02,"get_billing_dispute {""dispute_id"":""AGN-057""}"
+rb1-agn-061-04,"stok_durumu_sorgula {""urun_kodu"":""URN-4004"",""depo_kodu"":""DEP-IST""}"
+rb1-agn-082-01,"reservation_lookup {""reservation_code"":""AGN-082-REZ""}"

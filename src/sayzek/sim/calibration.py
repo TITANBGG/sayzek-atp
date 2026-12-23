@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Protocol
@@ -34,6 +33,7 @@ from sayzek.sim.baselines import (
     evaluate_routed_policy,
     logprob_confidence_from_record,
     run_offline_baselines,
+    stored_completion,
 )
 from sayzek.sim.cost import (
     PREREG_TRAFFIC_WEIGHTS,
@@ -281,17 +281,9 @@ def calibrate_tier_temperature(
             request_logprobs=request_logprobs,
             top_logprobs=top_logprobs,
         )
-        if not rec.logprobs_json:
-            n_missing += 1
-            continue
-        try:
-            parsed = json.loads(rec.logprobs_json)
-        except ValueError:
-            n_missing += 1
-            continue
-        resp_obj: dict[str, Any] = {"choices": [{"logprobs": parsed}]}
-        info = extract_logprob_confidence(resp_obj, temperature=1.0)
-        if info.mean_logprob is None or info.n_tokens == 0:
+        completion = stored_completion(rec)
+        info = extract_logprob_confidence(completion, temperature=1.0)
+        if info.mean_logprob is None:
             n_missing += 1
             continue
         sc = _score_for_item(item, tier_name, rep, rec, score_overrides)
@@ -299,7 +291,7 @@ def calibrate_tier_temperature(
         logprobs.append(info.mean_logprob)
         confs_before.append(info.confidence)
         accuracies.append(sc >= thresh)
-        responses.append(resp_obj)
+        responses.append(completion)
 
     if not logprobs:
         msg = f"No valid logprob/scorable items found for tier {tier_name!r} calibration"

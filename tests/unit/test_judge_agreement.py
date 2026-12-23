@@ -73,6 +73,16 @@ def test_blank_overall_score_is_recomputed_from_cells(tmp_path: Path) -> None:
     assert rep.n_rows == 4 and rep.mean_human_score == pytest.approx(62.5)
 
 
+def test_line_separators_in_the_judge_text_do_not_split_a_record(tmp_path: Path) -> None:
+    human, scores, key = example(tmp_path)
+    rows = [json.loads(line) for line in scores.read_text().splitlines()]
+    for row in rows:
+        row["criteria"][0]["reason"] = "fiyat\u2028süre"
+    text = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
+    scores.write_text(text, encoding="utf-8")
+    assert analyzer.analyze_calibration(human, scores, key_path=key).n_rows == len(rows)
+
+
 def test_blind_sheet_validates_return_and_supplies_lengths(tmp_path: Path) -> None:
     human, scores, key = example(tmp_path)
     blind = tmp_path / "blind.csv"

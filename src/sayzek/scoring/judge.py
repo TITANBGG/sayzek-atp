@@ -141,6 +141,16 @@ def _strip_code_fence(raw_text: str) -> str:
     return stripped
 
 
+def rubric_score(met: Sequence[int], weights: Sequence[int]) -> float:
+    """Share of the rubric weight that an answer earns, 0–100; weight 0 is not counted."""
+    active_weight = sum(w for w in weights if w > 0)
+    if active_weight <= 0:
+        msg = "At least one rubric criterion must have positive weight"
+        raise ValueError(msg)
+    earned = sum(m * w for m, w in zip(met, weights, strict=True) if w > 0)
+    return 100.0 * (earned / active_weight)
+
+
 def parse_judge_json(
     raw_text: str,
     n_criteria: int,
@@ -196,13 +206,7 @@ def parse_judge_json(
 
     verdicts = [by_index[i] for i in range(1, n_criteria + 1)]
     weights = list(rubric_weights) if rubric_weights is not None else [1] * n_criteria
-    active_weight = sum(w for w in weights if w > 0)
-    if active_weight <= 0:
-        msg = "At least one rubric criterion must have positive weight"
-        raise ValueError(msg)
-    earned = sum(v.score * w for v, w in zip(verdicts, weights, strict=True) if w > 0)
-    overall_score = 100.0 * (earned / active_weight)
-    return verdicts, overall_score
+    return verdicts, rubric_score([v.score for v in verdicts], weights)
 
 
 class RubricJudge:

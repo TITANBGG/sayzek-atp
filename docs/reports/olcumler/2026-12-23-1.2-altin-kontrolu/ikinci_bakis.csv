@@ -1,0 +1,36 @@
+item_id,paket,karar,dogru_cevap,gerekce
+rb1-agn-008-01,agent,belirsiz,,"include_history görevde geçmiyor, değeri tahmin edilemez"
+rb1-agn-008-02,agent,belirsiz,,"include_history görevde geçmiyor, değeri tahmin edilemez"
+rb1-agn-008-03,agent,belirsiz,,"include_history görevde geçmiyor, değeri tahmin edilemez"
+rb1-agn-008-04,agent,belirsiz,,"include_history görevde geçmiyor, değeri tahmin edilemez"
+rb1-agn-010-01,agent,belirsiz,,"Gerekçe serbest metin ve görevde yok, birebir eşleşme şansa bağlı"
+rb1-agn-018-01,agent,belirsiz,,"Gerekçe serbest metin ve görevde yok, birebir eşleşme şansa bağlı"
+rb1-agn-018-03,agent,belirsiz,,"Gerekçe serbest metin ve görevde yok, birebir eşleşme şansa bağlı"
+rb1-agn-038-03,agent,belirsiz,,Kaydı okumakla ya da doğrudan işlemle başlamak ikisi de olur
+rb1-agn-039-02,agent,yanlis,"flag_temperature_breach {""unit_id"":""KON-112""}","Ölçüm yapılmış (6°C okundu), altın sensörü yeniden okuyor"
+rb1-agn-039-03,agent,yanlis,"flag_temperature_breach {""unit_id"":""KON-112""}","Ölçüm yapılmış (7°C ihlal), altın sensörü yeniden okuyor"
+rb1-agn-042-03,agent,belirsiz,,"Gerekçe serbest metin ve görevde yok, birebir eşleşme şansa bağlı"
+rb1-agn-056-02,agent,belirsiz,,Kaydı okumakla ya da doğrudan işlemle başlamak ikisi de olur
+rb1-agn-066-03,agent,yanlis,"check_return_eligibility {""order_id"":""1003""}","Görev 'önce iade uygunluğunu kontrol et' diyor, altın siparişi okumakla başlıyor"
+rb1-agn-082-01,agent,belirsiz,,Kaydı okumakla ya da doğrudan işlemle başlamak ikisi de olur
+rb1-agn-082-03,agent,yanlis,"cancellation_policy_check {""reservation_code"":""AGN-082-REZ""}","Görev 'önce iade uygunluğunu kontrol et' diyor, altın rezervasyonu okumakla başlıyor"
+rb1-cls-004-03,classification,belirsiz,,"Kayıtlar düzenli, sorumlu yok. 'Kısmen Uygun' daha doğal, 'Belirsiz' de savunulabilir"
+rb1-cls-029-03,classification,yanlis,Olumlu,"Metinde öneri yok, 'genel olarak memnunum' diyor"
+rb1-cls-031-04,classification,yanlis,Duyuru,"Metin 'iptal edilmedi' diyor, altın 'İptal'"
+rb1-cls-033-02,classification,belirsiz,,"Yardım isteniyor ama istenen eğitim değil, sertifikanın yüklenmesi"
+rb1-cls-034-04,classification,yanlis,Riskli,"Tarihi geçmiş ürün rafta, durum belirsiz değil"
+rb1-cls-059-03,classification,belirsiz,,"Belgenin aslı bekleniyor, 'İncelemede' de savunulabilir"
+rb1-cls-059-04,classification,yanlis,İncelemede,"Dosya yeniden değerlendirmeye alınmış, reddedilmemiş"
+rb1-cls-065-04,classification,yanlis,Fiyat itirazı,"Hizmetten şikâyet yok, itiraz yalnızca ek ücrete"
+rb1-cls-068-02,classification,belirsiz,,Risk ölçeğinin tanımı verilmemiş. 'Aksama beklenmiyor' düşük riske yakın
+rb1-cls-068-04,classification,belirsiz,,Risk ölçeğinin tanımı verilmemiş. 'Sapma öngörülmüyor' düşük riske yakın
+rb1-cls-074-04,classification,belirsiz,,"Cümle kendi içinde çelişkili: 'artmadı değil, aksine azaldı'"
+rb1-cls-077-03,classification,yanlis,Teşekkür,"Acil müdahale istenmiyor, planın gözden geçirilmesi öneriliyor"
+rb1-cls-100-02,classification,belirsiz,,Eksik rapor: 'uygunsuz' ve 'kısmi uygun' ikisi de savunulabilir
+rb1-cls-100-04,classification,belirsiz,,"Bulgu ile verilen not çelişiyor, 'belirsiz' de savunulabilir"
+rb1-ext-002-03,extraction,yanlis,"soğuk hava deposu, nisan faturası",Altın sorunun yalnızca ilk yarısını yanıtlıyor
+rb1-ext-055-03,extraction,belirsiz,,Soru onayın ya da imhanın tarihini soruyor olabilir
+rb1-ext-066-03,extraction,yanlis,"ikinci revizyon geçerli, değişim hakkı 6 ay ile sınırlı",Altın sorunun yalnızca ikinci yarısını yanıtlıyor
+rb1-ext-105-02,extraction,belirsiz,,"Metin 19 Mayıs için 'ertelendi' diyor, son karar 26 Mayıs"
+rb1-ext-120-04,extraction,yanlis,15 Şubat,Liste 15 Şubat'taki toplantıda onaylanmış
+rb1-ext-143-03,extraction,yanlis,19 Mart,"14 Mart ilk plan, değişim 19 Mart'ta yapılmış"

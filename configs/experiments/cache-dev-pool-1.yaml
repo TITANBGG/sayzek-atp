@@ -1,0 +1,129 @@
+# Development pool for the semantic cache (stage 07). Protocol:
+# docs/superpowers/specs/2026-12-23-cache-paraphrase-design.md
+# The generator is the K10 drafting model and is not one of the evaluated models.
+# Changing anything below means a new pool id (Hard Gate 8).
+pool_id: cdp1
+model: deepseek-v4.1-flash
+seed: 42
+temperature: 0.9
+top_p: 0.95
+max_tokens: 700
+max_attempts: 3
+ascii_groups: 50
+extra_body:
+  chat_template_kwargs:
+    enable_thinking: false
+
+system_prompt: "Türkçe kıyaslama verisi üretiyorsun. Yalnızca istenen şemada geçerli JSON yaz."
+
+prompt: |-
+  Bir sohbet asistanının önbelleğini sınamak için Türkçe kullanıcı mesajları yazıyorsun.
+
+  Alan: {domain}
+  Durum: {situation}
+
+  Şu beş mesajı yaz:
+  - temel: Bu alanda gerçek bir kullanıcının yazabileceği, tek cümlelik doğal bir mesaj.
+  - yakin: temel ile tam olarak aynı şeyi anlatan ikinci bir mesaj. Cümle yapısı benzer kalır, iki ya da üç sözcük değişir.
+  - uzak: temel ile tam olarak aynı şeyi anlatan üçüncü bir mesaj. Fiili ve cümle yapısı farklıdır, temel ile olabildiğince az ortak sözcük taşır.
+  - tuzak_1: temel ile neredeyse aynı yazılan ama anlamı farklı bir mesaj. Tek fark şudur: {rule_1} Örnek: {example_1}
+  - tuzak_2: temel ile neredeyse aynı yazılan ama anlamı farklı bir mesaj. Tek fark şudur: {rule_2} Örnek: {example_2}
+
+  Kurallar:
+  - temel mesajı, iki tuzak da kurulabilecek biçimde seç.
+  - yakin ve uzak mesajlarda kişi, zaman, olumluluk, kapsam, sayılar ve adlar anlamca temel ile aynı kalır. Bilgi ekleme, bilgi çıkarma.
+  - Tuzaklarda belirtilen farktan başka hiçbir şeyi değiştirme.
+  - Örnek cümleleri kullanma. Kişi adı, telefon numarası ya da kimlik numarası yazma.
+
+  Yalnızca şu JSON nesnesini döndür: {{"temel": "...", "yakin": "...", "uzak": "...", "tuzak_1": "...", "tuzak_2": "..."}}
+
+situations:
+  - "Nasıl, ne zaman, nerede ya da ne kadar gibi bir bilgi soruyor."
+  - "Bir işlemin yapılıp yapılmadığını ya da hangi aşamada olduğunu soruyor ya da bildiriyor."
+  - "Asistandan ya da kurumdan bir iş yapmasını istiyor."
+  - "Yaşadığı bir sorunu düz cümleyle anlatıyor."
+  - "Bir şeyi yapıp yapamayacağını ya da bunun için ne gerektiğini soruyor."
+
+categories:
+  negation:
+    rule: "Eylemin ya da durumun olumluluğu değişir (olumsuzluk eki, 'değil', 'yok' ya da -sIz)."
+    example: "\"Kapıyı kilitle.\" / \"Kapıyı kilitleme.\""
+  person:
+    rule: "Eylemi yapanın ya da sahibinin kişisi değişir."
+    example: "\"Formu doldurdum mu?\" / \"Formu doldurdun mu?\""
+  tense_mood:
+    rule: "Zaman ya da kip değişir."
+    example: "\"Tamirci geldi mi?\" / \"Tamirci gelecek mi?\""
+  ability_permission:
+    rule: "Yapabilme, izin ya da zorunluluk değişir."
+    example: "\"Pencereyi kapatır mısın?\" / \"Pencereyi kapatabilir miyim?\""
+  question:
+    rule: "Düz cümle soruya ya da soru düz cümleye döner. Soru, mı/mi ekiyle kurulur."
+    example: "\"Yağmur başladı.\" / \"Yağmur başladı mı?\""
+  entity:
+    rule: "Bir yer, kurum, ürün ya da belge adı başka bir adla değişir."
+    example: "\"Ankara'daki depo nerede?\" / \"İzmir'deki depo nerede?\""
+  numeric:
+    rule: "Bir sayı, tutar, tarih ya da süre değişir."
+    example: "\"Hesaba 10 TL aktar.\" / \"Hesaba 100 TL aktar.\""
+  direction:
+    rule: "İşlemin yönü tersine döner."
+    example: "\"Sesi aç.\" / \"Sesi kıs.\""
+  constraint:
+    rule: "Kapsamı daraltan ya da genişleten bir koşul eklenir."
+    example: "\"Listeyi sırala.\" / \"Listenin yalnızca ilk on satırını sırala.\""
+  other:
+    rule: "Kişi, zaman, olumluluk, izin, soru, ad, sayı, yön ve kapsam dışında bir anlam farkı vardır; örneğin sebep yerine yöntem sorulur."
+    example: "\"Salona neden giremiyorum?\" / \"Salona nasıl girerim?\""
+
+domains:
+  - "kargo ve teslimat"
+  - "ürün iadesi ve değişimi"
+  - "banka hesabı"
+  - "kredi kartı"
+  - "kredi ve taksit ödemeleri"
+  - "elektrik faturası ve arızası"
+  - "su ve doğalgaz aboneliği"
+  - "ev interneti"
+  - "cep telefonu hattı"
+  - "belediye hizmetleri"
+  - "nüfus ve kimlik işlemleri"
+  - "vergi ve harç ödemeleri"
+  - "hastane randevusu"
+  - "tahlil ve sağlık raporu"
+  - "eczane ve ilaç kullanımı"
+  - "araç sigortası ve hasar bildirimi"
+  - "özel sağlık sigortası"
+  - "üniversite ders kaydı"
+  - "sınav ve not işlemleri"
+  - "ilkokul ve veli işleri"
+  - "kütüphane"
+  - "müze ve etkinlik bileti"
+  - "toplu taşıma kartı"
+  - "otobüs ve tren bileti"
+  - "uçak bileti ve bagaj"
+  - "otel rezervasyonu"
+  - "restoran rezervasyonu"
+  - "yemek siparişi"
+  - "market alışverişi"
+  - "yıllık izin ve mesai"
+  - "maaş bordrosu"
+  - "işe alım ve özgeçmiş"
+  - "bilgisayar arızası"
+  - "parola ve hesap güvenliği"
+  - "yazılım güncellemesi"
+  - "dosya paylaşımı ve yedekleme"
+  - "toplantı ve takvim"
+  - "e-posta yönetimi"
+  - "rapor ve sunum hazırlama"
+  - "veri tablosu ve grafik"
+  - "fatura ve muhasebe kaydı"
+  - "stok ve depo yönetimi"
+  - "satın alma ve tedarikçi"
+  - "müşteri destek talebi"
+  - "ev kiralama"
+  - "apartman ve site yönetimi"
+  - "araç bakımı"
+  - "park cezası ve otopark"
+  - "spor salonu üyeliği"
+  - "çeviri ve metin düzenleme"

@@ -71,6 +71,23 @@
       "default": null,
       "description": "Atomic evaluation rubric criteria for comparison (ADR-010); never part of output store key."
     },
+    "rubric_weights": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Weight of each rubric line in the order of `rubric`, 0 = not scored; all lines count equally without it. The judge does not see it; never part of output store key."
+    },
     "agent_spec": {
       "anyOf": [
         {
