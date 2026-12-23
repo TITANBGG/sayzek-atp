@@ -127,7 +127,7 @@ uv run python scripts/interaction_rehearsal.py simulate `
 uv run python scripts/interaction_rehearsal.py pilot --out runs/interaction-rehearsal/pilot.json
 ```
 
-Bu raporun çıktılarının özetleri (sha256): `interaction.json` `f92c77c0…`, `pilot.json` `c5b402e9…`.
+Bu raporun çıktıları `runs/interaction-rehearsal-20261223b/` klasöründe. Özetleri (sha256): `interaction.json` `1e29df57…`, `pilot.json` `c5b402e9…`.
 
 ## Uyarılar
 
