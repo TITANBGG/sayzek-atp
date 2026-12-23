@@ -357,7 +357,7 @@ async def run_judge(
             _manifest(path, manifest)
 
 
-async def _live(sheet: Path, cfg: JudgeConfig) -> None:
+async def _live(sheet: Path, cfg: JudgeConfig, root: Path) -> None:
     cls = (
         AnthropicMessagesJudgeBackend
         if cfg.provider.lower() == "anthropic"
@@ -370,7 +370,7 @@ async def _live(sheet: Path, cfg: JudgeConfig) -> None:
         seed=cfg.seed,
         json_mode=cfg.json_mode,
     ) as backend:
-        await run_judge(sheet, cfg, backend)
+        await run_judge(sheet, cfg, backend, root)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -379,6 +379,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("command", choices=("dry-run", "run"))
     parser.add_argument("--sheet", type=Path, required=True)
     parser.add_argument("--config", type=Path, default=Path("configs/judge.yaml"))
+    parser.add_argument(
+        "--out-root",
+        type=Path,
+        default=Path("runs/judge"),
+        help="Parent of the `<judge_version>` folder; one per sheet, each with its own budget cap",
+    )
     args = parser.parse_args(argv)
     offline = args.command == "dry-run"
     try:
@@ -386,7 +392,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if offline:
             logger.info("%s", json.dumps(dry_run(read_sheet(args.sheet), cfg), ensure_ascii=False))
         else:
-            asyncio.run(_live(args.sheet, cfg))
+            asyncio.run(_live(args.sheet, cfg, args.out_root))
     except (RuntimeError, ValueError, OSError) as exc:
         logger.error("%s", exc)
         return 1

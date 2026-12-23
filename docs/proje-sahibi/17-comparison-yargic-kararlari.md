@@ -35,6 +35,8 @@ uv run python scripts/run_comparison_judge.py dry-run --sheet runs/comparison_ca
 
 Yargıç madde başına bir satır yazdığı için gerçek çıktı bu sınırın çok altında kalmalı, ama ölçmedim. Gerçek sayıyı kalibrasyon verecek. Asıl koşuların bedelini ondan hesaplayıp sana yazarım.
 
+**`budget_usd_cap` tek bir koşunun sınırıdır, toplamın değil.** Tablodaki her satır ayrı bir koşu ve sınır her birinde sıfırdan sayılır. Toplamı sağlayıcının hesabındaki harcama sınırıyla da kısıtla.
+
 **Düşünen bir model seçersen bana söyle.** Düşünme token'ları da çıktı sınırına sayılıyorsa 1.024 token yetmeyebilir ve yanıt yarım kalır. Sınırı kalibrasyondan önce yükseltmek gerekir, çünkü ayar sonradan değişirse kalibrasyon baştan yapılır.
 
 Koşturucu yalnız kör sayfayı alır. `*_key.csv` dosyasını yalnız puanlama sonrasında analizcinin `--key-csv` seçeneğiyle kullan. `runs/judge/<judge_version>/` dizininde `calls.jsonl` denemeleri, `scores.jsonl` puanları, `invalid.jsonl` puanlanamayan satırları ve `manifest.json` toplamları saklar. Analizci `scores.jsonl` yanındaki `invalid.jsonl` dosyasını otomatik okur.

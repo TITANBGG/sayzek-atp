@@ -58,14 +58,39 @@ $veri = 'data/routebench/train_val_1750_v1_draft4_numfix2.jsonl'
 $kosu = 'configs/experiments/routebench-v1-draft4-trainval-think.yaml'
 $eski = 'runs/oracle-labels-v1draft4-numfix2-20261223/oracle_labels.jsonl'
 $cikti = 'runs/comparison-scores'          # yeni klasör
-$yargic = 'runs/judge/<judge_version>'
+$surum = '<judge_version>'                 # configs/judge.yaml içindeki, kalibrasyondan geçen sürüm
 
 uv run python -m scripts.export_comparison_labeling_sheet --calibration $veri --config $kosu --require-complete --out "$cikti/sayfa.csv" --key-out "$cikti/sayfa_key.csv"
 
 # Anahtarı yalnızca proje sahibi girer, bkz. docs/proje-sahibi/17
-uv run python -m scripts.run_comparison_judge run --sheet "$cikti/sayfa.csv"
+uv run python -m scripts.run_comparison_judge run --sheet "$cikti/sayfa.csv" --out-root "$cikti/yargic"
 
-uv run python -m scripts.rubric_scores --data $veri --config $kosu --sheet "$cikti/sayfa.csv" --key "$cikti/sayfa_key.csv" --judge-dir $yargic --out "$cikti/puanlar.json" --labels $eski --labels-out "$cikti/oracle_labels.jsonl"
+uv run python -m scripts.rubric_scores --data $veri --config $kosu --sheet "$cikti/sayfa.csv" --key "$cikti/sayfa_key.csv" --judge-dir "$cikti/yargic/$surum" --out "$cikti/puanlar.json" --labels $eski --labels-out "$cikti/oracle_labels.jsonl"
 ```
 
+Yargıç ayarları kalibrasyondakiyle aynı kalmalı. Bu yüzden sayfaları `judge_version` değil `--out-root` ayırır. `budget_usd_cap` her sayfa için ayrı sayılır.
+
 Sonra `configs/reproduce/faz1-trainval.yaml` dosyasında üç yer değişir: etiket dosyasının yolu ve özeti, kayıt sayısı, `l1_inputs check-store` komutunun yazdığı ortak özet. Tabloları `make reproduce` üretir.
+
+### Düşünmesi kapalı B1 satırı
+
+Bu yanıtlar yalnızca büyük modelde ve tek tekrarla toplanıyor. Bu yüzden ayrı bir sayfa ve ayrı bir yargıç koşusu gerekiyor:
+
+```powershell
+$kapali = 'configs/experiments/routebench-v1-draft4-numfix2-thinking-flip-comparison.yaml'
+
+uv run python -m scripts.export_comparison_labeling_sheet --calibration $veri --config $kapali --repeats 0 --tiers large --require-complete --out "$cikti/sayfa_kapali.csv" --key-out "$cikti/sayfa_kapali_key.csv"
+
+uv run python -m scripts.run_comparison_judge run --sheet "$cikti/sayfa_kapali.csv" --out-root "$cikti/yargic_kapali"
+
+uv run python -m scripts.rubric_scores --data $veri --config $kapali --sheet "$cikti/sayfa_kapali.csv" --key "$cikti/sayfa_kapali_key.csv" --judge-dir "$cikti/yargic_kapali/$surum" --repeats 1 --tiers large --out "$cikti/puanlar_kapali.json"
+```
+
+Planda iki ek gerekiyor. `tables` adımına `--flip-scores` ile bu puan dosyası verilir. `store.experiments` altında da hangi yanıtların bekleneceği yazılır:
+
+```yaml
+configs/experiments/routebench-v1-draft4-numfix2-thinking-flip.yaml:
+  {repeats: 1, packages: [extraction, numeric, classification, agent]}
+configs/experiments/routebench-v1-draft4-numfix2-thinking-flip-comparison.yaml:
+  {repeats: 1, packages: [comparison], tiers: [large]}
+```

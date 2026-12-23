@@ -11,6 +11,7 @@ from typing import Any
 import httpx
 import pytest
 import yaml
+from scripts import run_comparison_judge
 from scripts.export_comparison_labeling_sheet import format_rubric_items
 from scripts.faz1_val_analysis import read_jsonl
 from scripts.run_comparison_judge import (
@@ -141,6 +142,30 @@ def test_blind_only_and_no_key(
         path = sheet(tmp_path, "one")
         path.write_text(path.read_text().replace("2) b", "3) b"))
         read_sheet(path)
+
+
+def test_every_sheet_gets_its_own_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """All sheets go to the calibrated judge, so `judge_version` cannot tell them apart."""
+
+    class Backend(Fake):
+        def __init__(self, **_settings: object) -> None:
+            super().__init__(OK)
+
+        async def __aenter__(self) -> "Backend":
+            return self
+
+        async def __aexit__(self, *_exc: object) -> None:
+            return None
+
+    monkeypatch.setattr(run_comparison_judge, "AnthropicMessagesJudgeBackend", Backend)
+    settings = tmp_path / "judge.yaml"
+    settings.write_text(yaml.safe_dump(config().model_dump(mode="json")), "utf-8")
+    for name in ("calibration", "test"):
+        (tmp_path / name).mkdir()
+        blind = sheet(tmp_path / name, f"answer of {name}")
+        out = ["--config", str(settings), "--out-root", str(tmp_path / name)]
+        assert main(["run", "--sheet", str(blind), *out]) == 0
+        assert len(records(tmp_path / name / "test" / "scores.jsonl")) == 1
 
 
 async def test_resume_replay_and_invalid(tmp_path: Path) -> None:
