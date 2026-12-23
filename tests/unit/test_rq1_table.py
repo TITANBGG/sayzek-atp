@@ -15,6 +15,7 @@ from scripts.rq1_table import (
     difference,
     embedding_cost,
     expected_random,
+    frontier,
     load_win_rates,
     predict_rule,
     search_rows,
@@ -144,14 +145,40 @@ def test_win_rates_must_belong_to_the_same_prompts(tmp_path: Path) -> None:
     good = {"item_id": "a", "win_rate": 0.4}
     good["prompt_sha256"] = hashlib.sha256(items[0].prompt.encode()).hexdigest()
     path.write_text(json.dumps(good) + "\n", "utf-8")
-    assert load_win_rates(path, items) == {"a": 0.4}
+    assert load_win_rates([path], items) == {"a": 0.4}
 
     path.write_text(json.dumps({**good, "prompt_sha256": "0" * 64}) + "\n", "utf-8")
     with pytest.raises(ValueError, match="prompt"):
-        load_win_rates(path, items)
+        load_win_rates([path], items)
     path.write_text("", "utf-8")
     with pytest.raises(ValueError, match="a"):
-        load_win_rates(path, items)
+        load_win_rates([path], items)
+
+
+def test_win_rates_of_train_and_test_may_come_in_two_files(tmp_path: Path) -> None:
+    items = [_item("a", "numeric"), _item("b", "numeric")]
+    paths = []
+    for number, it in enumerate(items):
+        digest = hashlib.sha256(it.prompt.encode()).hexdigest()
+        row = {"item_id": it.item_id, "prompt_sha256": digest, "win_rate": 0.1 * (number + 1)}
+        paths.append(tmp_path / f"{it.item_id}.jsonl")
+        paths[-1].write_text(json.dumps(row) + "\n", "utf-8")
+    assert load_win_rates(paths, items) == {"a": 0.1, "b": 0.2}
+
+
+def test_frontier_leaves_out_the_oracle_and_dominated_policies() -> None:
+    rows = {
+        "B0_small": {"macro": 60.0, "cost_cr": 1.0, "embedding_cr": 0.0},
+        # As good as the next one but dearer once its embedding calls are paid.
+        "B3c_two_stage": {"macro": 80.0, "cost_cr": 2.0, "embedding_cr": 0.5},
+        "task_type_rule": {"macro": 80.0, "cost_cr": 2.2, "embedding_cr": 0.0},
+        "B1_large": {"macro": 90.0, "cost_cr": 10.0, "embedding_cr": 0.0},
+        "B6_oracle": {"macro": 95.0, "cost_cr": 3.0, "embedding_cr": 0.0},
+    }
+    names, auc = frontier(rows)
+    assert names == ["B0_small", "task_type_rule", "B1_large"]
+    # Nothing below cost 1, then two trapezoids up to the cost of the large model.
+    assert auc == pytest.approx((70.0 * 1.2 + 85.0 * 7.8) / 10.0)
 
 
 def test_predicted_rule_learns_the_tier_of_the_task_type() -> None:
@@ -291,6 +318,26 @@ def test_table_covers_every_policy_and_matches_the_router_report(tmp_path: Path)
         row["policy"] for row in differences if row["comparison"] == "policy_minus_random"
     }
     assert not random_rows & {"B0_small", "always_medium", "B1_large"}
+
+    assert policies["B0_small"]["on_frontier"] == "yes"
+    assert policies["B6_oracle"]["on_frontier"] == ""
+    assert {row["on_frontier"] for row in policies.values()} == {"yes", "no", ""}
+
+    # Two of the ten questions share a source; no question here is unsolvable.
+    packages = _cells(out / "packages.csv")
+    assert [row["package"] for row in packages] == ["numeric", "agent", "all"]
+    assert packages[0] == {
+        "package": "numeric",
+        "questions": "9",
+        "components": "5",
+        "small": "3",
+        "medium": "3",
+        "large": "3",
+        "unsolvable": "0",
+    }
+    summary = {row["quantity"]: row["value"] for row in _cells(out / "summary.csv")}
+    assert (summary["questions"], summary["components"]) == ("10", "6")
+    assert 0.0 < float(summary["quality_cost_auc"]) < 100.0
 
     # Without the flipped run there is no second reference.
     assert {row["saving_vs_b1_off_pct"] for row in policies.values()} == {""}

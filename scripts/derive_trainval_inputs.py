@@ -18,7 +18,12 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from scripts.faz1_val_analysis import _membership_sha256, _write_json, read_jsonl
+from scripts.faz1_val_analysis import (
+    _membership_sha256,
+    _write_json,
+    mean_prompt_tokens,
+    read_jsonl,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -101,7 +106,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "source_sha256": data_sha256,
             "item_count": len(lines),
             "items_embedded": len(lines),
-            "mean_tokens": cache["total_tokens"] / cache["items_embedded"],
+            "mean_tokens": mean_prompt_tokens(cache),
             "note": "Subset of an existing cache; the token counts belong to the whole cache.",
         },
     )

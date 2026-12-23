@@ -1,7 +1,7 @@
 """Faz 1.1/1.4/1.5/1.6 offline analysis on TR-RouteBench train/val oracle outputs.
 
-Two subcommands, both reading only the train/val data file and the immutable output store
-(no model calls, never the test split):
+Two subcommands, both reading only the given data file and the immutable output store (no model
+calls). The test split comes in only through `scripts/frozen_test.py`, in the place of `val`:
 
 - `routing`: RuleRouter thresholds fitted on `train`; embedding LR/kNN routers fitted on
   cached `train` embeddings; B0-B4/B6 evaluated on `val` (Faz 1.4). Non-large temperatures
@@ -79,6 +79,7 @@ TODO = "TODO(ölçülecek)"
 # The router report's B4 row uses a fixed, uncalibrated cascade; the calibrated one is in 1.5.
 ROUTER_REPORT_CASCADE_THRESHOLD = 0.70
 MARGIN_POINTS = 3.0
+TEST_SPLIT = "test"  # `evaluated_split` of the manifest that `frozen_test.py inputs` writes
 
 
 class CachedParquetStore(ImmutableParquetStore):
@@ -136,6 +137,18 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 def _membership_sha256(ids: set[str]) -> str:
     return hashlib.sha256("\n".join(sorted(ids)).encode("utf-8")).hexdigest()
+
+
+def evaluates_test(split_manifest_path: Path) -> bool:
+    """Whether the evaluated questions are the opened test split instead of validation."""
+    manifest = json.loads(split_manifest_path.read_text(encoding="utf-8"))
+    return bool(manifest.get("evaluated_split") == TEST_SPLIT)
+
+
+def _evaluated_split_line(test_split_read: bool) -> str:
+    if test_split_read:
+        return '- Değerlendirilen sorular test bölümüdür; "val" adları burada onları gösterir.'
+    return "- Test bölümü okunmadı."
 
 
 def load_trainval_items(
@@ -198,6 +211,12 @@ def load_embedding_cache(
         msg = "Embedding cache item ids do not match the train/val items"
         raise ValueError(msg)
     return embeddings, manifest
+
+
+def mean_prompt_tokens(manifest: Mapping[str, Any]) -> float:
+    """Tokens per embedded prompt; a cache cut down to fewer questions states its old mean."""
+    stated = manifest.get("mean_tokens")
+    return float(stated or manifest["total_tokens"] / manifest["items_embedded"])
 
 
 def build_store_context(config_path: Path, models_path: Path, store_path: Path) -> StoreContext:
@@ -357,6 +376,7 @@ def _two_stage_decisions(
 def run_routing(args: argparse.Namespace) -> int:
     """Faz 1.4 router evaluation, 1.5 cascade calibration and 1.6 cost tables."""
     _create_out_dirs(args.out_dir, ("router", "calibration", "cost"))
+    test_split_read = evaluates_test(args.split_manifest)
     train, val = load_trainval_items(args.data, args.release_items_dir, args.split_manifest)
     all_items = [*train, *val]
     ctx = build_store_context(args.config, args.models, args.store)
@@ -492,7 +512,7 @@ def run_routing(args: argparse.Namespace) -> int:
             "train_comparison_deferred": selection.n_deferred,
             "embedding_tokens": embedding_manifest.get("total_tokens"),
             "embedding_credits_cr_reported": embedding_manifest.get("credits_cr"),
-            "test_split_read": False,
+            "test_split_read": test_split_read,
         },
         "rule_router_selection_on_train": selection.model_dump(mode="json"),
         "embedding_router_training_items": len(fit_items),
@@ -513,7 +533,9 @@ def run_routing(args: argparse.Namespace) -> int:
     _write_json(args.out_dir / "router" / "router_val_metrics.json", router_payload)
     _write_text(
         args.out_dir / "router" / "README.md",
-        _router_markdown(selection.model_dump(mode="json"), alignment, scenarios, len(val)),
+        _router_markdown(
+            selection.model_dump(mode="json"), alignment, scenarios, len(val), test_split_read
+        ),
     )
 
     # Faz 1.5: temperatures and B4 threshold on train; val is the held-out check.
@@ -549,7 +571,7 @@ def run_routing(args: argparse.Namespace) -> int:
             "val_items": len(val),
             "val_scored": val_cal.n_evaluated,
             "val_deferred_comparison": val_cal.n_deferred,
-            "test_split_read": False,
+            "test_split_read": test_split_read,
         },
         "temperature_calibrations": {
             tier: rep.model_dump(mode="json") for tier, rep in temperatures.items()
@@ -621,6 +643,7 @@ def _router_markdown(
     alignment: Mapping[str, Any],
     scenarios: Sequence[Mapping[str, Any]],
     n_val: int,
+    test_split_read: bool,
 ) -> list[str]:
     main = scenarios[0]
     lines = [
@@ -637,7 +660,7 @@ def _router_markdown(
         f"- B4 bu raporda sabit `{ROUTER_REPORT_CASCADE_THRESHOLD:.2f}` / `T=1.0`; train "
         "kalibrasyonu 1.5 raporundadır.",
         "- AUC ve model maliyeti embedding API ücretini içermez.",
-        "- Test bölümü okunmadı.",
+        _evaluated_split_line(test_split_read),
         "",
         "`B3c_two_stage` ek satırdır. Pareto ve AUC önceki politika kümesiyle hesaplanır.",
         "`B2_random` tek bir rastgele çekiliştir ve yalnızca ilk yönlendiricinin katman "
@@ -682,7 +705,7 @@ def _calibration_markdown(payload: Mapping[str, Any], alignment: Mapping[str, An
             f"`{val_eval['comparison']['pareto_auc']:.4f}`.",
             f"- Resmi oracle etiketiyle uyum: {alignment['oracle_label_comparison_count']} "
             f"öğede {alignment['oracle_label_mismatch_count']} uyuşmazlık.",
-            "- Test bölümü okunmadı.",
+            _evaluated_split_line(payload["source"]["test_split_read"]),
         ]
     )
     return lines
@@ -745,6 +768,9 @@ def _cost_markdown(payload: Mapping[str, Any]) -> list[str]:
 
 def run_test_size(args: argparse.Namespace) -> int:
     """Faz 1.1: PREREG section 4c test size recommendation from first-repeat val scores."""
+    if evaluates_test(args.split_manifest):
+        msg = "The size of the test is fixed on validation; it cannot come from the test split"
+        raise ValueError(msg)
     _create_out_dirs(args.out_dir, ("",))
     _, val = load_trainval_items(args.data, args.release_items_dir, args.split_manifest)
     ctx = build_store_context(args.config, args.models, args.store)

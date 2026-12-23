@@ -1,4 +1,4 @@
-"""RQ1 comparison table on validation: every policy against B1 and against random routing.
+"""RQ1 comparison table: every policy against B1 and against random routing.
 
 All policies are scored on the same questions, first answers and traffic weights. A router is only
 useful if it beats dealing out the same tiers at random, so every policy gets its own random
@@ -7,7 +7,8 @@ baselines, as expected values rather than one draw:
 - same rate: the tier shares of the policy are spread over all questions;
 - same rate per package: the shares are kept inside every package, so the task type is already used.
 
-Offline: reads saved step outputs, labels and the output store. The test split is not read.
+Offline: reads saved step outputs, labels and the output store. The policies are evaluated on the
+validation questions, or on the opened test questions that `frozen_test.py` puts in their place.
 Rules: docs/superpowers/specs/2026-12-23-baselines-reproduce-design.md
 """
 
@@ -37,8 +38,10 @@ from scripts.faz1_val_analysis import (
     _write_json,
     add_routing_inputs,
     build_store_context,
+    evaluates_test,
     load_embedding_cache,
     load_trainval_items,
+    mean_prompt_tokens,
     read_jsonl,
 )
 from scripts.power_simulation import Sample, t_interval
@@ -46,8 +49,15 @@ from scripts.t02_analysis import record_cost, record_score
 
 from sayzek.router import EmbeddingLogisticRouter
 from sayzek.router.types import DEFAULT_TIER_ORDER, TierCapabilities, load_tier_capabilities
+from sayzek.scoring.oracle import UNSOLVABLE
 from sayzek.sim.b0_b1 import RouteItem
-from sayzek.sim.baselines import binary_auroc
+from sayzek.sim.baselines import (
+    ORACLE_REFERENCE_NAME,
+    OfflineEvalResult,
+    binary_auroc,
+    pareto_frontier,
+    quality_cost_auc,
+)
 from sayzek.sim.calibration import _routing_context_for_item
 from sayzek.sim.cost import PREREG_TRAFFIC_WEIGHTS, restrict_weights
 from sayzek.sim.splits import connected_component_ids
@@ -114,9 +124,9 @@ def predict_rule(
     return choices, small
 
 
-def load_win_rates(path: Path, items: Sequence[RouteItem]) -> dict[str, float]:
+def load_win_rates(paths: Sequence[Path], items: Sequence[RouteItem]) -> dict[str, float]:
     """RouteLLM's chance that the large model is needed, checked against the prompts."""
-    rows = {str(row["item_id"]): row for row in read_jsonl(path)}
+    rows = {str(row["item_id"]): row for path in paths for row in read_jsonl(path)}
     missing = [it.item_id for it in items if it.item_id not in rows]
     if missing:
         msg = f"{len(missing)} questions without a RouteLLM score: {missing[:5]}"
@@ -247,10 +257,48 @@ def embedding_cost(name: str, questions: int, manifest: Mapping[str, Any]) -> fl
     """CR of the embedding calls of a policy; the registered cost includes helper models."""
     if name not in USES_EMBEDDING:
         return 0.0
-    mean_tokens = manifest.get("mean_tokens") or (
-        manifest["total_tokens"] / manifest["items_embedded"]
-    )
-    return float(questions * mean_tokens * EMBEDDING_PRICE / 1e6)
+    return questions * mean_prompt_tokens(manifest) * EMBEDDING_PRICE / 1e6
+
+
+def frontier(rows: Mapping[str, Mapping[str, Any]]) -> tuple[list[str], float]:
+    """Policies that no cheaper one matches, and the quality-cost area up to the cost of B1.
+
+    Helper calls count as cost. The oracle knows the scores, so it belongs to neither.
+    """
+    points = [
+        OfflineEvalResult.model_construct(
+            name=name,
+            macro_mean_score=row["macro"],
+            total_cost_usd=row["cost_cr"] + row["embedding_cr"],
+        )
+        for name, row in rows.items()
+    ]
+    references = (ORACLE_REFERENCE_NAME,)
+    names = [point.name for point in pareto_frontier(points, exclude=references)]
+    area = quality_cost_auc(points, exclude=references, max_cost_reference=rows[B1]["cost_cr"])
+    return names, area
+
+
+def package_rows(
+    items: Sequence[RouteItem], labels: Mapping[str, str]
+) -> list[dict[str, str | int]]:
+    """Questions, components and oracle labels of every package and of all of them together."""
+    components = connected_component_ids(items)
+    groups = {p: [it for it in items if it.package == p] for p in (*PACKAGES, COMPARISON)}
+    rows: list[dict[str, str | int]] = []
+    for name, members in {**groups, "all": list(items)}.items():
+        if not members:
+            continue
+        counts = Counter(labels[it.item_id] for it in members)
+        rows.append(
+            {
+                "package": name,
+                "questions": len(members),
+                "components": len({components[it.item_id] for it in members}),
+                **{label: counts[label] for label in (*DEFAULT_TIER_ORDER, UNSOLVABLE)},
+            }
+        )
+    return rows
 
 
 def compare(items: Sequence[RouteItem], policies: Mapping[str, Paths], scores: ByTier) -> Any:
@@ -395,6 +443,7 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
                 *(100.0 * (1.0 - cost / ref["cost_cr"]) if ref else None for ref in references),
                 *(_number(row["tier_pct"][tier], 1) for tier in DEFAULT_TIER_ORDER),
                 _number(row["auroc"], 4),
+                None if name == ORACLE_REFERENCE_NAME else name in table["frontier"],
             ]
         )
         for key, diff in table["differences"][name].items():
@@ -405,8 +454,20 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
         ["policy", "macro", *packages, "cost_cr", "embedding_cr"]
         + ["saving_vs_b1_pct", "saving_vs_b1_off_pct"]
         + [f"{tier}_pct" for tier in DEFAULT_TIER_ORDER]
-        + ["auroc"],
+        + ["auroc", "on_frontier"],
         rows,
+    )
+    counts = table["packages"]
+    write_csv(out_dir / "packages.csv", list(counts[0]), [list(row.values()) for row in counts])
+    write_csv(
+        out_dir / "summary.csv",
+        ["quantity", "value"],
+        [
+            ["questions", counts[-1]["questions"]],
+            ["components", counts[-1]["components"]],
+            ["quality_cost_auc", table["quality_cost_auc"]],
+            ["predicted_rule_agreement_pct", table["predicted_rule_agreement_pct"]["val"]],
+        ],
     )
     write_csv(
         out_dir / "differences.csv",
@@ -516,7 +577,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--search-dir", type=Path, help="Output of the router search")
     parser.add_argument("--size-dir", type=Path, help="Output of the test size rule")
     parser.add_argument("--t02-dir", type=Path, help="Output of the online/offline comparison")
-    parser.add_argument("--routellm-scores", type=Path, help="Win rates of B3a from Kaggle")
+    parser.add_argument(
+        "--routellm-scores", type=Path, nargs="+", help="Win rates of B3a from Kaggle"
+    )
     parser.add_argument(
         "--flip-config", type=Path, help="Experiment that stored the large tier without thinking"
     )
@@ -565,7 +628,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     }
 
     table: dict[str, Any] = {
-        "test_split_read": False,
+        "test_split_read": evaluates_test(args.split_manifest),
         "n_items": len(val),
         "task_type_rule": rule,
         "predicted_rule_agreement_pct": agreement,
@@ -611,6 +674,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             else binary_auroc(truth, [by_item[it.item_id] for it in val])
         )
     table["policies"] = rows
+    table["frontier"], table["quality_cost_auc"] = frontier(rows)
+    table["packages"] = package_rows(
+        val, {key: str(row["oracle_label"]) for key, row in labeled.items()}
+    )
     table["differences"] = compare(val, policies, scores)
 
     _create_out_dirs(args.out_dir, ("",))
