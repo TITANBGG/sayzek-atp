@@ -11,7 +11,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from sayzek.cache.embedder import Embedding, UpstreamEmbedder
+from sayzek.cache.embedder import Embedding, UpstreamEmbedder, extract_embedding_usage
 from sayzek.cache.semantic import (
     TTL_SECONDS,
     CacheConfig,
@@ -151,6 +151,16 @@ async def test_upstream_embedder_falls_back_to_response_model_revision() -> None
     result = await UpstreamEmbedder(upstream, model="m").embed("x")
     assert result.revision == "m@m-x"
     await upstream.aclose()
+
+
+@pytest.mark.parametrize(
+    ("raw", "credits"),
+    [("0.0001", 0.0001), (0.0001, 0.0001), ("x", 0.0), ("nan", 0.0), (True, 0.0), (None, 0.0)],
+)
+def test_embedding_credits_are_read_as_text_too(raw: object, credits: float) -> None:
+    """EVREN sends the charge as a string; it used to be logged as zero."""
+    body = {"usage": {"prompt_tokens": 4, "evren": {"credits_charged_cr": raw}}}
+    assert extract_embedding_usage(body) == (4, 4, credits)
 
 
 async def test_upstream_embedder_logs_usage_and_handles_missing_usage(
