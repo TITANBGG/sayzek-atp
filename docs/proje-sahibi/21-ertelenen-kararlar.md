@@ -151,6 +151,6 @@ Notun: …
 - [ ] **B.** Katmanlar aynı kalsın, teste iki satır eklensin: "hep küçük, düşünerek" ve kipi de seçen basit kural. Raporun sonucu büyük olasılıkla "yönlendirici B1'i geçiyor, ama küçük modeli düşündürmek daha ucuz" olur.
 - [ ] **C.** Hiçbir şey değişmesin, bu ölçüm raporda sınırlılık olarak yazılsın. En güçlü rakibi ana tabloya koymamış oluruz.
 
-RQ1'in ölçütleri (en çok 3 puan kayıp, en az %40 ucuz) üç seçenekte de aynı kalır. 10 Ocak'a kadar karar verirsen yargıç asıl puanlamaya başlamadan her şey hazır olur. Zaman kaybetmemek için A'da gereken yanıtları ücretsiz kotadan şimdiden topluyorum. B'yi seçersen aynı yanıtlar tekrar oynaklığını ölçmeye yarar.
+RQ1'in ölçütleri (en çok 3 puan kayıp, en az %40 ucuz) üç seçenekte de aynı kalır. 10 Ocak'a kadar karar verirsen yargıç asıl puanlamaya başlamadan her şey hazır olur. Zaman kaybetmemek için A'da gereken yanıtları ücretsiz kotadan şimdiden topluyorum. Kod, ayarlar ve tablo planı da hazır ([kurallar](../superpowers/specs/2026-12-23-middle-tier-design.md)). B'yi seçersen aynı yanıtlar tekrar oynaklığını ölçmeye yarar.
 
 Notun: …
