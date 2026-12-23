@@ -4,7 +4,8 @@ The protocol in `docs/superpowers/specs/2026-12-23-thinking-modes-design.md` was
 new answers were collected. Only train and validation questions are used.
 
 `prepare` writes the questions in collection order: scorable ones only, validation first, each
-split shuffled, so that a run that stops early still leaves a random sample.
+split shuffled, so that a run that stops early still leaves a random sample. With `--comparison`
+it writes the questions that wait for a judge instead.
 
 `analyze` compares the stored answers. An arm is a tier with one thinking mode, for example
 `small/on`. All arms are compared on the questions that every arm answered.
@@ -91,18 +92,22 @@ def split_items(items: Sequence[RouteItem], release_items_dir: Path) -> dict[str
     return splits
 
 
-def collection_order(items: Sequence[RouteItem], release_items_dir: Path) -> list[RouteItem]:
-    """Return the scorable items, validation first, each split in a fixed random order."""
+def collection_order(
+    items: Sequence[RouteItem], release_items_dir: Path, *, comparison: bool = False
+) -> list[RouteItem]:
+    """Return one kind of item, validation first, each split in a fixed random order."""
     ordered: list[RouteItem] = []
     for split in split_items(items, release_items_dir).values():
         random.Random(SEED).shuffle(split)
         ordered += split
-    return [it for it in ordered if it.scorer_type != "rubric"]
+    return [it for it in ordered if (it.scorer_type == "rubric") == comparison]
 
 
 def cmd_prepare(args: argparse.Namespace) -> None:
     """Write the questions in collection order to a new file."""
-    ordered = collection_order(load_route_items(args.data), args.release_items_dir)
+    ordered = collection_order(
+        load_route_items(args.data), args.release_items_dir, comparison=args.comparison
+    )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("x", encoding="utf-8", newline="\n") as handle:
         handle.writelines(it.model_dump_json() + "\n" for it in ordered)
@@ -308,6 +313,9 @@ def build_parser() -> argparse.ArgumentParser:
     prepare = commands.add_parser("prepare", help="Write the questions in collection order.")
     prepare.add_argument("--data", type=Path, default=DEFAULT_DATA)
     prepare.add_argument("--release-items-dir", type=Path, required=True)
+    prepare.add_argument(
+        "--comparison", action="store_true", help="The questions that wait for a judge instead."
+    )
     prepare.add_argument("--out", type=Path, required=True)
     prepare.set_defaults(run=cmd_prepare)
     analyze = commands.add_parser("analyze", help="Compare the stored answers of all arms.")
