@@ -296,6 +296,129 @@ def test_unfinished_sheets_count_only_the_shared_rows(tmp_path: Path) -> None:
         _score(kit, _fill(kit, "D1", one), _fill(kit, "D2", {}))
 
 
+def _check_reading(
+    kit: Path,
+    key: list[dict[str, Any]],
+    sheets: tuple[Path, Path],
+    changes: dict[str, dict[str, Any]],
+) -> tuple[int, dict[str, Any]]:
+    """Run the check on a reading that accepts every gold except for the `changes`."""
+    golds, lines = kit / "golds.jsonl", kit / "lines.jsonl"
+    accepting: dict[Path, list[dict[str, Any]]] = {golds: [], lines: []}
+    for row in key:
+        base = {"item_id": row["item_id"]} | (
+            {"gold": "dogru", "weights": [1, 0]}
+            if row["package"] == "comparison"
+            else {"status": "verified", "accepted": [row["gold_answer"]]}
+        )
+        path = lines if row["package"] == "comparison" else golds
+        accepting[path].append(base | changes.get(row["item_id"], {}))
+    for path, rows in accepting.items():
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    out = kit / "reading.json"
+    out.unlink(missing_ok=True)
+    argv = ["check-reading", "--key", str(kit / "blind_key.jsonl"), "--out", str(out)]
+    argv += ["--rater-a", str(sheets[0]), "--rater-b", str(sheets[1])]
+    code = review_cli.main([*argv, "--reading", str(golds), str(lines)])
+    return code, json.loads(out.read_text("utf-8"))
+
+
+def test_reading_is_contradicted_only_by_the_rule_of_the_owner_file(tmp_path: Path) -> None:
+    kit, key = _export_kit(tmp_path, "--n", "60")
+    rows = {pkg: [row for row in key if row["package"] == pkg] for pkg in PACKAGES}
+    label, open_label = rows["classification"][:2]
+    step, rejected_step = rows["agent"][:2]
+    number = rows["numeric"][0]
+    one = {row["sira"]: (_agreeing(row), "") for row in key}
+    two = dict(one)
+    # The reading accepts two labels: "Az" fits it, "Çok" does not.
+    one[label["sira"]], two[label["sira"]] = (1, ""), (3, "iki koşul da sağlanıyor")
+    # A question left open with a note contradicts nothing.
+    one[open_label["sira"]] = (None, "tek cevap yok")
+    # Rejecting an accepted step counts, doubting it does not.
+    one[step["sira"]], two[step["sira"]] = ("hatali", "önce kayıt açılmalı"), ("belirsiz", "")
+    # The reading rejects this step itself. Only one rater agrees; the rule does not count it.
+    one[rejected_step["sira"]] = ("hatali", "")
+    # Numeric answers are reported, but the rule covers classification and agent only.
+    two[number["sira"]] = (float(number["gold_answer"]) * 2, "")
+    changes = {
+        label["item_id"]: {"status": "ambiguous", "accepted": ["Az", "Orta"]},
+        rejected_step["item_id"]: {"status": "wrong", "accepted": ["kayit_ac {}"]},
+    }
+    sheets = _fill(kit, "D1", one), _fill(kit, "D2", two)
+
+    code, report = _check_reading(kit, key, sheets, changes)
+
+    answers = 2 * (len(rows["classification"]) + len(rows["agent"]))
+    assert (report["answers"], report["contradictions"]) == (answers, 2)
+    assert report["contradiction_pct"] == pytest.approx(100 * 2 / answers, abs=0.01)
+    assert report["limit_pct"] == 10.0
+    assert (code, report["within_limit"]) == (0, True)
+    assert {
+        (row["item_id"], row["rater"], row["answer"], row["note"]) for row in report["contradicted"]
+    } == {
+        (label["item_id"], "altin_kontrol_D2", "Çok", "iki koşul da sağlanıyor"),
+        (step["item_id"], "altin_kontrol_D1", "hatali", "önce kayıt açılmalı"),
+        (number["item_id"], "altin_kontrol_D2", str(int(number["gold_answer"]) * 2), ""),
+    }
+    agent = report["per_package"]["agent"]
+    assert agent["contradictions_by_rater"] == {"altin_kontrol_D1": 1, "altin_kontrol_D2": 0}
+    # What the raters say about the gold itself, next to what the reading said.
+    assert agent["gold_verdicts"]["wrong"] == {"hatali": 1, "dogru": 1}
+    assert report["per_package"]["classification"]["gold_verdicts"]["ambiguous"] == {"hatali": 2}
+
+    # One more label outside the accepted list passes the limit.
+    two[open_label["sira"]] = (3, "")
+    code, report = _check_reading(kit, key, (sheets[0], _fill(kit, "D2", two)), changes)
+    assert report["contradictions"] == 3
+    assert (code, report["within_limit"]) == (1, False)
+
+
+def test_reading_check_shows_the_line_notes_next_to_the_required_lines(tmp_path: Path) -> None:
+    kit, key = _export_kit(tmp_path, "--n", "60")
+    accepted, incomplete, wrong = [row for row in key if row["package"] == "comparison"][:3]
+    unread = next(row for row in key if row["package"] == "extraction")
+    one: dict[int, tuple[Any, str]] = {
+        accepted["sira"]: ("hatali", "2 sorulmamış"),
+        incomplete["sira"]: ("hatali", ""),
+        wrong["sira"]: ("dogru", ""),
+        unread["sira"]: ("hatali", ""),
+    }
+    changes: dict[str, dict[str, Any]] = {
+        incomplete["item_id"]: {"gold": "eksik"},
+        wrong["item_id"]: {"gold": "yanlis", "weights": [0, 1]},
+        # The random sample of the extraction reading left this gold unchecked.
+        unread["item_id"]: {"status": "unchecked"},
+    }
+    _, report = _check_reading(kit, key, (_fill(kit, "D1", one), _fill(kit, "D2", one)), changes)
+
+    # Only the gold that the reading calls right and complete was contradicted, by both raters.
+    assert [row["item_id"] for row in report["contradicted"]] == [accepted["item_id"]] * 2
+    assert report["per_package"].keys() == {"comparison"}
+    notes = {row["item_id"]: row for row in report["comparison_notes"]}
+    assert notes.keys() == {accepted["item_id"], incomplete["item_id"], wrong["item_id"]}
+    assert notes[accepted["item_id"]] == {
+        "item_id": accepted["item_id"],
+        "gold": "dogru",
+        "required_lines": [1],
+        "notes": {"altin_kontrol_D1": "2 sorulmamış", "altin_kontrol_D2": "2 sorulmamış"},
+    }
+    assert notes[wrong["item_id"]]["required_lines"] == [2]
+    # Nothing was answered in the two tabs of the rule.
+    assert (report["answers"], report["contradiction_pct"], report["within_limit"]) == (
+        0,
+        None,
+        None,
+    )
+
+
+def test_reading_check_needs_a_reading_of_every_question(tmp_path: Path) -> None:
+    kit, key = _export_kit(tmp_path, "--n", "20")
+    sheet = _fill(kit, "D1", {row["sira"]: (_agreeing(row), "") for row in key})
+    with pytest.raises(ValueError, match=key[-1]["item_id"]):
+        _check_reading(kit, key[:-1], (sheet, sheet), {})
+
+
 def test_score_rejects_values_that_cannot_be_read(tmp_path: Path) -> None:
     kit, key = _export_kit(tmp_path, "--n", "40")
     good = {row["sira"]: (_agreeing(row), "") for row in key}

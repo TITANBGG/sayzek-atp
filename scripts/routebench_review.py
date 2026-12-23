@@ -7,7 +7,7 @@ import hashlib
 import json
 import logging
 import random
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -42,6 +42,12 @@ KIT_TABS: dict[str, str] = {
 }
 # Raters answer these themselves: seeing the proposed gold first would anchor them.
 ANSWER_PACKAGES: frozenset[str] = frozenset({"numeric", "classification"})
+# Decision 3 of docs/proje-sahibi/21-ertelenen-kararlar.md: the raters may contradict the AI
+# reading in these two tabs in at most this share of their answers, both raters together.
+READING_PACKAGES: frozenset[str] = frozenset({"classification", "agent"})
+READING_LIMIT_PCT: float = 10.0
+# Golds that the reading itself finds wrong or incomplete: rejecting them does not contradict it.
+REJECTED_GOLDS: frozenset[str] = frozenset({"wrong", "yanlis", "eksik"})
 KIT_WIDTHS: dict[str, int] = {"sira": 6, "soru": 90, "cevabiniz": 16, "karar": 12, "not": 36}
 KIT_GUIDE: tuple[str, ...] = (
     "Amaç: Sorulara yazılmış doğru cevapların gerçekten doğru olup olmadığını görmek.",
@@ -281,22 +287,27 @@ class Rating(NamedTuple):
 
 
 def _verdict(value: Any, row: dict[str, Any]) -> tuple[str, str]:
-    """Return `(verdict, answer)` for a typed cell; raise ValueError when it is unreadable."""
+    """Return `(verdict, answer)` for a typed cell; raise ValueError when it is unreadable.
+
+    An own answer is right when it matches one of `row["accepted"]`, by default only the gold.
+    """
     if isinstance(value, float) and value.is_integer():
         value = int(value)
     text = str(value).strip()
-    package, gold = row["package"], row["gold_answer"]
+    package, golds = row["package"], row.get("accepted") or [row["gold_answer"]]
     if package == "numeric":
         number = value if isinstance(value, (int, float)) else parse_turkish_number(text)
         if number is None:
             msg = f"{text!r} is not a number"
             raise ValueError(msg)
-        return ("dogru" if numeric_tolerance_score(number, gold) else "hatali"), text
+        right = any(numeric_tolerance_score(number, gold) for gold in golds)
+        return ("dogru" if right else "hatali"), text
     if package == "classification":
         options = row["options"]
         for option in options:
             if exact_label_score(text, option, options=options):
-                return ("dogru" if exact_label_score(option, gold) else "hatali"), option
+                right = any(exact_label_score(option, gold) for gold in golds)
+                return ("dogru" if right else "hatali"), option
         msg = f"{text!r} is not one of the {len(options)} options"
         raise ValueError(msg)
     if text.lower() not in REVIEW_LABELS:
@@ -416,6 +427,112 @@ def score_kappa(
             }
             for sira in shared
             if {first[sira].verdict, second[sira].verdict} != {"dogru"}
+        ],
+    }
+
+
+def _contradicts(row: dict[str, Any], about_gold: Rating, about_reading: Rating) -> bool:
+    """Whether a rater chose an answer outside the accepted list or rejected an accepted gold."""
+    if row["package"] in ANSWER_PACKAGES:
+        return about_reading.verdict == "hatali"
+    return about_gold.verdict == "hatali" and row["status"] not in REJECTED_GOLDS
+
+
+def check_reading(
+    *, key_path: Path, rater_paths: Sequence[Path], reading_paths: Sequence[Path]
+) -> dict[str, Any]:
+    """Count how often the raters contradict the AI reading of the golds they checked.
+
+    The rule was written before any kit came back, so it cannot follow the answers. Questions
+    that the reading left `unchecked` are skipped. Notes of the comparison tab are listed next to
+    the lines that the reading requires; which line a note means is decided by a person.
+    """
+    reading = {
+        row["item_id"]: row
+        for path in reading_paths
+        for row in map(json.loads, path.read_text(encoding="utf-8").splitlines())
+    }
+    key: dict[int, dict[str, Any]] = {}
+    for row in map(json.loads, key_path.read_text(encoding="utf-8").splitlines()):
+        mine = reading.get(row["item_id"])
+        if mine is None:
+            msg = f"The reading has no row for {row['item_id']}"
+            raise ValueError(msg)
+        status = mine.get("status") or mine["gold"]
+        accepted = mine.get("accepted")
+        if row["package"] == "numeric":
+            accepted = [float(value) for value in accepted]
+        key[int(row["sira"])] = row | {"status": status, "reading": mine, "accepted": accepted}
+    gold_key = {sira: row | {"accepted": None} for sira, row in key.items()}
+    checked = [sira for sira, row in sorted(key.items()) if row["status"] != "unchecked"]
+
+    raters = [path.stem for path in rater_paths]
+    about_gold = {path.stem: _read_ratings(path, gold_key) for path in rater_paths}
+    about_reading = {path.stem: _read_ratings(path, key) for path in rater_paths}
+    contradicted: list[dict[str, Any]] = []
+    per_package: dict[str, dict[str, Any]] = {}
+    for package in KIT_TABS:
+        answered = [
+            (sira, rater)
+            for sira in checked
+            for rater in raters
+            if key[sira]["package"] == package and sira in about_gold[rater]
+        ]
+        if not answered:
+            continue
+        verdicts: dict[str, Counter[str]] = defaultdict(Counter)
+        by_rater = dict.fromkeys(raters, 0)
+        for sira, rater in answered:
+            row, rating = key[sira], about_gold[rater][sira]
+            verdicts[row["status"]][rating.verdict] += 1
+            if not _contradicts(row, rating, about_reading[rater][sira]):
+                continue
+            by_rater[rater] += 1
+            contradicted.append(
+                {
+                    **{name: row[name] for name in ("sira", "item_id", "package", "status")},
+                    "gold_answer": row["gold_answer"],
+                    "accepted": row["accepted"],
+                    "rater": rater,
+                    "answer": rating.answer,
+                    "note": rating.note,
+                }
+            )
+        count = sum(by_rater.values())
+        per_package[package] = {
+            "answers": len(answered),
+            "contradictions": count,
+            "contradiction_pct": round(100.0 * count / len(answered), 2),
+            "contradictions_by_rater": by_rater,
+            "gold_verdicts": verdicts,
+        }
+
+    ruled = [row for package, row in per_package.items() if package in READING_PACKAGES]
+    answers = sum(row["answers"] for row in ruled)
+    contradictions = sum(row["contradictions"] for row in ruled)
+    share = 100.0 * contradictions / answers if answers else None
+    return {
+        "limit_pct": READING_LIMIT_PCT,
+        "answers": answers,
+        "contradictions": contradictions,
+        "contradiction_pct": None if share is None else round(share, 2),
+        "within_limit": None if share is None else share <= READING_LIMIT_PCT,
+        "per_package": per_package,
+        "contradicted": contradicted,
+        "comparison_notes": [
+            {
+                "item_id": key[sira]["item_id"],
+                "gold": key[sira]["status"],
+                "required_lines": [
+                    number
+                    for number, weight in enumerate(key[sira]["reading"]["weights"], start=1)
+                    if weight
+                ],
+                "notes": {rater: about_gold[rater][sira].note for rater in raters},
+            }
+            for sira in checked
+            if key[sira]["package"] == "comparison"
+            and all(sira in about_gold[rater] for rater in raters)
         ],
     }
 
@@ -549,6 +666,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_kappa.add_argument("--out", type=Path, required=True)
     p_kappa.add_argument("--threshold", type=float, default=KAPPA_THRESHOLD)
 
+    p_reading = subparsers.add_parser(
+        "check-reading", help="Count how often returned kits contradict the AI reading."
+    )
+    p_reading.add_argument("--key", type=Path, required=True)
+    p_reading.add_argument("--rater-a", type=Path, required=True)
+    p_reading.add_argument("--rater-b", type=Path, required=True)
+    p_reading.add_argument("--reading", type=Path, nargs="+", required=True)
+    p_reading.add_argument("--out", type=Path, required=True)
+
     p_cal = subparsers.add_parser(
         "export-judge-cal", help="Export ADR-010 comparison calibration set."
     )
@@ -590,6 +716,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             len(report["to_settle"]),
         )
         return 0 if report["passed"] else 1
+
+    if args.command == "check-reading":
+        report = check_reading(
+            key_path=args.key,
+            rater_paths=(args.rater_a, args.rater_b),
+            reading_paths=args.reading,
+        )
+        with args.out.open("x", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        logger.info(
+            "%d of %d answers contradict the reading, limit %.0f%% -> %s",
+            report["contradictions"],
+            report["answers"],
+            report["limit_pct"],
+            args.out,
+        )
+        return 0 if report["within_limit"] else 1
 
     items = load_route_items(args.input)
     cal_key = export_judge_cal(items, out_dir=args.out_dir, n=args.n, seed=args.seed)

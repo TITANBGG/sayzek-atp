@@ -116,7 +116,7 @@ Paket düzeltilmeden puanlanmamalı. Madde ağırlıkları ve 60 sorunun yeni me
 
 ## 6. Sırada ne var?
 
-1. **D1 ve D2 kiti doldurur** ([22](../../../proje-sahibi/22-altin-kontrol-kiti.md)). Benim okumamın isabeti ancak böyle ölçülür.
+1. **D1 ve D2 kiti doldurur** ([22](../../../proje-sahibi/22-altin-kontrol-kiti.md)). Benim okumamın isabeti ancak böyle ölçülür. Ölçüm kuralı, kitler dönmeden [protokole](../../../superpowers/specs/2026-12-23-gold-check-design.md) yazıldı ve kodlandı.
 2. **Dört karar** [21 numaralı dosyada](../../../proje-sahibi/21-ertelenen-kararlar.md): puanlayıcı ve kusurlu altınlar, daha zor sorular, test altınlarının denetimi, karşılaştırma maddeleri.
 3. Karardan sonra yeni veri ve puanlayıcı sürümü çıkarılır, 3. aşama son kez yinelenir. Bugünkü resmî sayılar o zamana kadar geçerli.
 
