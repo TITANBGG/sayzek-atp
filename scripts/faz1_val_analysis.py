@@ -251,6 +251,11 @@ def _write_text(path: Path, lines: Sequence[str]) -> None:
         handle.write("\n".join(lines) + "\n")
 
 
+def answer_paths(result: OfflineEvalResult) -> dict[str, list[str]]:
+    """Tiers that every question was sent to, in order; the last one gave the answer."""
+    return {row.item_id: [call.component for call in row.calls] for row in result.item_costs}
+
+
 def _scenario(
     name: str, n_items: int, n_evaluated: int, result: BaselineComparisonReport
 ) -> dict[str, Any]:
@@ -397,7 +402,9 @@ def run_routing(args: argparse.Namespace) -> int:
     def confidence(item: RouteItem, tier: str, record: OutputRecord) -> float:
         return logprob_confidence_from_record(item, tier, record, temperature=1.0)
 
-    def val_scenario(name: str, items: list[RouteItem]) -> tuple[dict[str, Any], OfflineEvalResult]:
+    def val_scenario(
+        name: str, items: list[RouteItem]
+    ) -> tuple[dict[str, Any], list[OfflineEvalResult]]:
         eval_items = [it for it in items if it.scorer_type != "rubric"]
         result = run_offline_baselines(
             items=eval_items,
@@ -431,9 +438,10 @@ def run_routing(args: argparse.Namespace) -> int:
                 (b1.total_cost_usd - extra.total_cost_usd) / b1.total_cost_usd * 100
             )
         result.results.append(extra)
-        return _scenario(name, len(items), len(eval_items), result), extra
+        return _scenario(name, len(items), len(eval_items), result), result.results
 
-    main_scenario, extra_policy = val_scenario("comparison_excluded_unsolvable_included", val)
+    main_scenario, main_results = val_scenario("comparison_excluded_unsolvable_included", val)
+    extra_policy = main_results[-1]
     solvable_val = [
         it
         for it in val
@@ -516,6 +524,11 @@ def run_routing(args: argparse.Namespace) -> int:
         "cascade_threshold_selection": threshold.model_dump(mode="json"),
         "val_evaluation": val_cal.model_dump(mode="json"),
     }
+    # The fixed-threshold cascade of the router report gives way to the calibrated one.
+    paths = {r.name: answer_paths(r) for r in main_results if not r.name.startswith("B4_")}
+    cascade = next(r for r in val_cal.comparison.results if r.name.startswith("B4_"))
+    paths["B4_cascade"] = answer_paths(cascade)
+    _write_json(args.out_dir / "router" / "val_decisions.json", paths)
     _write_json(args.out_dir / "calibration" / "calibration_report.json", cal_payload)
     _write_text(
         args.out_dir / "calibration" / "README.md", _calibration_markdown(cal_payload, alignment)
@@ -532,7 +545,7 @@ def run_routing(args: argparse.Namespace) -> int:
     embedding_rows = [
         row
         for row in main_scenario["results"]
-        if row["name"] in ("B3a_embedding_lr", "B3b_knn_embedding")
+        if row["name"] in ("B3c_embedding_lr", "B3b_knn_embedding")
     ]
     cost_payload = {
         "scorer_alignment": alignment,
@@ -593,7 +606,9 @@ def _router_markdown(
         "- AUC ve model maliyeti embedding API ücretini içermez.",
         "- Test bölümü okunmadı.",
         "",
-        "B3c ek satırdır. Pareto ve AUC önceki politika kümesiyle hesaplanır.",
+        "`B3c_two_stage` ek satırdır. Pareto ve AUC önceki politika kümesiyle hesaplanır.",
+        "`B2_random` tek bir rastgele çekiliştir ve yalnızca ilk yönlendiricinin katman "
+        "paylarını kopyalar; öteki satırların taban çizgisi değildir.",
         "",
         "| Senaryo | Politika | Makro skor | Model maliyeti (CR) | AUC [0,B1] | AUROC | "
         "Paket skorları |",

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -512,7 +513,7 @@ def test_routing_reproduces_official_first_step_labels(fx: Fixture, tmp_path: Pa
     assert alignment["state_match_override_count"] == 2 * 3 * 3
     assert router["source"]["test_split_read"] is False
     names = {row["name"] for row in router["scenarios"][0]["results"]}
-    assert {"B3a_embedding_lr", "B3b_knn_embedding"} <= names
+    assert {"B3c_rule_router", "B3c_embedding_lr", "B3b_knn_embedding"} <= names
     for scenario in router["scenarios"]:
         added = [r for r in scenario["results"] if r["name"] == "B3c_two_stage"]
         assert len(added) == 1
@@ -543,6 +544,41 @@ def test_routing_reproduces_official_first_step_labels(fx: Fixture, tmp_path: Pa
     assert "B3c_two_stage" not in calibration["val_evaluation"]["mix_summaries"]
     for sub in ("router", "calibration", "cost"):
         assert (out / sub / "README.md").read_text("utf-8").startswith("# Faz 1.")
+
+
+def test_routing_saves_the_tiers_tried_for_every_validation_question(
+    fx: Fixture, tmp_path: Path
+) -> None:
+    """The RQ1 table needs the decisions; the last tier of a path gave the answer."""
+    from scripts.faz1_val_analysis import main
+
+    out = tmp_path / "out"
+    assert main(fx.routing_args(out)) == 0
+
+    paths = json.loads((out / "router" / "val_decisions.json").read_text("utf-8"))
+    scored = {it.item_id for it in fx.val if it.scorer_type != "rubric"}
+    assert {"B3b_knn_embedding", "B3c_rule_router", "B3c_embedding_lr", "B3c_two_stage"} <= set(
+        paths
+    )
+    assert all(set(rows) == scored for rows in paths.values())
+
+    router = json.loads((out / "router" / "router_val_metrics.json").read_text("utf-8"))
+    for row in router["scenarios"][0]["results"]:
+        if row["name"] in paths:
+            answers = Counter(path[-1] for path in paths[row["name"]].values())
+            assert dict(answers) == row["tier_counts"]
+
+    # The cascade is the calibrated one of Faz 1.5, not the fixed 0.70 of the router report.
+    calibration = json.loads((out / "calibration" / "calibration_report.json").read_text("utf-8"))
+    cascade = next(
+        row
+        for row in calibration["val_evaluation"]["comparison"]["results"]
+        if row["name"].startswith("B4_cascade@")
+    )
+    assert Counter(p[-1] for p in paths["B4_cascade"].values()) == cascade["tier_counts"]
+    order = ["small", "medium", "large"]
+    assert all(path == order[: len(path)] for path in paths["B4_cascade"].values())
+    assert not any(name.startswith("B4_cascade@") for name in paths)
 
 
 def test_routing_refuses_existing_output_dir(fx: Fixture, tmp_path: Path) -> None:
