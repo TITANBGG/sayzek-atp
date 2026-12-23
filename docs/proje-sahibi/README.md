@@ -2,6 +2,26 @@
 
 Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git. Bir işi bitirince dosyadaki boşlukları doldur ve bana "X numaralı dosyayı doldurdum" de, gerisini ben yaparım.
 
+## Şu an sıradaki işlerin
+
+23 Aralık 2026 itibarıyla. Tarihler, sonraki işi bekletmemek için gereken son günler.
+
+| Ne zaman | İş | Dosya |
+| :--- | :--- | :--- |
+| Bu hafta | Açık PR'ları sırayla birleştir: #79 → #80 → #81 → #82 → #83 → #84 → #85 → #86, sonra 4. aşamanın PR'ı. Her seferinde **Create a merge commit** | GitHub |
+| Bu hafta | D1 ve D2'ye altın kontrol kitini ve kalibrasyon sayfalarını ayrı ayrı gönder. İkisi birlikte kişi başına yaklaşık 9–14,5 saat | [22](22-altin-kontrol-kiti.md), [18](18-comparison-kalibrasyon-gonderimi.md) |
+| 4. aşamanın PR'ı açılınca | `runs/` klasörünü harici diske kopyala. Model yanıtlarının başka kopyası yok | [24](24-yedek.md) |
+| 4 Ocak 2027 | T09 pilotunun eşiklerini, bütçesini ve kör etiketleyicisini belirle | [15](15-t09-pilot.md) |
+| 10 Ocak | D1 ve D2'den dolu dosyaları al | [22](22-altin-kontrol-kiti.md), [18](18-comparison-kalibrasyon-gonderimi.md) |
+| Ocak, yargıç asıl puanlamaya başlamadan | Yargıcın κ kapısı, sağlayıcısı ve bütçesi. Karşılaştırma maddeleri (10. karar) | [17](17-comparison-yargic-kararlari.md), [21](21-ertelenen-kararlar.md) |
+| Şubat başı, test dondurulmadan | 1–4. kararlar ve test boyutu | [21](21-ertelenen-kararlar.md), [16](16-test-boyutu-karari.md), [19](19-test-boyutu-karsilastirma-karari.md) |
+| 26 Şubat | RouteLLM'i Kaggle'da bir kez çalıştır | [23](23-routellm-kaggle.md) |
+| 27 Şubat | Önce 7. ve 8. kararlar, sonra D1 ve D2'nin tuzakları ve hash'i. Önbelleğin doğrulayıcısı (6. karar) | [21](21-ertelenen-kararlar.md), [06](06-bagimsiz-negatifler.md) |
+| 29 Mart | RQ3'ün tasarımı (9. karar) | [21](21-ertelenen-kararlar.md) |
+| Benden haber bekle | Hugging Face yayını ve 46 sınıflandırma sorusu | [12](12-hf-trainval-yayini.md), [13](13-classification-altin-adaylari.md) |
+
+## Bütün dosyalar
+
 | Sıra | Dosya | Ne | Tahmini süre | Durum |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | [01-gorev-b-gonder.md](01-gorev-b-gonder.md) | D1 ve D2'ye kör etiketleme dosyalarını gönder | 10 dk (+ onların 30–40 dk'sı) | [x] |
@@ -26,5 +46,6 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 21 | [21-ertelenen-kararlar.md](21-ertelenen-kararlar.md) | Ertelediğim önemli kararlar: RQ1'in ana yönlendiricisi, test altınlarının denetimi, puanlayıcı ve kusurlu altınlar, daha zor sorular, önbelleğin doğrulayıcısı, RQ2 testinin boyutu, sınır durumlar, RQ3 tasarımı, karşılaştırma maddeleri ve bekleyen diğer kararların listesi | 30 dk | [ ] |
 | 22 | [22-altin-kontrol-kiti.md](22-altin-kontrol-kiti.md) | 200 soruluk kör altın kontrol kitini D1 ve D2'ye ayrı ayrı gönder, dolu hâllerini geri al | 10 dk (+ kişi başına ~5–7 saat) | [ ] |
 | 23 | [23-routellm-kaggle.md](23-routellm-kaggle.md) | Hazır RouteLLM yönlendiricisini Kaggle'da bir kez çalıştır, çıkan dosyayı geri getir *(acil değil)* | ~15 dk | [ ] |
+| 24 | [24-yedek.md](24-yedek.md) | Model yanıtlarının bulunduğu `runs/` klasörünü bilgisayarın dışına kopyala | 5 dk | [ ] |
 
 Bunlar bitince Faz 0'ı benim tarafımda nasıl kapatacağımı [04-faz0-kapanis-plani.md](04-faz0-kapanis-plani.md) dosyasında yazdım; orada senden ayrıca bir şey istemiyorum, yalnızca takip için.
