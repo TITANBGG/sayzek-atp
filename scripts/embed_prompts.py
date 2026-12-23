@@ -64,6 +64,9 @@ async def _run(args: argparse.Namespace) -> None:
     unique = list(dict.fromkeys(prompts.values()))
     async with EvrenCaller(*resolve_evren_credentials(args.env_file)) as caller:
         vectors, used = await embed(caller, unique, args.batch_size)
+    if len(used["revisions"]) != 1:
+        msg = f"The embedding model changed during the run: {used['revisions']}"
+        raise ValueError(msg)
 
     args.out_dir.mkdir(parents=True)
     with (args.out_dir / "embeddings.jsonl").open("x", encoding="utf-8", newline="\n") as handle:

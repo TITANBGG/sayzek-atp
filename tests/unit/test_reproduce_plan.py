@@ -66,7 +66,8 @@ def test_missing_and_changed_inputs_are_all_named(
     with caplog.at_level(logging.ERROR):
         assert _run(plan) == 1
     assert "absent.jsonl" in caplog.text and "missing" in caplog.text
-    assert "input.csv" in caplog.text and "changed" in caplog.text
+    # The real hash is said too, so a plan can be filled in from the message.
+    assert f"changed input: input.csv ({reproduce.input_sha256(Path('input.csv'))})" in caplog.text
     assert not Path("out").exists()  # nothing runs on wrong inputs
 
 

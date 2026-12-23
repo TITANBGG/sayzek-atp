@@ -40,7 +40,7 @@ $soru = 'runs/rq1-test/denetlenmis_sorular.jsonl'
 uv run python -m scripts.frozen_test freeze --questions $soru --parent data/routebench/v1_draft4.jsonl --train-val $veri --release-items-dir runs/release/tr-routebench-v1-draft4-trainval/items --split-manifest data/routebench/split_manifest_v1_draft4.json
 ```
 
-Araç kaç sorunun düştüğünü, kaçının isteminin ve kaçının altınının değiştiğini yazar. **İstemi değişen soru 0 olmalı**, aksi hâlde dur ve nedenini bul. Yazdığı SHA-256'yı `README.md` içindeki "Donmuş Test Kümeleri" tablosuna, TR-RouteBench satırına yaz.
+Araç kaç sorunun düştüğünü, kaçının isteminin ve kaçının altınının değiştiğini yazar. **İstemi değişen soru 0 olmalı**, aksi hâlde dur ve nedenini bul. Kendi puanlayıcısından tam puan alamayan bir altın varsa araç sorunun adını verir ve dosyayı yazmaz. Yazdığı SHA-256'yı `README.md` içindeki "Donmuş Test Kümeleri" tablosuna, TR-RouteBench satırına yaz.
 
 ## 2. Ön kayıt notunu yaz
 
@@ -96,7 +96,7 @@ uv run python scripts/collect_resilient.py configs/experiments/routebench-v1-tes
 uv run python -m scripts.embed_prompts --data $veri data/routebench/test/v1.jsonl --out-dir runs/rq1-test/embeddings --env-file "$ana\.env"
 ```
 
-`embedding_manifest.json` içindeki `revisions` tek bir değer içermeli.
+Koşu sırasında model sürümü değişirse betik hiçbir şey yazmadan durur.
 
 **Yargıç.** Kalibrasyondan geçen `configs/judge.yaml` ile, [aynı komutlarla](../superpowers/specs/2026-12-23-comparison-scores-design.md). Farklar: `$veri` yerine test dosyası, `$kosu` yerine `routebench-v1-test-think.yaml`, `$kapali` yerine `routebench-v1-test-large-off.yaml`. `--labels` seçenekleri verilmez. Çıkan iki puan dosyası `runs/rq1-test/puanlar.json` ve `runs/rq1-test/puanlar_kapali.json` adını alır.
 
@@ -108,11 +108,14 @@ uv run python scripts/routellm_scores.py export --data data/routebench/test/v1.j
 
 ## 6. Testi aç ve tabloları üret
 
-Önce `configs/reproduce/faz1-test.yaml` içindeki `TODO` değerlerini doldur: rapor klasörü, dosya özetleri, yanıt sayısı ve ortak özet. Son ikisini şu komut yazar, puan göstermez:
+Önce `configs/reproduce/faz1-test.yaml` içindeki `TODO` değerlerini doldur. Aşağıdaki iki komut puan göstermez:
 
 ```powershell
+uv run python scripts/reproduce.py --plan configs/reproduce/faz1-test.yaml --out-dir runs/rq1-test/ozetler
 uv run python -m scripts.l1_inputs check-store --plan configs/reproduce/faz1-test.yaml
 ```
+
+İlki, özeti `TODO` olan her dosyanın gerçek özetini yazar ve hiçbir adımı başlatmadan durur. İkincisi yanıt sayısını ve ortak özeti yazar. Rapor klasörünün adı elle yazılır.
 
 Sonra, **bir kez**:
 

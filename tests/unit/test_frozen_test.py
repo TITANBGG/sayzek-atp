@@ -19,6 +19,7 @@ from scripts.faz1_val_analysis import (
 from scripts.faz1_val_analysis import main as analyse
 from scripts.frozen_test import main
 from tests.unit.test_faz1_val_analysis import (
+    _TOOLS,
     JUDGED,
     Fixture,
     _build,
@@ -176,6 +177,68 @@ def test_nothing_is_frozen_when_a_question_does_not_belong_to_the_test(
 ) -> None:
     with pytest.raises(ValueError, match=message):
         parent.freeze(*questions)
+    assert not parent.out.exists()
+
+
+def _agent(number: int, trace: list[dict[str, Any]]) -> dict[str, Any]:
+    return _question(
+        number,
+        package="agent",
+        scorer_type="state_match",
+        gold_answer=json.dumps({"expected_final_state": {}, "expected_tool_trace": trace}),
+        agent_spec={"tools": _TOOLS},
+    )
+
+
+def _comparison(number: int, **changes: Any) -> dict[str, Any]:
+    rubric = ["A daha ucuz", "B daha hızlı"]
+    fields = {"scorer_type": "rubric", "rubric": rubric, "rubric_weights": [1, 0]}
+    return _question(number, package="comparison", **{**fields, **changes})
+
+
+_STEP = {"name": "step_one", "arguments": {"id": "1"}}
+
+
+def _train_val(parent: Parent) -> None:
+    """One question of every scorer that needs its own gold check."""
+    others = [_question(1), _agent(2, [_STEP]), _comparison(3)]
+    _write_jsonl(parent.root / "train_val.jsonl", others)
+
+
+def test_sound_golds_of_every_kind_are_frozen(parent: Parent) -> None:
+    _train_val(parent)
+
+    assert parent.freeze(_question(4), _agent(5, [_STEP]), _comparison(6)) == 0
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [
+        _question(5, gold_answer="bilinmiyor"),
+        _agent(5, []),
+        _agent(5, [{"name": "no_such_tool", "arguments": {}}]),
+        _question(5, package="agent", scorer_type="state_match", agent_spec={"tools": _TOOLS}),
+        _comparison(5, rubric_weights=[1]),
+        _comparison(5, rubric_weights=[0, 0]),
+    ],
+)
+def test_nothing_is_frozen_when_a_gold_does_not_pass_its_own_scorer(
+    parent: Parent, broken: dict[str, Any]
+) -> None:
+    """Found after the opening, a broken gold would cost a second opening."""
+    _train_val(parent)
+
+    with pytest.raises(ValueError, match=r"scorer.*num-05"):
+        parent.freeze(_question(4), broken)
+    assert not parent.out.exists()
+
+
+def test_a_field_that_train_and_validation_always_fill_may_not_be_empty(parent: Parent) -> None:
+    """Without its weights a comparison question would silently be scored by another rule."""
+    _train_val(parent)
+
+    with pytest.raises(ValueError, match=r"num-06.*rubric_weights"):
+        parent.freeze(_question(4), _comparison(6, rubric_weights=None))
     assert not parent.out.exists()
 
 

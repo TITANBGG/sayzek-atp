@@ -144,12 +144,13 @@ def input_sha256(path: Path) -> str:
 
 
 def input_problems(inputs: Mapping[str, str]) -> list[str]:
-    """Name every input that is missing or has another content."""
+    """Name every input that is missing or has another content, the latter with its hash."""
 
     def problem(path: str) -> str | None:
         if not Path(path).is_file():
             return f"missing input: {path}"
-        return None if input_sha256(Path(path)) == inputs[path] else f"changed input: {path}"
+        digest = input_sha256(Path(path))
+        return None if digest == inputs[path] else f"changed input: {path} ({digest})"
 
     with ThreadPoolExecutor() as pool:
         return [text for text in pool.map(problem, inputs) if text is not None]

@@ -17,7 +17,11 @@ Analiz betikleri bugün "train'de eğit, val'de ölç" diye çalışıyor. Büt�
 
 ## Kurallar
 
-1. **Dondurma.** `frozen_test.py freeze` test dosyasını bir kez yazar ve özetini verir, var olan dosyanın üstüne yazmaz. Şunlardan biri varsa durur: dosyada test bölümünden olmayan bir soru, train ya da val ile ortak şablon veya kaynak, okunamayan bir satır.
+1. **Dondurma.** `frozen_test.py freeze` test dosyasını bir kez yazar ve özetini verir, var olan dosyanın üstüne yazmaz. Şunlardan biri varsa hiçbir şey yazmadan durur:
+   - okunamayan bir satır, iki kez geçen ya da test bölümünden olmayan bir soru,
+   - train ya da val ile ortak şablon veya kaynak,
+   - kendi puanlayıcısından tam puan alamayan bir altın,
+   - train ve val'in her sorusunda dolu olup burada boş kalan bir alan. Örneğin ağırlığı unutulan bir karşılaştırma sorusu sessizce başka bir kuralla puanlanırdı.
 2. **İzin, proje sahibinin açıklamalı git etiketidir.** `frozen_test.py check` şunları arar:
    - etiketin adı `PREREG.md` içinde yazıyor,
    - etiketten beri yalnızca `docs/` ve `configs/reproduce/` değişmiş,
@@ -52,6 +56,8 @@ Prova, test sorusu içeren hiçbir dosyanın bulunmadığı ayrı bir depoda yap
 | Tablolar | Altı CSV dosyası val tablolarıyla bayt bayt aynı. JSON dosyasındaki tek fark `test_split_read` alanı |
 
 Tablo zinciri yaklaşık dört dakika sürdü. Toplayıcı her başlangıçta deponun tamamını okuyor, 16.152 dosyada bu yaklaşık bir dakika.
+
+**Altın denetimi.** Provadan sonra eklendi ve train ile val'in 1.750 sorusunda çalıştırıldı. Hepsi geçti, boş alan çıkmadı.
 
 **Embedding.** 40 train istemi yeniden gömüldü (7.328 token, 0,0005 CR). 17 Aralık'taki vektörlerle en düşük kosinüs benzerliği 0,99985, 19'u birebir aynı. Oynama çok küçük ama sıfır değil. Bu yüzden train, val ve test aynı koşuda gömülecek.
 

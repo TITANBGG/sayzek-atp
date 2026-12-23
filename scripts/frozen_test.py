@@ -37,7 +37,8 @@ from scripts.faz1_val_analysis import (
     read_jsonl,
 )
 
-from sayzek.sim.b0_b1 import RouteItem
+from sayzek.scoring.judge import rubric_score
+from sayzek.sim.b0_b1 import RouteItem, score_item
 from sayzek.sim.oracle_pipeline import build_oracle_labels
 
 logger = logging.getLogger(__name__)
@@ -60,6 +61,40 @@ def _write_rows(path: Path, rows: Sequence[Mapping[str, Any]]) -> None:
 
 
 # --- Freeze ------------------------------------------------------------------------
+
+
+def gold_points(row: Mapping[str, Any]) -> float:
+    """Points of an answer that repeats the gold; anything below 100 means a broken gold."""
+    item = RouteItem.model_validate(row)
+    if item.scorer_type == "rubric":
+        met = [1] * len(item.rubric or [])
+        return rubric_score(met, row.get("rubric_weights") or met)
+    calls = None
+    if item.scorer_type == "state_match":
+        first = json.loads(item.gold_answer)["expected_tool_trace"][0]
+        function = {"name": first["name"], "arguments": json.dumps(first["arguments"])}
+        calls = json.dumps([{"id": "gold", "type": "function", "function": function}])
+    return score_item(item, item.gold_answer, tool_calls_json=calls, agent_scoring="first_step")
+
+
+def _is_sound(row: Mapping[str, Any]) -> bool:
+    try:
+        return gold_points(row) == 100.0
+    except (ValueError, LookupError, TypeError):
+        return False
+
+
+def _empty_fields(
+    row: Mapping[str, Any], others: Sequence[Mapping[str, Any]], empty: Sequence[Any] = (None, [])
+) -> list[str]:
+    """Fields that every other question of the same package fills, but not this one."""
+    filled = [
+        {name for name, value in other.items() if value not in empty}
+        for other in others
+        if other["package"] == row["package"]
+    ]
+    usual = set.intersection(*filled) if filled else set()
+    return sorted(name for name in usual if row.get(name) in empty)
 
 
 def freeze(args: argparse.Namespace) -> int:
@@ -85,12 +120,18 @@ def freeze(args: argparse.Namespace) -> int:
     if strangers := sorted(ids - members["test"]):
         msg = f"Not in the test part of the pinned split: {strangers[:5]}"
         raise ValueError(msg)
-    others = [RouteItem.model_validate(row) for row in read_jsonl(args.train_val)]
+    others = read_jsonl(args.train_val)
     for field in ("template_id", "source_group_id"):
-        shared = {getattr(it, field) for it in questions} & {getattr(it, field) for it in others}
-        if shared:
+        if shared := {row[field] for row in rows} & {row[field] for row in others}:
             msg = f"{field} shared with train or validation: {sorted(shared)[:5]}"
             raise ValueError(msg)
+    # Found after the opening, either of these would cost a second opening.
+    if broken := [row["item_id"] for row in rows if not _is_sound(row)]:
+        msg = f"The official scorer does not give the gold itself full marks: {broken[:5]}"
+        raise ValueError(msg)
+    if gaps := {row["item_id"]: names for row in rows if (names := _empty_fields(row, others))}:
+        msg = f"Fields that every train and validation question fills are empty: {gaps}"
+        raise ValueError(msg)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     _write_rows(args.out, rows)

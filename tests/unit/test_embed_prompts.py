@@ -32,9 +32,10 @@ def _question(name: str, prompt: str | None = None) -> dict[str, Any]:
 class Server:
     """Returns the length of every prompt as its vector, in the wrong order."""
 
-    def __init__(self, *, lose_one: bool = False) -> None:
+    def __init__(self) -> None:
         self.batches: list[list[str]] = []
-        self.lose_one = lose_one
+        self.lose_one = False
+        self.changes_revision = False
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
@@ -42,6 +43,7 @@ class Server:
         texts = body["input"]
         self.batches.append(texts)
         rows = [{"index": n, "embedding": [float(len(t)), 1.0]} for n, t in enumerate(texts)]
+        version = len(self.batches) if self.changes_revision else ""
         return httpx.Response(
             200,
             json={
@@ -50,7 +52,7 @@ class Server:
                 "usage": {
                     "prompt_tokens": 10 * len(texts),
                     "total_tokens": 10 * len(texts),
-                    "evren": {"credits_charged_cr": "0.0001", "routed_model": "vendor/e"},
+                    "evren": {"credits_charged_cr": "0.0001", "routed_model": f"vendor/e{version}"},
                 },
             },
         )
@@ -110,6 +112,14 @@ def test_a_short_answer_leaves_no_cache_behind(tmp_path: Path, server: Server) -
 
     with pytest.raises(ValueError, match="2 prompts, 1 vectors"):
         _run(tmp_path, [_question("a"), _question("b")])
+    assert not (tmp_path / "out").exists()
+
+
+def test_vectors_of_two_revisions_are_not_mixed(tmp_path: Path, server: Server) -> None:
+    server.changes_revision = True
+
+    with pytest.raises(ValueError, match=r"vendor/e1.*vendor/e2"):
+        _run(tmp_path, [_question("a"), _question("b"), _question("c")])
     assert not (tmp_path / "out").exists()
 
 
