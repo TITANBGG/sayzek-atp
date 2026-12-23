@@ -55,6 +55,15 @@ Bu aşamada katman tanımı, oracle etiketleri, yönlendiriciler ve `PREREG.md` 
 
 Kollar, farklar ve eşikler bu sonuçlara göre seçilmedi; tek tekrarla başlama kararı denemede görülen hız yüzünden alındı.
 
+## Ek: karşılaştırma soruları (23 Aralık, toplama başlamadan)
+
+`PREREG.md` K4, RQ1 raporunda "düşünmesi kapalı B1" satırını da istiyor. Karşılaştırma paketi yargıç puanlarıyla hesaba girince bu satır için paketin 392 sorusunun da `large` kapalı yanıtı gerekecek.
+
+- Ayarlar yukarıdaki yeni kollarla aynı, tek tekrar (tohum 42000). Yapılandırma: `configs/experiments/routebench-v1-draft4-numfix2-thinking-flip-comparison.yaml`.
+- Yalnızca `large` toplanır. `small` açık ve `medium` açık ancak bu aşamanın sonucu katman tanımını değiştirme önerisi olursa gerekir.
+- Bu yanıtlar şimdi puanlanmaz. Yargıç onları resmî yanıtlarla aynı ayarlarla puanlar. Birincil fark ve yorum kuralları değişmez, onlar puanlanabilir 1.358 soruyla kalır.
+- Tahmin: en çok 0,35 milyon ağırlıklı token, bir saatten kısa.
+
 ## Bütçe
 
 Tek tekrarın tahmini: `large` kapalı 0,5 M, `small` açık 0,9 M, `medium` açık 1,0 M ağırlıklı token; toplam yaklaşık 2,4 M (günlük kota 10 M). Toplayıcı mevcut kota ve kapasite korumalarıyla çalışır, revizyon değişirse durur (Sert Kapı 8). Yanıtlar değişmez depoya eklenir; var olan kayıtların üzerine yazılmaz.

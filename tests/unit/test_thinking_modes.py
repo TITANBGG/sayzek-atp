@@ -74,6 +74,36 @@ def test_prepare_puts_shuffled_validation_first_and_drops_comparison(tmp_path: P
     assert (tmp_path / "again.jsonl").read_bytes() == (tmp_path / "ordered.jsonl").read_bytes()
 
 
+def test_prepare_writes_the_comparison_questions_on_their_own(tmp_path: Path) -> None:
+    """They have no score yet; their answers are collected in a separate experiment."""
+    from scripts.thinking_modes import main
+
+    train = [_item("comparison", n) for n in range(20)] + [_item("numeric", 1)]
+    val = [_item("comparison", n) for n in range(20, 40)] + [_item("numeric", 2)]
+    _write_ids(tmp_path / "items", "train", train)
+    _write_ids(tmp_path / "items", "validation", val)
+
+    assert main([*_prepare_args(tmp_path, [*train, *val]), "--comparison"]) == 0
+
+    lines = (tmp_path / "ordered.jsonl").read_text(encoding="utf-8").splitlines()
+    ids = [RouteItem.model_validate_json(line).item_id for line in lines]
+    assert set(ids[:20]) == {f"com-{n:02d}" for n in range(20, 40)}
+    assert set(ids[20:]) == {f"com-{n:02d}" for n in range(20)}
+    assert ids[:20] != sorted(ids[:20])
+
+
+def test_comparison_config_differs_only_in_its_questions() -> None:
+    from sayzek.config import load_yaml_config
+
+    main_run = load_yaml_config(_CONFIGS["flipped"])
+    comparison = load_yaml_config(
+        _ROOT / "configs/experiments/routebench-v1-draft4-numfix2-thinking-flip-comparison.yaml"
+    )
+    changed = {key for key in main_run if main_run[key] != comparison[key]}
+    assert main_run.keys() == comparison.keys()
+    assert changed == {"experiment_id", "data_version", "data_path"}
+
+
 def test_prepare_rejects_a_question_outside_train_and_validation(tmp_path: Path) -> None:
     from scripts.thinking_modes import main
 
