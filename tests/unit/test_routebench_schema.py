@@ -38,6 +38,16 @@ def test_pilot_items_remain_valid_under_extended_schema() -> None:
     assert {"em_f1", "numeric", "label", "rubric", "state_match"} <= allowed_scorers
 
 
+def test_schema_allows_a_weight_for_every_rubric_line() -> None:
+    """`rubric_scores.py` reads the weights from the data; the schema forbids unknown fields."""
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    assert schema["additionalProperties"] is False
+    assert "rubric_weights" not in schema["required"]
+    weights, none = schema["properties"]["rubric_weights"]["anyOf"]
+    assert weights["items"] == {"type": "integer", "minimum": 0}
+    assert none == {"type": "null"}
+
+
 def test_five_package_items_and_optional_metadata_validate() -> None:
     """All 5 RouteBench scorer types and optional metadata fields validate via RouteItem."""
     cases = [
