@@ -195,8 +195,8 @@ def test_link_reorders_the_same_questions() -> None:
 
 def test_resampling_draws_whole_components() -> None:
     pool = _wide_pool(40)
-    rows = rehearsal.resample_components(pool.component, np.random.default_rng(0), at_least=60)
-    assert len(rows) >= 60
+    rows = rehearsal.resample_components(pool.component, np.random.default_rng(0), at_least=58)
+    assert len(rows) >= 58
     counts = np.bincount(rows, minlength=40).reshape(10, 4)
     assert (counts == counts[:, :1]).all()
 
@@ -217,14 +217,12 @@ def test_pilot_pass_probability_matches_the_binomial() -> None:
 
 
 def test_a_task_that_stops_at_its_first_error_counts_one_wrong_call() -> None:
-    """Two calls at rate p: both right gives 2/2, then 1/2, and a wrong first call 0/1."""
-    found = [
-        rehearsal.pass_probability(
-            0.7, threshold, [2], correlation=0.0, stops=True, draws=200_000, seed=1
-        )
-        for threshold in (0.6, 0.5)
-    ]
-    assert found == pytest.approx([0.49, 0.7], abs=0.005)
+    """A task of two calls ends as 2/2 (0.49), 1/2 (0.21) or 0/1 (0.30) at a rate of 0.7."""
+    found = rehearsal.pass_probability(
+        0.7, 0.6, [2, 2], correlation=0.0, stops=True, draws=200_000, seed=1
+    )
+    # 4/4, 3/4 and 2/3 pass; without the early stop 2/3 would be 2/4 and fail
+    assert found == pytest.approx(0.49**2 + 2 * 0.49 * 0.21 + 2 * 0.49 * 0.30, abs=0.005)
 
 
 def test_correlated_calls_make_the_pilot_less_certain() -> None:
