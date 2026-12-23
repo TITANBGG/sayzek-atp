@@ -143,3 +143,5 @@ uv run pytest tests/unit/test_numeric_gold_audit.py -q --no-cov
 ```
 
 İkinci komut yeni resmî biçimli etiketleri (`oracle_labels.jsonl`, 1.750 satır) ve soru bazlı etkiyi (`label_effect.json`) yazar; `runs/` git'e girmez.
+
+**Bilinen eksik.** Etiketi değişen 48 soruda dosyanın `sensitivity_excl_truncated` alanı eski hâliyle kaldı. Bu alan, kesilen yanıtlar çıkarılınca etiketin ne olacağını yazar. Ana etiketler doğru ve yayımlanan hiçbir `numfix2` tablosu bu alanı kullanmıyor. [`scripts/trainval_labels.py`](../../../../scripts/trainval_labels.py) etiketleri depodaki yanıtlardan baştan üretiyor; bu alan dışında 1.750 satırın hepsi birebir aynı çıktı.
