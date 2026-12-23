@@ -61,3 +61,23 @@ Sayımlar bütün soruları kapsadığı için güven aralığı verilmez.
 - Var olan veri dosyaları değişmez. Sınıflar ayrı bir denetim dosyasına, önerilen madde ağırlıkları (`gerekli` için 1, diğerleri için 0) da oraya yazılır. Yargıç kodu ağırlıkları zaten destekliyor.
 - Ağırlıkların kullanılması [21 numaralı dosyadaki](../../proje-sahibi/21-ertelenen-kararlar.md) 3. karara bağlıdır.
 - İnsan kalibrasyonu maddeleri tek tek puanladığı için `istenmeyen`, `destek` ve `tartismali` maddeler sonradan ağırlıkla çıkarılabilir, sayfaların yeniden doldurulması gerekmez. Metni değişmesi gereken `yanlis` maddeler ise sayfalar gönderilmeden önce belirlenmelidir.
+
+## Ek: okurken netleşen kurallar
+
+Bu bölüm altınlar ve maddeler açıldıktan sonra yazıldı. O sırada yalnızca sınıfların toplam sayıları biliniyordu. Ana ölçüm yapılmamış, eski N2 etiketlerine bakılmamıştı. Yukarıdaki sınıfları ve sınır kurallarını değiştirmez, bunların tekrar eden durumlara nasıl uygulandığını sabitler. Kararların tamamı [`karsilastirma_kararlar_claude.csv`](../../reports/olcumler/2026-12-23-1.2-altin-kontrolu/karsilastirma_kararlar_claude.csv) dosyasındadır.
+
+1. **Fark soruları.** Sayısal farkı soran soruda fark `gerekli`, iki terim `destek`. Farkı yazmayan altın `eksik` (007-01, 127-01). Fark sayısal değilse iki taraf da `gerekli`. "Kaçar" ya da "sırasıyla" diyen soruda fark `istenmeyen`.
+2. **"Karşılaştırarak"** sözü "karşılaştırın" gibi her tarafın değerini ister. Hangisinin yüksek olduğunu ayrıca söyleten madde, soru bunu sormuyorsa `destek`.
+3. **"Hangisi en …" soruları.** Kazananın kendi değeri `destek`, elenenlerin değeri `istenmeyen`. Soru gerekçe de istiyorsa kazananın sorulan ölçütteki durumu `gerekli`, elenenlerinki `destek`.
+4. **Kaynak sözleri.** Soru istemediği hâlde bir kaynağın bilgiyi doğruladığını söyleten madde `istenmeyen`. Yalnızca yer bildiren "Kaynak 2'de" sözü sınıfı değiştirmez.
+5. **Biçim maddeleri.** "Doğru eşleştirilir", "fark vurgulanır" gibi maddeleri doğru cevap kendiliğinden karşılar, `gerekli` sayılır.
+6. **Tekil sorulan ortak eksiklik.** Raporlarda iki ortak eksiklik varken "ortak eksiklik hangisidir" diyen soru `belirsiz` (028-01, 128-01, 136-01).
+
+Dört durum ayrıca işaretlendi:
+
+- **Asıl sonucu doğru olan `yanlis` altınlar** (`yanlis+`): yalnızca bir yan cümle yanlış.
+- **Sorudaki bilgiyi tekrar ettiren maddeler** (`r`): protokol gereği `istenmeyen`. Kısa bir cevap bunları örtük olarak karşılamış sayılabileceği için ana ölçüm bir kez de bu maddeler karşılanmış sayılarak verilir.
+- **Doğru bir bilgiyi yazmayı cezalandıran maddeler** (`*`): kısa cevap karşıladığı için `gerekli` kaldı, ama metinlerinin değişmesi gerekir.
+- **"Hangisi" sorusunun cevabını hiçbir maddenin sormadığı sorular** (`sonuc_maddede_yok`): sonucu yanlış yazan cevap da bu sorulardan tam puan alabilir.
+
+CSV'deki `maddeler` sütununda her harf bir maddedir: `g` gerekli, `d` destek, `i` ve `r` istenmeyen, `t` tartışmalı, `y` yanlış.
