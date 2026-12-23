@@ -86,8 +86,8 @@ Her puanlayıcı için 100 çağrı, tek bağlantıyla ve sırayla yapıldı (23
 | `gemma-4-31b` | 841 ms | 5.175 ms | 0,00005 CR | 0,0001 CR |
 | `qwen3.8-flash-next` | 783 ms | 2.090 ms | 0,00008 CR | 0,0002 CR (gece ve hafta sonu 0,0001) |
 
-- **İsabet hızlandırıyor, ıskalama yavaşlatıyor.** İsabette kullanıcı büyük modelin 9,4 saniyelik (ortanca) yanıtını beklemez, yaklaşık 1 saniyede cevap alır. Iskalamada istek modele yaklaşık 1 saniye geç gider. Bu gecikme küçük modele giden isteklerde (0,8 saniye) süreyi iki katından fazlaya çıkarır.
-- **Kazanç büyük modelin yanıtlarında.** Bir bakış (embedding ve doğrulayıcı) en az 0,0002 CR. Küçük modelin saklanan yanıtı ortalama 0,00008 CR, büyük modelinki 0,0073 CR.
+- **İsabet hızlandırıyor, ıskalama yavaşlatıyor.** İsabette kullanıcı büyük modelin 8,7 saniyelik (ortanca) yanıtını beklemez, yaklaşık 1 saniyede cevap alır. Iskalamada istek modele yaklaşık 1 saniye geç gider. Bu gecikme küçük modele giden isteklerde (ortanca 0,6 saniye) süreyi iki katından fazlaya çıkarır.
+- **Kazanç büyük modelin yanıtlarında.** Bir bakış (embedding ve doğrulayıcı) en az 0,0002 CR. Küçük modelin saklanan yanıtı ortalama 0,00008 CR, büyük modelinki 0,0076 CR. Bu süre ve ücretler 959 eğitim sorusunun saklanan yanıtlarından hesaplandı.
 - **730 ms'lik bütçe değişmiyor.** `PREREG.md` onu yalnızca normalleştirme ve embedding için tanımlıyor. Doğrulayıcının süresi ayrı raporlanmalı.
 
 ## 6. Sınır durumlar
