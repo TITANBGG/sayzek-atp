@@ -1,0 +1,45 @@
+# Task 1.11: the frozen test split, asked exactly like train and validation in
+# routebench-v1-draft4-trainval-think (K4). Do not start before `scripts/frozen_test.py check`
+# accepts the owner's tag: docs/runbooks/rq1-test-kosusu.md
+schema_version: 1
+
+experiment_id: "routebench-v1-test-think"
+seed: 42
+key_version: "v1"
+data_version: "tr-routebench-v1-test"
+data_path: "data/routebench/test/v1.jsonl"
+models_config: "configs/models.yaml"
+output_store_dir: "runs/store-v1"
+runs_dir: "runs"
+baselines:
+  - "B0"
+  - "B1"
+prompt_version: "v1.0"
+scorer_version: "v1.4"
+
+sampling_params:
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 256
+
+tier_sampling_params:
+  large:
+    max_tokens: 4096
+    chat_template_kwargs:
+      enable_thinking: true
+
+collect:
+  repeats: 3
+  concurrency: 2  # EVREN allows two concurrent requests per key
+  max_retries: 8
+  retry_base_delay_s: 2.0
+  retry_max_delay_s: 60.0
+  max_total_wait_s: 300.0
+  retry_jitter_ratio: 0.25
+  timeout_s: 600
+  request_logprobs: true
+  top_logprobs: 5
+  daily_token_quota: 10000000
+  cached_input_weight: 0.03
+  per_item_token_cap: 5717
+  wrapper_wait_s: 300.0

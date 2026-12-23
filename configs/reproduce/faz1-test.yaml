@@ -1,0 +1,88 @@
+# Plan of the RQ1 tables on the opened test split (task 1.11). It is a template: every TODO gets
+# its value on the day of the run, see docs/runbooks/rq1-test-kosusu.md. The test questions take
+# the place of validation, the steps are those of `faz1-trainval.yaml`, and nothing is selected
+# on the test. The `inputs` step refuses a test file without a recorded opening.
+
+published_tables: docs/reports/olcumler/TODO-1.11-rq1-test/tablolar
+produced_tables: "{out}/tables"
+
+environment:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+
+# SHA-256 with LF line ends, as in `faz1-trainval.yaml`.
+inputs:
+  data/routebench/test/v1.jsonl: TODO
+  data/routebench/train_val_1750_v1_draft4_numfix2.jsonl: 430d76aeeb8669d5c403b13834dfe1c7c3dec6f9f2ea84fc2908f8e2ca57a13a
+  data/routebench/split_manifest_v1_draft4.json: 76197130f1b14b33fed2df13fa70bb2a8bdb577885ea7c278c77de0d1f4069fb
+  runs/release/tr-routebench-v1-draft4-trainval/items/train.jsonl: e32a0843255edd56b85727d6cd9bd45ce0a26c15cc20f148107cd6f41f72a710
+  runs/release/tr-routebench-v1-draft4-trainval/items/validation.jsonl: 808e7f503565e34bb42b70f13d8f70f932c8bade679916c1acebf017433912bf
+  runs/oracle-labels-v1draft4-numfix2-20261223/oracle_labels.jsonl: c6418f3e99c8a1dc83b72610a8eb542dd16f93cb61bf159b935ad1173a416a8b
+  runs/rq1-test/embeddings/embeddings.jsonl: TODO
+  runs/rq1-test/embeddings/embedding_manifest.json: TODO
+  runs/rq1-test/puanlar.json: TODO
+  runs/rq1-test/puanlar_kapali.json: TODO
+  runs/rq1-test/routellm_train_val.jsonl: TODO
+  runs/rq1-test/routellm_test.jsonl: TODO
+
+inputs_note: >-
+  Files under runs/ are not in the repository. Unpack the input package of the project owner here;
+  `python -m scripts.l1_inputs export` creates it.
+
+# Every stored answer behind the tables; the policies are trained on the train questions again.
+store:
+  root: runs/store-v1
+  data: data/routebench/test/v1.jsonl
+  models: configs/models.yaml
+  experiments:
+    configs/experiments/routebench-v1-draft4-trainval-think.yaml:
+      repeats: 3
+      data: data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
+    configs/experiments/routebench-v1-test-think.yaml: 3
+    configs/experiments/routebench-v1-test-large-off.yaml: {repeats: 1, tiers: [large]}
+  records: TODO
+  sha256: TODO
+
+variables:
+  routing: >-
+    --data {out}/inputs/data.jsonl
+    --release-items-dir {out}/inputs/items
+    --split-manifest {out}/inputs/split_manifest.json
+    --labels {out}/inputs/labels.jsonl
+    --embeddings {out}/inputs/embeddings.jsonl
+    --embedding-manifest {out}/inputs/embedding_manifest.json
+    --config configs/experiments/routebench-v1-test-think.yaml
+
+steps:
+  store:
+    run: scripts.l1_inputs check-store --plan configs/reproduce/faz1-test.yaml
+  inputs:
+    run: >-
+      scripts.frozen_test inputs
+      --train-val data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
+      --release-items-dir runs/release/tr-routebench-v1-draft4-trainval/items
+      --split-manifest data/routebench/split_manifest_v1_draft4.json
+      --labels runs/oracle-labels-v1draft4-numfix2-20261223/oracle_labels.jsonl
+      --embeddings runs/rq1-test/embeddings/embeddings.jsonl
+      --embedding-manifest runs/rq1-test/embeddings/embedding_manifest.json
+      --config configs/experiments/routebench-v1-test-think.yaml
+      --judge-scores runs/rq1-test/puanlar.json
+      --out-dir {out}/inputs
+  # Test decisions of the router chosen on train (candidate 26).
+  decisions:
+    after: [inputs]
+    run: scripts.faz1_router_auroc --validate {routing} --out-dir {out}/decisions
+  routing:
+    after: [decisions]
+    run: >-
+      scripts.faz1_val_analysis routing {routing}
+      --two-stage-replay {out}/decisions/finalist.json --out-dir {out}/routing
+  tables:
+    after: [routing]
+    run: >-
+      scripts.rq1_table {routing} --routing-dir {out}/routing
+      --flip-config configs/experiments/routebench-v1-test-large-off.yaml
+      --flip-scores runs/rq1-test/puanlar_kapali.json
+      --routellm-scores runs/rq1-test/routellm_train_val.jsonl runs/rq1-test/routellm_test.jsonl
+      --out-dir {out}/tables

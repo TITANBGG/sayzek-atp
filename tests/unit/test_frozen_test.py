@@ -10,7 +10,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from scripts.faz1_val_analysis import load_embedding_cache, load_trainval_items, read_jsonl
+from scripts.faz1_val_analysis import (
+    build_store_context,
+    load_embedding_cache,
+    load_trainval_items,
+    read_jsonl,
+)
 from scripts.faz1_val_analysis import main as analyse
 from scripts.frozen_test import main
 from tests.unit.test_faz1_val_analysis import (
@@ -21,6 +26,10 @@ from tests.unit.test_faz1_val_analysis import (
     _write_jsonl,
     store_answers,
 )
+
+from sayzek.config import load_yaml_config
+from sayzek.sim import RouteItem
+from sayzek.sim.b0_b1 import resolve_output_key
 
 TAG = "prereg-rq1-2027-02-10"
 TEST = Path("data/routebench/test/v1.jsonl")
@@ -33,6 +42,49 @@ def _args(options: dict[str, Any]) -> list[str]:
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+# --- experiments -------------------------------------------------------------------
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.mark.parametrize(
+    ("test_run", "known_run", "tiers"),
+    [
+        ("test-think", "draft4-trainval-think", ("small", "medium", "large")),
+        ("test-large-off", "draft4-numfix2-thinking-flip-comparison", ("large",)),
+    ],
+)
+def test_the_test_is_asked_like_train_and_validation(
+    test_run: str, known_run: str, tiers: tuple[str, ...]
+) -> None:
+    """The store key is the hash of the request, the seed and the model revision."""
+    question = RouteItem.model_validate(_question(1))
+
+    def keys(name: str) -> list[str]:
+        path = ROOT / "configs" / "experiments" / f"routebench-v1-{name}.yaml"
+        run = build_store_context(path, ROOT / "configs" / "models.yaml", Path("unused"))
+        return [
+            resolve_output_key(
+                item=question,
+                tier=run.tiers[tier],
+                model_revision=run.tiers[tier].revision,
+                repeat_idx=0,
+                **{
+                    **run.lookup_kwargs(),
+                    "tier_sampling_params": run.tier_sampling_params.get(tier),
+                },
+            )
+            for tier in tiers
+        ]
+
+    assert keys(test_run) == keys(known_run)
+    config = load_yaml_config(ROOT / "configs" / "experiments" / f"routebench-v1-{test_run}.yaml")
+    known = load_yaml_config(ROOT / "configs" / "experiments" / f"routebench-v1-{known_run}.yaml")
+    assert config["data_path"] == TEST.as_posix()
+    assert config["experiment_id"] == f"routebench-v1-{test_run}"
+    assert config["collect"] == known["collect"]
 
 
 # --- freeze ------------------------------------------------------------------------
