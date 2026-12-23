@@ -32,7 +32,7 @@ uv run python scripts/routebench_review.py export-blind --input data/routebench/
 ## Sabit kurallar
 
 1. Bir altın, sorunun tek cevabı varsa ve altın o cevap değilse **yanlış**, birden fazla cevap savunulabiliyorsa **belirsiz** sayılır. İkisine birden **kusurlu** denir.
-2. Rastgele örneklemde kusurlu payı **%5'i geçen** paketin eğitim ve doğrulama bölümündeki bütün altınları denetlenir. Geçmeyen pakette yalnızca bulunan kusurlar düzeltilir, oran güven aralığıyla raporlanır. %5 eşiği benim seçimim.
+2. Rastgele örneklemde kusurlu payı **%5'i geçen** paketin eğitim ve doğrulama bölümündeki bütün altınları denetlenir. Geçmeyen pakette yalnızca bulunan kusurlar düzeltilir, oran güven aralığıyla raporlanır. %5 eşiği benim seçimim. Karşılaştırma paketinin tam denetimi [ayrı bir protokolle](2026-12-23-comparison-check-design.md) yapılır.
 3. Bir altın hakkında karar verilirken modellerin o soruya ne yanıt verdiğine ve hangi katmanın doğru sayıldığına bakılmaz.
 4. Düzeltmeler yeni bir veri sürümüne yazılır. Var olan veri dosyaları ve etiketler değişmez.
 5. Test bölümü bu kontrolün dışındadır. Bir paket %5'i geçerse testteki aynı paket de dondurmadan önce denetlenmelidir. Bunu test cevaplarının geliştirmeyi etkilemeyeceği ayrı bir oturum yapar ([21 numaralı dosya](../../proje-sahibi/21-ertelenen-kararlar.md)).
