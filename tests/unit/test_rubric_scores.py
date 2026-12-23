@@ -91,11 +91,9 @@ class Case:
                             finish_reason="stop",
                         )
                     )
-        self.questions = tmp_path / "comparison.jsonl"
-        _write_jsonl(self.questions, [r for r in rows if r["scorer_type"] == "rubric"])
         self.sheet, self.key = tmp_path / "blind.csv", tmp_path / "key.csv"
         export_comparison_labeling_sheet(
-            self.questions,
+            self.fx.data,  # with the questions of all packages
             self.fx.store,
             self.sheet,
             self.key,

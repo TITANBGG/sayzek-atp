@@ -155,8 +155,14 @@ def export_comparison_labeling_sheet(
     require_complete: bool = False,
     excel_bom: bool = False,
 ) -> ExportSummary:
-    """Export blind model responses for calibration items to CSV plus a separate key CSV."""
-    items = sorted(load_route_items(calibration_path), key=lambda it: it.item_id)
+    """Export blind model responses for calibration items to CSV plus a separate key CSV.
+
+    Questions of other packages in the file are left out, so it may be a whole data file.
+    """
+    items = sorted(
+        (it for it in load_route_items(calibration_path) if it.scorer_type == "rubric"),
+        key=lambda it: it.item_id,
+    )
     if not items:
         msg = f"No items found in calibration file {calibration_path}"
         raise ValueError(msg)
