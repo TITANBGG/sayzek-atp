@@ -14,12 +14,12 @@ Zincirin tamamı 23 Aralık'ta denendi: val soruları test yerine geçti ve ayn�
 | 31 Ocak | [21 numaralı dosyadaki](../proje-sahibi/21-ertelenen-kararlar.md) 1–4., 10. ve 11. kararlar, [19](../proje-sahibi/19-test-boyutu-karsilastirma-karari.md) ve [16](../proje-sahibi/16-test-boyutu-karari.md), yargıç kararları ([17](../proje-sahibi/17-comparison-yargic-kararlari.md)) | Sen |
 | 7 Şubat | Train ve val karşılaştırma puanları, son veri sürümü, test altınlarının denetimi (2. karar) | Ben, denetimi ayrı bir oturum |
 | 10 Şubat Çarşamba | Dondurma, ön kayıt notu, etiket (1–3. adımlar) | Notu ben yazarım, onay ve etiket senden |
-| 12 Şubat Cuma 18:00 – 14 Şubat Pazar | Yanıtların toplanması (4. adım) | Ben |
+| 11 Şubat Perşembe – 14 Şubat Pazar | Yanıtların toplanması (4. adım) | Ben |
 | 16 Şubat | Embedding, yargıç, RouteLLM (5. adım) | Ben, RouteLLM'i sen |
 | 17 Şubat | Açılış ve tablolar (6. adım) | Ben |
 | 26 Şubat | Rapor | Birlikte |
 
-Cuma akşamı başlamanın nedeni: ön kayda göre büyük koşular hafta içi 09:00–18:00 arasında yapılmıyor. 10.584 çağrının tahmini süresi tek sırada 43,6 saat, iki sırada bunun yaklaşık yarısı. Hafta sonu yetmezse gece saatlerinde sürer ve dokuz günlük pay kullanılır.
+Toplama, etiketin ertesi günü başlar ve gece gündüz sürer. 10.584 çağrının tahmini süresi tek sırada 43,6 saat, iki sırada bunun yaklaşık yarısı. Dört gün yetmezse açılışla rapor arasındaki dokuz günlük pay kullanılır.
 
 ## Başlamadan önce
 
