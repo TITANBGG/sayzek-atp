@@ -1,0 +1,91 @@
+# Plan of `make reproduce`: the RQ1 tables on TR-RouteBench train/val (Faz 1, numfix2 golds).
+# The test split is not read and no model is called.
+
+published_tables: docs/reports/olcumler/2026-12-23-1.4-temel-cizgiler/tablolar
+produced_tables: "{out}/tables"
+
+# One BLAS thread per step: the steps already run in parallel, and the results stay identical.
+environment:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+
+# SHA-256 with LF line ends. Everything under `runs/` is outside Git; see `inputs_note`.
+inputs:
+  data/routebench/train_val_1750_v1_draft4_numfix2.jsonl: 430d76aeeb8669d5c403b13834dfe1c7c3dec6f9f2ea84fc2908f8e2ca57a13a
+  data/routebench/split_manifest_v1_draft4_numfix2.json: a3be8eb759d9ab1ae85562f4da473638d40afb7cdc98d59d5959d881cc4bb5ef
+  # The parent version: the online run (T02) and the embeddings belong to it.
+  data/routebench/train_val_1768_v1_draft4.jsonl: 4f365674ddfd74f37f4d3b08b28a9e3a6f33c4282af48560bfb4ebe4c582a10e
+  data/routebench/split_manifest_v1_draft4.json: 76197130f1b14b33fed2df13fa70bb2a8bdb577885ea7c278c77de0d1f4069fb
+  runs/release/tr-routebench-v1-draft4-trainval/items/train.jsonl: e32a0843255edd56b85727d6cd9bd45ce0a26c15cc20f148107cd6f41f72a710
+  runs/release/tr-routebench-v1-draft4-trainval/items/validation.jsonl: 808e7f503565e34bb42b70f13d8f70f932c8bade679916c1acebf017433912bf
+  runs/oracle-labels-v1draft4-numfix2-20261223/oracle_labels.jsonl: c6418f3e99c8a1dc83b72610a8eb542dd16f93cb61bf159b935ad1173a416a8b
+  runs/faz1.4-router-val-20261217/embeddings.jsonl: 09ddad29b72ea74d69a1a0b2948a4655ca9e504b460c5fac4c97793dffd09360
+  runs/faz1.4-router-val-20261217/embedding_manifest.json: 63048da424d1675c1868622d56ea892136d81068a035d8f5a4fa947691463f74
+  runs/auroc-finalist-20261217/finalist.json: f4d31989330027bfa11a9c0794f24b3ba89b535b2e74f383eccfb9109f608ed6
+  runs/t02-router-20261217/router.json: bc13255f59a1db46a229d0a5e57901ea075d16a89edb1df9fe9ad492da34e41b
+  runs/t02-online-r2-20261219/responses.jsonl: 71540559c260cab878097273149306ec1d5cdf5ebebb289e10db7f7b73e5e58e
+  runs/t02-online-r2-20261219/summary.json: b25925f345e333a7b98c049b98ceb04463977420ee1c4ae56cfdcf64f0dd1173
+
+inputs_note: >-
+  Files under runs/ are not in the repository. Unpack the input package of the project owner here;
+  `python -m scripts.l1_inputs export` creates it.
+
+# Stored answers of the scored questions: 1,358 questions, three tiers, three repeats.
+store:
+  root: runs/store-v1
+  data: data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
+  config: configs/experiments/routebench-v1-draft4-trainval-think.yaml
+  models: configs/models.yaml
+  records: 12222
+  sha256: d57bfa5675073fb04135c0616de427dcd0ea91ca7d3bdb1ceb535c97e702c2de
+
+variables:
+  split: >-
+    --data data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
+    --release-items-dir {out}/inputs/items
+    --split-manifest data/routebench/split_manifest_v1_draft4_numfix2.json
+  routing: >-
+    {split}
+    --labels runs/oracle-labels-v1draft4-numfix2-20261223/oracle_labels.jsonl
+    --embeddings {out}/inputs/embeddings.jsonl
+    --embedding-manifest {out}/inputs/embedding_manifest.json
+
+steps:
+  store:
+    run: scripts.l1_inputs check-store --plan configs/reproduce/faz1-trainval.yaml
+  inputs:
+    run: >-
+      scripts.derive_trainval_inputs
+      --data data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
+      --release-items-dir runs/release/tr-routebench-v1-draft4-trainval/items
+      --split-manifest data/routebench/split_manifest_v1_draft4.json
+      --embeddings runs/faz1.4-router-val-20261217/embeddings.jsonl
+      --embedding-manifest runs/faz1.4-router-val-20261217/embedding_manifest.json
+      --manifest-out {out}/inputs/split_manifest.json --out-dir {out}/inputs
+  test-size:
+    after: [inputs]
+    run: scripts.faz1_val_analysis test-size {split} --out-dir {out}/test-size
+  # Out-of-fold training results of the 40 router candidates; the longest step.
+  search:
+    after: [inputs]
+    run: scripts.faz1_router_auroc {routing} --out-dir {out}/search
+  # Validation decisions of candidate 26.
+  decisions:
+    after: [inputs]
+    run: scripts.faz1_router_auroc --validate {routing} --out-dir {out}/decisions
+  routing:
+    after: [decisions]
+    run: >-
+      scripts.faz1_val_analysis routing {routing}
+      --two-stage-replay {out}/decisions/finalist.json --out-dir {out}/routing
+  online:
+    run: >-
+      scripts.t02_analysis --run-dir runs/t02-online-r2-20261219
+      --corrected-data data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
+      --out-dir {out}/online
+  tables:
+    after: [routing, search, test-size, online]
+    run: >-
+      scripts.rq1_table {routing} --routing-dir {out}/routing --search-dir {out}/search
+      --size-dir {out}/test-size --t02-dir {out}/online --out-dir {out}/tables
