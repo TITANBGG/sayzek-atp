@@ -37,6 +37,7 @@ Güç, ölçütün tutma olasılığıdır. Her hücrede önce resmî altınlar�
 
 - **Beklenen durum iyi.** Yönlendirici train ve val'de B1'den 0,7 puan iyi çıktı. Gerçek fark buysa güç %90'ın üzerinde.
 - **Kötümser durum.** Testteki yayılım yalnızca val'deki gibi çıkarsa, resmî altınlarla ve fark sıfırken yönlendiricinin gücü %72'ye iniyor. Görev türü kuralınınki aynı durumda %96'ya çıkıyor.
+- **Bağımsız sınama (sonradan eklendi).** Projenin kodunu kullanmayan ayrı bir hesap, görev türü kuralı için aynı gücü buldu (%80, ±1). Üç tekrarın yayılımı yerine yalnızca ilk tekrarınki kullanılınca güç %75–76'ya iniyor, yani tahmin birkaç puan oynayabilir.
 - **Eşik.** Resmî altınlarla güç %80'in hemen altında. Protokoldeki katlardan %80'i açıkça geçen ilki 1,5 kat. T'de mevcut boyut yetiyor.
 - **Belirsizliğin kaynağı ajan paketi.** Trafik ağırlığı %14, varyanstaki payı %46. Daha çok güç istenirse en ucuz yol buraya soru eklemek: 29 ajan ve 2 sınıflandırma şablonu (124 soru) gücü %79'dan %87'ye çıkarıyor.
 
