@@ -1,9 +1,10 @@
 """Check or export the inputs of `make reproduce` that are not in the repository.
 
-`check-store` reads the stored answers of every scored train/val question, all tiers and repeats,
-and compares their joint hash with the plan. `export` copies the listed inputs under `runs/` and
-exactly those answers into a new folder with the same layout, so a clean checkout only needs that
-folder. Answers of other questions are neither read nor copied.
+`check-store` reads the stored answers of every scored train/val question, for all tiers and the
+repeats of every experiment in the plan, and compares their joint hash with the plan. `export`
+copies the listed inputs under `runs/` and exactly those answers into a new folder with the same
+layout, so a clean checkout only needs that folder. Answers of other questions are neither read
+nor copied.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from scripts.faz1_val_analysis import REPEATS, build_store_context
+from scripts.faz1_val_analysis import build_store_context
 
 from sayzek.router.types import DEFAULT_TIER_ORDER
 from sayzek.sim.b0_b1 import load_route_items
@@ -29,14 +30,17 @@ logger = logging.getLogger(__name__)
 def scored_answers(plan: Mapping[str, Any], root: Path) -> list[OutputRecord]:
     """Stored answers that the plan needs; a missing one raises `KeyError` with its name."""
     store = plan["store"]
-    ctx = build_store_context(Path(store["config"]), Path(store["models"]), root / store["root"])
-    return [
-        ctx.record(item, tier, repeat)
-        for item in load_route_items(Path(store["data"]))
-        if item.scorer_type != "rubric"
-        for tier in DEFAULT_TIER_ORDER
-        for repeat in REPEATS
-    ]
+    items = [it for it in load_route_items(Path(store["data"])) if it.scorer_type != "rubric"]
+    answers: list[OutputRecord] = []
+    for config, repeats in store["experiments"].items():
+        ctx = build_store_context(Path(config), Path(store["models"]), root / store["root"])
+        answers += [
+            ctx.record(item, tier, repeat)
+            for item in items
+            for tier in DEFAULT_TIER_ORDER
+            for repeat in range(repeats)
+        ]
+    return answers
 
 
 def answers_sha256(answers: Sequence[OutputRecord]) -> str:

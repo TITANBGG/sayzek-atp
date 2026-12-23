@@ -35,8 +35,10 @@ inputs_note: >-
 store:
   root: runs/store-v1
   data: data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
-  config: configs/experiments/routebench-v1-draft4-trainval-think.yaml
   models: configs/models.yaml
+  # Experiment: repeats per question and tier.
+  experiments:
+    configs/experiments/routebench-v1-draft4-trainval-think.yaml: 3
   records: 12222
   sha256: d57bfa5675073fb04135c0616de427dcd0ea91ca7d3bdb1ceb535c97e702c2de
 

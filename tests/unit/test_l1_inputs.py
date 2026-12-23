@@ -25,7 +25,7 @@ def plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         "store": {
             "root": "runs/store-v1",
             "data": "train_val.jsonl",
-            "config": "exp.yaml",
+            "experiments": {"exp.yaml": 3},
             "models": "models.yaml",
             "records": 234,
             "sha256": "0" * 64,
@@ -53,6 +53,15 @@ def test_store_check_covers_every_answer_of_the_scored_questions(
         plan["store"]["sha256"] = caplog.text.split("sha256 ")[1].split()[0]
         _save(plan)
         assert _check() == 0
+
+
+def test_store_check_covers_every_experiment_with_its_own_repeats(plan: dict[str, Any]) -> None:
+    # The second experiment has the same body, so it finds the first repeat of every answer.
+    shutil.copyfile("exp.yaml", "second.yaml")
+    plan["store"]["experiments"]["second.yaml"] = 1
+    answers = l1_inputs.scored_answers(plan, Path("local"))
+    assert len(answers) == 234 + 78
+    assert {row.repeat_idx for row in answers[234:]} == {0}
 
 
 def test_joint_hash_sees_a_changed_answer_but_not_the_order(plan: dict[str, Any]) -> None:
