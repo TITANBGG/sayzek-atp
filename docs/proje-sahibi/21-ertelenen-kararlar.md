@@ -52,7 +52,7 @@ Notun: …
 
 | Dosya | Karar | Neyi bekletiyor |
 | :--- | :--- | :--- |
-| [16](16-test-boyutu-karari.md) ve [19](19-test-boyutu-karsilastirma-karari.md) | Test boyutu ve hangi farktan hesaplanacağı (yeni sayılar dosyaların başında) | Test bölümünün dondurulması |
+| [16](16-test-boyutu-karari.md) ve [19](19-test-boyutu-karsilastirma-karari.md) | Test boyutu ve hangi farktan hesaplanacağı. [Simülasyona](../reports/olcumler/2026-12-23-1.1-test-tasarimi/README.md) göre mevcut test yeterli, 19'daki önerim B'ye döndü | Test bölümünün dondurulması |
 | [17](17-comparison-yargic-kararlari.md) | `comparison` yargıcı: κ ölçütü, sağlayıcı, bütçe | `comparison` puanları (trafik ağırlığının %22'si) |
 | [18](18-comparison-kalibrasyon-gonderimi.md) | D1 ve D2'ye kalibrasyon sayfalarının gönderilmesi | Yargıcın kalibrasyonu |
 | [22](22-altin-kontrol-kiti.md) | Altın kontrol kitinin D1 ve D2'ye gönderilmesi | 3. karar ve Faz 1.2'nin insan doğrulaması |
