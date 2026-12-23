@@ -64,6 +64,14 @@ Kollar, farklar ve eşikler bu sonuçlara göre seçilmedi; tek tekrarla başlam
 - Bu yanıtlar şimdi puanlanmaz. Yargıç onları resmî yanıtlarla aynı ayarlarla puanlar. Birincil fark ve yorum kuralları değişmez, onlar puanlanabilir 1.358 soruyla kalır.
 - Tahmin: en çok 0,35 milyon ağırlıklı token, bir saatten kısa.
 
+## Ek: RQ1 tablosundaki satırlar (23 Aralık, puanlar görülmeden)
+
+Ters kiplerin üçü de RQ1 tablosuna tek başına birer politika olarak girer: "hep küçük, düşünerek", "hep orta, düşünerek" ve K4'ün istediği "B1, düşünme kapalı". Öteki satırlar gibi val'de ve ilk yanıtla hesaplanırlar. Her politikanın "hep küçük, düşünerek" ile eşleştirilmiş farkı da verilir.
+
+Neden: küçük model düşünerek yeterince iyiyse yönlendirici gerekmez. RQ1'i okuyan ilk bunu sorar. Bu satırlar birincil farkı ve yorum kurallarını değiştirmez.
+
+Bu ek yazılırken yeni yanıtların yalnızca sayısı, süresi, token'ları ve bitiş nedenleri biliniyordu, puanları bilinmiyordu.
+
 ## Bütçe
 
 Tek tekrarın tahmini: `large` kapalı 0,5 M, `small` açık 0,9 M, `medium` açık 1,0 M ağırlıklı token; toplam yaklaşık 2,4 M (günlük kota 10 M). Toplayıcı mevcut kota ve kapasite korumalarıyla çalışır, revizyon değişirse durur (Sert Kapı 8). Yanıtlar değişmez depoya eklenir; var olan kayıtların üzerine yazılmaz.

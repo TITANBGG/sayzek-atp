@@ -77,14 +77,22 @@ type Answers = Mapping[tuple[str, str], OutputRecord]
 
 B1 = "B1_large"
 B1_OFF = "B1_large_thinking_off"  # second reference of PREREG section 2 (K4)
-LARGE_OFF = "large/off"  # the large tier without thinking, named as in `thinking_modes`
+SMALL_ON = "B0_small_thinking_on"  # if this is good enough, no router is needed
+# Every tier alone in the thinking mode it does not have today; arms named as in `thinking_modes`.
+FLIPPED_ARMS = {
+    "small": (SMALL_ON, "small/on"),
+    "medium": ("always_medium_thinking_on", "medium/on"),
+    "large": (B1_OFF, "large/off"),
+}
 RULE = "task_type_rule"
 PREDICTED = "task_type_rule_predicted"
 PACKAGES = ("extraction", "numeric", "classification", "agent")
 COMPARISON = "comparison"  # has a column only when a judge scored its answers
 ORDER = (
     "B0_small",
+    SMALL_ON,
     "always_medium",
+    "always_medium_thinking_on",
     B1,
     B1_OFF,
     "B3a_routellm_bert",
@@ -324,9 +332,13 @@ def needed_ratio(
         answer = answers[item_id, tier]
         return input_share * answer.tokens_in + answer.tokens_out
 
-    calls = [(item_id, tier) for item_id, path in paths.items() for tier in path]
-    cheap = input_share * helper_tokens + sum(units(*call) for call in calls if call[1] == "small")
-    dear = sum(units(*call) for call in calls if call[1] != "small")
+    cheap, dear = input_share * helper_tokens, 0.0
+    for item_id, path in paths.items():
+        for tier in path:
+            if tier.partition("/")[0] == "small":
+                cheap += units(item_id, tier)
+            else:
+                dear += units(item_id, tier)
     reference = sum(units(item_id, "large") for item_id in paths)
     room = (1.0 - SAVING_TARGET) * reference - dear
     return cheap / room if room > 0.0 else None, 100.0 * (1.0 - dear / reference)
@@ -399,6 +411,7 @@ def compare(items: Sequence[RouteItem], policies: Mapping[str, Paths], scores: B
 
     large, rule = values(B1), values(RULE)
     large_off = values(B1_OFF) if B1_OFF in policies else None
+    small_on = values(SMALL_ON) if SMALL_ON in policies else None
     result: dict[str, dict[str, dict[str, Any]]] = {}
     for name, paths in policies.items():
         own = values(name)
@@ -414,6 +427,8 @@ def compare(items: Sequence[RouteItem], policies: Mapping[str, Paths], scores: B
                 rows[f"policy_minus_{key}"] = difference(items, own, dealt)
         if name != RULE:
             rows["policy_minus_task_type_rule"] = difference(items, own, rule)
+        if small_on is not None and name != SMALL_ON:
+            rows["policy_minus_small_on"] = difference(items, own, small_on)
         for key, row in rows.items():
             against_reference = key.endswith("_minus_policy")
             row["holds"] = (
@@ -670,7 +685,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--routellm-scores", type=Path, nargs="+", help="Win rates of B3a from Kaggle"
     )
     parser.add_argument(
-        "--flip-config", type=Path, help="Experiment that stored the large tier without thinking"
+        "--flip-config", type=Path, help="Experiment that stored tiers in the other thinking mode"
+    )
+    parser.add_argument(
+        "--flip-tiers", default="large", help="Tiers of that experiment that get a row"
     )
     parser.add_argument(
         "--flip-scores", type=Path, help="Judge scores of that experiment (`rubric_scores`)"
@@ -738,20 +756,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.flip_config is not None:
         flipped = build_store_context(args.flip_config, args.models, args.store)
         judged = {
-            row["item_id"]: float(row["score"])
+            (row["item_id"], row["tier"]): float(row["score"])
             for row in (json.loads(args.flip_scores.read_text("utf-8")) if args.flip_scores else [])
-            if (row["tier"], row["repeat_idx"]) == ("large", 0)
+            if row["repeat_idx"] == 0
         }
-        for it in val:
-            if it.scorer_type == "rubric" and it.item_id not in judged:
-                msg = f"The thinking-off answer of {it.item_id} has no judge score"
-                raise ValueError(msg)
-            answer = flipped.record(it, "large", 0)
-            score = judged.get(it.item_id)
-            scores[it.item_id, LARGE_OFF] = record_score(it, answer) if score is None else score
-            costs[it.item_id, LARGE_OFF] = record_cost(answer, flipped.tiers["large"])
-            answers[it.item_id, LARGE_OFF] = answer
-        found[B1_OFF] = {it.item_id: [LARGE_OFF] for it in val}
+        for tier in args.flip_tiers.split(","):
+            name, arm = FLIPPED_ARMS[tier]
+            for it in val:
+                score = judged.get((it.item_id, tier))
+                if it.scorer_type == "rubric" and score is None:
+                    msg = f"The {arm} answer of {it.item_id} has no judge score"
+                    raise ValueError(msg)
+                answer = flipped.record(it, tier, 0)
+                scores[it.item_id, arm] = record_score(it, answer) if score is None else score
+                costs[it.item_id, arm] = record_cost(answer, flipped.tiers[tier])
+                answers[it.item_id, arm] = answer
+            found[name] = {it.item_id: [arm] for it in val}
 
     policies = {name: found[name] for name in ORDER if name in found}
     rows = {name: summarise(val, paths, scores, costs) for name, paths in policies.items()}

@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -317,12 +318,15 @@ def _with_repeat_scores(fx: Fixture) -> None:
     fx.labels.write_text("".join(json.dumps(r) + "\n" for r in rows), "utf-8")
 
 
-def _large_without_thinking(fx: Fixture, *, judged: bool = False) -> Path:
-    """Store one cheap answer of the large tier per validation question; every third is wrong."""
+def _flipped_run(fx: Fixture, *, judged: bool = False, tiers: Sequence[str] = ("large",)) -> Path:
+    """Store one short answer per tier and validation question; every third question is wrong."""
     from scripts.faz1_val_analysis import build_store_context
 
     config = yaml.safe_load(fx.config.read_text("utf-8"))
-    del config["tier_sampling_params"]["large"]
+    settings = config["tier_sampling_params"]
+    for tier in tiers:
+        if settings.pop(tier, None) is None:
+            settings[tier] = {"max_tokens": 4096}
     path = fx.config.with_name("flip.yaml")
     path.write_text(yaml.safe_dump(config, sort_keys=False), "utf-8")
     current = build_store_context(fx.config, fx.models, fx.store)
@@ -330,19 +334,23 @@ def _large_without_thinking(fx: Fixture, *, judged: bool = False) -> Path:
     questions = [it for it in fx.val if judged or it.scorer_type != "rubric"]
     for number, item in enumerate(questions):
         right = number % 3 != 0
-        key = resolve_output_key(
-            item=item,
-            tier=flipped.tiers["large"],
-            model_revision=flipped.tiers["large"].revision,
-            repeat_idx=0,
-            **{**flipped.lookup_kwargs(), "tier_sampling_params": None},
-        )
-        changes: dict[str, Any] = {"content_hash": key, "tokens_out": 5, "tool_calls_json": None}
+        changes: dict[str, Any] = {"tokens_out": 5, "tool_calls_json": None}
         if item.scorer_type == "state_match":
             changes |= {"response_text": "", "tool_calls_json": _FIRST_STEP_ONLY if right else None}
         else:
             changes |= {"response_text": item.gold_answer if right else "YANLIŞ"}
-        flipped.store.put(current.record(item, "large", 0).model_copy(update=changes))
+        for tier in tiers:
+            changes["content_hash"] = resolve_output_key(
+                item=item,
+                tier=flipped.tiers[tier],
+                model_revision=flipped.tiers[tier].revision,
+                repeat_idx=0,
+                **{
+                    **flipped.lookup_kwargs(),
+                    "tier_sampling_params": flipped.tier_sampling_params.get(tier),
+                },
+            )
+            flipped.store.put(current.record(item, tier, 0).model_copy(update=changes))
     return path
 
 
@@ -457,7 +465,7 @@ def test_judged_comparison_questions_get_their_own_column(tmp_path: Path) -> Non
     fx = _build(tmp_path)
     _with_repeat_scores(fx)
     judge_comparison(fx)
-    flip = _large_without_thinking(fx, judged=True)
+    flip = _flipped_run(fx, judged=True)
     routing = tmp_path / "routing"
     assert routing_main(fx.routing_args(routing)) == 0
 
@@ -561,7 +569,7 @@ def test_large_without_thinking_is_a_second_reference(tmp_path: Path) -> None:
     _with_repeat_scores(fx)
     routing = tmp_path / "routing"
     assert routing_main(fx.routing_args(routing)) == 0
-    flip = _large_without_thinking(fx)
+    flip = _flipped_run(fx)
     report = tmp_path / "thinking.json"
     report.write_text(json.dumps(THINKING_REPORT), "utf-8")
 
@@ -602,6 +610,55 @@ def test_large_without_thinking_is_a_second_reference(tmp_path: Path) -> None:
 
     assert [row["arm"] for row in _cells(out / "thinking_arms.csv")] == ["small/on"]
     assert _cells(out / "thinking_contrasts.csv")[0]["difference"] == "-1.50"
+
+
+def test_every_tier_can_get_a_row_in_its_other_thinking_mode(tmp_path: Path) -> None:
+    """If the small model is good enough with thinking on, no router is needed."""
+    from scripts.faz1_val_analysis import main as routing_main
+    from scripts.rq1_table import main
+
+    fx = _build(tmp_path)
+    _with_repeat_scores(fx)
+    routing = tmp_path / "routing"
+    assert routing_main(fx.routing_args(routing)) == 0
+    flip = _flipped_run(fx, tiers=("small", "medium", "large"))
+
+    out = tmp_path / "table"
+    args = [*fx.routing_args(out)[1:], "--routing-dir", str(routing)]
+    args += ["--flip-config", str(flip), "--flip-tiers", "small,medium,large"]
+    assert main(args) == 0
+
+    policies = {row["policy"]: row for row in _cells(out / "policies.csv")}
+    assert list(policies)[:6] == [
+        "B0_small",
+        "B0_small_thinking_on",
+        "always_medium",
+        "always_medium_thinking_on",
+        "B1_large",
+        "B1_large_thinking_off",
+    ]
+    small_on = policies["B0_small_thinking_on"]
+    assert (small_on["numeric"], small_on["agent"]) == ("66.67", "0.00")
+    assert (small_on["small_pct"], small_on["large_pct"]) == ("100.0", "0.0")
+
+    # Every other policy is compared with it on the same questions.
+    exact = json.loads((out / "rq1_table.json").read_text("utf-8"))["policies"]
+    gains = {
+        row["policy"]: float(row["mean"])
+        for row in _cells(out / "differences.csv")
+        if row["comparison"] == "policy_minus_small_on"
+    }
+    assert set(gains) == set(policies) - {"B0_small_thinking_on"}
+    for name, gain in gains.items():
+        expected = exact[name]["macro"] - exact["B0_small_thinking_on"]["macro"]
+        assert gain == pytest.approx(expected, abs=0.006)
+
+    # It runs on the two GPUs of the small tier, and its tokens cost what small tokens cost:
+    # 5 of them against 60% of the 20 tokens of the large tier.
+    views = {row["policy"]: row for row in _cells(out / "cost_views.csv")}
+    assert views["B0_small_thinking_on"]["gpu_s_per_question"] == "0.20"
+    assert views["B0_small_thinking_on"]["needed_ratio_output_only"] == "0.42"
+    assert views["always_medium_thinking_on"]["needed_ratio_output_only"] == "0.00"
 
 
 def test_table_refuses_a_router_report_with_other_scores(tmp_path: Path) -> None:
