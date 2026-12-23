@@ -54,7 +54,7 @@ from scripts.t02_analysis import record_cost, record_score
 from sayzek.router import EmbeddingLogisticRouter
 from sayzek.router.types import DEFAULT_TIER_ORDER, TierCapabilities, load_tier_capabilities
 from sayzek.scoring.oracle import UNSOLVABLE
-from sayzek.sim.b0_b1 import RouteItem
+from sayzek.sim.b0_b1 import RouteItem, TierPricing
 from sayzek.sim.baselines import (
     ORACLE_REFERENCE_NAME,
     OfflineEvalResult,
@@ -121,6 +121,15 @@ INPUT_SHARES = {"output_only": 0.0, "price_list": 0.3, "equal": 1.0}
 
 
 # --- Policies ----------------------------------------------------------------------
+
+
+def thinking_small(tiers: Mapping[str, TierPricing]) -> str:
+    """The policy that sends every question to the small model with thinking.
+
+    A router is only useful if it beats this one. It is a row of its own, or the middle tier if
+    that tier is the same model.
+    """
+    return "always_medium" if tiers["medium"].name == tiers["small"].name else SMALL_ON
 
 
 def cheapest_arms(
@@ -426,6 +435,7 @@ def compare(
     policies: Mapping[str, Paths],
     scores: ByTier,
     truncated: AbstractSet[tuple[str, str]],
+    small_on: str = SMALL_ON,
 ) -> Any:
     """Differences of every policy from the references, random routing and the task-type rule.
 
@@ -439,7 +449,7 @@ def compare(
 
     large, rule = values(B1), values(RULE)
     large_off = values(B1_OFF) if B1_OFF in policies else None
-    small_on = values(SMALL_ON) if SMALL_ON in policies else None
+    cheap = values(small_on) if small_on in policies else None
     result: dict[str, dict[str, dict[str, Any]]] = {}
     for name, paths in policies.items():
         own = values(name)
@@ -461,8 +471,8 @@ def compare(
                 rows[f"policy_minus_{key}"] = difference(items, own, dealt)
         if name != RULE:
             rows["policy_minus_task_type_rule"] = difference(items, own, rule)
-        if small_on is not None and name != SMALL_ON:
-            rows["policy_minus_small_on"] = difference(items, own, small_on)
+        if cheap is not None and name != small_on:
+            rows["policy_minus_small_on"] = difference(items, own, cheap)
         for key, row in rows.items():
             against_reference = key.startswith("b1_")
             row["holds"] = (
@@ -861,7 +871,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     table["packages"] = package_rows(
         val, {key: str(row["oracle_label"]) for key, row in labeled.items()}
     )
-    table["differences"] = compare(val, policies, scores, truncated)
+    table["differences"] = compare(val, policies, scores, truncated, thinking_small(ctx.tiers))
 
     _create_out_dirs(args.out_dir, ("",))
     _write_json(args.out_dir / "rq1_table.json", table)

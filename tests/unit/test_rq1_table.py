@@ -143,6 +143,20 @@ def test_difference_from_b1_is_repeated_without_cut_off_answers() -> None:
     assert "b1_minus_policy_untruncated" not in result["B1_large"]
 
 
+def test_every_policy_is_compared_with_the_thinking_small_model() -> None:
+    policies = {
+        "B1_large": {key: ["large"] for key in "abcd"},
+        "always_medium": {key: ["small"] for key in "abcd"},
+        "task_type_rule": {key: [tier] for key, tier in CHOICES.items()},
+    }
+    result = compare(ITEMS, policies, SCORES, set(), small_on="always_medium")
+    gains = {name: rows.get("policy_minus_small_on") for name, rows in result.items()}
+    assert gains["always_medium"] is None
+    # Large is right on question a and wrong on c; numeric weighs 200 and agent 100.
+    assert gains["B1_large"]["mean"] == pytest.approx(50.0 * 2 / 3 - 50.0 / 3)
+    assert gains["task_type_rule"]["mean"] == pytest.approx(50.0 * 2 / 3)
+
+
 def test_cheapest_threshold_keeps_the_loss_against_large_within_the_margin() -> None:
     items = [_item(f"i{n}", "numeric") for n in range(4)]
     win_rates = {"i0": 0.1, "i1": 0.2, "i2": 0.3, "i3": 0.9}

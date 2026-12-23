@@ -1,0 +1,92 @@
+# Plan of the RQ1 tables on train/val if the middle tier becomes `gemma-4-31b` with thinking
+# (owner decision 12, option A). It is a template: the TODO values follow when the owner has
+# chosen it and three answers per question are stored. The tables of `faz1-trainval.yaml` stay.
+# Rules: docs/superpowers/specs/2026-12-23-middle-tier-design.md
+
+published_tables: docs/reports/olcumler/TODO-1.4-orta-katman/tablolar
+produced_tables: "{out}/tables"
+
+environment:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+
+# SHA-256 with LF line ends, as in `faz1-trainval.yaml`. Labels are not an input: they follow
+# from the stored answers in the step `labels`.
+inputs:
+  data/routebench/train_val_1750_v1_draft4_numfix2.jsonl: 430d76aeeb8669d5c403b13834dfe1c7c3dec6f9f2ea84fc2908f8e2ca57a13a
+  data/routebench/split_manifest_v1_draft4_numfix2.json: a3be8eb759d9ab1ae85562f4da473638d40afb7cdc98d59d5959d881cc4bb5ef
+  data/routebench/split_manifest_v1_draft4.json: 76197130f1b14b33fed2df13fa70bb2a8bdb577885ea7c278c77de0d1f4069fb
+  runs/release/tr-routebench-v1-draft4-trainval/items/train.jsonl: e32a0843255edd56b85727d6cd9bd45ce0a26c15cc20f148107cd6f41f72a710
+  runs/release/tr-routebench-v1-draft4-trainval/items/validation.jsonl: 808e7f503565e34bb42b70f13d8f70f932c8bade679916c1acebf017433912bf
+  runs/faz1.4-router-val-20261217/embeddings.jsonl: 09ddad29b72ea74d69a1a0b2948a4655ca9e504b460c5fac4c97793dffd09360
+  runs/faz1.4-router-val-20261217/embedding_manifest.json: 63048da424d1675c1868622d56ea892136d81068a035d8f5a4fa947691463f74
+
+inputs_note: >-
+  Files under runs/ are not in the repository. Unpack the input package of the project owner here;
+  `python -m scripts.l1_inputs export` creates it.
+
+store:
+  root: runs/store-v1
+  data: data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
+  models: configs/models-thinking-middle.yaml
+  experiments:
+    configs/experiments/routebench-v1-draft4-thinking-middle.yaml:
+      repeats: 3
+      packages: [extraction, numeric, classification, agent]
+    configs/experiments/routebench-v1-draft4-numfix2-thinking-flip.yaml:
+      repeats: 1
+      tiers: [large]
+      packages: [extraction, numeric, classification, agent]
+  records: TODO
+  sha256: TODO
+
+variables:
+  split: >-
+    --data data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
+    --release-items-dir {out}/inputs/items
+  routing: >-
+    {split}
+    --split-manifest data/routebench/split_manifest_v1_draft4_numfix2.json
+    --config configs/experiments/routebench-v1-draft4-thinking-middle.yaml
+    --models configs/models-thinking-middle.yaml
+    --labels {out}/labels/oracle_labels.jsonl
+    --embeddings {out}/inputs/embeddings.jsonl
+    --embedding-manifest {out}/inputs/embedding_manifest.json
+
+steps:
+  store:
+    run: scripts.l1_inputs check-store --plan configs/reproduce/faz1-trainval-thinking-middle.yaml
+  inputs:
+    run: >-
+      scripts.derive_trainval_inputs
+      --data data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
+      --release-items-dir runs/release/tr-routebench-v1-draft4-trainval/items
+      --split-manifest data/routebench/split_manifest_v1_draft4.json
+      --embeddings runs/faz1.4-router-val-20261217/embeddings.jsonl
+      --embedding-manifest runs/faz1.4-router-val-20261217/embedding_manifest.json
+      --manifest-out {out}/inputs/split_manifest.json --out-dir {out}/inputs
+  labels:
+    after: [inputs]
+    run: >-
+      scripts.trainval_labels {split}
+      --config configs/experiments/routebench-v1-draft4-thinking-middle.yaml
+      --store runs/store-v1 --out-dir {out}/labels
+  # Candidate 26 again: its first stage is the same, the second learns the new middle tier.
+  decisions:
+    after: [labels]
+    run: scripts.faz1_router_auroc --validate {routing} --out-dir {out}/decisions
+  routing:
+    after: [decisions]
+    run: >-
+      scripts.faz1_val_analysis routing {routing}
+      --two-stage-replay {out}/decisions/finalist.json --out-dir {out}/routing
+  tables:
+    after: [routing]
+    run: >-
+      scripts.rq1_table {routing} --routing-dir {out}/routing
+      --flip-config configs/experiments/routebench-v1-draft4-numfix2-thinking-flip.yaml
+      --flip-tiers large --out-dir {out}/tables
+  figures:
+    after: [tables]
+    run: scripts.rq1_figures --tables {out}/tables --out-dir {out}/tables
