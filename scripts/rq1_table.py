@@ -77,6 +77,10 @@ ORDER = (
     "B4_cascade",
     "B6_oracle",
 )
+# These policies embed every prompt before they choose a tier. EVREN price list, 2026-12-23,
+# off-peak: CR per million tokens of `qwen3-embedding-8b`.
+USES_EMBEDDING = ("B3b_knn_embedding", "B3c_embedding_lr", "B3c_two_stage", PREDICTED)
+EMBEDDING_PRICE = 0.037
 CURVE_POLICIES = ("B0_small", "B3c_two_stage", "B4_cascade", "B6_oracle")
 
 
@@ -234,6 +238,16 @@ def summarise(
     }
 
 
+def embedding_cost(name: str, questions: int, manifest: Mapping[str, Any]) -> float:
+    """CR of the embedding calls of a policy; the registered cost includes helper models."""
+    if name not in USES_EMBEDDING:
+        return 0.0
+    mean_tokens = manifest.get("mean_tokens") or (
+        manifest["total_tokens"] / manifest["items_embedded"]
+    )
+    return float(questions * mean_tokens * EMBEDDING_PRICE / 1e6)
+
+
 def compare(items: Sequence[RouteItem], policies: Mapping[str, Paths], scores: ByTier) -> Any:
     """Differences of every policy from B1, its two random baselines and the task-type rule."""
 
@@ -322,7 +336,8 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
                 row["macro"],
                 *(row["packages"].get(package) for package in PACKAGES),
                 _number(row["cost_cr"], 4),
-                100.0 * (1.0 - row["cost_cr"] / b1_cost),
+                _number(row["embedding_cr"], 4),
+                100.0 * (1.0 - (row["cost_cr"] + row["embedding_cr"]) / b1_cost),
                 *(_number(row["tier_pct"][tier], 1) for tier in DEFAULT_TIER_ORDER),
                 _number(row["auroc"], 4),
             ]
@@ -332,7 +347,7 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
             differences.append([name, key, *(diff[bound] for bound in bounds)])
     write_csv(
         out_dir / "policies.csv",
-        ["policy", "macro", *PACKAGES, "cost_cr", "saving_vs_b1_pct"]
+        ["policy", "macro", *PACKAGES, "cost_cr", "embedding_cr", "saving_vs_b1_pct"]
         + [f"{tier}_pct" for tier in DEFAULT_TIER_ORDER]
         + ["auroc"],
         rows,
@@ -452,7 +467,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     repeats = {key: row["repeat_scores_by_tier"] for key, row in labeled.items()}
     scores = {(key, tier): rows[tier][0] for key, rows in repeats.items() for tier in rows}
     small_is_enough = {key: row["oracle_label"] == "small" for key, row in labeled.items()}
-    vectors, _ = load_embedding_cache(
+    vectors, embedding_manifest = load_embedding_cache(
         args.embeddings, args.embedding_manifest, [*train_all, *val_all]
     )
     tiers = load_tier_capabilities(args.models)
@@ -500,6 +515,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     reported = {r["name"]: r["auroc_small_sufficient"] for r in report["scenarios"][0]["results"]}
     truth = [small_is_enough[it.item_id] for it in val]
     for name, row in rows.items():
+        row["embedding_cr"] = embedding_cost(name, len(val), embedding_manifest)
         by_item = small_probability.get(name)
         row["auroc"] = (
             reported.get(name)

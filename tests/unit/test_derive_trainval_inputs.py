@@ -86,6 +86,8 @@ def test_the_analysis_scripts_accept_the_derived_inputs(tmp_path: Path) -> None:
     )
     assert vectors == {"num-01": [0.0], "num-03": [2.0], "num-05": [4.0]}
     assert (manifest["model"], manifest["total_tokens"]) == ("e", 99)
+    # The token total stays that of the five cached prompts, so the mean is written next to it.
+    assert manifest["mean_tokens"] == pytest.approx(99 / 5)
     released = (out / "items/train.jsonl").read_text(encoding="utf-8").splitlines()
     assert json.loads(released[1])["gold_answer"] == "7"
     # The test split is not part of this version.

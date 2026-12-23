@@ -101,6 +101,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "source_sha256": data_sha256,
             "item_count": len(lines),
             "items_embedded": len(lines),
+            "mean_tokens": cache["total_tokens"] / cache["items_embedded"],
             "note": "Subset of an existing cache; the token counts belong to the whole cache.",
         },
     )

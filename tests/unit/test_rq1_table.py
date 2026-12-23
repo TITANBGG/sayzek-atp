@@ -12,6 +12,7 @@ import pytest
 from scripts.rq1_table import (
     cheapest_threshold,
     difference,
+    embedding_cost,
     expected_random,
     load_win_rates,
     predict_rule,
@@ -80,6 +81,16 @@ def test_summary_pays_for_every_tier_that_was_tried() -> None:
     assert row["tier_pct"] == {"small": 75.0, "medium": 0.0, "large": 25.0}
     assert row["packages"] == {"agent": 100.0, "numeric": 100.0}
     assert row["macro"] == pytest.approx(100.0)
+
+
+def test_embedding_cost_is_added_only_for_policies_that_embed_the_prompt() -> None:
+    whole = {"total_tokens": 3_000, "items_embedded": 10}
+    subset = {"total_tokens": 3_000, "items_embedded": 5, "mean_tokens": 300.0}
+    expected = 1_000 * 300 * 0.037 / 1e6
+    assert embedding_cost("B3c_two_stage", 1_000, whole) == pytest.approx(expected)
+    assert embedding_cost("task_type_rule_predicted", 1_000, subset) == pytest.approx(expected)
+    for name in ("B1_large", "B3a_routellm_bert", "B3c_rule_router", "task_type_rule"):
+        assert embedding_cost(name, 1_000, whole) == 0.0
 
 
 def test_difference_reports_both_intervals_and_skips_t_for_a_single_component() -> None:
@@ -223,6 +234,17 @@ def test_table_covers_every_policy_and_matches_the_router_report(tmp_path: Path)
             assert float(policies[row["name"]]["macro"]) == pytest.approx(
                 row["macro_mean_score"], abs=0.006
             )
+
+    # The saving counts the embedding call next to the answers.
+    exact = json.loads((out / "rq1_table.json").read_text("utf-8"))["policies"]
+    b1_cost = exact["B1_large"]["cost_cr"]
+    for name, row in exact.items():
+        embeds = name in {"B3b_knn_embedding", "B3c_embedding_lr", "B3c_two_stage"} or (
+            name == "task_type_rule_predicted"
+        )
+        assert (row["embedding_cr"] > 0.0) == embeds
+        saving = 100.0 * (1.0 - (row["cost_cr"] + row["embedding_cr"]) / b1_cost)
+        assert float(policies[name]["saving_vs_b1_pct"]) == pytest.approx(saving, abs=0.006)
 
     differences = _cells(out / "differences.csv")
     b1 = [row for row in differences if row["comparison"] == "b1_minus_policy"]
