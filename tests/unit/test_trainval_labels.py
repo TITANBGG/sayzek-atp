@@ -110,15 +110,15 @@ def test_label_is_the_cheapest_tier_with_two_right_answers_of_three(tmp_path: Pa
 def test_comparison_questions_wait_for_the_judge(tmp_path: Path) -> None:
     from scripts.trainval_labels import main
 
+    # Its answers are not needed: the input package of the tables does not hold them.
     question = _item(4, "comparison")
-    for tier in ("small", "medium", "large"):
-        for repeat in range(3):
-            _put(tmp_path / "store", question, tier, repeat, "Metin")
     args = _args(tmp_path, [question], [])
-
     assert main(args) == 0
     assert _rows(tmp_path)[question.item_id]["status"] == "deferred"
 
+    for tier in ("small", "medium", "large"):
+        for repeat in range(3):
+            _put(tmp_path / "store", question, tier, repeat, "Metin")
     judged = [
         {"item_id": question.item_id, "tier": tier, "repeat_idx": repeat, "score": score}
         for tier, score in (("small", 60.0), ("medium", 90.0), ("large", 95.0))

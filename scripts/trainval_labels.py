@@ -33,17 +33,33 @@ logger = logging.getLogger(__name__)
 def label_items(
     source: tuple[Path, Path, Path], items: Sequence[RouteItem], judged: ScoreOverrides | None
 ) -> list[OracleItemLabel]:
-    """Label questions from the stored repeats of an experiment, model registry and store."""
+    """Label questions from the stored repeats of an experiment, model registry and store.
+
+    A comparison question without judge scores waits; its answers are not looked up.
+    """
     ctx = build_store_context(*source)
+    scored = {item_id for item_id, _, _ in judged or {}}
+    waiting = {it.item_id for it in items if it.scorer_type == "rubric"} - scored
     labels, _ = build_oracle_labels(
-        items,
+        [it for it in items if it.item_id not in waiting],
         ctx.store,
         ctx.tiers,
         score_overrides=judged,
         verify_overwrite_guard=False,  # the store is only read
         **ctx.lookup_kwargs(),
     )
-    return labels
+    deferred = [
+        OracleItemLabel(
+            item_id=it.item_id,
+            package=it.package,
+            scorer_type=it.scorer_type,
+            status="deferred",
+            defer_reason="rubric_scorer_pending",
+        )
+        for it in items
+        if it.item_id in waiting
+    ]
+    return [*labels, *deferred]
 
 
 def build_parser() -> argparse.ArgumentParser:
