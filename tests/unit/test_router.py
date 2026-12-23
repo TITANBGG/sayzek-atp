@@ -290,6 +290,27 @@ def test_knn_embedding_router_fit_ties_and_serialization() -> None:
         router.score("zero", RoutingContext(embedding=[0.0, 0.0]))
 
 
+def test_knn_votes_follow_the_cosine_definition() -> None:
+    """Votes of the k most similar references, written out reference by reference."""
+    rng = random.Random(11)
+    order = ("small", "medium", "large")
+    refs = [[rng.gauss(0.0, 1.0) for _ in range(6)] for _ in range(20)]
+    labels = [order[rng.randrange(3)] for _ in refs]
+    query = [rng.gauss(0.0, 1.0) for _ in range(6)]
+
+    def cosine(ref: list[float]) -> float:
+        return math.sumprod(query, ref) / math.hypot(*query) / math.hypot(*ref)
+
+    nearest = sorted(((cosine(ref), tier) for ref, tier in zip(refs, labels, strict=True)))[-5:]
+    votes = {t: sum(math.exp(sim / 0.2) for sim, tier in nearest if tier == t) for t in order}
+    expected = {t: vote / sum(votes.values()) for t, vote in votes.items()}
+
+    router = KnnEmbeddingRouter(_sample_tiers(), k=5, temperature=0.2).fit(refs, labels)
+    decision = router.score("q", RoutingContext(embedding=query))
+    assert decision.probabilities == pytest.approx(expected, abs=1e-12)
+    assert decision.features["top_similarity"] == pytest.approx(nearest[-1][0], abs=1e-12)
+
+
 def test_router_validation_and_fit_guards() -> None:
     """Covers constructor guards, fit validation errors, and from_dict error branches."""
     tiers = _sample_tiers()

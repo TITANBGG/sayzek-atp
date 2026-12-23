@@ -872,13 +872,13 @@ class KnnEmbeddingRouter(BaseRouter):
         self.k = k
         self.temperature = temperature
         self._dim: int | None = None
-        self._refs: list[list[float]] = []
+        self._refs = np.zeros((0, 0))
         self._labels: list[str] = []
 
     @property
     def is_fitted(self) -> bool:
         """Return True once reference embeddings and labels are loaded."""
-        return self._dim is not None and bool(self._refs)
+        return self._dim is not None and len(self._refs) > 0
 
     def fit(
         self,
@@ -924,7 +924,7 @@ class KnnEmbeddingRouter(BaseRouter):
             clean_labels.append(lbl)
 
         self._dim = dim
-        self._refs = refs
+        self._refs = np.asarray(refs)
         self._labels = clean_labels
         return self
 
@@ -945,18 +945,13 @@ class KnnEmbeddingRouter(BaseRouter):
         if len(raw) != self._dim:
             msg = f"Embedding dimension mismatch: expected {self._dim}, got {len(raw)}"
             raise ValueError(msg)
-        q_vec = _l2_normalize(raw)
-
-        scored = [
-            (float(math.sumprod(q_vec, ref)), idx, lbl)
-            for idx, (ref, lbl) in enumerate(zip(self._refs, self._labels, strict=True))
-        ]
-        # Deterministic ordering on ties via negative original index.
-        top_k = sorted(scored, key=lambda row: (-row[0], row[1]))[: min(self.k, len(scored))]
-        max_sim = top_k[0][0]
+        similarities = self._refs @ np.asarray(_l2_normalize(raw))
+        # Equal similarities keep the order of the references.
+        top_k = np.argsort(-similarities, kind="stable")[: self.k]
+        max_sim = float(similarities[top_k[0]])
         votes = {t: 0.0 for t in self.tier_order}
-        for sim, _, lbl in top_k:
-            votes[lbl] += math.exp((sim - max_sim) / self.temperature)
+        for idx in top_k:
+            votes[self._labels[idx]] += math.exp((similarities[idx] - max_sim) / self.temperature)
         total = sum(votes.values())
         probs = {t: (votes[t] / total if total > 0.0 else 0.0) for t in self.tier_order}
         small_key = self.tier_order[0]
@@ -973,7 +968,7 @@ class KnnEmbeddingRouter(BaseRouter):
             "k": self.k,
             "temperature": self.temperature,
             "dim": self._dim,
-            "refs": [list(row) for row in self._refs],
+            "refs": self._refs.tolist(),
             "labels": list(self._labels),
         }
 
