@@ -17,6 +17,7 @@ from sayzek.cascade import (
     CascadeEngine,
     CascadeTierModel,
     InvalidToolCallsError,
+    LogprobConfidence,
     buffered_completion_to_sse_chunks,
     calibrate_temperature,
     expected_calibration_error,
@@ -25,6 +26,8 @@ from sayzek.cascade import (
 )
 from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, ModelInfo, UpstreamClient, create_app
 from sayzek.gateway.auth import AuthAndQuotaGuard
+from sayzek.sim.baselines import logprob_confidence_from_record
+from sayzek.store import OutputRecord
 
 
 def _tier_models() -> dict[str, CascadeTierModel]:
@@ -88,6 +91,55 @@ def _completion_payload(
             "total_tokens": tokens_in + tokens_out,
         },
     }
+
+
+def _stored(text: str, tokens: list[dict[str, Any]], tool_calls: str | None = None) -> float:
+    """Confidence of a stored answer."""
+    record = OutputRecord(
+        content_hash="h",
+        item_id="i",
+        tier="medium",
+        model_name="gemma-4-31b",
+        model_revision="r",
+        sampling_params_json="{}",
+        repeat_idx=0,
+        response_text=text,
+        tokens_in=100,
+        tokens_out=len(tokens),
+        latency_ms=1.0,
+        logprobs_json=json.dumps({"content": tokens}),
+        tool_calls_json=tool_calls,
+    )
+    item: Any = None  # not used by the function
+    return logprob_confidence_from_record(item, "medium", record)
+
+
+@pytest.mark.parametrize("marker", ["<channel|>", "</think>"])
+def test_confidence_counts_only_the_answer_after_the_thinking(marker: str) -> None:
+    thinking = [{"token": "Acaba", "logprob": -3.0}, {"token": marker, "logprob": -0.9}]
+    answer = [{"token": "42", "logprob": -0.1}, {"token": ".", "logprob": -0.3}]
+
+    def confidence(tokens: list[dict[str, Any]]) -> LogprobConfidence:
+        payload = _completion_payload(content="42.")
+        payload["choices"][0]["logprobs"] = {"content": tokens}
+        return extract_logprob_confidence(payload)
+
+    assert confidence(answer).n_tokens == 2
+    assert confidence([*thinking, *answer]) == confidence(answer)
+    assert _stored("42.", [*thinking, *answer]) == confidence(answer).confidence
+
+
+def test_answer_cut_off_while_thinking_has_no_confidence() -> None:
+    thinking = [{"token": "Acaba", "logprob": -0.01}]
+    cut = _completion_payload(content=None, logprob=-0.01)
+    assert extract_logprob_confidence(cut) == LogprobConfidence(n_tokens=0, confidence=0.0)
+    assert _stored("", thinking) == 0.0
+
+    # A tool call has no text either, but it is an answer.
+    call = {"id": "c", "type": "function", "function": {"name": "f", "arguments": "{}"}}
+    payload = _completion_payload(content=None, logprob=-0.01, tool_calls=[call])
+    assert extract_logprob_confidence(payload).confidence > 0.9
+    assert _stored("", thinking, json.dumps([call])) > 0.9
 
 
 def test_logprob_confidence_ece_and_temperature_calibration() -> None:

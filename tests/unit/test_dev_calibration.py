@@ -46,22 +46,24 @@ def _write_models_yaml(path: Path) -> None:
     path.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
 
 
-def _make_logprobs(mean_lp: float) -> str:
+def _make_logprobs(mean_lp: float, thinking: bool = False) -> str:
+    doubts = [{"token": "acaba", "logprob": -4.0}, {"token": "<channel|>", "logprob": -4.0}]
     return json.dumps(
         {
             "content": [
+                *(doubts if thinking else []),
                 {
                     "token": "x",
                     "logprob": mean_lp,
                     "top_logprobs": [{"token": "x", "logprob": mean_lp}],
-                }
+                },
             ]
         }
     )
 
 
 def _seed_synthetic_split_store(
-    tmp_path: Path,
+    tmp_path: Path, thinking: bool = False
 ) -> tuple[list[RouteItem], Path, Path, ImmutableParquetStore, Path]:
     models_yaml = tmp_path / "models.yaml"
     _write_models_yaml(models_yaml)
@@ -157,7 +159,7 @@ def _seed_synthetic_split_store(
                         tokens_out=20,
                         latency_ms=100.0,
                         schema_version=2,
-                        logprobs_json=_make_logprobs(lp) if pos != 1 else None,
+                        logprobs_json=_make_logprobs(lp, thinking) if pos != 1 else None,
                         finish_reason="stop",
                     )
                 )
@@ -218,6 +220,28 @@ def test_ensure_non_test_items_enforces_hard_gate_7() -> None:
     same_grp = ok_item.model_copy(update={"item_id": "d3", "source_group_id": "grp-t"})
     with pytest.raises(ValueError, match="Hard Gate 7"):
         ensure_non_test_items([same_grp], [t_item])
+
+
+def test_temperature_is_calibrated_on_the_answer_not_on_the_thinking(tmp_path: Path) -> None:
+    from sayzek.sim.calibration import calibrate_tier_temperature
+
+    reports = []
+    for thinking in (False, True):
+        folder = tmp_path / str(thinking)
+        folder.mkdir()
+        items, _, models_yaml, store, _ = _seed_synthetic_split_store(folder, thinking)
+        splits = split_route_items(items, seed=42)
+        reports.append(
+            calibrate_tier_temperature(
+                splits.train,
+                store,
+                load_tier_pricing(models_yaml),
+                sampling_params={"temperature": 0.7, "top_p": 0.95, "max_tokens": 256},
+                default_body={"chat_template_kwargs": {"enable_thinking": False}},
+                test_items=splits.test,
+            )
+        )
+    assert reports[0] == reports[1]
 
 
 def test_calibrate_temperature_select_threshold_and_val_cost_model(tmp_path: Path) -> None:

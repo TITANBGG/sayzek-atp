@@ -15,9 +15,9 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from sayzek.cascade.confidence import extract_logprob_confidence
 from sayzek.scoring import SCORER_VERSION
 from sayzek.sim.b0_b1 import RouteItem, TierPricing, load_route_items, score_item
+from sayzek.sim.baselines import logprob_confidence_from_record
 from sayzek.sim.collect import compute_quota_weighted_tokens
 from sayzek.sim.cost import PREREG_TRAFFIC_WEIGHTS, restrict_weights
 from sayzek.stats.tests import paired_bootstrap_ci
@@ -100,18 +100,9 @@ def simulate_cascade(
         path.append((tier, record))
         if tier == TIERS[-1]:
             break
-        confidence = 0.0
-        if record.logprobs_json:
-            try:
-                parsed = json.loads(record.logprobs_json)
-            except ValueError:
-                parsed = None
-            if parsed is not None:
-                info = extract_logprob_confidence(
-                    {"choices": [{"logprobs": parsed}]},
-                    temperature=CASCADE_TEMPERATURES.get(tier, 1.0),
-                )
-                confidence = info.confidence if info.n_tokens else 0.0
+        confidence = logprob_confidence_from_record(
+            item, tier, record, temperature=CASCADE_TEMPERATURES.get(tier, 1.0)
+        )
         if confidence >= CASCADE_THRESHOLD:
             break
     return path

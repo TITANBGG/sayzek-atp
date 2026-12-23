@@ -166,6 +166,15 @@ def test_simulated_cascade_uses_calibrated_temperature_and_threshold() -> None:
     assert [t for t, _ in path] == ["small", "medium", "large"]
 
 
+def test_simulated_cascade_looks_only_at_the_answer_after_the_thinking() -> None:
+    tokens = [
+        {"token": t, "logprob": lp} for t, lp in (("hm", -9.0), ("</think>", 0.0), ("x", 0.0))
+    ]
+    thought = record("x").model_copy(update={"logprobs_json": json.dumps({"content": tokens})})
+    path = simulate_cascade(item("e1"), 0, lambda _it, _tier, _rep: thought)
+    assert [tier for tier, _ in path] == ["small"]
+
+
 def test_identical_online_and_offline_scores_agree() -> None:
     items = make_items()
     result = run(items, all_rows(items))
