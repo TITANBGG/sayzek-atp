@@ -77,7 +77,7 @@ Sonra `configs/reproduce/faz1-trainval.yaml` dosyasında şunlar değişir: etik
 Bu yanıtlar yalnızca büyük modelde ve tek tekrarla toplanıyor. Bu yüzden ayrı bir sayfa ve ayrı bir yargıç koşusu gerekiyor:
 
 ```powershell
-$kapali = 'configs/experiments/routebench-v1-draft4-numfix2-thinking-flip-comparison.yaml'
+$kapali = 'configs/experiments/routebench-v1-draft4-numfix2-thinking-flip-comparison-1024.yaml'
 
 uv run python -m scripts.export_comparison_labeling_sheet --calibration $veri --config $kapali --repeats 0 --tiers large --require-complete --out "$cikti/sayfa_kapali.csv" --key-out "$cikti/sayfa_kapali_key.csv"
 
@@ -86,11 +86,11 @@ uv run python -m scripts.run_comparison_judge run --sheet "$cikti/sayfa_kapali.c
 uv run python -m scripts.rubric_scores --data $veri --config $kapali --sheet "$cikti/sayfa_kapali.csv" --key "$cikti/sayfa_kapali_key.csv" --judge-dir "$cikti/yargic_kapali/$surum" --repeats 1 --tiers large --out "$cikti/puanlar_kapali.json"
 ```
 
-Planda iki ek gerekiyor. `tables` adımına `--flip-scores` ile bu puan dosyası verilir. `store.experiments` altında da hangi yanıtların bekleneceği yazılır:
+Planda iki ek gerekiyor. `tables` adımına `--flip-scores` ile bu puan dosyası, `--flip-comparison-config` ile `$kapali` verilir. `store.experiments` altında da hangi yanıtların bekleneceği yazılır:
 
 ```yaml
 configs/experiments/routebench-v1-draft4-numfix2-thinking-flip.yaml:
   {repeats: 1, packages: [extraction, numeric, classification, agent]}
-configs/experiments/routebench-v1-draft4-numfix2-thinking-flip-comparison.yaml:
+configs/experiments/routebench-v1-draft4-numfix2-thinking-flip-comparison-1024.yaml:
   {repeats: 1, packages: [comparison], tiers: [large]}
 ```

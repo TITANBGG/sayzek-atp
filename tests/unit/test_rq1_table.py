@@ -362,7 +362,14 @@ def _with_repeat_scores(fx: Fixture) -> None:
     fx.labels.write_text("".join(json.dumps(r) + "\n" for r in rows), "utf-8")
 
 
-def _flipped_run(fx: Fixture, *, judged: bool = False, tiers: Sequence[str] = ("large",)) -> Path:
+def _flipped_run(
+    fx: Fixture,
+    *,
+    judged: bool = False,
+    tiers: Sequence[str] = ("large",),
+    limit: int | None = None,
+    tokens_out: int = 5,
+) -> Path:
     """Store one short answer per tier and validation question; every third question is wrong."""
     from scripts.faz1_val_analysis import build_store_context
 
@@ -371,7 +378,9 @@ def _flipped_run(fx: Fixture, *, judged: bool = False, tiers: Sequence[str] = ("
     for tier in tiers:
         if settings.pop(tier, None) is None:
             settings[tier] = {"max_tokens": 4096}
-    path = fx.config.with_name("flip.yaml")
+        if limit is not None:
+            settings[tier] = {"max_tokens": limit}
+    path = fx.config.with_name(f"flip-{limit}.yaml")
     path.write_text(yaml.safe_dump(config, sort_keys=False), "utf-8")
     current = build_store_context(fx.config, fx.models, fx.store)
     flipped = build_store_context(path, fx.models, fx.store)
@@ -379,7 +388,7 @@ def _flipped_run(fx: Fixture, *, judged: bool = False, tiers: Sequence[str] = ("
     questions = [*fx.val, *(fx.train if len(tiers) == 3 else [])]
     for number, item in enumerate(it for it in questions if judged or it.scorer_type != "rubric"):
         right = number % 3 != 0
-        changes: dict[str, Any] = {"tokens_out": 5, "tool_calls_json": None}
+        changes: dict[str, Any] = {"tokens_out": tokens_out, "tool_calls_json": None}
         if item.scorer_type == "state_match":
             changes |= {"response_text": "", "tool_calls_json": _FIRST_STEP_ONLY if right else None}
         else:
@@ -538,6 +547,19 @@ def test_judged_comparison_questions_get_their_own_column(tmp_path: Path) -> Non
     assert main([*args, "--flip-scores", str(tmp_path / "judged.json")]) == 0
     policies = {row["policy"]: row for row in _cells(tmp_path / "flip" / "policies.csv")}
     assert policies["B1_large_thinking_off"]["comparison"] == "70.00"
+
+    # A comparison answer needs more room than a number or a label: it may have its own run.
+    longer = _flipped_run(fx, judged=True, limit=1024, tokens_out=50)
+    args[args.index("--out-dir") + 1] = str(tmp_path / "longer")
+    args += ["--flip-comparison-config", str(longer)]
+    assert main([*args, "--flip-scores", str(tmp_path / "judged.json")]) == 0
+    short, long = (
+        json.loads((tmp_path / name / "rq1_table.json").read_text("utf-8"))["policies"]
+        for name in ("flip", "longer")
+    )
+    added = long["B1_large_thinking_off"]["cost_cr"] - short["B1_large_thinking_off"]["cost_cr"]
+    n_comparison = sum(it.scorer_type == "rubric" for it in fx.val)
+    assert added == pytest.approx(n_comparison * (50 - 5) * 16.635 / 1_000_000)
 
 
 THINKING_REPORT: dict[str, Any] = {

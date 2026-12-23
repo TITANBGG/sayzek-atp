@@ -54,7 +54,7 @@ ROOT = Path(__file__).resolve().parents[2]
     ("test_run", "known_run", "tiers"),
     [
         ("test-think", "draft4-trainval-think", ("small", "medium", "large")),
-        ("test-large-off", "draft4-numfix2-thinking-flip-comparison", ("large",)),
+        ("test-large-off", "draft4-numfix2-thinking-flip-comparison-1024", ("large",)),
     ],
 )
 def test_the_test_is_asked_like_train_and_validation(

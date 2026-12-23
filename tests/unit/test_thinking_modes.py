@@ -104,6 +104,17 @@ def test_comparison_config_differs_only_in_its_questions() -> None:
     assert changed == {"experiment_id", "data_version", "data_path"}
 
 
+def test_longer_comparison_config_raises_only_the_limit_of_large() -> None:
+    from sayzek.config import load_yaml_config
+
+    base = "configs/experiments/routebench-v1-draft4-numfix2-thinking-flip-comparison"
+    first, longer = (load_yaml_config(_ROOT / f"{base}{end}.yaml") for end in ("", "-1024"))
+    assert longer.pop("experiment_id") == f"{first.pop('experiment_id')}-1024"
+    assert first["tier_sampling_params"]["large"].pop("max_tokens") == 256
+    assert longer["tier_sampling_params"]["large"].pop("max_tokens") == 1024
+    assert longer == first
+
+
 def test_prepare_rejects_a_question_outside_train_and_validation(tmp_path: Path) -> None:
     from scripts.thinking_modes import main
 

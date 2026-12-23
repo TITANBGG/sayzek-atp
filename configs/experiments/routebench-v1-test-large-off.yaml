@@ -1,6 +1,7 @@
 # Task 1.11: second reference of PREREG section 2 (K4), B1 without thinking on the frozen test
-# split. Collect with `--tiers large`, one answer per question, settings of the thinking-off run
-# on train and validation. Same permit as routebench-v1-test-think.
+# split. Collect with `--tiers large`, one answer per question. The limit is that of the comparison
+# answers on train and validation: at 256 tokens the model was cut off in half of them. Short
+# answers never come near it (4 of 1,358 reached 256). Same permit as routebench-v1-test-think.
 schema_version: 1
 
 experiment_id: "routebench-v1-test-large-off"
@@ -23,7 +24,7 @@ sampling_params:
 
 tier_sampling_params:
   large:
-    max_tokens: 256
+    max_tokens: 1024
     chat_template_kwargs:
       enable_thinking: false
 

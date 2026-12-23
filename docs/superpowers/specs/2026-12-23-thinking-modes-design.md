@@ -82,6 +82,25 @@ Neden: kesilen yanıt çoğunlukla boştur ve 0 puan alır. Kesilme düşünen k
 
 Bu ek yazılırken yeni kollarda kaç yanıtın kesildiği biliniyordu (`large` kapalı 4, `small` açık 11, `medium` açık 34), puanlar bilinmiyordu. Eski kolların etkisi val'de hesaplanmıştı: 239 sorunun en çok 3'ü düşüyor, RQ1 tablosunda hiçbir sonuç değişmiyor.
 
+## Ek: karşılaştırma yanıtlarının token sınırı (23 Aralık, akşam)
+
+Büyük model düşünmeden verdiği ilk 116 karşılaştırma yanıtının 56'sını 256 token sınırında yarım bıraktı. Toplama durduruldu. Bu kolun karşılaştırma yanıtları 1.024 token sınırıyla baştan alınır; yapılandırma: `configs/experiments/routebench-v1-draft4-numfix2-thinking-flip-comparison-1024.yaml`.
+
+- `PREREG.md` K4 bu satır için bir sınır yazmıyor. Yarım yanıtlar düşünmesi kapalı B1'i olduğundan zayıf gösterirdi.
+- Testte aynı kol bütün paketlerde 1.024 kullanır. Kısa cevaplı paketlerde sınır zaten bağlamıyor: 1.358 yanıtın yalnızca 4'ü 256 token'a ulaştı.
+- Eski 116 yanıt depoda kalır, hesaba girmez.
+
+Bu ek yazılırken puanlanabilir 1.358 sorunun sonucu biliniyordu. Karşılaştırma yanıtlarının hiçbiri puanlanmamıştı ve okunmamıştı.
+
+## Ek: sonuçtan sonra toplananlar (23 Aralık, akşam)
+
+Birincil fark ilk okumada sonuç verdi ([rapor](../../reports/olcumler/2026-12-23-1.3-dusunme-kipi/README.md)), bu yüzden analiz tekrarlanmaz. Katman tanımını değiştirme önerisi için ([12. karar](../../proje-sahibi/21-ertelenen-kararlar.md)) şunlar toplanır:
+
+1. `small` açık ve `medium` açık kollarının karşılaştırma yanıtları, tek tekrar.
+2. `small` açık kolunun kalan iki tekrarı. Oracle etiketi soru başına üç yanıt istiyor.
+
+İkinci maddedeki yanıtlar yeni etiketler içindir, birincil farkın yerine geçmez.
+
 ## Bütçe
 
 Tek tekrarın tahmini: `large` kapalı 0,5 M, `small` açık 0,9 M, `medium` açık 1,0 M ağırlıklı token; toplam yaklaşık 2,4 M (günlük kota 10 M). Toplayıcı mevcut kota ve kapasite korumalarıyla çalışır, revizyon değişirse durur (Sert Kapı 8). Yanıtlar değişmez depoya eklenir; var olan kayıtların üzerine yazılmaz.

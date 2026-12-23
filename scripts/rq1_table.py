@@ -729,6 +729,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--flip-config", type=Path, help="Experiment that stored tiers in the other thinking mode"
     )
     parser.add_argument(
+        "--flip-comparison-config",
+        type=Path,
+        help="Experiment with its comparison answers, if they were collected with another limit",
+    )
+    parser.add_argument(
         "--flip-tiers", default="large", help="Tiers of that experiment that get a row"
     )
     parser.add_argument(
@@ -796,6 +801,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.flip_config is not None:
         flipped = build_store_context(args.flip_config, args.models, args.store)
+        comparison = args.flip_comparison_config or args.flip_config
+        flipped_comparison = build_store_context(comparison, args.models, args.store)
         judged = {
             (row["item_id"], row["tier"]): float(row["score"])
             for row in (json.loads(args.flip_scores.read_text("utf-8")) if args.flip_scores else [])
@@ -810,7 +817,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if it.scorer_type == "rubric" and score is None:
                     msg = f"The {arm} answer of {it.item_id} has no judge score"
                     raise ValueError(msg)
-                answer = flipped.record(it, tier, 0)
+                run = flipped_comparison if it.scorer_type == "rubric" else flipped
+                answer = run.record(it, tier, 0)
                 scores[it.item_id, arm] = record_score(it, answer) if score is None else score
                 costs[it.item_id, arm] = record_cost(answer, flipped.tiers[tier])
                 answers[it.item_id, arm] = answer
