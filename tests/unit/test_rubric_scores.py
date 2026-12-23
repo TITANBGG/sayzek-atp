@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -56,6 +56,7 @@ class Case:
         answers: dict[str, str],
         *,
         tiers: Sequence[str] = TIERS,
+        stored_as: Mapping[str, str] | None = None,
         **fields: Any,
     ) -> None:
         self.root = tmp_path
@@ -85,7 +86,7 @@ class Case:
                         OutputRecord(
                             content_hash=key,
                             item_id=item.item_id,
-                            tier=tier,
+                            tier=(stored_as or {}).get(tier, tier),
                             model_name=info.name,
                             model_revision=info.revision,
                             sampling_params_json="{}",
@@ -134,6 +135,11 @@ def _by_tier(rows: list[dict[str, Any]]) -> dict[str, float]:
     found = {(row["tier"], row["score"]) for row in rows}
     assert len(found) == len(TIERS), "every question and repeat has the same answer here"
     return dict(found)
+
+
+def test_an_answer_belongs_to_the_tier_that_asks_for_it(tmp_path: Path) -> None:
+    """The middle tier of owner decision 12, option A, reads answers collected as `small`."""
+    assert _by_tier(Case(tmp_path, ANSWERS, stored_as={"medium": "small"}).run()) == FULL
 
 
 def test_every_official_answer_gets_the_share_of_the_lines_it_meets(tmp_path: Path) -> None:

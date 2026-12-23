@@ -121,7 +121,8 @@ def _collect_records_from_config(
                 )
                 rec = store.get(key)
                 if rec is not None:
-                    by_item[item.item_id].append(rec)
+                    # Keys do not hold the tier: another tier may have asked the same request.
+                    by_item[item.item_id].append(rec.model_copy(update={"tier": tier_name}))
     return by_item
 
 
