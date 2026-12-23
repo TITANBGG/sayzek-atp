@@ -2,7 +2,7 @@
 
 **23 Aralık 2026.** Sormadan devam etmemi istediğin için, önemli ama acil olmayan kararları burada biriktiriyorum. Hiçbiri şu anki işi durdurmuyor. Uygun olduğunda kutuları işaretle ve bana "21 numaralı dosyayı doldurdum" de.
 
-Bu kararların hepsi **test bölümü koşulmadan önce** verilmeli.
+Bu kararların hepsi **test bölümü koşulmadan önce** verilmeli. **12. karardan başla:** 1. ve 4. kararları etkiliyor.
 
 ## 1. RQ1'in ana yönlendiricisi hangisi olacak?
 
@@ -16,6 +16,8 @@ Altınlar düzeltilince yönlendiricinin (B3c) "kalite kaybı en fazla 3 puan" i
 **Sonradan eklenen bilgi (23 Aralık):** [Altın denetiminde](../reports/olcumler/2026-12-23-1.2-altin-kontrolu/README.md) basit kural iki ölçütü de her hesapta karşıladı. B3c'nin kalite sonucu ise altınların kalitesine göre değişti. 3 ve 4 numaralı kararlar bunu etkiler, istersen önce onları ver.
 
 **6. aşamadan sonra (23 Aralık):** Önerim A'dan D'ye döndü. Kuralın türü etiketten bilmesi gerekmiyor: istekten tahmin eden sürüm val'deki bütün sorularda aynı kararı verdi. B3c'nin rastgeleye göre kazancının çoğu da görev türünü bilmekten geliyor. [Rapor](../reports/olcumler/2026-12-23-1.4-temel-cizgiler/README.md) Planda RQ1 "en iyi yönlendirici" için yazılı ve val'de en iyisi basit kural, yani D plana da uyuyor.
+
+**4. aşamadan sonra (23 Aralık):** Önerim yine D. 12. kararda A'yı seçersen basit kural sayısal soruları büyük model yerine düşünen küçük modele gönderir, B3c de yeni etiketlerle yeniden eğitilir.
 
 Notun: …
 
@@ -48,6 +50,8 @@ Altınlar temizlenince çıkarım, sınıflandırma ve ajan sorularında küçü
 - [ ] **C.** RQ1 yalnızca sayısal sorulara daraltılsın.
 
 `AUROC ≥ 0,80` hedefini, soruya hiç bakmadan yalnızca görev türünü bilen bir puan da geçiyor (0,89). Hedefi değiştirmiyorum, ama ana tabloda bu taban değeri de yanında vereceğim.
+
+**4. aşamadan sonra (23 Aralık):** Sayısal sorulardaki fark da modelden değil, düşünmekten geliyormuş. Küçük model düşününce 95,5 puan alıyor, büyük model 93,3 ([rapor](../reports/olcumler/2026-12-23-1.3-dusunme-kipi/README.md)). Yani soru seti iki modeli hiçbir pakette ayırmıyor. A'daki denemede büyük model, düşünen küçük modelle karşılaştırılmalı ve 10 puanlık koşul bu fark için aranmalı. Deneme böylece 720 yerine 1.080 çağrı olur.
 
 Notun: …
 
@@ -136,5 +140,17 @@ Notun: …
 - [ ] **A (önerim).** Raporda bu iki sonuç verilsin, Kaggle ölçümü yapılmasın. `PREREG.md`'ye test açılmadan tarihli bir not eklerim.
 - [ ] **B.** A'ya ek olarak Kaggle'a sığan birkaç küçük model ölçülsün. Sayılar bizim modellerimize ait olmaz. Hazırlığı benden, çalıştırması senden.
 - [ ] **C.** Bu görünüm rapordan çıksın, ön kayıttan sapma olarak yazılsın.
+
+Notun: …
+
+## 12. Orta katman hangi model olsun?
+
+[4. aşama](../reports/olcumler/2026-12-23-1.3-dusunme-kipi/README.md) büyük modelin üstünlüğünün düşünme kipinden geldiğini gösterdi. Küçük model düşününce büyük modelin %95 güvenle en çok 1 puan gerisinde kalıyor, ücreti onun %8'i. Bugünkü katmanlarda yalnızca büyük model düşünüyor (`PREREG.md` §2, K4). Testi böyle koşarsak yönlendirici B1'i geçse bile "neden her soruyu düşünen küçük modele sormuyorsunuz?" sorusuna cevabımız olmaz: val'de bu seçenek hem B3c'den hem basit kuraldan daha ucuz ve puanı onlardan düşük değil.
+
+- [ ] **A (önerim).** Orta katman `qwen3.8-flash-next` yerine düşünen `gemma-4-31b` olsun. Yönlendirici böylece "ne zaman düşünmeli?" sorusunu çözer. Val'de basit kural aynı 89,23 puanı B1 maliyetinin %36'sı yerine %5'iyle alıyor. Ortanca yanıt süresi 2 saniye, her soruda düşünülürse 15 saniye. Eksik yanıtları arka planda toplarım, etiketleri, yönlendiricileri ve cascade'i yeniden hesaplarım, `PREREG.md` §2'ye test açılmadan tarihli bir not eklerim. Sana ve D1/D2'ye ek iş çıkmaz. RQ4 pilotu bugünkü modellerle kalır.
+- [ ] **B.** Katmanlar aynı kalsın, teste iki satır eklensin: "hep küçük, düşünerek" ve kipi de seçen basit kural. Raporun sonucu büyük olasılıkla "yönlendirici B1'i geçiyor, ama küçük modeli düşündürmek daha ucuz" olur.
+- [ ] **C.** Hiçbir şey değişmesin, bu ölçüm raporda sınırlılık olarak yazılsın. En güçlü rakibi ana tabloya koymamış oluruz.
+
+RQ1'in ölçütleri (en çok 3 puan kayıp, en az %40 ucuz) üç seçenekte de aynı kalır. 10 Ocak'a kadar karar verirsen yargıç asıl puanlamaya başlamadan her şey hazır olur. Zaman kaybetmemek için A'da gereken yanıtları ücretsiz kotadan şimdiden topluyorum. B'yi seçersen aynı yanıtlar tekrar oynaklığını ölçmeye yarar.
 
 Notun: …

@@ -10,7 +10,7 @@ Zincirin tamamı 23 Aralık'ta denendi: val soruları test yerine geçti ve ayn�
 
 | Son gün | Ne bitmiş olmalı | Kim |
 | :--- | :--- | :--- |
-| 10 Ocak | D1 ve D2'nin dolu dosyaları gelmiş | Sen |
+| 10 Ocak | D1 ve D2'nin dolu dosyaları gelmiş. Orta katmanın modeli seçilmiş ([12. karar](../proje-sahibi/21-ertelenen-kararlar.md)) | Sen |
 | 31 Ocak | [21 numaralı dosyadaki](../proje-sahibi/21-ertelenen-kararlar.md) 1–4., 10. ve 11. kararlar, [19](../proje-sahibi/19-test-boyutu-karsilastirma-karari.md) ve [16](../proje-sahibi/16-test-boyutu-karari.md), yargıç kararları ([17](../proje-sahibi/17-comparison-yargic-kararlari.md)) | Sen |
 | 7 Şubat | Train ve val karşılaştırma puanları, son veri sürümü, test altınlarının denetimi (2. karar) | Ben, denetimi ayrı bir oturum |
 | 10 Şubat Çarşamba | Dondurma, ön kayıt notu, etiket (1–3. adımlar) | Notu ben yazarım, onay ve etiket senden |

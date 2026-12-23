@@ -6,7 +6,9 @@ Yeni özellikler, optimizasyonlar veya kapsam dışı fikirler aktif faza eklenm
 - `2026-12-17` — T09 kararı uygun olursa adım çıkarımını ağ geçidine bağlamayı değerlendir. İkinci bir ajan mimarisinde aktarılabilirlik çalışması ayrı örneklem ve mimari kararı gerektirir.
 
 ## Yönlendirme ve cascade
-- `2026-12-23` — **Görev türü kuralı içinde cascade (Faz 1.5):** Aynı tür içinde zor soruyu ayırdığı gösterilen tek sinyal cascade'in güveni (+2,86 puan [1,03; 4,69]). Sayısal sorularda önce küçük modeli deneyip güven düşükse büyüğe geçen, öteki türlerde küçükte kalan bir politika kuralın maliyetini düşürebilir. Val beş kez kullanıldığı için yalnızca train'de çapraz doğrulamayla denenmeli.
+- `2026-12-23` — **Görev türü kuralı içinde cascade (Faz 1.5):** Aynı tür içinde zor soruyu ayırdığı gösterilen tek sinyal cascade'in güveni (+2,86 puan [1,03; 4,69]). Sayısal sorularda önce küçük modeli deneyip güven düşükse büyüğe geçen, öteki türlerde küçükte kalan bir politika kuralın maliyetini düşürebilir. Val beş kez kullanıldığı için yalnızca train'de çapraz doğrulamayla denenmeli. 4. aşamadan sonra üst basamak büyük model değil, düşünen küçük model olmalı: aynı model, 13 kat ucuz ve puanı büyükle aynı düzeyde.
+- `2026-12-23` — **Düşünme sınırını kısaltma (Faz 1.5):** Düşünen küçük model soru başına ortalama 442 token yazıyor, ortanca süresi 15,8 saniye. Sınır 4.096 yerine 1.024 ya da 2.048 olursa süre ve ücret düşebilir. Yeni bir yapılandırma ve toplama gerektirir.
+- `2026-12-23` — **Ajan adımlarında düşünmeyi kapatma (RQ4):** İlk adımda büyük model düşünmeden 88,3, düşünerek 77,7 puan alıyor, çünkü düşününce bazen hiç araç çağırmıyor. T09 pilotundan sonra adım başına kip seçimi denenebilir.
 - `2026-12-17` — Yönlendiriciyle ilk basamağı seçip cascade ile yükseltmenin kalite ve maliyet etkisi ayrı bir deneyde incelenebilir. T02 üç düzeni ayrı tutar.
 
 ## Önbellek

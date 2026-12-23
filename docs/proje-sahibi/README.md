@@ -8,10 +8,11 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 
 | Ne zaman | İş | Dosya |
 | :--- | :--- | :--- |
-| Bu hafta | Açık PR'ları sırayla birleştir: #79 → #80 → #81 → #82 → #83 → #84 → #85 → #86 → #87 → #88 → #89, sonra 4. aşamanın PR'ı. Her seferinde **Create a merge commit** | GitHub |
+| Bu hafta | Açık PR'ları sırayla birleştir: #79 → #80 → #81 → #82 → #83 → #84 → #85 → #86 → #87 → #88 → #89 → #90. Her seferinde **Create a merge commit** | GitHub |
 | Bu hafta | D1 ve D2'ye altın kontrol kitini ve kalibrasyon sayfalarını ayrı ayrı gönder. İkisi birlikte kişi başına yaklaşık 9–14,5 saat | [22](22-altin-kontrol-kiti.md), [18](18-comparison-kalibrasyon-gonderimi.md) |
-| 4. aşamanın PR'ı açılınca | `runs/` klasörünü harici diske kopyala. Model yanıtlarının başka kopyası yok | [24](24-yedek.md) |
+| Bu hafta | `runs/` klasörünü harici diske kopyala. Model yanıtlarının başka kopyası yok | [24](24-yedek.md) |
 | 4 Ocak 2027 | T09 pilotunun eşiklerini, bütçesini ve kör etiketleyicisini belirle | [15](15-t09-pilot.md) |
+| 10 Ocak | Orta katmanın modelini seç (12. karar). Öteki kararlardan önce bunu ver, birkaçını etkiliyor | [21](21-ertelenen-kararlar.md) |
 | 10 Ocak | D1 ve D2'den dolu dosyaları al | [22](22-altin-kontrol-kiti.md), [18](18-comparison-kalibrasyon-gonderimi.md) |
 | Ocak, yargıç asıl puanlamaya başlamadan | Yargıcın κ kapısı, sağlayıcısı ve bütçesi. Karşılaştırma maddeleri (10. karar) | [17](17-comparison-yargic-kararlari.md), [21](21-ertelenen-kararlar.md) |
 | 31 Ocak, test dondurulmadan | 1–4. ve 11. kararlar, test boyutu | [21](21-ertelenen-kararlar.md), [16](16-test-boyutu-karari.md), [19](19-test-boyutu-karsilastirma-karari.md) |
@@ -45,7 +46,7 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 18 | [18-comparison-kalibrasyon-gonderimi.md](18-comparison-kalibrasyon-gonderimi.md) | Kapsamı ve teslim tarihini belirle, kör sayfaları D1 ve D2’ye ayrı gönder | 10 dk + kişi başına 3 sa 45 dk–7 sa 30 dk (r=0 varsayımı) | [ ] |
 | 19 | [19-test-boyutu-karsilastirma-karari.md](19-test-boyutu-karsilastirma-karari.md) | Test boyutu küçük–büyük farkından mı, yönlendirici–büyük farkından mı hesaplansın (A / B / C, önerim artık B); 16 numaralı karardan önce yanıtla | 5 dk | [ ] |
 | 20 | [20-sayisal-altin-kararlari.md](20-sayisal-altin-kararlari.md) | Cevabı okumaya bağlı 35 sayısal soru için 13 karar. Öneriler uygulandı; yalnızca farklı bir seçenek işaretlediysen bildir | 5 dk | [ ] |
-| 21 | [21-ertelenen-kararlar.md](21-ertelenen-kararlar.md) | Ertelediğim önemli kararlar: RQ1'in ana yönlendiricisi, test altınlarının denetimi, puanlayıcı ve kusurlu altınlar, daha zor sorular, önbelleğin doğrulayıcısı, RQ2 testinin boyutu, sınır durumlar, RQ3 tasarımı, karşılaştırma maddeleri ve bekleyen diğer kararların listesi | 30 dk | [ ] |
+| 21 | [21-ertelenen-kararlar.md](21-ertelenen-kararlar.md) | Ertelediğim önemli kararlar: RQ1'in ana yönlendiricisi, test altınlarının denetimi, puanlayıcı ve kusurlu altınlar, daha zor sorular, önbelleğin doğrulayıcısı, RQ2 testinin boyutu, sınır durumlar, RQ3 tasarımı, karşılaştırma maddeleri, GPU görünümü, orta katmanın modeli ve bekleyen diğer kararların listesi. 12. karardan başla | 30 dk | [ ] |
 | 22 | [22-altin-kontrol-kiti.md](22-altin-kontrol-kiti.md) | 200 soruluk kör altın kontrol kitini D1 ve D2'ye ayrı ayrı gönder, dolu hâllerini geri al | 10 dk (+ kişi başına ~5–7 saat) | [ ] |
 | 23 | [23-routellm-kaggle.md](23-routellm-kaggle.md) | Hazır RouteLLM yönlendiricisini Kaggle'da bir kez çalıştır, çıkan dosyayı geri getir *(acil değil)* | ~15 dk | [ ] |
 | 24 | [24-yedek.md](24-yedek.md) | Model yanıtlarının bulunduğu `runs/` klasörünü bilgisayarın dışına kopyala | 5 dk | [ ] |
