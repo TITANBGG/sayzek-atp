@@ -61,11 +61,14 @@ def extract_embedding_usage(response: Mapping[str, Any]) -> tuple[int, int, floa
     )
     evren = usage.get("evren")
     raw_credits = evren.get("credits_charged_cr") if isinstance(evren, Mapping) else None
-    credits_cr = (
-        float(raw_credits)
-        if isinstance(raw_credits, int | float) and not isinstance(raw_credits, bool)
-        else 0.0
-    )
+    credits_cr = 0.0
+    if isinstance(raw_credits, int | float | str) and not isinstance(raw_credits, bool):
+        try:
+            credits_cr = float(raw_credits)  # EVREN sends the charge as text
+        except ValueError:
+            credits_cr = 0.0
+    if not math.isfinite(credits_cr):
+        credits_cr = 0.0
     return max(0, prompt_tokens), max(0, total_tokens), max(0.0, credits_cr)
 
 

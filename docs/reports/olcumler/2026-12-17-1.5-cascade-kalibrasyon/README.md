@@ -1,5 +1,7 @@
 # Faz 1.5 — Cascade kalibrasyonu (2026-12-17)
 
+> **Güncelleme (23 Aralık 2026):** Sayılar, yanlış sayısal altınlar içeren `v1_draft4` ile hesaplandı. Güncel kalibrasyon [yeniden hesap raporunda](../2026-12-23-1.4-yeniden-hesap/README.md).
+
 ## Yöntem
 
 Kalibrasyon yalnızca train'de yapıldı; val yalnızca son kontrol için kullanıldı. `state_match` skorları scorer v1.4 ile hizalandı: `first_step` override'ı, resmi etiketli 1.376 öğede 0 uyuşmazlık. Test öğeleri okunmadı. Train'de 1.456 öğe içinden 324 comparison ertelendi; kalibrasyon örneklemi `1132` öğeydi.

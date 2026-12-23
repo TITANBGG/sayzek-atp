@@ -1,5 +1,7 @@
 # Faz 1.1 — Val verisinden test boyutu önerisi (2026-12-17)
 
+> **Güncelleme (23 Aralık 2026):** Bu hesap, yanlış sayısal altınlar içeren `v1_draft4` ile yapıldı. Düzeltilmiş veride öneri 2.816 değil **3.154** öğe; ayrıntı [yeniden hesap raporunda](../2026-12-23-1.4-yeniden-hesap/README.md).
+
 Bu, etiket toplamaktan bağımsız bir güç hesabıdır. `PREREG.md` §4c'de val/test görülmeden önce sabitlenen kural aynen uygulandı: ilk oracle tekrarı, `δ_max=3`, `α=0.05`, güç `%80`, en az 400 test öğesi, `ICC_used=max(ICC_val,0.25)`, test payı `%40`.
 
 Girdi, yalnızca güvenli validation item listesiyle eşleştirilen 312 val öğesidir. `comparison` scorer'ı ertelendiği için 68 öğe çıkarıldı; 244 öğe puanlandı. Skor farkı küçük−büyük model olarak, katman bazında ilk tekrar için hesaplandı. `state_match` puanları scorer v1.4 `first_step` ile üretildi.

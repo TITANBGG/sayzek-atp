@@ -5,6 +5,7 @@ Bu klasör TR-RouteBench, TR-CacheBench ve Faz 0 mikro pilot verileri ile veri �
 ## Dizin Yapısı
 - `schema/`: JSON Schema / doğrulama tanımları (`template_id` ve `source_group_id` alanları **zorunludur**).
 - `pilot/`: Faz 0 100 soruluk mikro pilot verileri.
+- `cachebench/`: Önbellek çiftleri. `dev_pool_1.jsonl` yalnızca geliştirme içindir; test bölümüne girmez. Cümleleri bir dil modeli yazdı, bir ajan etiketleri görmeden denetledi, **insan onayı yok**. Denetimde elenen çiftler `dev_pool_1.dropped.jsonl`, sayılar ve SHA-256 `dev_pool_1.meta.json` içinde.
 - `*/test/`: Dondurulmuş test kümeleri **salt okunurdur** ve SHA-256 hash'leri [README.md](../README.md) içinde yayımlanır.
 
 ## Zorunlu Veri Bütünlüğü Kuralları

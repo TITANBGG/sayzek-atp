@@ -3,11 +3,11 @@
 Türkçe sorgular ve çok adımlı ajan hatları için zorluk temelli yönlendirme ve Türkçe morfolojiye duyarlı anlamsal önbellek sunan, açık kaynaklı, OpenAI uyumlu LLM ağ geçidi ve tekrarlanabilir deney seti.
 
 > [!NOTE]
-> Bu repo şu anda **Faz 0** aşamasındadır. Yönlendirici, cascade, önbellek ve morfoloji guard modülleri ilgili faz ve ön kapılar (ADR-004, ADR-006) kabul edildikten sonra eklenecektir.
+> Bu repo şu anda **Faz 1** aşamasındadır. Ağ geçidi, yönlendiriciler, cascade ve önbellek modülleri çalışıyor. Morfoloji guard'ı ve ajan modülü kendi ön kapılarını (Sert Kapı 6, ADR-008) bekliyor. Güncel sonuçlar: [RQ1 tabloları](docs/reports/olcumler/2026-12-23-1.4-temel-cizgiler/README.md) ve [önbelleğin geliştirme ölçümü](docs/reports/olcumler/2026-12-23-2.4-onbellek-parafraz/README.md).
 
 ## 5 Dakikada Çalıştır
 
-> Kurulum ve çalışma iskeleti **Görev B** ile eklenecektir; aşağıdaki komutlar hedef sözleşmedir.
+> `make` kurulu değilse (Windows) aynı işi yapan `uv run` komutları [AGENTS.md](AGENTS.md) içindedir.
 
 1. Ortamı ve geliştirme bağımlılıklarını kurun:
    ```bash
@@ -17,11 +17,11 @@ Türkçe sorgular ve çok adımlı ajan hatları için zorluk temelli yönlendir
    ```bash
    make check
    ```
-3. Yerel ağ geçidini (`localhost`, Ollama profili) başlatın:
+3. Ağ geçidini `127.0.0.1:8000` üzerinde başlatın (yanıtlar EVREN API'sinden gelir, anahtar `SAYZEK_UPSTREAM_API_KEY` ortam değişkeninden okunur):
    ```bash
    make dev
    ```
-4. L1 tekrarlanabilirlik (değişmez çıktı deposundan ve JSONL telemetriden tabloları GPU'suz üretme, ≤ 15 dk):
+4. RQ1 tablolarını kayıtlı yanıtlardan yeniden üretin (GPU ve model çağrısı yok, ≤ 15 dk). Kayıtlı yanıtlar ve embedding'ler Git'te değildir; proje sahibinden alınan girdi paketi önce depo köküne açılır. Komut girdilerin SHA-256 özetini denetler, tabloları yayımlanmış sürümle karşılaştırır ve fark varsa hata verir:
    ```bash
    make reproduce
    ```

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import math
+import random
 from pathlib import Path
 
 import pytest
@@ -217,6 +220,40 @@ def test_embedding_logistic_router_fit_serialization_and_errors() -> None:
         no_embed_router.score("x")
 
 
+def test_embedding_logistic_router_follows_the_batch_gradient_definition() -> None:
+    """The trained weights equal batch gradient descent written out question by question."""
+    rng = random.Random(7)
+    order = ("small", "medium", "large")
+    xs = [[rng.gauss(0.0, 1.0) for _ in range(5)] for _ in range(12)]
+    ys = [order[rng.randrange(3)] for _ in xs]
+    l2, lr, epochs = 0.3, 0.4, 25
+
+    weights = [[0.0] * 5 for _ in order]
+    bias = [0.0] * 3
+    for _ in range(epochs):
+        grad_w = [[l2 * w for w in row] for row in weights]
+        grad_b = [0.0] * 3
+        for x, y in zip(xs, ys, strict=True):
+            logits = [b + math.sumprod(row, x) for row, b in zip(weights, bias, strict=True)]
+            total = sum(math.exp(z) for z in logits)
+            for c, tier in enumerate(order):
+                error = math.exp(logits[c]) / total - (tier == y)
+                grad_b[c] += error
+                grad_w[c] = [g + error * v for g, v in zip(grad_w[c], x, strict=True)]
+        bias = [b - lr * g / len(xs) for b, g in zip(bias, grad_b, strict=True)]
+        weights = [
+            [w - lr * g / len(xs) for w, g in zip(row, grad, strict=True)]
+            for row, grad in zip(weights, grad_w, strict=True)
+        ]
+
+    router = EmbeddingLogisticRouter(_sample_tiers()).fit(xs, ys, l2=l2, lr=lr, epochs=epochs)
+    fitted = router.to_dict()
+    assert fitted["bias"] == pytest.approx(bias, abs=1e-12)
+    for got, expected in zip(fitted["weights"], weights, strict=True):
+        assert got == pytest.approx(expected, abs=1e-12)
+    json.dumps(fitted)  # plain floats, not array types
+
+
 def test_knn_embedding_router_fit_ties_and_serialization() -> None:
     """Tests top-k cosine voting, deterministic ties, serialization, and dim guards."""
     tiers = _sample_tiers()
@@ -251,6 +288,27 @@ def test_knn_embedding_router_fit_ties_and_serialization() -> None:
         router.score("bad", RoutingContext(embedding=[1.0, 2.0, 3.0]))
     with pytest.raises(ValueError, match="zero-norm"):
         router.score("zero", RoutingContext(embedding=[0.0, 0.0]))
+
+
+def test_knn_votes_follow_the_cosine_definition() -> None:
+    """Votes of the k most similar references, written out reference by reference."""
+    rng = random.Random(11)
+    order = ("small", "medium", "large")
+    refs = [[rng.gauss(0.0, 1.0) for _ in range(6)] for _ in range(20)]
+    labels = [order[rng.randrange(3)] for _ in refs]
+    query = [rng.gauss(0.0, 1.0) for _ in range(6)]
+
+    def cosine(ref: list[float]) -> float:
+        return math.sumprod(query, ref) / math.hypot(*query) / math.hypot(*ref)
+
+    nearest = sorted(((cosine(ref), tier) for ref, tier in zip(refs, labels, strict=True)))[-5:]
+    votes = {t: sum(math.exp(sim / 0.2) for sim, tier in nearest if tier == t) for t in order}
+    expected = {t: vote / sum(votes.values()) for t, vote in votes.items()}
+
+    router = KnnEmbeddingRouter(_sample_tiers(), k=5, temperature=0.2).fit(refs, labels)
+    decision = router.score("q", RoutingContext(embedding=query))
+    assert decision.probabilities == pytest.approx(expected, abs=1e-12)
+    assert decision.features["top_similarity"] == pytest.approx(nearest[-1][0], abs=1e-12)
 
 
 def test_router_validation_and_fit_guards() -> None:

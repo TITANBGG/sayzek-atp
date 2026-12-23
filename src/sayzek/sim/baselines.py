@@ -584,7 +584,12 @@ def run_offline_baselines(
     request_logprobs: bool = True,
     top_logprobs: int = 5,
 ) -> BaselineComparisonReport:
-    """Execute offline comparison across B0, B1, B2, B3a/B3b routers, B4 cascade, and B6."""
+    """Execute offline comparison across B0, B1, B2, B3b/B3c routers, B4 cascade, and B6.
+
+    The kNN router is B3b and our own routers are B3c; B3a is the pretrained RouteLLM router,
+    which does not run here. The B2 row is one random draw that copies the tier mix of the first
+    router only (or `b2_target_tier_probs`), so it is not a baseline for the other rows.
+    """
     if not tier_order:
         msg = "tier_order must be non-empty"
         raise ValueError(msg)
@@ -643,7 +648,7 @@ def run_offline_baselines(
 
     router_outputs: list[tuple[str, dict[str, str], list[float]]] = []
     for router in routers:
-        prefix = "B3b" if isinstance(router, KnnEmbeddingRouter) else "B3a"
+        prefix = "B3b" if isinstance(router, KnnEmbeddingRouter) else "B3c"
         selected_map: dict[str, str] = {}
         suff_scores: list[float] = []
         for item in items:

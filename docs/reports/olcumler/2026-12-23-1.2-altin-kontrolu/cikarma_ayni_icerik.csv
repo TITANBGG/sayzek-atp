@@ -1,0 +1,188 @@
+item_id,soru,altin,cevap,kabul,neden
+rb1-ext-001-02,Sınav hazırlık görevi kime devredilmiştir?,Emre Yalçın,Uzman Yardımcısı Emre Yalçın,evet,aynı içerik
+rb1-ext-001-03,Sınavın ilk planlanan tarihi hangi gerekçeyle geçersiz sayılmıştır?,salon tahsisinin iptal edildiğini,Salon tahsisinin iptali,evet,aynı içerik
+rb1-ext-001-03,Sınavın ilk planlanan tarihi hangi gerekçeyle geçersiz sayılmıştır?,salon tahsisinin iptal edildiğini,Salon tahsisinin iptal edilmesi,evet,aynı içerik
+rb1-ext-002-02,İkinci revizyonun onay yetkisi kime devredildi?,Kerem Alpay,Satın Alma Müdürü Kerem Alpay,evet,aynı içerik
+rb1-ext-002-03,İkinci revizyonda hangi kalem tamamen iptal edildi ve bu kalemin tutarı hangi faturanın düzeltmesinde kullanılacak?,soğuk hava deposu,"Soğuk hava deposu, nisan faturası",evet,"altın eksik: sorunun yalnızca bir yarısını yanıtlıyor, cevap ikisini de"
+rb1-ext-002-03,İkinci revizyonda hangi kalem tamamen iptal edildi ve bu kalemin tutarı hangi faturanın düzeltmesinde kullanılacak?,soğuk hava deposu,Soğuk hava deposu kalemi; nisan faturası,evet,"altın eksik: sorunun yalnızca bir yarısını yanıtlıyor, cevap ikisini de"
+rb1-ext-002-03,İkinci revizyonda hangi kalem tamamen iptal edildi ve bu kalemin tutarı hangi faturanın düzeltmesinde kullanılacak?,soğuk hava deposu,Soğuk hava deposu kalemi; nisan faturası (mart faturasındaki tutar nisan faturasından düşülecek),evet,"altın eksik: sorunun yalnızca bir yarısını yanıtlıyor, cevap ikisini de"
+rb1-ext-002-03,İkinci revizyonda hangi kalem tamamen iptal edildi ve bu kalemin tutarı hangi faturanın düzeltmesinde kullanılacak?,soğuk hava deposu,Soğuk hava deposu kalemi; Mart faturasındaki tutarın Nisan faturasından düşülmesinde,evet,"altın eksik: sorunun yalnızca bir yarısını yanıtlıyor, cevap ikisini de"
+rb1-ext-002-03,İkinci revizyonda hangi kalem tamamen iptal edildi ve bu kalemin tutarı hangi faturanın düzeltmesinde kullanılacak?,soğuk hava deposu,Soğuk hava deposu; nisan,evet,"altın eksik: sorunun yalnızca bir yarısını yanıtlıyor, cevap ikisini de"
+rb1-ext-003-01,MR cihazındaki arızalı parça hangisidir?,basınç sensörü,Soğutma ünitesindeki basınç sensörü,evet,aynı içerik
+rb1-ext-005-01,Forklift kiralama sözleşmesinin yenilenmesi görevi başlangıçta hangi tarihe kadar tamamlanmalıydı?,20 Mart 2025,14 Mart 2025,hayir,"Duyurunun tarihi, istenen son tarih değil"
+rb1-ext-010-01,İlk revizyonda jeneratör yataklarının teslim süresi kaç iş günü olarak belirlenmişti?,15 iş günü,15,evet,aynı içerik
+rb1-ext-010-02,İkinci revizyonda teslim süresi kaç iş gününe çıkarıldı?,25 iş günü,25,evet,aynı içerik
+rb1-ext-010-03,Fırtına koşullarında müdahale süresi kaç saate uzatılacaktır?,72 saat,72,evet,aynı içerik
+rb1-ext-010-04,Yedek parça stok sorumluluğu hangi tarafa devredildi?,işletmeci,İşletmeciye (Mavi Rüzgar A.Ş.),evet,aynı içerik
+rb1-ext-010-04,Yedek parça stok sorumluluğu hangi tarafa devredildi?,işletmeci,Mavi Rüzgar A.Ş.,evet,aynı içerik
+rb1-ext-010-04,Yedek parça stok sorumluluğu hangi tarafa devredildi?,işletmeci,İşletmeci (Mavi Rüzgar A.Ş.),evet,aynı içerik
+rb1-ext-013-04,İleri Denizcilik Sertifikası yenileme kursu neden iptal edildi?,yeni eğitmen ataması yapılamadığı,Yeni eğitmen ataması yapılamaması,evet,aynı içerik
+rb1-ext-022-02,Teslimatın 12 Ocak'a ertelenmesini kim talep etmiştir?,Deniz Yıldız,Depo sorumlusu Deniz Yıldız,evet,aynı içerik
+rb1-ext-022-02,Teslimatın 12 Ocak'a ertelenmesini kim talep etmiştir?,Deniz Yıldız,Deniz Yıldız (depo sorumlusu),evet,aynı içerik
+rb1-ext-022-04,"Vardiya şefi Selin Kaya, teslimatın ertelenmesini neden istemiştir?",personel eğitimde olacaktı,O gün tüm personelin eğitimde olması,evet,aynı içerik
+rb1-ext-022-04,"Vardiya şefi Selin Kaya, teslimatın ertelenmesini neden istemiştir?",personel eğitimde olacaktı,O gün (12 Ocak) tüm personelin eğitimde olacak olması,evet,aynı içerik
+rb1-ext-022-04,"Vardiya şefi Selin Kaya, teslimatın ertelenmesini neden istemiştir?",personel eğitimde olacaktı,O gün tüm personel eğitimde olacağı için,evet,aynı içerik
+rb1-ext-022-04,"Vardiya şefi Selin Kaya, teslimatın ertelenmesini neden istemiştir?",personel eğitimde olacaktı,Tüm personelin o gün (12 Ocak) eğitimde olması,evet,aynı içerik
+rb1-ext-022-04,"Vardiya şefi Selin Kaya, teslimatın ertelenmesini neden istemiştir?",personel eğitimde olacaktı,Tüm personelin 12 Ocak'ta eğitimde olması,evet,aynı içerik
+rb1-ext-022-04,"Vardiya şefi Selin Kaya, teslimatın ertelenmesini neden istemiştir?",personel eğitimde olacaktı,13 Ocak'ta tüm personelin eğitimde olması,hayir,"Eğitim 12 Ocak'ta, 13 Ocak'ta değil"
+rb1-ext-022-04,"Vardiya şefi Selin Kaya, teslimatın ertelenmesini neden istemiştir?",personel eğitimde olacaktı,Tüm personelin eğitimde olması,evet,aynı içerik
+rb1-ext-026-01,Tehlikeli atık bertaraf sorumluluğu hangi revizyonla YeşilDönüşüm'e devredilmiştir?,İlk revizyon,İlk revizyon (15 Mayıs 2025),evet,aynı içerik
+rb1-ext-026-01,Tehlikeli atık bertaraf sorumluluğu hangi revizyonla YeşilDönüşüm'e devredilmiştir?,İlk revizyon,Birinci revizyon,evet,aynı içerik
+rb1-ext-026-03,İkinci revizyonla MaviKantar-7 model baskülün bakım sorumluluğu hangi tarafa verilmiştir?,YeşilDönüşüm,YeşilDönüşüm Atık Yönetimi Ltd. Şti.,evet,aynı içerik
+rb1-ext-027-04,"Tutanağa göre, değişim sonrası garanti süresi içinde arıza tekrarlarsa hangi bedel iade edilecektir?",parça bedelinin,Parça bedeli,evet,aynı içerik
+rb1-ext-028-04,Çınar Şubesi'ndeki personel rotasyonu neden iptal edilmiştir?,yeni atanan müdürün göreve başlamasıyla,Yeni atanan müdürün göreve başlaması nedeniyle.,evet,aynı içerik
+rb1-ext-032-02,Mehmet Demir'in izin talebi neden iptal edildi?,onay süreci tamamlanmadığı için,Enerji yönetim yazılımındaki onay sürecinin tamamlanmaması nedeniyle.,evet,aynı içerik
+rb1-ext-032-02,Mehmet Demir'in izin talebi neden iptal edildi?,onay süreci tamamlanmadığı için,Otelin enerji yönetim yazılımındaki onay süreci tamamlanmadığı için.,evet,aynı içerik
+rb1-ext-032-02,Mehmet Demir'in izin talebi neden iptal edildi?,onay süreci tamamlanmadığı için,Otelin enerji yönetim yazılımındaki onay sürecinin tamamlanmaması,evet,aynı içerik
+rb1-ext-032-02,Mehmet Demir'in izin talebi neden iptal edildi?,onay süreci tamamlanmadığı için,Otellerin enerji yönetim yazılımındaki onay sürecinin tamamlanmaması,evet,aynı içerik
+rb1-ext-032-02,Mehmet Demir'in izin talebi neden iptal edildi?,onay süreci tamamlanmadığı için,Enerji yönetim yazılımındaki onay sürecinin tamamlanmaması,evet,aynı içerik
+rb1-ext-032-04,Enerji tasarrufu denetimi için Bodrum'a gelecek kişi hangi şubeden geliyor?,Antalya şubesi,Antalya,evet,aynı içerik
+rb1-ext-033-01,Kaç adet elektrikli servis aracı kiralanacaktır?,12 adet,12,evet,aynı içerik
+rb1-ext-039-01,Denetimde hangi bloktaki aydınlatma panosunun arızalı olduğu tespit edildi?,3. bloktaki,3. blok,evet,aynı içerik
+rb1-ext-040-02,Liman Şube'de iptal edilen kalibrasyon görevi yerine hangi şubeden personel atandı?,Çınar Şube,Çınar Şube'den Ceren Yılmaz.,evet,aynı içerik
+rb1-ext-046-04,2025 yılı için planlanan ara denetim hangi gerekçeyle iptal edilmiştir?,tarafların karşılıklı mutabakatıyla,Tarafların karşılıklı mutabakatı,evet,aynı içerik
+rb1-ext-055-02,Kerem Aksoy’un izinli olması nedeniyle görev kime devredilmiştir?,Aylin Demir,Kalite teknisyeni Aylin Demir,evet,aynı içerik
+rb1-ext-055-03,Selin Yıldırım hangi tarihte imha sürecini başlatmak yerine test seçeneğini onaylamıştır?,17 Mart,14 Mart 2025,evet,başka okuma: soru onayın ya da imhanın tarihini soruyor olabilir
+rb1-ext-060-03,Fethiye şubesinde sigorta poliçesi iptali hangi koşulda cezasız kabul edildi?,poliçe başlangıç tarihinden önce,Poliçe başlangıç tarihinden önce iptal talebinde bulunulması,evet,aynı içerik
+rb1-ext-060-04,Personel izin talepleri en az ne kadar önceden bildirilmeli?,üç gün,En az üç gün önceden,evet,aynı içerik
+rb1-ext-060-04,Personel izin talepleri en az ne kadar önceden bildirilmeli?,üç gün,En az üç gün,evet,aynı içerik
+rb1-ext-061-02,Yedek parça talebinin teslim tarihi hangi gerekçeyle ertelendi?,onay sürecindeki gecikme,Üst yönetimin onay sürecindeki gecikme,evet,aynı içerik
+rb1-ext-065-03,Burak Yıldız devir tarihine kadar hangi vardiyada numune kontrolü yapacak?,gündüz vardiyası,Gündüz vardiyasında,evet,aynı içerik
+rb1-ext-066-01,İlk revizyonda garanti süresi kaç aya uzatılmıştır?,18 ay,18,evet,aynı içerik
+rb1-ext-066-03,"Mahkeme, ikinci revizyonun geçerliliği ve değişim hakkının süresi hakkında ne tespit etmiştir?",6 ay ile sınırlı olduğu,İkinci revizyonun taraflarca usulüne uygun kabul edildiği (geçerli olduğu); değişim hakkının yalnızca ilk 6 ay ile sınırlı olduğu.,evet,"altın eksik: sorunun yalnızca bir yarısını yanıtlıyor, cevap ikisini de"
+rb1-ext-066-03,"Mahkeme, ikinci revizyonun geçerliliği ve değişim hakkının süresi hakkında ne tespit etmiştir?",6 ay ile sınırlı olduğu,İkinci revizyonun usulüne uygun kabul edildiği ve değişim hakkının 6 ay ile sınırlı olduğu.,evet,"altın eksik: sorunun yalnızca bir yarısını yanıtlıyor, cevap ikisini de"
+rb1-ext-066-03,"Mahkeme, ikinci revizyonun geçerliliği ve değişim hakkının süresi hakkında ne tespit etmiştir?",6 ay ile sınırlı olduğu,İkinci revizyon: geçerli (taraflarca usulüne uygun kabul edildi); değişim hakkı: 6 ay ile sınırlı.,evet,"altın eksik: sorunun yalnızca bir yarısını yanıtlıyor, cevap ikisini de"
+rb1-ext-066-03,"Mahkeme, ikinci revizyonun geçerliliği ve değişim hakkının süresi hakkında ne tespit etmiştir?",6 ay ile sınırlı olduğu,İkinci revizyonun taraflarca usulüne uygun kabul edildiği ve değişim hakkının 6 ay ile sınırlı olduğu,evet,"altın eksik: sorunun yalnızca bir yarısını yanıtlıyor, cevap ikisini de"
+rb1-ext-066-03,"Mahkeme, ikinci revizyonun geçerliliği ve değişim hakkının süresi hakkında ne tespit etmiştir?",6 ay ile sınırlı olduğu,İkinci revizyon geçerli (taraflarca usulüne uygun kabul edilmiş); değişim hakkı 6 ay ile sınırlı.,evet,"altın eksik: sorunun yalnızca bir yarısını yanıtlıyor, cevap ikisini de"
+rb1-ext-066-03,"Mahkeme, ikinci revizyonun geçerliliği ve değişim hakkının süresi hakkında ne tespit etmiştir?",6 ay ile sınırlı olduğu,İkinci revizyonun taraflarca usulüne uygun kabul edildiğini ve değişim hakkının 6 ay ile sınırlı olduğunu,evet,"altın eksik: sorunun yalnızca bir yarısını yanıtlıyor, cevap ikisini de"
+rb1-ext-070-01,İlk revizyonla acil arıza müdahale süresi kaç saate indirilmiştir?,24 saat,24,evet,aynı içerik
+rb1-ext-070-02,Yedek parça taleplerinin karşılanma süresi en geç kaç iş günüdür?,3 iş günü,3,evet,aynı içerik
+rb1-ext-072-01,Merkez Şube'den kaç personel geçici olarak Gölbaşı Şubesi'ne atanmıştır?,iki personel,2,evet,aynı içerik
+rb1-ext-072-01,Merkez Şube'den kaç personel geçici olarak Gölbaşı Şubesi'ne atanmıştır?,iki personel,İki,evet,aynı içerik
+rb1-ext-075-02,Üçüncü makinenin kartuş değişimi neden iptal edilmiştir?,atık su geri kazanım hattının bakımıyla çakıştığı,Atık su geri kazanım hattının bakımıyla çakışması nedeniyle,evet,aynı içerik
+rb1-ext-075-04,19 Mart'taki değişim sırasında makine operatörlerinin hangi eğitimi tamamlamış olması gerekmektedir?,güvenlik eğitimini,Güvenlik eğitimi,evet,aynı içerik
+rb1-ext-077-01,Dijital Arşiv Tarama Projesi ihalesinin teknik şartnamesini hazırlama görevi kime devredilmiştir?,Baran Yıldız,Uzman Yardımcısı Baran Yıldız,evet,aynı içerik
+rb1-ext-082-02,İkinci revizyonda teslimat tarihi ile ilgili ne karar alınmıştır?,önceki erteleme iptal edilerek teslimatın 5 Nisan'da yapılmasına,Önceki erteleme iptal edildi; teslimat 5 Nisan'da yapılacak.,evet,aynı içerik
+rb1-ext-082-02,İkinci revizyonda teslimat tarihi ile ilgili ne karar alınmıştır?,önceki erteleme iptal edilerek teslimatın 5 Nisan'da yapılmasına,Teslimatın 5 Nisan'da yapılmasına karar verildi.,evet,aynı içerik
+rb1-ext-082-02,İkinci revizyonda teslimat tarihi ile ilgili ne karar alınmıştır?,önceki erteleme iptal edilerek teslimatın 5 Nisan'da yapılmasına,Önceki erteleme iptal edildi; teslimat 5 Nisan'a alındı.,evet,aynı içerik
+rb1-ext-082-02,İkinci revizyonda teslimat tarihi ile ilgili ne karar alınmıştır?,önceki erteleme iptal edilerek teslimatın 5 Nisan'da yapılmasına,Teslimatın 5 Nisan'da yapılmasına karar verilmiştir.,evet,aynı içerik
+rb1-ext-082-02,İkinci revizyonda teslimat tarihi ile ilgili ne karar alınmıştır?,önceki erteleme iptal edilerek teslimatın 5 Nisan'da yapılmasına,Teslimatın 5 Nisan'da yapılması (önceki erteleme iptal edildi),evet,aynı içerik
+rb1-ext-082-02,İkinci revizyonda teslimat tarihi ile ilgili ne karar alınmıştır?,önceki erteleme iptal edilerek teslimatın 5 Nisan'da yapılmasına,5 Nisan,evet,aynı içerik
+rb1-ext-086-02,İkinci revizyonla kompresör bakım sorumluluğu hangi tarafa devredilmiştir?,Kuzeyova,Kuzeyova Tarım Kooperatifi,evet,aynı içerik
+rb1-ext-087-02,Tatbikatın ilk planlanan tarihi hangi gündü?,14 Mart,Cuma (14 Mart 2025),evet,aynı içerik
+rb1-ext-087-02,Tatbikatın ilk planlanan tarihi hangi gündü?,14 Mart,Cuma,hayir,"Tarih yerine gün adı, metinde geçmiyor"
+rb1-ext-087-03,Panelin son kontrolü kime devredilmiştir?,Banu Erdem,Teknisyen Banu Erdem'e devredilmiştir.,evet,aynı içerik
+rb1-ext-087-04,İkinci arıza nedeniyle tatbikatın durumu ne olmuştur?,iptal edildi,İptal edildi; yeni tarih belirlenmedi.,evet,aynı içerik
+rb1-ext-087-04,İkinci arıza nedeniyle tatbikatın durumu ne olmuştur?,iptal edildi,İptal edildi (arıza giderilene kadar); yeni tarih belirlenmedi.,evet,aynı içerik
+rb1-ext-087-04,İkinci arıza nedeniyle tatbikatın durumu ne olmuştur?,iptal edildi,Tatbikat iptal edildi ve yeni tarih belirlenmedi,evet,aynı içerik
+rb1-ext-087-04,İkinci arıza nedeniyle tatbikatın durumu ne olmuştur?,iptal edildi,İptal edildi ve yeni tarih belirlenmedi,evet,aynı içerik
+rb1-ext-090-02,Stok ve raf ömrü takibi sorumluluğu ikinci revizyonla hangi tarafa devredilmiştir?,Ladin Tekstil,Ladin Tekstil A.Ş.,evet,aynı içerik
+rb1-ext-091-02,"Selin Yıldız, 14 Mart’taki denetimde hangi parçanın değişimini onayladı?",iş mili yatağı,Üçüncü tezgahın iş mili yatağı,evet,aynı içerik
+rb1-ext-098-01,Yeşilova Tarım Kooperatifi hangi şirketle tedarik sözleşmesi imzalamıştır?,Buzkule Lojistik A.Ş.,Bukuule Lojistik A.Ş.,hayir,Şirket adı yanlış yazılmış
+rb1-ext-098-01,Yeşilova Tarım Kooperatifi hangi şirketle tedarik sözleşmesi imzalamıştır?,Buzkule Lojistik A.Ş.,Bukule Lojistik A.Ş.,hayir,Şirket adı yanlış yazılmış
+rb1-ext-099-03,Merkez müdürüne göre garanti kapsamı hangi durumu kapsamaktadır?,yalnızca ilk değişimi,Yalnızca ilk değişim,evet,aynı içerik
+rb1-ext-101-04,"KargoNet yönetimi, denetim öncesinde tüm raf ömrü kontrollerinin hangi tarihte tamamlanmasını istedi?",22 Mart,22 Mart'tan önce,evet,aynı içerik
+rb1-ext-104-04,Beşiktaş şubesinde iptal edilen eğitimin yerine hangi şubede toplantı yapılacaktır?,Üsküdar şubesi,Üsküdar,evet,aynı içerik
+rb1-ext-105-02,Acil durum tatbikatı hangi tarihe ertelenmiştir?,26 Mayıs 2025,19 Mayıs 2025,evet,"başka okuma: metin 19 Mayıs için 'ertelendi' diyor, 26 Mayıs son karar"
+rb1-ext-107-01,Servis tutanağına göre arızalı RFID okuyucunun yerine ne takılmıştır?,yedek okuyucu,Yedek okuyucu (geçici olarak),evet,aynı içerik
+rb1-ext-107-01,Servis tutanağına göre arızalı RFID okuyucunun yerine ne takılmıştır?,yedek okuyucu,Geçici olarak yedek okuyucu,evet,aynı içerik
+rb1-ext-107-01,Servis tutanağına göre arızalı RFID okuyucunun yerine ne takılmıştır?,yedek okuyucu,Yedek (geçici) RFID okuyucu,evet,aynı içerik
+rb1-ext-107-03,"Kontrol toplantısında, geçici okuyucunun çalışır durumda kalacağı süre boyunca ödünç verme işlemleri nasıl yapılacaktır?",manuel yapılacağı,Manuel,evet,aynı içerik
+rb1-ext-107-03,"Kontrol toplantısında, geçici okuyucunun çalışır durumda kalacağı süre boyunca ödünç verme işlemleri nasıl yapılacaktır?",manuel yapılacağı,Manuel yapılacaktır.,evet,aynı içerik
+rb1-ext-107-03,"Kontrol toplantısında, geçici okuyucunun çalışır durumda kalacağı süre boyunca ödünç verme işlemleri nasıl yapılacaktır?",manuel yapılacağı,Manuel olarak.,evet,aynı içerik
+rb1-ext-107-03,"Kontrol toplantısında, geçici okuyucunun çalışır durumda kalacağı süre boyunca ödünç verme işlemleri nasıl yapılacaktır?",manuel yapılacağı,Manuel olarak yapılacaktır.,evet,aynı içerik
+rb1-ext-116-03,Teslimat takvimi kaç gün öne alınmıştır?,iki gün,2 gün,evet,aynı içerik
+rb1-ext-116-03,Teslimat takvimi kaç gün öne alınmıştır?,iki gün,2,evet,aynı içerik
+rb1-ext-116-04,Onur Demir'in görevi iptal edildikten sonra yerine kim atanmıştır?,kimse atanmadı,Kimse,evet,aynı içerik
+rb1-ext-116-04,Onur Demir'in görevi iptal edildikten sonra yerine kim atanmıştır?,kimse atanmadı,Kimse atanmamıştır,evet,aynı içerik
+rb1-ext-118-01,Sözleşmenin ilk revizyonunda belge kontrol süresi kaç iş gününe çıkarılmıştır?,15 iş günü,15,evet,aynı içerik
+rb1-ext-118-03,İkinci revizyonla belge kontrol süresi kaç iş günü olarak yeniden belirlenmiştir?,8 iş günü,8,evet,aynı içerik
+rb1-ext-120-04,Son atama listesi hangi tarihte onaylanmıştır?,16 Şubat,15 Şubat,evet,"altın yanlış: liste 15 Şubat'taki toplantıda onaylanmış, 16 Şubat sınavların günü"
+rb1-ext-120-04,Son atama listesi hangi tarihte onaylanmıştır?,16 Şubat,16 Şubat,hayir,Altınla aynı ama altın yanlış
+rb1-ext-123-04,Yedek yazıcının devreye alınamamasının nedeni nedir?,yeterli toner bulunmadığı,Yedek parça deposunda yeterli toner bulunmaması,evet,aynı içerik
+rb1-ext-125-01,Yedek parça taleplerini onaylama yetkisi 12 Mart'tan itibaren kime devredildi?,Kerem Aksoy,Kerem Aksoy (Bakım Atölyesi Sorumlusu),evet,aynı içerik
+rb1-ext-125-01,Yedek parça taleplerini onaylama yetkisi 12 Mart'tan itibaren kime devredildi?,Kerem Aksoy,Bakım Atölyesi Sorumlusu Kerem Aksoy,evet,aynı içerik
+rb1-ext-127-01,Hangi numaralı terminaldeki barkod okuyucu arızalanmıştır?,12 numaralı numune kabul terminali,12,evet,aynı içerik
+rb1-ext-127-01,Hangi numaralı terminaldeki barkod okuyucu arızalanmıştır?,12 numaralı numune kabul terminali,12 numaralı terminal,evet,aynı içerik
+rb1-ext-130-02,İkinci revizyonda gümrük kontrolünde belge eksikliği nedeniyle oluşan gecikme için Delfin Lojistik A.Ş.'ye kaç gün ek süre tanınmıştır?,10 gün,10,evet,aynı içerik
+rb1-ext-130-03,İkinci revizyonla eksik belgelerin tamamlanması sorumluluğu hangi tarafa devredilmiştir?,Kütüphane Müdürlüğü,Marmara Kıyı Belediyesi Kütüphane Müdürlüğü,evet,aynı içerik
+rb1-ext-133-04,Sertifika sınavının yeni tarihe göre planlanacağını kim belirtmiştir?,Deniz Yılmaz,Eğitim sorumlusu Deniz Yılmaz,evet,aynı içerik
+rb1-ext-134-03,İkinci revizyonda ceza maddesi hangi tarihten itibaren geçerli olacaktı?,1 Nisan,1 Nisan'dan itibaren,evet,aynı içerik
+rb1-ext-134-04,İptal hakkı hangi durumda geçerliydi?,5.000 adetten fazla eksik teslimat,30 Mart'a kadar teslim edilmeyen ürünlerin 5.000 adetten fazla eksik olması,evet,aynı içerik
+rb1-ext-134-04,İptal hakkı hangi durumda geçerliydi?,5.000 adetten fazla eksik teslimat,30 Mart'a kadar 5.000 adetten fazla ürünün teslim edilmemesi durumunda,evet,aynı içerik
+rb1-ext-134-04,İptal hakkı hangi durumda geçerliydi?,5.000 adetten fazla eksik teslimat,"30 Mart'a kadar teslim edilmeyen ürünlerde, eksik teslimat 5.000 adedi aştığı takdirde.",evet,aynı içerik
+rb1-ext-134-04,İptal hakkı hangi durumda geçerliydi?,5.000 adetten fazla eksik teslimat,30 Mart'a kadar teslim edilmeyen ürünler için 5.000 adetten fazla eksik teslimat olması durumunda,evet,aynı içerik
+rb1-ext-134-04,İptal hakkı hangi durumda geçerliydi?,5.000 adetten fazla eksik teslimat,30 Mart'a kadar teslim edilmeyen ürünlerde ve eksik teslimatın 5.000 adedi aşması durumunda,evet,aynı içerik
+rb1-ext-134-04,İptal hakkı hangi durumda geçerliydi?,5.000 adetten fazla eksik teslimat,30 Mart'a kadar 5.000 adetten fazla eksik teslimat yapılması durumunda,evet,aynı içerik
+rb1-ext-139-02,Sınavın iptal edilme nedeni nedir?,acil arıza müdahalesi,Teknik servis ekibinin acil arıza müdahalesi,evet,aynı içerik
+rb1-ext-139-03,Mert Kaya'nın ön değerlendirme puanı kaçtır?,85 puan,85,evet,aynı içerik
+rb1-ext-143-02,Yedek parça siparişini kim onayladı?,Aysel Hanım,Kütüphane müdürü Aysel Hanım,evet,aynı içerik
+rb1-ext-143-02,Yedek parça siparişini kim onayladı?,Aysel Hanım,Aysel Hanım (kütüphane müdürü),evet,aynı içerik
+rb1-ext-143-03,"Filtre değişimi, depoda yeterli filtre bulunmaması nedeniyle hangi tarihe ertelendi?",14 Mart,18 Mart,hayir,18 Mart parçanın geldiği gün
+rb1-ext-143-03,"Filtre değişimi, depoda yeterli filtre bulunmaması nedeniyle hangi tarihe ertelendi?",14 Mart,19 Mart,evet,"altın yanlış: 14 Mart ilk plan, değişim 19 Mart'ta yapılmış"
+rb1-ext-143-03,"Filtre değişimi, depoda yeterli filtre bulunmaması nedeniyle hangi tarihe ertelendi?",14 Mart,19 Mart 2025,evet,"altın yanlış: 14 Mart ilk plan, değişim 19 Mart'ta yapılmış"
+rb1-ext-143-03,"Filtre değişimi, depoda yeterli filtre bulunmaması nedeniyle hangi tarihe ertelendi?",14 Mart,,hayir,Boş cevap
+rb1-ext-143-03,"Filtre değişimi, depoda yeterli filtre bulunmaması nedeniyle hangi tarihe ertelendi?",14 Mart,14 Mart,hayir,Altınla aynı ama altın yanlış
+rb1-ext-145-02,Teknik Servis Sorumlusu Deniz Aksoy'un görevi kime devredilmiştir?,Selin Yıldız,Kıdemli Teknisyen Selin Yıldız,evet,aynı içerik
+rb1-ext-147-01,Kaç adet fren balatası değiştirilmiştir?,8 adet,8,evet,aynı içerik
+rb1-ext-147-04,M-204 tramvayı ne zamana kadar seferden çekilmiştir?,bakım tamamlanana kadar,14 Mart 2025'e kadar (bakım tamamlanana kadar),evet,aynı içerik
+rb1-ext-147-04,M-204 tramvayı ne zamana kadar seferden çekilmiştir?,bakım tamamlanana kadar,Bakım tamamlanana kadar (planlamaya göre 14 Mart 2025'e kadar),evet,aynı içerik
+rb1-ext-147-04,M-204 tramvayı ne zamana kadar seferden çekilmiştir?,bakım tamamlanana kadar,14 Mart,hayir,"Planlanan bitiş günü, metindeki koşul değil"
+rb1-ext-147-04,M-204 tramvayı ne zamana kadar seferden çekilmiştir?,bakım tamamlanana kadar,14 Mart'a kadar,hayir,"Planlanan bitiş günü, metindeki koşul değil"
+rb1-ext-149-03,Selim Korkmaz gündem maddelerine hangi konuda yeni bir öneri ekledi?,laboratuvar cihazlarının boşta kalma sürelerini azaltmaya,Laboratuvar cihazlarının boşta kalma sürelerinin azaltılması,evet,aynı içerik
+rb1-ext-150-02,Birinci revizyondan sonra aylık toplam teslimat miktarı kaç adet oldu?,2.000 adet,2000,evet,aynı içerik
+rb1-ext-150-04,İkinci revizyonda hangi teslimat günü kuralı korundu?,Cuma,Cuma teslimatı kuralı,evet,aynı içerik
+rb1-ext-150-04,İkinci revizyonda hangi teslimat günü kuralı korundu?,Cuma,Cuma teslimatı,evet,aynı içerik
+rb1-ext-151-01,Hangi ünitenin parça değişimi tedarik gecikmesi nedeniyle ertelendi?,üçüncü ünitenin parça değişimi,Üçüncü ünite,evet,aynı içerik
+rb1-ext-151-02,"Teknik servis sorumlusu Deniz Kaya, değişim işlemini başlatma görevini kime devretti?",saha teknisyeni Ece Yıldız,Ece Yıldız,evet,aynı içerik
+rb1-ext-154-01,İlk revizyonla arıza bildirim süresi kaç saate indirildi?,24 saat,24,evet,aynı içerik
+rb1-ext-155-01,"Duru Teknoloji, 3 Kasım'da kaç güç kaynağı teslim etmiştir?",10 güç kaynağı,10,evet,aynı içerik
+rb1-ext-156-02,Selin Kaya'nın Marina şubesindeki görevi neden iptal edilmiştir?,belge kontrol eğitimi iptal edildiği,Belge kontrol eğitiminin iptal edilmesi,evet,aynı içerik
+rb1-ext-156-02,Selin Kaya'nın Marina şubesindeki görevi neden iptal edilmiştir?,belge kontrol eğitimi iptal edildiği,Marina şubesindeki belge kontrol eğitiminin iptal edilmesi,evet,aynı içerik
+rb1-ext-156-02,Selin Kaya'nın Marina şubesindeki görevi neden iptal edilmiştir?,belge kontrol eğitimi iptal edildiği,Belge kontrol eğitiminin iptal edilmesi nedeniyle,evet,aynı içerik
+rb1-ext-156-02,Selin Kaya'nın Marina şubesindeki görevi neden iptal edilmiştir?,belge kontrol eğitimi iptal edildiği,Marina şubesindeki belge kontrol eğitiminin iptal edilmesi nedeniyle,evet,aynı içerik
+rb1-ext-159-04,Manuel defterden sisteme aktarılacak veriler hangi tarih aralığını kapsar?,12-17 Mart arası,12–17 Mart 2025,evet,aynı içerik
+rb1-ext-160-02,Güney şubesinden geçici olarak kaç kişi görevlendirildi?,iki kişi,2,evet,aynı içerik
+rb1-ext-160-02,Güney şubesinden geçici olarak kaç kişi görevlendirildi?,iki kişi,İki,evet,aynı içerik
+rb1-ext-160-02,Güney şubesinden geçici olarak kaç kişi görevlendirildi?,iki kişi,İki (2),evet,aynı içerik
+rb1-ext-161-02,Kaan Demir'e verilen destek görevi neden iptal edildi?,başka bir projeye atanması,Kaan Demir'in 18 Mart'ta başka bir projeye atanması,evet,aynı içerik
+rb1-ext-161-02,Kaan Demir'e verilen destek görevi neden iptal edildi?,başka bir projeye atanması,18 Mart 2025'te başka bir projeye atanması nedeniyle,evet,aynı içerik
+rb1-ext-161-02,Kaan Demir'e verilen destek görevi neden iptal edildi?,başka bir projeye atanması,Kaan Demir'in 18 Mart'ta başka bir projeye atanması nedeniyle.,evet,aynı içerik
+rb1-ext-161-02,Kaan Demir'e verilen destek görevi neden iptal edildi?,başka bir projeye atanması,Kaan Demir'in 18 Mart 2025'te başka bir projeye atanması nedeniyle.,evet,aynı içerik
+rb1-ext-161-02,Kaan Demir'e verilen destek görevi neden iptal edildi?,başka bir projeye atanması,18 Mart'ta başka bir projeye atanması,evet,aynı içerik
+rb1-ext-161-04,"Selin Arslan'ın iç yazışmasında, Deniz Yalçın'ın üstleneceği sorumluluk nedir?",koordinasyon sorumluluğu,Faturalama süreçlerinin koordinasyon sorumluluğu,evet,aynı içerik
+rb1-ext-161-04,"Selin Arslan'ın iç yazışmasında, Deniz Yalçın'ın üstleneceği sorumluluk nedir?",koordinasyon sorumluluğu,Acil durum müdahale planı kapsamında faturalama süreçlerinin koordinasyon sorumluluğu,evet,aynı içerik
+rb1-ext-161-04,"Selin Arslan'ın iç yazışmasında, Deniz Yalçın'ın üstleneceği sorumluluk nedir?",koordinasyon sorumluluğu,Faturalama süreçlerinin koordinasyonunu geçici olarak devralması,evet,aynı içerik
+rb1-ext-161-04,"Selin Arslan'ın iç yazışmasında, Deniz Yalçın'ın üstleneceği sorumluluk nedir?",koordinasyon sorumluluğu,Faturalama süreçlerinin koordinasyonu,evet,aynı içerik
+rb1-ext-164-03,Batı şubesinde sayaç denetimi neden iptal edildi?,tedarikçi belgesi eksik olduğu,Tedarikçi belgesi eksikliği,evet,aynı içerik
+rb1-ext-169-04,Hava koşulları nedeniyle iptal edilen saha denetiminin yerine ne yapılacak?,çevrimiçi bir ön değerlendirme toplantısı,18 Nisan'da çevrimiçi ön değerlendirme toplantısı,evet,aynı içerik
+rb1-ext-169-04,Hava koşulları nedeniyle iptal edilen saha denetiminin yerine ne yapılacak?,çevrimiçi bir ön değerlendirme toplantısı,18 Nisan'da çevrimiçi bir ön değerlendirme toplantısı,evet,aynı içerik
+rb1-ext-171-02,"Teknik servis, arızanın nedenini neye bağlamıştır?",üretim hatasından kaynaklandığını,Üretim hatasına,evet,aynı içerik
+rb1-ext-171-02,"Teknik servis, arızanın nedenini neye bağlamıştır?",üretim hatasından kaynaklandığını,Üretim hatası,evet,aynı içerik
+rb1-ext-171-04,Hangi planlanan işlem iptal edilmiştir?,ara kontrol,Ara kontrol (2 Nisan'da yapılması planlanan ara kontrol),evet,aynı içerik
+rb1-ext-171-04,Hangi planlanan işlem iptal edilmiştir?,ara kontrol,2 Nisan'da yapılması planlanan ara kontrol,evet,aynı içerik
+rb1-ext-173-04,İade süreçlerindeki gecikmeler nedeniyle hangi toplantı iptal edildi?,ara değerlendirme toplantısı,20 Mart'ta yapılması planlanan ara değerlendirme toplantısı,evet,aynı içerik
+rb1-ext-179-03,"Okul Müdürü, tatbikatın ertelenmesi yerine hangi çözümü uygun görmüştür?",sarı lambaların kullanılmasına,Arızalı lambaların yerine geçici olarak sarı lambaların kullanılması,evet,aynı içerik
+rb1-ext-179-03,"Okul Müdürü, tatbikatın ertelenmesi yerine hangi çözümü uygun görmüştür?",sarı lambaların kullanılmasına,Arızalı kırmızı ikaz lambalarının yerine geçici olarak sarı lambaların kullanılması ve tatbikatın planlandığı tarihte yapılması,evet,aynı içerik
+rb1-ext-179-03,"Okul Müdürü, tatbikatın ertelenmesi yerine hangi çözümü uygun görmüştür?",sarı lambaların kullanılmasına,Arızalı kırmızı lambaların yerine geçici olarak sarı lambaların kullanılması ve tatbikatın planlandığı gibi yapılması,evet,aynı içerik
+rb1-ext-179-03,"Okul Müdürü, tatbikatın ertelenmesi yerine hangi çözümü uygun görmüştür?",sarı lambaların kullanılmasına,Geçici olarak sarı lambaların kullanılması,evet,aynı içerik
+rb1-ext-179-03,"Okul Müdürü, tatbikatın ertelenmesi yerine hangi çözümü uygun görmüştür?",sarı lambaların kullanılmasına,Arızalı lambaların yerine geçici olarak sarı lambaların kullanılması ve tatbikatın planlandığı gibi yapılması,evet,aynı içerik
+rb1-ext-179-04,Jeneratörün aküsü için hangi işlem yapılmıştır?,yeni akü siparişi verildi,Yeni akü siparişi verilmiştir.,evet,aynı içerik
+rb1-ext-182-01,İlk revizyonla değişim süresi kaç iş gününe çıkarılmıştır?,15 iş günü,15,evet,aynı içerik
+rb1-ext-182-02,İkinci revizyonla bakım sorumluluğu hangi birime devredilmiştir?,merkez bakım birimi,İkinci revizyonla bakım sorumluluğu devredilmedi; bu devir birinci revizyonla merkez bakım birimine yapıldı.,evet,aynı içerik
+rb1-ext-182-02,İkinci revizyonla bakım sorumluluğu hangi birime devredilmiştir?,merkez bakım birimi,Merkez bakım birimine,evet,aynı içerik
+rb1-ext-182-02,İkinci revizyonla bakım sorumluluğu hangi birime devredilmiştir?,merkez bakım birimi,İkinci revizyonda bakım sorumluluğu devredilmedi; bu devir ilk revizyonla (merkez bakım birimine) yapılmıştı.,evet,aynı içerik
+rb1-ext-182-02,İkinci revizyonla bakım sorumluluğu hangi birime devredilmiştir?,merkez bakım birimi,"Merkez bakım birimi (ancak bu devir ikinci değil, ilk revizyonla yapılmıştır)",evet,aynı içerik
+rb1-ext-182-04,Son durumda acil arızalar için değişim süresi kaç iş günüdür?,7 iş günü,7,evet,aynı içerik
+rb1-ext-189-02,Eğitim görevi kime devredildi?,Selin Yılmaz,Selin Yılmaz (kalibrasyon uzmanı),evet,aynı içerik
+rb1-ext-189-04,Eğitim sonrası raporlama süreci kaç gün sürecek?,iki gün,İki,evet,aynı içerik
+rb1-ext-189-04,Eğitim sonrası raporlama süreci kaç gün sürecek?,iki gün,2 gün,evet,aynı içerik
+rb1-ext-189-04,Eğitim sonrası raporlama süreci kaç gün sürecek?,iki gün,2,evet,aynı içerik
+rb1-ext-197-04,Buse Hanım devir sürecinde hangi dosyayı teslim edecektir?,ulaşım giderleri dosyası,ulaşım giderleri dosyasını,evet,aynı içerik
+rb1-ext-198-02,İkinci revizyonda kiralama süresi kaç aya çıkarıldı?,9 ay,9,evet,aynı içerik
+rb1-ext-198-04,Son revizyonla ödeme planı kaç eşit taksite dönüştürüldü?,iki eşit taksit,İki,evet,aynı içerik
+rb1-ext-198-04,Son revizyonla ödeme planı kaç eşit taksite dönüştürüldü?,iki eşit taksit,İki eşit taksite.,evet,aynı içerik
+rb1-ext-204-02,Burak Kaya'nın yerine atanan kişi hangi şubedendir?,Kuzey Şube'den Emre Şahin,Kuzey Şube,evet,aynı içerik
+rb1-ext-204-04,Ceren Yılmaz'ın görevi iptal edilmek yerine ne yapılmıştır?,saat 14:00'te başlayacak şekilde güncellendi,Görevi iptal edilmeyip sadece saat 14:00'te başlayacak şekilde güncellendi.,evet,aynı içerik
+rb1-ext-204-04,Ceren Yılmaz'ın görevi iptal edilmek yerine ne yapılmıştır?,saat 14:00'te başlayacak şekilde güncellendi,Görev başlangıç saatinin 14:00 olarak güncellenmesi,evet,aynı içerik
+rb1-ext-204-04,Ceren Yılmaz'ın görevi iptal edilmek yerine ne yapılmıştır?,saat 14:00'te başlayacak şekilde güncellendi,"Görevi iptal edilmemiş, sadece saat 14:00'te başlayacak şekilde güncellenmiştir.",evet,aynı içerik

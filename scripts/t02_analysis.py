@@ -17,7 +17,7 @@ from typing import Any
 
 from sayzek.cascade.confidence import extract_logprob_confidence
 from sayzek.scoring import SCORER_VERSION
-from sayzek.sim.b0_b1 import RouteItem, TierPricing, score_item
+from sayzek.sim.b0_b1 import RouteItem, TierPricing, load_route_items, score_item
 from sayzek.sim.collect import compute_quota_weighted_tokens
 from sayzek.sim.cost import PREREG_TRAFFIC_WEIGHTS, restrict_weights
 from sayzek.stats.tests import paired_bootstrap_ci
@@ -131,6 +131,15 @@ def offline_path(
         tier = str(decisions[item.item_id][0])
         return [(tier, lookup(item, tier, repeat))]
     return simulate_cascade(item, repeat, lookup)
+
+
+def with_corrected_golds(
+    items: Sequence[RouteItem], rows: Sequence[Obj], corrected: Sequence[RouteItem]
+) -> tuple[list[RouteItem], list[Obj]]:
+    """Take the questions from a corrected data version; leave out those it no longer has."""
+    current = {it.item_id: it for it in corrected}
+    kept = [current[it.item_id] for it in items if it.item_id in current]
+    return kept, [row for row in rows if row["item_id"] in current]
 
 
 def macro_factors(items: Sequence[RouteItem]) -> dict[str, float]:
@@ -487,14 +496,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-dir", type=Path, default=ROOT)
     parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument(
+        "--corrected-data",
+        type=Path,
+        help="Score against the golds of this later train/val version instead of the pinned one",
+    )
     args = parser.parse_args(argv)
     if args.out_dir.exists():
         parser.error(f"Refusing to reuse existing output directory: {args.out_dir}")
     responses = args.run_dir / "responses.jsonl"
     data = load_inputs()
+    items, rows = data.items, _read_jsonl(responses)
+    if args.corrected_data is not None:
+        items, rows = with_corrected_golds(items, rows, load_route_items(args.corrected_data))
     result = analyze(
-        rows=_read_jsonl(responses),
-        items=data.items,
+        rows=rows,
+        items=items,
         lookup=data.ctx.record,
         decisions=data.decisions,
         components=data.components,
@@ -505,6 +522,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "run_dir": args.run_dir.as_posix(),
         "responses_sha256": hashlib.sha256(responses.read_bytes()).hexdigest(),
     }
+    if args.corrected_data is not None:
+        result["inputs"]["corrected_data"] = args.corrected_data.as_posix()
     args.out_dir.mkdir(parents=True)
     with (args.out_dir / "t02_analysis.json").open("x", encoding="utf-8", newline="\n") as fh:
         json.dump(result, fh, ensure_ascii=False, indent=2, allow_nan=False)

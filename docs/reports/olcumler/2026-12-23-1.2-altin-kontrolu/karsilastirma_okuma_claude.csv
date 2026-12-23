@@ -1,0 +1,393 @@
+item_id,cevap,savunulabilir_diger,not,okuma,onceden_goruldu
+rb1-cmp-003-01,Eski 2 yıl; yeni 3 yıl,,,tam,kart_n;kart_n2;kart_m
+rb1-cmp-003-02,"Başvuru: eski 30 gün, yeni 15 gün; yedek parça bildirimi: eski 15 iş günü, yeni 10 iş günü",,,tam,
+rb1-cmp-003-03,"Doğal afet eskide kapsam dışı, yenide kapsamda; bakım kaydı ikisinde de gerekli, yenide elektronik kayıt ve yıllık denetim şart",,,tam,
+rb1-cmp-003-04,Yıllık bakım maliyetinin %50'sini üretici karşılar; eski yönetmelikte böyle bir hüküm yok,,,tam,
+rb1-cmp-004-01,%15 ve %45,,,tam,
+rb1-cmp-004-02,"Kuzey'de ayrı toplama alanı yok; Güney'de toplama noktası var, yetkili firmaya teslim ediliyor",,,tam,
+rb1-cmp-004-03,"Kuzey: eğitim eksik, yazılı politika yok, oran %15; Güney: eğitim var, yazılı politika var, oran %45; eğitim ve politika yüksek oranla birlikte görülüyor",,,tam,
+rb1-cmp-004-04,"Kâğıt ayrıştırma, eğitim ve farkındalık, elektronik atık, yazılı politika ve sorumluluk. Öneri: standart çerçeve ve yaygın eğitim",,,orneklem,
+rb1-cmp-005-01,4 puan,,,tam,
+rb1-cmp-005-02,"Kuzey; performans puanı 85'e karşı 78, Güney 80 sınırının altında; bütçe kullanımı %96'ya karşı %99",,Bütçe kullanımında yüksek oranın iyi mi kötü mü olduğu kaynakta açık değil,tam,
+rb1-cmp-005-03,"Güney; performans puanı 78, sınır 80",,,tam,
+rb1-cmp-005-04,"Kuzey Şube, dört ölçütün hepsinde daha iyi",,,orneklem,kart_n;kart_n2
+rb1-cmp-006-01,"İkisi de: ÖlçümTek (0,05 g) ve HassasKal (0,1 g), ikisi de yılda iki doğrulama",,Soru tek tedarikçi varsayıyor,orneklem,
+rb1-cmp-006-02,"ÖlçümTek: akredite, sonuçlar dijital platformda izlenebilir; HassasKal: akredite değil, dijital izlenebilirlik taahhüdü yok, istek üzerine e-posta",,,tam,
+rb1-cmp-006-03,ÖlçümTek; beş koşulun hepsini karşılıyor; HassasKal'da ISO 17025 ve dijital izlenebilirlik yok,,,tam,
+rb1-cmp-006-04,ÖlçümTek; aylık 12.000 ile daha pahalı ama zorunlu koşulların hepsini karşılıyor; HassasKal 9.500 ama ISO 17025 ve izlenebilirlik eksik,,,tam,
+rb1-cmp-007-01,"Mart sonundan Şubat sonuna alındı, bir ay erken",,,tam,kart_n2
+rb1-cmp-007-02,Eskide yükümlülük yok; yenide tehlikeli atık üreticileri yıllık azaltım planı hazırlayıp uygulamak zorunda,,,tam,kart_n2
+rb1-cmp-007-03,%20'den %45'e; 2028'e kadar kademeli,,,tam,
+rb1-cmp-007-04,Yeni: depolamaya giden atık toplamın %10'unu geçemez; eskide sınır yok; Kaynak 3: taslakta depolama sınırı ve daha sık plan güncellemesi öngörülüyor,,,tam,kart_n2
+rb1-cmp-008-01,"B Blok: %70 LED, 3 ofiste sensör; C Blok: tamamı LED, 8 ofiste sensör",,,tam,
+rb1-cmp-008-02,"C Blok; yoğuşmalı kombi ve 55°C dönüş suyu, B'de 75°C sabit kazan; ısı kaybı 85'e karşı 120 W/m²",,,tam,
+rb1-cmp-008-03,"LED dönüşümünü tamamlamak, sensörleri yaygınlaştırmak, kazan ayarını 60°C'ye indirmek, yalıtımı iyileştirmek",,,orneklem,
+rb1-cmp-008-04,"C'nin %18 az elektriği tam LED ve daha çok sensörle, %17 az doğalgazı yoğuşmalı kombi, düşük sıcaklık ve iyi yalıtımla açıklanır",,,tam,
+rb1-cmp-009-01,4.200,,,tam,kart_n
+rb1-cmp-009-02,"Kuzey daha hızlı; 6,2 saate karşı 8,5 saat",,,tam,
+rb1-cmp-009-03,"Arıza giderme: Kuzey 18, Güney 22 saat; memnuniyet: Kuzey %92, Güney %86; ikisinde de Kuzey iyi",,,tam,
+rb1-cmp-009-04,"Olumsuz hava koşulları; öneri: saha ekipmanlarının iyileştirilmesi, eğitim programlarının güçlendirilmesi",,,tam,kart_n
+rb1-cmp-010-01,Teklif C (FaturaTakip),,,orneklem,kilavuz
+rb1-cmp-010-02,"A: kasa sayımı, faturalanmamış işlemler, devir notlarının imzası; B: yalnızca kasa ve banka mutabakatı; A daha kapsamlı, çünkü faturalanmamış işlemleri de kapsıyor",,,tam,
+rb1-cmp-010-03,Fiyat: B (38 TL); eğitim: A (ilk yıl ücretsiz); geçerlilik: C (60 gün); her teklif bir ölçütte önde,"En avantajlı olarak A, B ya da C savunulabilir",Ölçütlerin ağırlığı verilmediği için tek kazanan yok,tam,kart_n2;asama2
+rb1-cmp-010-04,"İkisi de faturalanmamış işlemleri kontrol ediyor; A: zorunlu dijital form ve tam entegrasyon; C: otomatik rapor, e-posta, bekleyen onay uyarısı, ücretsiz entegrasyon; C daha iyi","A (zorunlu dijital form, tam entegrasyon)",,tam,
+rb1-cmp-011-01,Eskide devir sözlü ve kayıtsız; yenide dijital form ve elektronik imzayla kayıtlı,,,tam,
+rb1-cmp-011-02,"Son üretimden numune alıp kontrol etmek, sonucu dijital forma işleyip amirin onayına sunmak, arıza kayıtlarını makine koduyla girmek",,,orneklem,kilavuz
+rb1-cmp-011-03,"Eski: sözlü, yazılı kayıt ve imza yok, hatalar tekrarlıyor; yeni ve ek: dijital form, elektronik imza, numune sonucu ve arızalar makine koduyla kayıtlı, sözlü devir yasak; izlenebilirlik artıyor",,,tam,
+rb1-cmp-011-04,Her zorunluluk eski bir eksikliği kapatıyor: sözlü devir yerine dijital form; imza yokken elektronik onay; numune yokken zorunlu numune kontrolü; tekrarlayan hatalara karşı makine kodlu kayıt,,,tam,kart_n2
+rb1-cmp-012-01,"Gece raporunda test yapılmamış deniyor. Gündüz raporuna göre 10 Mart'ta yapılmış ve başarılı, yalnızca forma işlenmemiş",,,orneklem,
+rb1-cmp-012-02,"Gece: 8 formdan 5'inde devreden imzası yok, saatler eksik; gündüz: formlar imzalı, saatlerde 15-20 dakika tutarsızlık; prosedür: iki imza ve devir saati zorunlu, eksiklik uygunsuzluk",,,tam,
+rb1-cmp-012-03,"Öncelik otomatik yedeklemenin onarılması; gece: iki gündür başarısız; gündüz: manuel tamamlandı, otomatik sorun sürüyor; prosedür: günlük otomatik olmalı, manuel yalnızca arızada ve formda not edilerek",,,tam,
+rb1-cmp-012-04,"Devir formu için standart kontrol listesi, imza ve saatlerin standartlaştırılması; UPS testinin forma işlenmesi; ACS-12 yedekleme otomasyonu; düzeltici faaliyetlerin amirlerce takibi",,,tam,kart_n2
+rb1-cmp-014-01,"Akdeniz Kumaş, 40 TL/metre",,,tam,kart_n;kart_n2;kart_m
+rb1-cmp-014-02,"Ege Dokuma: FEFO, 30 ay; Mavi İplik: FIFO, 24 ay",,,tam,
+rb1-cmp-014-03,"Sevkiyat: Akdeniz 24, Ege 48, Mavi 72 saat. Vade: Akdeniz 90, Mavi 60, Ege 45 gün. İade: Ege 15 gün, Akdeniz 7 gün, Mavi'de yok",,,orneklem,
+rb1-cmp-014-04,"Mavi: 950 metre, nem; Ege: 900 metre, nem ve gramaj; Akdeniz: 850 metre, nem, gramaj raporlanmıyor",,,tam,
+rb1-cmp-015-01,50.000 TL ve 120.000 TL,,,tam,kart_n;kart_n2;kart_m
+rb1-cmp-015-02,Bildirim: elden kâğıt formdan çevrimiçi BYBS'ye. Kayıt: fiziksel dosya ve yazılı izinden elektronik kayıt ve anlık erişime,,,orneklem,
+rb1-cmp-015-03,"Eski: acilde de ön onay şart; yeni ve geçiş: ön onay yok, işlemden sonra 3 iş günü içinde bildirim",,,tam,
+rb1-cmp-015-04,"Süre: eski 30 iş günü, yeni 15 iş günü, geçişte 15 iş günü ve tedarikçi gecikmesinde en fazla 10 iş günü uzar; stok takibi: eskide düzenlenmemiş, yenide otomatik ve uyarılı, geçişte ayrıca manuel",,,tam,
+rb1-cmp-017-01,7 puan,,,tam,
+rb1-cmp-017-02,"Güney; 14/15 = %93,3; Kuzey 9/12 = %75; fark 18,3 puan",,,tam,
+rb1-cmp-017-03,"Kuzey %78, hedef %90; Güney %88, hedefin 2 puan altında; Güney daha yakın; 3. çeyrek: Kuzey eksik sertifikalar için ek eğitim oturumları, Güney %95",,,tam,
+rb1-cmp-017-04,"Kuzey %60, Güney %75. Kuzey eğitim süresini 3 gün kısaltmış, Güney kayıt güncelleme süresini 2 güne indirmiş. Öneri: bilgi paylaşımı, eksiklerin tamamlanması, standart süreç",,,orneklem,
+rb1-cmp-018-01,"Bilgi Erişim: 120 saat, 70; Arşiv Yönetimi: 150 saat, 65; Temel: 100 saat, 60",,,tam,kart_n2
+rb1-cmp-018-02,Bilgi Erişim: 30 saat güncelleme eğitimi; Arşiv Yönetimi: 40 saat ileri düzey eğitim,,"Temel program süresiz, 5 yılda bir 20 saatlik etkinlik yalnızca beklenir",tam,kart_n2
+rb1-cmp-018-03,"Bilgi Erişim: karma, çevrim içi katılım en az %80, proje ve jüri sunumu, 6.500 TL, indirim yok; Arşiv: tamamen çevrim içi, bireysel proje, 5.200 TL, 5 kişi ve üzeri %15 indirim; Temel: yalnızca yüz yüze, 20 saat staj, 4.000 TL, öğrenciye %25 indirim",,,tam,kart_n
+rb1-cmp-018-04,"Temel program; süresiz geçerli, diğerleri 3 ve 2 yıl; iki ödev ve final ile değerlendirme, diğerleri sınav ağırlıklı","Bilgi Erişim (proje ve jüri sunumu, tek sınav)",,tam,kart_n;kart_n2
+rb1-cmp-019-01,"Eskide manuel defter ve elektronik tablo, yenide merkezi dijital sistem ve gerçek zamanlı izleme",,,orneklem,
+rb1-cmp-019-02,"Sensörlerle otomatik izlenir, son kullanma tarihine 30 gün kala otomatik uyarı verilir; eskide otomatik uyarı yoktu, sorumluluk depo sorumlusundaydı",,,tam,kilavuz
+rb1-cmp-019-03,"Eski: etikette yalnızca üretim ve son kullanma tarihi, depolama koşulu kaydı yok; yeni: sıcaklık ve nem sürekli izlenir; ek kayıtlar: sıcaklık, nem, benzersiz kimlik numarası",,İmha kaydı da sayılabilir,tam,
+rb1-cmp-019-04,"Zorluklar: eski kayıtların dijitale aktarılması, personel eğitimi, uyum maliyeti; eskide ayda bir sayım ve göz ardı edilen tutarsızlıklar; yenide gerçek zamanlı sayım doğruluğu artırır",,,tam,kart_n
+rb1-cmp-020-01,Rıhtım vinçlerinin hidrolik sistemleri,Vinç 3 ve vinç 5,,tam,
+rb1-cmp-020-02,"Mart: hortumlar iki yıldır değişmemiş, tedarik 6 hafta; Eylül: değiştirilmiş, tedarik 4 hafta",,,tam,
+rb1-cmp-020-03,"Mart: değişim tarihi geçmiş, filtre stokta var; Eylül: filtre değiştirilmiş, stokta 2 yedek",,,tam,
+rb1-cmp-020-04,"Mart: 3 ay gecikme, arıza riski artmış; Eylül: zamanında yapılmış, arıza oranı azalmış",,,tam,
+rb1-cmp-022-01,Teklif B,,,tam,kart_n;kart_n2;kart_m
+rb1-cmp-022-02,Teklif B %30; Teklif C %40,,,tam,
+rb1-cmp-022-03,"Vade: A 30, B 45, C 60 gün; geçerlilik: A 15, B 30, C 20 gün; en uzun vade C; en kısa geçerlilik A",,,tam,
+rb1-cmp-022-04,Teklif C; nakliye hasarı kapsamda ve taahhüt 9 ay; A'da nakliye yok; B'de taahhüt 12 ay,,,tam,
+rb1-cmp-024-01,Kuzey'de 3 günlük eksiklik var; Güney'de kayıtlar tam ve düzenli,,,tam,
+rb1-cmp-024-02,"Soğutucu ünite arızası; Kuzey'de araçların %15'i, Güney'de %25'i",,,tam,
+rb1-cmp-024-03,"Kuzey: 30 gün süre, fesih yok, yenileme görüşmeleri askıda; Güney: 15 gün içinde arızaların giderilmesi şartıyla onay, aksi hâlde fesih",,,tam,
+rb1-cmp-024-04,"İki bölgenin bulguları birlikte: soğutucu ünite arızaları, depo kayıtları, acil durum planı, verilen süreler ve fesih ihtimali, uyarı geçmişi (2024'te iki, 2025'te bir)",,,tam,
+rb1-cmp-025-01,Kuzeyvadi; 12,,,tam,
+rb1-cmp-025-02,"Kapsama: Mavişehir %75, Kuzeyvadi %60, Mavişehir yüksek; prim: Mavişehir 12.400 TL, Kuzeyvadi 15.800 TL, Kuzeyvadi yüksek",,,tam,
+rb1-cmp-025-03,Mavişehir 36/48 = %75; Kuzeyvadi 42/60 = %70; Mavişehir yüksek; fark 5 puan,,,tam,kilavuz
+rb1-cmp-025-04,"Kiralama süresi Kuzeyvadi'de daha uzun (6,1 güne karşı 5,2); hasar tazminatı Mavişehir'de daha fazla (3.200 TL'ye karşı 2.100)",,,tam,
+rb1-cmp-026-01,Telora İletişim (Kaynak 3),,,tam,kart_n;kart_n2;kart_m
+rb1-cmp-026-02,"NovaNet ve Telora sabit tutar. Vektora ilk iki aşamada sabit tutar, üçüncü aşamada abonelik bedelinin %50'si",,,orneklem,kart_n2
+rb1-cmp-026-03,"Vektora: aylık, çağrı merkezi performansı; NovaNet: çeyreklik, saha ekibi sayısı ve ortalama çözüm süresi; Telora: aylık çağrı merkezi raporu ve memnuniyet anketi sonuçları",,,tam,kart_n2
+rb1-cmp-026-04,"İlk yanıt: Vektora 24 saat, NovaNet kritikte 12 ve rutinde 36 saat, Telora 8 saat; en kısa Telora; saatlik tazminat yalnızca NovaNet'te var (30 TL)",En düşük tazminat olarak Telora (20 TL) ya da günlük 50 TL'si saate bölünen Vektora,"Saatlik tazminat tek kaynakta tanımlı, ""en düşük saatlik"" sorusu belirsiz",tam,
+rb1-cmp-027-01,Eskide teslimden sonra 10 iş günü içinde; yenide teslimden önce,,,tam,kart_n2
+rb1-cmp-027-02,"Eski: ayrı teminat şartı yok, genel ekipman sayılıyor; yeni: özel sigorta teminatı zorunlu, sıcaklık izleme cihazı şart",,,tam,kart_n2
+rb1-cmp-027-03,"Eski: 10 yaşından büyük makinelerde prim değerin en az %2'si; yeni: yaşa bağlı oran kalkıyor, kullanım amacı ve risk sınıfına göre prim; sektör: daha adil olur",,,tam,kart_n2
+rb1-cmp-027-04,"Eski: yılda bir denetim, kiralama izni iptal edilebilir; yeni: yılda iki habersiz denetim, ağır para cezası; sektör: idari yük ve uyum maliyeti artar",,,tam,
+rb1-cmp-028-01,Yedek parça hazır olmadığı için arızanın hemen giderilememesi,"Ekipman arızası (kompresör, dişli kutusu)","""Ortak bakım sorunu"" iki türlü okunabiliyor",tam,
+rb1-cmp-028-02,"Lalezar'da tedarik sözleşmesi yok ve stokta tek filtre var. Mavi Fırın'da sözleşme var, parça sipariş edilmiş, 10 günde gelecek",,,orneklem,
+rb1-cmp-028-03,"Lalezar: kayıtlar düzensiz, form eksik; Mavi Fırın: kayıtlar düzenli, form eksiksiz",,,tam,
+rb1-cmp-028-04,"Mavi Fırın; acil durum planı güncel, Lalezar'da güncellenmemiş; makineyi devre dışı bırakıp üretimi manuel sürdürmüş; Lalezar'da soğuk zincir ihlali riski ve iki gün içinde onarım talebi var",,,tam,
+rb1-cmp-029-01,"2,6 puan",,,tam,
+rb1-cmp-029-02,Kuzey; 4.300 palet,,,tam,
+rb1-cmp-029-03,"Teslimat süresi: Kuzey 2,8, Güney 3,1 gün, Kuzey iyi; iade: Kuzey %2,1, Güney %2,8, Kuzey iyi; doluluk: Kuzey %78, Güney %82, Güney yüksek",,,tam,
+rb1-cmp-029-04,"Kuzey güçlü: sevkiyat hacmi, zamanında teslimat, elektrikli araç; Kuzey gelişim: maliyet artışı (%5), doluluk; Güney güçlü: doluluk, rota optimizasyonu; Güney gelişim: teslimat süresi, zamanında teslimat, iade, elektrikli araç",,"Açık uçlu özet, hangi göstergelerin sayılacağı belirsiz",tam,
+rb1-cmp-034-01,B Firması,,,tam,
+rb1-cmp-034-02,"A: orijinal parça, 15 gün. B: muadil parça, 7 gün",,,orneklem,
+rb1-cmp-034-03,"A: 85.000 EUR, iş bitiminde tek ödeme, 2 yıl; B: 78.000 EUR, %30 avans, 1 yıl; C: 92.000 EUR, %20 avans, 3 yıl; en düşük başlangıç ödemesi A (avans yok), garantisi 2 yıl","C (avans isteyenler arasında en düşük, %20), garantisi 3 yıl",,tam,
+rb1-cmp-034-04,"Yanıt: A'da belirtilmemiş, B 24 saatte uzaktan teşhis, C 12 saat; saha: A 48, B 72, C 48 saat; onarım: A 10, B 7, C 12 iş günü; en hızlı saha A ve C; en kısa onarım B",,,tam,
+rb1-cmp-035-01,12 ay ve 24 ay,,,tam,
+rb1-cmp-035-02,"Süre: eski 30 gün, yeni 60 gün; kargo: eskide tüketici, yenide satıcı öder",,,tam,
+rb1-cmp-035-03,"Eski: yalnızca aynı model, etiket sökülmemiş olmalı; yeni: farklı model de sunulabilir, etiket sökülse de kullanım hatası yoksa kabul edilir",,,tam,
+rb1-cmp-035-04,"İtiraz: eskide yok, yenide var; kapsam: ikisinde de tedarik zincirindeki tüm satıcılar",,,tam,
+rb1-cmp-037-01,7 puan,,,tam,
+rb1-cmp-037-02,"Kuzey; sapma %0,8'e karşı %1,2; giderme 48 saate karşı 72 saat",,,tam,
+rb1-cmp-037-03,Manuel kayıt sürdüğü için kayıt hataları artmış; Kuzey'de geçiş tamam ve hatalar %15 azalmış,,"Sapma, kalibrasyon oranı ve 72 saatle bağ kaynakta kurulmuyor",tam,
+rb1-cmp-037-04,Kuzey daha hızlı müdahale etti (48 saate karşı 72 saat). Güney'de manuel kayıt ve eğitim eksikliği var,,,orneklem,
+rb1-cmp-038-01,"Teklif C, 2.550.000 TL (aynı kapsamda A 2.580.000, B 2.710.000)",Teklif A (opsiyonlar hariç 2.400.000 TL),A'nın opsiyonları sayılmazsa sonuç değişiyor,tam,
+rb1-cmp-038-02,Teklif B; garanti 3 yıla karşı 2 yıl; yedek parça 7 yıla karşı 5 yıl,,,tam,
+rb1-cmp-038-03,"A: %30, %40, %30; B: %20, %50, %30; C: %40, %30, %30; en yüksek peşin C; etkisi: başta daha çok nakit gerektirir, bütçeyi zorlar",,,tam,
+rb1-cmp-038-04,"Teklif C (CryoNova): temel kalemler ana fiyat dışında, garanti ve yedek parça süresi en kısa, %40 peşin",,"Değerlendirme sorusu, başka gerekçe de savunulabilir",orneklem,kart_n;kart_m
+rb1-cmp-039-01,Eskide yalnızca kiralama; yenide kiralama veya satın alma,,,tam,
+rb1-cmp-039-02,"Kiralama: eski en fazla 12 ay, yeni 24 ay; poliçe: eski kiralama başlangıcından itibaren 5 iş günü, yeni sözleşme imzasından itibaren 10 iş günü",,,tam,
+rb1-cmp-039-03,"Kapsam: eski en az %80, yeni en az %90; şirket: eskide belediye onayı, yenide onay yerine Bakanlık lisansı; geçiş: lisans poliçe düzenlenirken belgelenir, onay listesi sona erdi",,,tam,
+rb1-cmp-039-04,"Süren kiralamalar eski kurallarla biter, yeniler 2024 kurallarına tabi. 10 iş günü imzadan başlar, Bakanlık lisansı belgelenir, belediye onay listesi biter",,,orneklem,kart_n;kart_m
+rb1-cmp-041-01,1.240 ve 980,,,tam,kart_n2
+rb1-cmp-041-02,"Değişim onayı: Kuzey 2,8, Güney 3,1 gün, Kuzey hızlı; garanti işlemi: Kuzey 4,2, Güney 3,9 gün, Güney hızlı",,"Kaynak 3 tersini söylüyor, şube raporlarındaki sayılarla çelişiyor",tam,
+rb1-cmp-041-03,"Tedarikçi: Kuzey %42, Güney %38; montaj: %35 ve %40; kullanıcı: %23 ve %22; Güney'de yüksek olan montaj; olası neden kaynakta yok, örneğin montaj eğitimi eksikliği",,,tam,
+rb1-cmp-041-04,"Kuzey 12/85 = %14,1; Güney 9/60 = %15; Güney yüksek; buna rağmen Güney'in memnuniyeti daha yüksek (8,1'e karşı 7,6), yani hata oranı memnuniyeti tek başına belirlemiyor",,,tam,
+rb1-cmp-043-01,60 gün ve 90 gün,,,tam,
+rb1-cmp-043-02,Şikâyetlerin elektronik ortamda da kabulü; yıllık rapor zorunluluğu,"Gerekçeli karar bildirimi, hakem heyetine itiraz",İkiden fazla yenilik var,tam,kart_n2
+rb1-cmp-043-03,"Cevap 30 günden 20 güne, değerlendirme 10 iş gününden 7 iş gününe. İkisi de kısaldı",,,orneklem,
+rb1-cmp-043-04,"Merci: eski bölge turizm müdürlüğü, yeni Turizm Bakanlığı'na bağlı hakem heyeti; süre: eski 15 gün, yeni 30 gün",,,tam,
+rb1-cmp-044-01,Rapor A'da iki konteynerde uyumsuzluk var; Rapor B'de yok,,,tam,
+rb1-cmp-044-02,"HS kodu hataları; A: tekrarlıyor, düzeltici faaliyet başlatılmamış; B: eylem planı sunulmuş, henüz uygulanmamış",,,tam,kart_n2
+rb1-cmp-044-03,"A: memurların belge kontrolü yeterince titiz değil, ama yalnızca iç not, resmî bulgu değil; B: olumsuz bulgu yok; fark denetim yerinin (liman, depo) ve kapsamın farklı olmasından gelebilir",,Yorum kısmı açık uçlu,tam,
+rb1-cmp-044-04,"HS kodu hataları iki raporda da var. Eylem planı uygulanmamış, düzeltici adımlar yeterli değil",,,orneklem,asama2
+rb1-cmp-046-01,Mavi Liman %65; YeşilDalga %70; LimanKor %60; en yüksek YeşilDalga,,,tam,
+rb1-cmp-046-02,"Mavi Liman: dijital takip yok, ton başına sabit ücret ve yıllık bakım bedeli; YeşilDalga: RFID ve sensör, yazılım aboneliği ve ton başına değişken ücret, bakım bedeli yok; LimanKor: sensör ve yazılım yok, sabit aylık ve ton başına ücret, bakım bedeli yok; cevap YeşilDalga",,,tam,
+rb1-cmp-046-03,"Mavi Liman: özel tank, aylık denetim; YeşilDalga: lisanslı bertaraf firması, denetim sıklığı belirtilmemiş; LimanKor: geçici depolama ve iki haftada bir bertaraf, yılda iki denetim",,,tam,kart_n2
+rb1-cmp-046-04,"Eğitim: YeşilDalga var, LimanKor yok, Mavi Liman belirtmemiş; toplama: Mavi Liman günlük, LimanKor haftada üç gün, YeşilDalga belirtmemiş; haftalık ya da daha seyrek toplayan yok","LimanKor (her gün değil, haftada üç gün)",Son parçanın kaynakta karşılığı yok,tam,
+rb1-cmp-047-01,2 ve 3,,,tam,
+rb1-cmp-047-02,Eskide imza; yenide elektronik ortamda iki tarafça e-imza,,,tam,
+rb1-cmp-047-03,Yeni formda ayrıca güvenlik sorumlusu var,,,orneklem,
+rb1-cmp-047-04,İki aşama: önce eski usul form sürer ve dijital onay test edilir; sonra tamamen dijital sisteme geçilir,,,tam,
+rb1-cmp-050-01,En kısa Sürüm C (20 dakika); en uzun Sürüm B (45 dakika),,,tam,kart_n;kart_n2;kart_m
+rb1-cmp-050-02,"A: iki saha, bir yedek; C: iki saha, iki yedek; C'de fazla",,,tam,
+rb1-cmp-050-03,"A: yılda 4, 10 iş günü; B: yılda 2, 7 iş günü; C: yılda 6, 5 iş günü; en sıkı C; en esnek tatbikatta B, rapor süresinde A",En esnek B,En esnek sürüm ölçüte göre değişiyor,tam,kart_n;kart_m
+rb1-cmp-050-04,"A: 7/24 çağrı merkezi, eğitim içeriği birim onaylı; B: mesai içinde destek hattı, onay yok; C: 7/24 çağrı merkezi ve mobil bildirim, birim onaylı, yılda iki bağımsız denetim raporu; onay A ve C'de; bağımsız denetim C'de",,,tam,
+rb1-cmp-053-01,1.250.000 TL ve 1.480.000 TL,,,tam,kart_n;kart_m
+rb1-cmp-053-02,"Güney: %85'e karşı %78, 1,6 güne karşı 2,1 gün",,,orneklem,
+rb1-cmp-053-03,"Kuzey: 45'ten 38'e, 7 dakika; Güney: 52'den 29'a, 23 dakika; Güney daha kısa süreye ulaşmış",,,tam,kart_n;kart_m
+rb1-cmp-053-04,"Kuzey 12 (12/42 = %28,6); Güney 7 (7/35 = %20); Güney daha iyi; acil durum planıyla doğrudan bağ kaynakta kurulmuyor",,Son parça açık uçlu,tam,
+rb1-cmp-054-01,Mavi Grup,,,tam,
+rb1-cmp-054-02,"Operatör hatası Yıldız'da poliçe dışı, Mavi Grup'ta kapsamda",,,orneklem,
+rb1-cmp-054-03,"Yıldız 22.500 TL; Mavi Grup 20.000 TL; Doruk 22.500 TL; en avantajlı Mavi Grup, operatör hatası da kapsamda",,,tam,
+rb1-cmp-054-04,"Yıldız: bakım kiracıda, 15 gün, 48 saat; Mavi Grup: bakım kiraya verende, 30 gün, 24 saat; Doruk: bakım kiracıda, 20 gün, 72 saat; Mavi Grup üç ölçütte de ayrışıyor",,,tam,
+rb1-cmp-057-01,Güney Şube,,,tam,
+rb1-cmp-057-02,7 puan; Güney lehine,,,tam,kart_n
+rb1-cmp-057-03,Kuzey: araç filosunun yaşlanması; Güney: elektrikli araç şarj istasyonlarının yaygınlaşması,,,tam,kart_n2;kilavuz
+rb1-cmp-057-04,"Güney: hedeflerin tamamını aştı ve 18.000 kWh, Kuzey %90 ve 12.000 kWh",,,orneklem,
+rb1-cmp-061-01,3 dakika,,,tam,kart_n
+rb1-cmp-061-02,Kuzey; 12 tatbikata karşı 9; arıza kapatma %85'e karşı %78,,,tam,
+rb1-cmp-061-03,"Gecikme: Kuzey 3, Güney 1; ekip: Kuzey 24, Güney 18 kişi; Kuzey'in ekibi güçlü ama yedek gücü riskli, Güney'in testleri iyi ama ekibi küçük",,,tam,kart_n2
+rb1-cmp-061-04,"Güney: müdahale 11 dakika, kapatma %78, 9 tatbikat, ek eğitim önerisi. Yeni prosedür sayısı eşit (2)",,"Kuzey de savunulabilir (3 jeneratör gecikmesi, iletişim protokolleri)",orneklem,
+rb1-cmp-062-01,Karadeniz 2.100.000; Ege 1.975.000; Vardar 1.850.000,,,tam,
+rb1-cmp-062-02,Karadeniz; yılda dört revizyon ve 12 saatte müdahale; Vardar 2 ve 24 saat; Ege 3 ve 36 saat,,,tam,
+rb1-cmp-062-03,"Yalnızca Vardar'da standart pakette. Ege'de ayrıca ücretli, Karadeniz'de belirtilmemiş. Ege'de ek maliyet doğar",,,orneklem,asama2
+rb1-cmp-062-04,"Ege Teknik Servis; acil müdahale payı %30, revizyon için yönetim onayı; dezavantaj: onay süreci acil bütçe değişikliğini geciktirir",,,tam,
+rb1-cmp-063-01,"15 günden 7 güne, fark 8 gün",,,orneklem,
+rb1-cmp-063-02,"Üst sınır: yeni 20.000 TL, kılavuz 10.000 TL; denetim: ikisinde de yılda iki kez",,,tam,
+rb1-cmp-063-03,"Kayıt: eskide zorunlu değil, yenide dijital zorunlu, kılavuzda 2024'te başlayacak ve şimdilik gönüllü; ceza: eskide bölge müdürlüğü takdiri, yenide otomatik, kılavuzda eski hükümler",,,tam,
+rb1-cmp-063-04,"Ceza şikâyet başına 1.000 TL ve tazminattan ayrı; tazminat 20.000 TL'ye kadar; ikisi birlikte mali yükü artırır, işletmeyi şikâyeti azaltmaya iter",,Yorum kısmı açık uçlu,tam,
+rb1-cmp-064-01,"A: 10 ay önce yapılmış, süresi dolmuş; B: 2 ay önce yapılmış, geçerli",,,tam,
+rb1-cmp-064-02,"Etiket: A'da %80'i kırmızı, B'de tamamı yeşil; kayıt: A'da düzensiz, B'de dijital ve otomatik hatırlatmalı",,,tam,
+rb1-cmp-064-03,"A Blok; takip manuel, kalibrasyon süresi dolmuş, etiketlerin %80'i kırmızı, kayıtlar düzensiz; rapor acil kalibrasyon planı ve etiketleme güncellemesi öneriyor; B'de merkezi yazılım var, sistemin korunması öneriliyor",,,tam,
+rb1-cmp-064-04,Manuel takip yerine merkezi yazılım; dijital kayıt ve otomatik hatırlatma; etiketleme sisteminin güncellenip son kullanım tarihlerinin görünür olması,,,tam,
+rb1-cmp-067-01,%10 ve %15,,,orneklem,kart_n;kart_n2
+rb1-cmp-067-02,Süre 15 günden 7 güne indi; onay proje müdüründen şantiye şefi ve proje müdürünün ortak onayına geçti,,%10 üstünde bölge müdürlüğü onayı da eklenebilir,tam,kart_n;kart_n2
+rb1-cmp-067-03,Bölge müdürlüğü onayı; eskideki %10 kesinti sınırı,,,tam,kart_n;kart_n2
+rb1-cmp-067-04,Ortak: malzeme fiyat artışları; yeni: işçilik maliyetleri,,,tam,kart_n;kart_n2
+rb1-cmp-068-01,"Deniz %12 kesinti, Mavişehir %8 artış öneriyor",,,tam,
+rb1-cmp-068-02,"Deniz: 480 bin liranın 120 bini kullanılmadı; Mavişehir: 360 bin liranın tamamı kullanıldı, 40 bin daha gerekti; tasarruf potansiyeli Deniz'de, çünkü ayrılan paranın bir kısmı artmış",,,tam,
+rb1-cmp-068-03,"Bölgeler arası fon aktarımı; gerekçe: Deniz'deki %12 kesinti uygulanabilir, Mavişehir'deki %8 artış haklı; ek: ortak satın almayla %10 tasarruf",,,tam,
+rb1-cmp-068-04,"Deniz fazla mesaiyi %20 azaltmayı, Mavişehir düşük gözetmen ücretlerini sorun olarak gösteriyor. Çelişki: biri personel giderinde kesinti, diğeri artış istiyor",,,orneklem,kart_n2
+rb1-cmp-069-01,120 ton ve 150 ton,,,tam,
+rb1-cmp-069-02,"Eşit, ikisi de %60",,,orneklem,asama2
+rb1-cmp-069-03,Kuzey 30/120 = %25; Güney 45/150 = %30; Güney yüksek,,,tam,
+rb1-cmp-069-04,"Ayrıştırma: Kuzey %65, Güney %70, Güney önde; tehlikeli atık: ikisi de lisanslı firmaya teslim etmiş, öne çıkan yok",,,tam,
+rb1-cmp-070-01,Batı Lojistik,,,tam,
+rb1-cmp-070-02,"Oran: Mavi %80'e kadar, Kuzey %100, Batı %90'a kadar. Ödeme süresi: Mavi'de taahhüt yok, Kuzey hakem kararından sonra 15 iş günü, Batı onaydan sonra 10 iş günü",,,orneklem,
+rb1-cmp-070-03,"İzlenebilirlikte Mavi ve Batı (portal), bağımsızlıkta Kuzey (hakem heyeti) güçlü; ikisini birden sunan tek tedarikçi yok; kombinasyon Kuzey ile Batı",Kuzey ile Mavi; ya da tek başına Kuzey,"""Tedarikçi kombinasyonu"" belirsiz",tam,
+rb1-cmp-070-04,Batı: 72 saat ve 10 iş günü; Kuzey: 48 saat ve 15 iş günü; Mavi süre vermiyor; en hızlı Batı,,"İnceleme süreleri eklenirse sayı değişir, kazanan değişmez",tam,
+rb1-cmp-071-01,"Eski 30 gün, yeni 45 gün; fark 15 gün",,,tam,
+rb1-cmp-071-02,"Teslim: eski 15 gün, yeni 10 iş günü; ek süre: eski en fazla 60 gün, yeni en fazla 30 gün",,,tam,
+rb1-cmp-071-03,"Başvuru: eskide yazılı bildirim, yenide dijital platform; fesih sonrası 1 yıl yeni iş alamama yalnızca yenide; kılavuz ikisini de doğruluyor",,,tam,
+rb1-cmp-071-04,Bedel ikisinde de yenileme sırasında güncellenir; ek hizmetlerin ayrıca fiyatlandırılması yalnızca yenide,,,tam,
+rb1-cmp-073-01,"1,2 milyon TL ve 980 bin TL",,,tam,
+rb1-cmp-073-02,"Kuzey 150 bin TL (yakıt ve depo kirası), fazla mesai %10 azalacak. Güney 80 bin TL (yazılım), dış hizmette %15 tasarruf",,,orneklem,
+rb1-cmp-073-03,Güney; maliyet düşüşü ve verimlilik artışı,,,tam,
+rb1-cmp-073-04,230 bin TL; Kuzey 150 bin: yakıt fiyatları ve yeni depo kirası; Güney 80 bin: yeni yazılım yatırımı,,,tam,
+rb1-cmp-074-01,Altera Sistem,,,tam,
+rb1-cmp-074-02,"Nordis 5, Altera 8; ikisi de karşılamıyor",,,tam,
+rb1-cmp-074-03,"Nordis: 6 saat, muadil parça, üç aylık rapor; Altera: 3 saat, yalnızca orijinal parça, aylık rapor; üçünü de karşılayan Altera",,,tam,
+rb1-cmp-074-04,"Vektora 24 ay ve %0,5, Nordis 12 ay ve %0,3, Altera 18 ay ve %0,4. En yakın Altera",,,orneklem,
+rb1-cmp-076-01,"Gözetmen: Mart'ta yetersiz, Nisan'da yeterli; kimlik kontrolü: Mart'ta bazı salonlarda yapılmamış, Nisan'da hepsinde yapılmış",,,tam,
+rb1-cmp-076-02,Oturma düzeninin hatalı olması; sınav evrakının geç teslimi,,,tam,
+rb1-cmp-076-03,Oturma düzeni ve evrak gecikmesi iki dönemde de sürüyor; şikâyetler azalmamış,,,tam,
+rb1-cmp-076-04,Oturma düzeni; sınav evrakı teslimi,,,tam,
+rb1-cmp-077-01,Mavişehir,,,tam,
+rb1-cmp-077-02,"Uyum: Mavişehir %92, Gökçeada %88; ihale süresi: Mavişehir 22, Gökçeada 19 gün",,,tam,
+rb1-cmp-077-03,"Mavişehir: laboratuvar sarf malzemesi, %39 (7 ihale); Gökçeada: randevu sistemi yazılımı, %40 (6 ihale)",,,tam,
+rb1-cmp-077-04,"Plan: Mavişehir 20, Gökçeada 17; tamamlanan: 14 ve 11; iptal: 1 ve 2",,,tam,kart_n2
+rb1-cmp-078-01,Firma B,,,tam,kart_n;kart_n2;kart_m
+rb1-cmp-078-02,"Tek teklif ikisini birden sağlamıyor; en yüksek doğruluk Firma C (±%0,02), en düşük fiyat Firma B",Firma C; ya da denge olarak Firma A,Sorunun varsaydığı teklif yok,tam,kart_n;kart_n2;kart_m;asama2
+rb1-cmp-078-03,"Teslimat: A 30, B 15, C 45 gün; vade: A 60, B 90, C 30 gün; geçerlilik: A 45, B 30, C 60 gün; en uygun Firma B, en hızlı teslimat ve en uzun vade",,,tam,
+rb1-cmp-078-04,"A: belgeler dahil, 2 yıl servis; B: sertifika yalnızca ilk yıl ücretsiz, izlenebilirlik 500 TL, 1 yıl servis; C: belgeler dahil, 3 yıl servis; en avantajlı Firma C","Firma A (1.500 TL ucuz, belgeler dahil)",,tam,
+rb1-cmp-080-01,"Gecikme 5 günden 2 güne indi; fire %4,2'den %3,8'e indi",,,tam,
+rb1-cmp-080-02,İkinci denetim şartı; gecikmenin ve %3 üstündeki firenin sürmesi; 30 günlük izleme sonunda yeniden değerlendirme,,,tam,
+rb1-cmp-080-03,"İyileşme (gecikme 2 güne, fire %3,8'e, plan ve iki kontrol noktası) yenilemeyi destekler; sınırlar hâlâ aşıldığı için karar izleme sonucuna bağlı",,,tam,
+rb1-cmp-080-04,"Gerekçe: gecikme ve fire azalmış, plan sunulmuş, iki kontrol noktası kurulmuş, 30 günlük izleme sürüyor; risk: fire hâlâ %3'ün üstünde, gecikme bitmemiş",,,tam,
+rb1-cmp-084-01,"A: garantide, kullanıcı hatası yok, değişim onaylı; B: garanti dolmuş, kullanıcı hatası, değişim reddedilmiş",,Arıza türü de farklı: kart ve ekran,tam,
+rb1-cmp-084-02,"Rapor B (Orion). Garanti süresi de dolmuş, değişim reddedilmiş, onarım ücretli",,,orneklem,
+rb1-cmp-084-03,"Arıza kaydı: A 12, B 5; tarih: A 12 Mart 2025, B 15 Mart 2025",,,tam,
+rb1-cmp-084-04,"A: onay, garantide ve kullanıcı hatası yok; B: ret, garanti dolmuş ve kullanıcı hatası var, onarım ücretli",,,tam,kart_n2
+rb1-cmp-087-01,"Eski yılda iki, yeni yılda dört kez",,,tam,
+rb1-cmp-087-02,"Teslim: yönetmelikte 7 gün önce, geçişin ilk yılında 10 gün önce; yedek kitapçık: %10, hemen yürürlükte",,,tam,
+rb1-cmp-087-03,"Plan: eskide taleplere göre merkezi sistem hazırlar, yenide koordinatörlük önerisi ve merkezi onay; personel: eskide yalnızca merkezi atama, yenide yerel koordinatörlük onayıyla da; geçiş: yerel onay opsiyonel, merkezi atama esas",,,tam,
+rb1-cmp-087-04,Sıklık: yeni hüküm (yılda dört); teslim: eski hüküm ilk yıl korunur (10 gün); yedek: yeni hüküm (%10) hemen,,,tam,
+rb1-cmp-089-01,Şube B,,,tam,
+rb1-cmp-089-02,"Merkez: 3 kullanıcı isteği, 2 ihlal (%40); Şube B: 5 kullanıcı isteği, 3 ihlal (%37,5); oran Merkez'de yüksek",,,tam,kart_n2
+rb1-cmp-089-03,"İşlem süresinde Şube B iyi (3,8'e karşı 4,2 gün); dijital arşivlemede Merkez iyi (%85'e karşı %78); tek kazanan ağırlığa bağlı",Şube B; ya da Merkez Şube,İki ölçüt ters yönde,tam,
+rb1-cmp-089-04,"Onay oranı: Merkez 9/12 = %75, B 11/15 = %73,3; fesih: 5 ve 8; memnuniyet: 4,1 ve 3,9; Merkez daha güçlü",,,tam,
+rb1-cmp-090-01,Teklif B,,,tam,kart_n;kart_m
+rb1-cmp-090-02,"Kapasite: A 5000, B 6000 palet; stok devri: A 12, B 10 gün",,,tam,
+rb1-cmp-090-03,"Teklif C; eğitim yılda dört kez, tatbikat ayda bir",,,tam,kart_n
+rb1-cmp-090-04,"A: 2,4 milyon TL, aylık rapor, tek yazılım; B: 2,8 milyon TL, haftalık rapor, bulut tabanlı gerçek zamanlı izleme; C: 2,6 milyon TL, iki haftada bir rapor, yerel sunucu; en uygunu önceliğe bağlı","A (maliyet), B (izleme) ya da C (denge)",Ağırlık verilmemiş,tam,kart_n;kart_m
+rb1-cmp-091-01,10 kWh/m³ (55'ten 45'e),,,tam,
+rb1-cmp-091-02,Denetim eşiği 500 MWh'ten 300 MWh'e indi; raporlama aylıktan gerçek zamanlı izlemeye geçti,,,tam,
+rb1-cmp-091-03,"2025: en az %15 yenilenebilir hedefi; kılavuz: gönüllü hedefler; önerilen adımlar: erken uyum, LED maliyet analizi, yeni formülle yoğunluk hesabı",,,tam,
+rb1-cmp-091-04,"Eğilim sıkılaşma: yoğunluk sınırı 55'ten 45'e, denetim eşiği 500'den 300'e, LED teşvikten zorunluya, gerçek zamanlı izleme, %15 yenilenebilir hedefi; kılavuz: 2022'ye uyumu destekleyip 2025'e hazırlıyor",,,tam,
+rb1-cmp-092-01,Yeşilova Tarım Kooperatifi raporu (Kaynak 1),,,tam,kart_n;kart_n2
+rb1-cmp-092-02,"Sözleşme 48 saat; Yeşilova 72, Maviova 60, Kuzey Yıldızı 66 saat; üçünde de alıcıya bildirim yok",,,tam,kart_n2
+rb1-cmp-092-03,"Yeşilova ve Maviova; ikisi de acil plan istiyor ve süreli yeni denetim öneriyor (10 gün, iki hafta); Kuzey Yıldızı'nda süre yok",,,tam,kart_n2
+rb1-cmp-092-04,"Ortak: teslimat 48 saati aşıyor, alıcıya bildirim yok; farklı: kalibrasyon sorunu yalnızca Yeşilova'da; en kritik risk: teslimat gecikmesi ve bildirilmemesi",,,tam,kart_n2
+rb1-cmp-095-01,24 saat ve 48 saat,,,tam,
+rb1-cmp-095-02,Hastanın onayı ve hekimin gerekçesi zorunlu; yürürlük tarihinden sonraki tüm tetkikler,,,tam,
+rb1-cmp-095-03,"Ceza: eski uyarı ve 50 birim, yeni uyarı, 100 birim ve üçüncüde askıya alma; yenileme: eski yıllık ve 10 iş günü, yeni iki yılda bir ve 15 iş günü; geçiş: cezalar yalnızca yeni dönem ihlallerinde, eski sözleşmeler yenilemeye kadar eski hükümlere tabi",,,tam,
+rb1-cmp-095-04,"Fesih: 30 günden 45 güne, yürürlükten itibaren tüm sözleşmeler; laboratuvar: eskide şart yok, yenide hasta onayı ve hekim gerekçesi, yürürlükten sonraki tüm tetkikler",,,tam,
+rb1-cmp-097-01,Kuzey Bölge Şube,,,tam,
+rb1-cmp-097-02,"Süre: Kuzey 3,2, Güney 2,5 gün; memnuniyet: Kuzey 4,1, Güney 4,5",,,tam,
+rb1-cmp-097-03,"Kuzey: %68 kargo gecikmesi; Güney: %52 ürün uyumsuzluğu, %30 kargo hasarı; olası sonuç: uzun işlem süresi ve düşük memnuniyet, taşıyıcının gözden geçirilmesi",,,tam,
+rb1-cmp-097-04,"Güney yapay zekâ: hasar tespitini hızlandırıyor, maliyet analizi tamamlanmamış; Kuzey: otomatik etiketleme manuel işlemleri %40 azaltmış",,,tam,
+rb1-cmp-099-01,"24 saatten 4 saate, 20 saat kısalma",,,tam,
+rb1-cmp-099-02,"Eşik: eski 8°C, yeni 6°C; ulaşma: eski 6 saat, yeni 3 saat",,"Kılavuz ayrıca 2 saat diyor, kendi içinde tutarsız",tam,
+rb1-cmp-099-03,"Eski: bölge müdürlüğü onaylar, süre yok; yeni: merkezi komisyon dijital platformda 12 saat içinde; kılavuz: çevre sağlığı biriminin onayı zorunlu",,,tam,
+rb1-cmp-099-04,"Kayıt: eski kâğıt ve aylık rapor, yeni elektronik ve gerçek zamanlı; sorumluluk: eski sözleşme limiti, yeni limit ve yasal asgari tazminat, kılavuz ürün değerinin %50'sine kadar",,,tam,
+rb1-cmp-100-01,"Hızlı Kargo, 3 gün",,,tam,kart_n;kart_m
+rb1-cmp-100-02,"Lojistik A.Ş.: acil durum planı ve alternatif taşıyıcı yok; Hızlı Kargo: yazılı planı var, 2 firmayla anlaşması var",,,tam,
+rb1-cmp-100-03,"Lojistik A.Ş.: kritik 2, orta 3. Hızlı Kargo: 0 ve 1. Neden: acil durum planının olmaması",,,orneklem,
+rb1-cmp-100-04,"Lojistik A.Ş.: şikâyetler %40 artmış; Hızlı Kargo: iade memnuniyeti %85; Hızlı Kargo daha iyi; kanıt: iade süresi 3 güne karşı 7 gün, otomasyon",,,tam,
+rb1-cmp-102-01,Tedarikçi C; 15 gün,,,tam,
+rb1-cmp-102-02,"Tedarikçi C; bildirim en kısa (15 gün), sözleşme en kısa (12 ay); oranı A ile eşit, B'den iyi",Tedarikçi A (oran eşit),Oran hesabı tek kazanan vermiyor,tam,
+rb1-cmp-102-03,"Tedarikçi B; ISO 9001 ve 14001, yılda 4 denetim, %1 ceza; A: ISO 9001, 2 denetim, %0,5; C: ISO 9001, 1 denetim, %0,25",,,tam,
+rb1-cmp-102-04,"Sıra B (10 gün, 18 ay, stok zorunlu), A (15 gün, 12 ay, yok), C (20 gün, 6 ay, yok); en riskli C",,,tam,
+rb1-cmp-103-01,7 gün (7'den 14'e),,,tam,
+rb1-cmp-103-02,Ödeme: 30 iş gününden 15 iş gününe; bildirim: 48 saatte yazılı bildirimden 24 saatte müşteriye ve denetim kurumuna bildirime,,,tam,
+rb1-cmp-103-03,"Miktar: eskide bedelin %50'si, yenide tamamı; ispat: eskide kaçınılmazlığın belgelenmesi, yenide mücbir sebep, kılavuzda bağımsız bilirkişi raporu şartı",,,tam,
+rb1-cmp-103-04,"Yenilikler: 24 saatte iki tarafa bildirim, tam bedel tazminat, 14 gün şikâyet, 15 iş gününde ödeme; zorluklar: bilirkişi raporu şartı, geç bildirimde ek yaptırım, taşıyıcının mali yükü",,,tam,
+rb1-cmp-104-01,Kuzey Bölge,,,tam,kart_n
+rb1-cmp-104-02,"Kuzey: manuel takip, raf ömrü uyarıları çalışmıyor, kayıtlar tutarsız; Güney: otomatik raf ömrü uyarı sistemi var",,,tam,
+rb1-cmp-104-03,Kuzey: acil dijital izleme sistemi; Güney: stok optimizasyonu eğitimi,,,tam,kart_n2
+rb1-cmp-104-04,"Güney; otomatik uyarı sistemi var; evet, stok fazlası yüzünden bazı ürünler raf ömrünü doldurup imha edilmiş",,,tam,
+rb1-cmp-105-01,Lale Şube,,,tam,kart_n2
+rb1-cmp-105-02,"5 puan (Mavi %75, Lale %80)",,,tam,
+rb1-cmp-105-03,"Lale; 3 ihaleye karşı 2, zamanında teslimat %80'e karşı %75",,,tam,
+rb1-cmp-105-04,"Onay süresi: Mavi 8, Lale 11 gün, Mavi avantajlı; plan: Mavi iki yeni ihale, Lale ihale sayısını artırmayı hedefliyor",,"Lale'nin hedefinde sayı yok, planda kimin avantajlı olduğu açık değil",tam,kart_n2
+rb1-cmp-108-01,Mavi Hastane'de %18'i etiketsiz; Yeşilvadi'de tamamı etiketli,,,tam,
+rb1-cmp-108-02,Mavi Hastane: kimyasal atıklar lavaboya dökülüyor; Yeşilvadi: ayrı konteynerlerde toplanıp lisanslı firmaya veriliyor,,,tam,
+rb1-cmp-108-03,"Yeşilvadi; geri dönüşüm %45'e karşı %22; eğitim 3 ayda bir, Mavi'de son 6 ayda bir kez",,,tam,
+rb1-cmp-108-04,Mavi Hastane: acil eylem planı; Yeşilvadi: uygulamaların sürdürülmesi ve yıllık dış denetim; ortak: ikisi de atık yönetiminin denetimle iyi durumda tutulmasını istiyor,,Ortak yön kaynakta açık değil,tam,
+rb1-cmp-109-01,"%21,6 ve %22,7",,,tam,
+rb1-cmp-109-02,Kuzey; tahsilat oranı %92'ye karşı %88; süre 28 güne karşı 35 gün,,,tam,
+rb1-cmp-109-03,"Fatura başına gelir: Kuzey 1.041, Güney 1.047 TL, Güney üstün; vadesinde ödenmeyen: Kuzey %8, Güney %12, Kuzey üstün",,,tam,
+rb1-cmp-109-04,"Kuzey; yeni müşteri 15'e karşı 10; memnuniyet 4,3'e karşı 4,1; Güney yalnızca marjda önde (%22,7'ye karşı %21,6)",,,tam,
+rb1-cmp-110-01,Kırmızı Örgü Tekstil,,,tam,
+rb1-cmp-110-02,"Kırmızı Örgü: 250.000 TL, 70 gün; Mavi Dokuma: 260.000 TL, teslimat değişikliği belirtilmemiş; Yeşil İplik'in 9.000 adet için teklifi yok",Yalnızca Kırmızı Örgü,Mavi'nin fiyatı 8.000 adet için yazılmış,tam,kart_n2
+rb1-cmp-110-03,"Mavi Dokuma (180 gr/m², 45 gün) ve Yeşil İplik (200 gr/m², 30 gün); Kırmızı Örgü karşılamıyor (160 gr/m², 60 gün)",,,tam,
+rb1-cmp-110-04,"Yeşil İplik; 200 gr/m² ve 30 gün korunuyor; birim fiyat 265.000 TL, 10.000 adet için toplam 2,65 milyar TL",,Birim fiyatlar gerçekçi değil; Mavi'nin 10.000 adet fiyatı yok,tam,
+rb1-cmp-111-01,"Eskide acil için ayrı süre yok, genel süre 5 iş günü; yenide acil parçalar 48 saat",,,tam,
+rb1-cmp-111-02,"Eski: kâğıt form, yıllık denetimde sunulur; yeni: elektronik, anlık izlenebilir, bakım planını bağımsız denetçi onaylar",,,tam,
+rb1-cmp-111-03,"Elektronik bakım kaydı: 12 ay, eski usul kayıtlar bu sürede geçerli; asgari stok listesi: 6 ay; teknik personel belgesi: 18 ay (öneri)",,,tam,kart_n2
+rb1-cmp-111-04,"Yenilikler: dijital bildirim, acil parçaya 48 saat, asgari stok listesi, elektronik kayıt, yeterlilik belgesi, bağımsız denetçi onayı; zorluklar: küçük tesislerde dijital altyapı maliyeti, stok ve belge şartlarına uyum",,,tam,kart_n;kart_n2;kart_m;asama2
+rb1-cmp-113-01,"Ege Şubesi, 3,8 güne karşı 4,2 gün",,,orneklem,
+rb1-cmp-113-02,Marmara 12.000 TL; Ege 15.000 TL; Ege'de yüksek,,,tam,kart_n
+rb1-cmp-113-03,"Marmara 18.500/1.200 = 15,42 TL; Ege 22.000/1.500 = 14,67 TL; Marmara yüksek","Onaylanan iade başına 21,76 ve 20,95 TL, yine Marmara",,tam,
+rb1-cmp-113-04,"Ege olumlu: işlem süresi 3,8 güne karşı 4,2; manuel işlem %40 azalmış, Marmara'da %30; Ege olumsuz: şikâyet 120'ye karşı 95",,"Kaynak 3 manuel azalmada Marmara'yı önde sayıyor, şube raporlarıyla çelişiyor",tam,kart_n;kart_m
+rb1-cmp-114-01,Teklif A ve Teklif C,,,tam,kart_n
+rb1-cmp-114-02,"Takvim: B 20, 50 ve 80. gün; C 10, 40 ve 85. gün; uyum: B kısmen (çelik montajı 5 gün gecikmeli), C tam",,,tam,
+rb1-cmp-114-03,"A: 4,2 milyon TL, aylık taksit, 10 gün risk; B: 4,5 milyon TL, iş bitiminde tek ödeme, risk yok; C: 4,1 milyon TL, aylık taksit, 15 gün risk; en avantajlı C","A (denge) ya da B (risk yok, ödeme sonda)",Ağırlık verilmemiş,tam,kart_n
+rb1-cmp-114-04,En yüksek C (15 gün risk); en düşük B (risk yok),"En düşük A (tam uyumlular arasında, 10 gün)","""Tam uyum"" şartı en düşük teklifi değiştiriyor",tam,
+rb1-cmp-116-01,Yıldız Gıda,,,tam,
+rb1-cmp-116-02,Sapmada Mavi Sofra iyi (%8'e karşı %15); reddedilen partide Yıldız Gıda iyi (3'e karşı 5); tek kazanan yok,,,tam,
+rb1-cmp-116-03,"Plan süresi: Yıldız 15, Mavi 10 gün; yeniden denetim: Yıldız 2. çeyrek, Mavi 3. çeyrek; plan süresinde Mavi, denetimde Yıldız daha sıkı",Mavi Sofra; ya da Yıldız Gıda,İki gösterge ters yönde,tam,
+rb1-cmp-116-04,"Mavi Sofra; takvime uyum %87'ye karşı %92, reddedilen parti 5'e karşı 3",Yıldız Gıda (soğuk zincir sapması %15'e karşı %8),,tam,asama2
+rb1-cmp-117-01,180,,,tam,kart_n
+rb1-cmp-117-02,"Güney; 3,8 güne karşı 4,5 gün; fark 0,7 gün",,,tam,kart_n
+rb1-cmp-117-03,Kuzey 150/180 = %83; Güney 160/210 = %76; Kuzey yüksek,,,tam,kart_n;kart_m
+rb1-cmp-117-04,"Güney ikisinde de iyi; memnuniyet 4,5'e karşı 4,2; iade süresi 3,8 güne karşı 4,5",,,tam,kart_n
+rb1-cmp-119-01,"Eski 100, yeni 50 oda ve üzeri",,,tam,
+rb1-cmp-119-02,"LED: eskide teşvik, yenide 1 Ocak 2026'dan itibaren zorunlu; yenilenebilir enerji: eskide hedef yok, yenide en az %20",,,tam,
+rb1-cmp-119-03,"Denetim yılda birden altı ayda bire, sıklık iki katına; yönetici şartı 100'den 50 odaya, orta ölçekli tesisler de kapsama giriyor",,,tam,
+rb1-cmp-119-04,"Eskide anlık izleme ve yenilenebilir hedefi yok, aylık rapor yeterliydi; yenide ikisi de geldiği için küçük tesisler izleme sistemi ve enerji yatırımı yapmak zorunda",,,tam,
+rb1-cmp-121-01,48,,,tam,kart_n
+rb1-cmp-121-02,"Kuzey Liman: 30 talep, 120.000 TL; Güney Terminal: 22 talep, 95.000 TL",,,tam,
+rb1-cmp-121-03,"Kuzey: 20 hasar, 15 gecikme, 13 belge, 12 gün; Güney: 12 hasar, 18 gecikme, 6 belge, 9 gün; gecikme payı Güney'de yüksek (%50'ye karşı %31); süre farkı 3 gün",,,tam,kart_n;kart_m
+rb1-cmp-121-04,"Kuzey 13, Güney 6; Güney daha iyi; Kuzey otomasyonla belge hatalarının azaldığını yazıyor; Güney raporunda belge hatası için gerekçe yok",,,tam,
+rb1-cmp-122-01,Tedarikçi C,,,tam,kart_n;kart_n2
+rb1-cmp-122-02,"A: %2, 5 iş günü; B: %1, 10 iş günü; C: %3, 7 iş günü; en dengeli A",C ya da B,"""En dengeli"" için ölçüt yok",tam,kart_n
+rb1-cmp-122-03,B: faturada menşe ibaresi sunuyor ve 500 TL dosya masrafı istiyor; A ve C'de ikisi de yok; ayrışan B,,,tam,
+rb1-cmp-122-04,"A 100.000 TL, 30 gün; B 95.500 TL, 45 gün; C 98.000 TL, 60 gün; en avantajlı C, vade en uzun",B (toplam maliyet en düşük),,tam,kart_n
+rb1-cmp-125-01,"Kuzey Şube, 42'ye karşı 38",,,orneklem,
+rb1-cmp-125-02,"Kira geliri: Kuzey 18.500 TL, Güney 21.000 TL; ortalama süre: Kuzey 12, Güney 15 gün",,,tam,
+rb1-cmp-125-03,"Yenileme: Kuzey %78, Güney %85; hasar bildirimi: Kuzey 5, Güney 2; Güney daha iyi",,,tam,
+rb1-cmp-125-04,"Uygunsuzluk: Kuzey 3, Güney 1; memnuniyet: Kuzey 4,2, Güney 4,5; Güney daha iyi",,,tam,kart_n
+rb1-cmp-127-01,"16 saatten 24 saate, 8 saat artış",,,tam,kart_n
+rb1-cmp-127-02,"Eskide yalnızca Enerji Eğitim Merkezi, yenide akredite özel kurumlar da eğitim verebilir; olası sonuç: eğitime erişim ve rekabet artar",,Olası sonuç açık uçlu,tam,
+rb1-cmp-127-03,"Tatbikat: yılda birden altı ayda bire; performans değerlendirmesi: eskide yok, yenide her yıl zorunlu",,,tam,
+rb1-cmp-127-04,"Yenilikler: yenileme eğitimi 16'dan 24 saate, akredite özel kurumlar, altı ayda bir tatbikat, geçerlilik 2'den 3 yıla, performans değerlendirmesi; etkiler: eğitim yükü artar, yenileme seyrekleşir, kurum seçeneği çoğalır",,Etkiler açık uçlu,tam,
+rb1-cmp-128-01,Vinç verimlilik kayıtlarının tutulmaması; tatbikat raporlarının arşivlenmemesi,,"Soru tek eksiklik soruyor, ortak olan iki tane",tam,
+rb1-cmp-128-02,"2024'te yılda bir, 2025'te yılda iki tatbikat; raporlar ikisinde de arşivlenmemiş; artış feshi önlememiş, çünkü gerekçe tekrarlanan uygunsuzluklar ve kapatılmayan eksikler",,,tam,kart_n
+rb1-cmp-128-03,30 gün içinde eksikler giderilmedi; yenileme buna bağlıydı; sürenin sonuçsuz kalması fesih gerekçesi oldu,,,tam,
+rb1-cmp-128-04,Verimlilik kayıtları ve tatbikat raporlarının arşivlenmemesi iki denetimde de var. 30 günlük süre sonuçsuz. Tatbikat sayısı birden ikiye çıkmış,,,orneklem,
+rb1-cmp-129-01,"%71,4 ve %72",,,tam,
+rb1-cmp-129-02,"Evet, ikisi de %80; Kuzey 25 katılımcıdan 20, Güney 40 katılımcıdan 32; Güney'de 15 katılımcı fazla",,,tam,kart_n2
+rb1-cmp-129-03,"Ölçek farkı, Güney daha çok çalışanı ve daha çok saat eğitimi kapsıyor; içerik benzer",,,tam,
+rb1-cmp-129-04,"Oran: Kuzey %71,4, Güney %72; eğitim saati: Kuzey 480, Güney 600; kapasite Güney'de yüksek",,,tam,
+rb1-cmp-135-01,"Eski kâğıt form, yeni elektronik onay akışı",,,tam,
+rb1-cmp-135-02,"Minimum stok seviyesi tanımlı, ikmal otomatik; geçiş notu: stok seviyeleri manuel izlenir",,,tam,
+rb1-cmp-135-03,"Değerlendirme: eski yılda bir, 2024'ten itibaren altı ayda bir; liste: eski bölge müdürlüğünde, yeni dijital ortamda",,,tam,
+rb1-cmp-135-04,"Eğitim: eskide zorunlu değil, yenide yılda en az iki; kayıt: eski aylık çıktı arşivi, yeni bulutta gerçek zamanlı; geçiş notu: 2024'te iki eğitim planlıyor, dijitale kademeli geçiş",,,tam,
+rb1-cmp-136-01,Misafir taleplerinin yazılı kayda geçirilmemesi,Vardiya defterinin eksik ya da düzensiz tutulması,"Soru tek eksiklik soruyor, ortak olan iki tane",tam,
+rb1-cmp-136-02,Lodos: devir öncesi kontrol listesi; Poyraz: dijital devir sistemi,,,tam,
+rb1-cmp-136-03,Lodos: görevli prosedürleri uygulamamış; Poyraz: prosedürlerin gözden geçirilmesi gerekiyor,,,tam,
+rb1-cmp-136-04,Lodos Otel; iki misafir şikâyeti kayıtsız kalmış,,,tam,
+rb1-cmp-137-01,"Eşit, ikisi de %75",,,tam,
+rb1-cmp-137-02,"Kuzey: fiyat %45, rakip teklif %30; Güney: fiyat %50, rakip teklif %25; ikisinde de ilk sırada fiyat memnuniyetsizliği",,,tam,
+rb1-cmp-137-03,"Kuzey: destek tüm görüşmelerde, 12 dakika, 4,2; Güney: destek yalnızca karmaşık vakalarda, 15 dakika, 4,5; memnuniyet Güney'de yüksek; daha uzun görüşme ve hedefli destekle ilişkilendirilebilir",,Yorum kısmı açık uçlu,tam,
+rb1-cmp-137-04,"Kuzey 240 + 80 = 320, oran %75; Güney 210 + 70 = 280, oran %75; ikisinde de tutarsızlık yok",,,tam,
+rb1-cmp-139-01,30 gün ve 60 gün,,,tam,kart_n;kart_n2
+rb1-cmp-139-02,Ceza 5.000 TL'den 12.000 TL'ye. Denetim yılda en az ikiden riske göre dört veya ikiye,,,orneklem,
+rb1-cmp-139-03,"Fiş: eskide fiş ibrazı zorunlu, yenide dijital fiş de kabul; itiraz: 7 günden 14 güne; olası sorun: küçük işletmelerde dijital fiş altyapısı eksikliği",,,tam,kart_n
+rb1-cmp-139-04,"Sorumlu: eskide yok, yenide zorunlu; denetim: eskide yılda en az iki, yenide yüksek riske dört, düşük riske iki; Kaynak 3: farklı sıklık eşitsizlik yaratabilir",,,tam,kart_n2
+rb1-cmp-141-01,"4,2 ve 3,8",,,orneklem,kart_n2
+rb1-cmp-141-02,"30 günden az kalan ürün: Kuzey %8, Güney %12; acil sipariş: Kuzey 2,1, Güney 2,8 gün",,,tam,
+rb1-cmp-141-03,"Güney, bir kez; diğer göstergeleri de Kuzey'den zayıf: devir hızı 3,8, sayım farkı %2,3, son tarihi yaklaşan ürün %12",,Neden-sonuç bağı kaynakta kurulmuyor,tam,
+rb1-cmp-141-04,"Raf ömrü eğitimi, çünkü son tarihi yaklaşan ürün %12; sayım süreçlerinin gözden geçirilmesi, çünkü sayım farkı %2,3",,,tam,kart_n
+rb1-cmp-142-01,Kuzey Lojistik,,,tam,kart_n;kart_n2
+rb1-cmp-142-02,Mavi Hat aylık; Kuzey Lojistik haftalık; Güney Bilişim günlük,,,tam,
+rb1-cmp-142-03,"Mavi Hat: 2 yıl, 2 terminal; Kuzey Lojistik: 5 yıl, 4; Güney Bilişim: 3 yıl, 6; en uzun saklama Kuzey Lojistik; en fazla terminal Güney Bilişim",,,tam,kart_n2
+rb1-cmp-142-04,Mavi Hat 90 gün ve aylık; Kuzey Lojistik 60 gün ve haftalık; Güney Bilişim 120 gün ve günlük; Güney Bilişim ikisinde de önde,,,tam,
+rb1-cmp-143-01,"Eski yılda bir, yeni altı ayda bir",,,tam,
+rb1-cmp-143-02,"Eski: plan merkez ofise fiziksel gönderilip onaylanır; yeni: dijital platformdan merkezi sisteme yüklenir, fiziksel gönderim gerekmez",,,tam,
+rb1-cmp-143-03,"Tatbikat: yönetmelikte altı ayda bir, geçişin ilk yılında yılda bir, yani farklı; denetim: ikisinde de uzaktan, yani uyumlu",,,tam,kart_n
+rb1-cmp-143-04,"İletişim: eski yalnızca telefon ve e-posta, yeni anlık mesajlaşma ve bulut bildirimleri de; kayıt: eski fiziksel, yeni dijital, 30 Haziran 2025'ten sonra yalnızca dijital",,,tam,
+rb1-cmp-144-01,4 ve 0,,,tam,kart_n2
+rb1-cmp-144-02,"Ocak 2026'da giderilmiş, Mart ve Eylül'de 72 saat uygulanıyordu; kayıt eksikliği %30'dan %10'a, sonra %5'e indi",,,tam,kart_n;kart_n2
+rb1-cmp-144-03,"Mart: plan yok, 12 cihaz. Eylül: plan var, 15. Ocak: plan güncelleniyor, 18. Kaynaklar neden-sonuç ilişkisi kurmuyor",,,orneklem,kart_n
+rb1-cmp-144-04,"Eksiklik %30, %10, %5 diye düşerken süre uygulaması Ocak 2026'da düzelmiş; yedek plan Mart'ta yok, Eylül'de var, Ocak'ta yıllık güncelleniyor; üçü aynı yönde iyileşiyor",,Kaynaklar neden-sonuç bağı kurmuyor,tam,
+rb1-cmp-146-01,Teklif A ve Teklif C,Yalnızca Teklif A,"Şart sözü yalnızca A'da, C'de ""sağlanıyor"" deniyor",tam,kart_n
+rb1-cmp-146-02,Çift imza: A (iki vardiya sorumlusu) ve C (vardiya sorumlusu ve kalite kontrol uzmanı); tek imza: B (vardiya amiri),,,tam,
+rb1-cmp-146-03,"A: 24 saat, otomatik yedekleme; B: 48 saat, yedekleme belirtilmemiş; C: 12 saat, günlük yedekleme; en hızlı C, yedeklemesi günlük",,,tam,
+rb1-cmp-146-04,"A: kayıtlar el terminaline; B: araç içi yazıcı ve elle defter, sözlü brifing ve WhatsApp; C: otomatik bulut, el terminali; terminal kullanan A ve C, kullanmayan B",,,tam,
+rb1-cmp-149-01,%88 ve %76,,,tam,
+rb1-cmp-149-02,"Kuzey 3: ikisi türbin ömrü, biri müşteri talebi; Güney 6: dördü ekonomik, ikisi teknik yetersizlik",,,tam,
+rb1-cmp-149-03,"Süre: Kuzey 4,2, Güney 5,8 gün; plan uyumu: %95 ve %82; acil çağrı: 12 ve 21; Kuzey üçünde de iyi",,,tam,
+rb1-cmp-149-04,"Güney'de fesihler ağırlıkla ekonomik (4/6), Kuzey'de türbin ömrü ve müşteri talebi; etki: Güney'in yenileme oranı %76, Kuzey'in %88, artan işletme maliyeti yenilemeyi düşürüyor",,,tam,
+rb1-cmp-150-01,Teklif C,,,tam,
+rb1-cmp-150-02,"A: %70 geri dönüşüm, %20 enerji geri kazanımı, %10 düzenli depolama, aylık rapor; B: %50 geri dönüşüm, %30 kompost, %20 yakma, üç ayda bir rapor",,,tam,kart_n2
+rb1-cmp-150-03,"A: 12 ay, cezai şart; B: 6 ay, yalnızca iyileştirme planı; C: 9 ay, fesih ve tazminat",,,tam,kart_n2
+rb1-cmp-150-04,"Teklif C; gerçek zamanlı takip ve haftalık rapor; %65 geri dönüşüm, %25 yeniden kullanım, düzenli depolama yok",,,tam,
+rb1-cmp-152-01,7 puan (%12 ve %5),,,tam,
+rb1-cmp-152-02,"Mavi Kalite: 22°C üzeri, 4,2; Yeşil Kalite: 20°C, 5,8",,,tam,
+rb1-cmp-152-03,"Mavi: ayrı alan yok, etiketleme sürecinin gözden geçirilmesi öneriliyor. Yeşil: ayrı raf alanı var, denetçi iyileşme bildiriyor",,,orneklem,
+rb1-cmp-152-04,"Evet; etiket hatası %12'den %5'e, sıcaklık 22°C üstünden 20°C'ye, devir hızı 4,2'den 5,8'e, son tarihi yaklaşanlar için ayrı raf",,İki raporun aynı yere ait olduğu yazmıyor,tam,
+rb1-cmp-154-01,KıyıRota,,,tam,
+rb1-cmp-154-02,MaviYol 100.000 TL; ZirveKiralama 120.000 TL,,,tam,
+rb1-cmp-154-03,KıyıRota; 3.900 - %15 + 600 = 3.915 TL; MaviYol 4.250 TL; ZirveKiralama 4.600 TL,KıyıRota 3.825 TL (indirim sigortaya da uygulanırsa),Kazanan değişmiyor,tam,
+rb1-cmp-154-04,Muafiyet: KıyıRota (1.000 TL). İptal: ZirveKiralama (24 saat). Teslimat: ZirveKiralama (25 km),,,orneklem,kart_n;asama2
+rb1-cmp-155-01,5 gün (10 günden 15 güne),,,orneklem,
+rb1-cmp-155-02,"Teslimat 60 günden 45 güne; günlük ceza %0,5'ten %0,3'e; toplam ceza sınırı %10'dan %15'e",,,tam,
+rb1-cmp-155-03,"Teslimat 60'tan 45 güne indi, hammadde gecikmesiyle zorlayıcı; toplam ceza sınırı %10'dan %15'e çıktı; kalite kontrol 5'ten 3 iş gününe indi, daha hızlı geri bildirim gerekiyor",,,tam,
+rb1-cmp-155-04,"Bildirim 3 günden 2 güne; sürdürülebilirlik raporlaması eskide yok, yenide zorunlu; tedarikçinin yükü artıyor",,,tam,
+rb1-cmp-158-01,DenizMekanik Sistemler,,,tam,kart_n;kart_n2
+rb1-cmp-158-02,"MaviLiman: 15 iş günü, orijinal fatura ve servis raporu; LimanPro: 10 iş günü, servis formu ve ürün etiketi; DenizMekanik: 20 iş günü, yalnızca dijital arıza kaydı",,,tam,
+rb1-cmp-158-03,LimanPro ve DenizMekanik. MaviLiman'da kart arızası kapsam dışı,,,orneklem,
+rb1-cmp-158-04,"Başvuru: MaviLiman 30, LimanPro 60, DenizMekanik 90 gün; kapsam dışı: MaviLiman elektrik-elektronik kart, LimanPro yazılım güncellemeleri, DenizMekanik kullanıcı hatası",,,tam,
+rb1-cmp-160-01,"Kaynak 1: kaçak var, giderilirse yıllık 36.000 kWh tasarruf; Kaynak 2: kaçak onarılmış",,,tam,kart_n2
+rb1-cmp-160-02,"Mart: yazılım kullanılmıyor, veri manuel; Nisan: aktif, aylık rapor otomatik; Mayıs: raporlar fatura kontrolünde kullanılmıyor, mart ve nisan faturaları sayaçla uyuşmuyor",,,tam,
+rb1-cmp-160-03,"Aydınlatma: LED Mart'ta tamam; kompresör: Mart'ta kaçak, Nisan'da onarılmış; boyler yalıtımı: Nisan'da yeni sorun, giderilmesi öneriliyor (18.000 kWh); sensörler: Nisan'da eklenmiş",,,tam,
+rb1-cmp-160-04,"Kaynak 1: veri manuel giriliyor, izleme yazılımı kullanılmıyor; Kaynak 3: dönem kaymaları ve sayaçla uyuşmayan faturalar, öneri otomatik sayaç okuma ve standart dönem; Kaynak 2: yazılım ve otomatik veri devrede, ama faturaya bağlanmamış",,"Kaynak 1'de faturalama sorunu yok, soru varmış gibi soruyor",tam,
+rb1-cmp-163-01,Eskide hat durdurulur; yenide durdurulmaz,,,tam,
+rb1-cmp-163-02,"Yöntem: eski yazılı form, yeni dijital onay; süre: eski en az 15 dakika, yeni en fazla 5 dakika; saklama: eski 6 ay, yeni 2 yıl",,,tam,
+rb1-cmp-163-03,Yöntem: form ve dijital onay birlikte; hat: karar vardiya yöneticisinde; süre: en fazla 10 dakika; arşiv: 1 yıl; sözlü devir yalnızca sistem arızasında,,,tam,
+rb1-cmp-163-04,"Eski: kabul edilmez; yeni: dijital kayıttan sonra geçerli; kılavuz: yalnızca sistem arızasında; etki: eski katı ve yavaş, yeni daha hızlı, kılavuz sınırlı esneklik",,Yorum kısmı açık uçlu,tam,

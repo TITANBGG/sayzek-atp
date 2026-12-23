@@ -477,11 +477,11 @@ def test_aud_res_04_sizing_uses_per_scorer_threshold() -> None:
 
 
 def test_aud_res_05_reproduce_handles_gateway_telemetry(tmp_path: Path) -> None:
-    """reproduce.py main() should handle empty runs cleanly and handle gateway telemetry rows."""
+    """reproduce.py must report a run without telemetry as an error, not as a success."""
     import scripts.reproduce as reproduce
 
-    rc = reproduce.main(["--runs-dir", str(tmp_path / "empty_runs")])
-    assert rc == 0
+    rc = reproduce.main(["--run-dir", str(tmp_path / "empty_run")])
+    assert rc == 1
 
 
 def test_aud_res_06_manifest_tracks_model_prices() -> None:

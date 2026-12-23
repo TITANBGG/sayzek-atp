@@ -237,12 +237,10 @@ class EmbeddingLogisticRouter(BaseRouter):
         if dim == 0:
             msg = "Embedding vectors must be non-empty"
             raise ValueError(msg)
-        vectors: list[list[float]] = []
         for idx, vec in enumerate(embeddings):
             if len(vec) != dim:
                 msg = f"Embedding dimension mismatch at index {idx}: {len(vec)} != {dim}"
                 raise ValueError(msg)
-            vectors.append([float(x) for x in vec])
 
         tier_to_idx = {t: i for i, t in enumerate(self.tier_order)}
         targets: list[int] = []
@@ -252,33 +250,23 @@ class EmbeddingLogisticRouter(BaseRouter):
                 raise ValueError(msg)
             targets.append(tier_to_idx[lbl])
 
-        n_classes = len(self.tier_order)
-        n_samples = len(vectors)
-        weights = [[0.0] * dim for _ in range(n_classes)]
-        bias = [0.0] * n_classes
+        features = np.asarray(embeddings, dtype=np.float64)
+        n_samples = len(features)
+        one_hot = np.zeros((n_samples, len(self.tier_order)))
+        one_hot[np.arange(n_samples), targets] = 1.0
+        weights = np.zeros((len(self.tier_order), dim))
+        bias = np.zeros(len(self.tier_order))
 
         for _ in range(epochs):
-            grad_w = [[0.0] * dim for _ in range(n_classes)]
-            grad_b = [0.0] * n_classes
-            for vec, y_idx in zip(vectors, targets, strict=True):
-                logits = [bias[c] + float(math.sumprod(weights[c], vec)) for c in range(n_classes)]
-                probs = _softmax(logits)
-                for c in range(n_classes):
-                    err = probs[c] - (1.0 if c == y_idx else 0.0)
-                    grad_b[c] += err
-                    for j in range(dim):
-                        grad_w[c][j] += err * vec[j]
-
-            inv_n = 1.0 / n_samples
-            for c in range(n_classes):
-                bias[c] -= lr * (grad_b[c] * inv_n)
-                for j in range(dim):
-                    reg = l2 * weights[c][j] * inv_n
-                    weights[c][j] -= lr * (grad_w[c][j] * inv_n + reg)
+            logits = features @ weights.T + bias
+            exps = np.exp(logits - logits.max(axis=1, keepdims=True))
+            errors = exps / exps.sum(axis=1, keepdims=True) - one_hot
+            bias -= lr * errors.sum(axis=0) / n_samples
+            weights -= lr * (errors.T @ features + l2 * weights) / n_samples
 
         self._dim = dim
-        self._weights = weights
-        self._bias = bias
+        self._weights = weights.tolist()
+        self._bias = bias.tolist()
         return self
 
     def _resolve_embedding(self, query: str, context: RoutingContext) -> list[float]:
@@ -884,13 +872,13 @@ class KnnEmbeddingRouter(BaseRouter):
         self.k = k
         self.temperature = temperature
         self._dim: int | None = None
-        self._refs: list[list[float]] = []
+        self._refs = np.zeros((0, 0))
         self._labels: list[str] = []
 
     @property
     def is_fitted(self) -> bool:
         """Return True once reference embeddings and labels are loaded."""
-        return self._dim is not None and bool(self._refs)
+        return self._dim is not None and len(self._refs) > 0
 
     def fit(
         self,
@@ -936,7 +924,7 @@ class KnnEmbeddingRouter(BaseRouter):
             clean_labels.append(lbl)
 
         self._dim = dim
-        self._refs = refs
+        self._refs = np.asarray(refs)
         self._labels = clean_labels
         return self
 
@@ -957,18 +945,13 @@ class KnnEmbeddingRouter(BaseRouter):
         if len(raw) != self._dim:
             msg = f"Embedding dimension mismatch: expected {self._dim}, got {len(raw)}"
             raise ValueError(msg)
-        q_vec = _l2_normalize(raw)
-
-        scored = [
-            (float(math.sumprod(q_vec, ref)), idx, lbl)
-            for idx, (ref, lbl) in enumerate(zip(self._refs, self._labels, strict=True))
-        ]
-        # Deterministic ordering on ties via negative original index.
-        top_k = sorted(scored, key=lambda row: (-row[0], row[1]))[: min(self.k, len(scored))]
-        max_sim = top_k[0][0]
+        similarities = self._refs @ np.asarray(_l2_normalize(raw))
+        # Equal similarities keep the order of the references.
+        top_k = np.argsort(-similarities, kind="stable")[: self.k]
+        max_sim = float(similarities[top_k[0]])
         votes = {t: 0.0 for t in self.tier_order}
-        for sim, _, lbl in top_k:
-            votes[lbl] += math.exp((sim - max_sim) / self.temperature)
+        for idx in top_k:
+            votes[self._labels[idx]] += math.exp((similarities[idx] - max_sim) / self.temperature)
         total = sum(votes.values())
         probs = {t: (votes[t] / total if total > 0.0 else 0.0) for t in self.tier_order}
         small_key = self.tier_order[0]
@@ -985,7 +968,7 @@ class KnnEmbeddingRouter(BaseRouter):
             "k": self.k,
             "temperature": self.temperature,
             "dim": self._dim,
-            "refs": [list(row) for row in self._refs],
+            "refs": self._refs.tolist(),
             "labels": list(self._labels),
         }
 

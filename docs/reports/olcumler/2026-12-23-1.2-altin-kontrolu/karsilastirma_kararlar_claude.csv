@@ -1,0 +1,393 @@
+item_id,altin,maddeler,sonuc_maddede_yok,not
+rb1-cmp-003-01,dogru,ggi,,3: artış miktarı sorulmuyor
+rb1-cmp-003-02,dogru,gggg,,
+rb1-cmp-003-03,dogru,ggtg,,"3: Kaynak 3 eskide de kayıt zorunluydu diyor, bu anlatım da doğru"
+rb1-cmp-003-04,dogru,ggg,,2 ve 3 aynı bilgi
+rb1-cmp-004-01,dogru,ggg,,
+rb1-cmp-004-02,dogru,ggg,,
+rb1-cmp-004-03,dogru,gggg,,
+rb1-cmp-004-04,dogru,ggggg,,
+rb1-cmp-005-01,dogru,ddg,,
+rb1-cmp-005-02,dogru,gggg,,
+rb1-cmp-005-03,dogru,ggdg,,3: diğer şubenin puanı
+rb1-cmp-005-04,dogru,ggggg,,Kör cevabım tek tek değerleri yazmamıştı
+rb1-cmp-006-01,dogru,dddd,1,Asıl sonuç (ikisi de karşılıyor) hiçbir maddede yok
+rb1-cmp-006-02,dogru,gggg,,
+rb1-cmp-006-03,dogru,ggggd,,5: elenen teklifin eksikleri
+rb1-cmp-006-04,dogru,ggdd,,3 ve 4: elenen teklifin fiyatı ve eksikleri
+rb1-cmp-007-01,eksik,ddg,,Altın bir aylık farkı yazmıyor
+rb1-cmp-007-02,dogru,ggg,,
+rb1-cmp-007-03,dogru,gggd,,
+rb1-cmp-007-04,dogru,ggg,,
+rb1-cmp-008-01,dogru,gggg,,
+rb1-cmp-008-02,dogru,gggg,,
+rb1-cmp-008-03,dogru,ggggt,,5: yoğuşmalı kombi kaynaklarda önerilmiyor
+rb1-cmp-008-04,dogru,gggg,,
+rb1-cmp-009-01,dogru,ggg,,2 ve 3 ilk maddenin tekrarı
+rb1-cmp-009-02,dogru,ggg,,
+rb1-cmp-009-03,dogru,ggggg,,
+rb1-cmp-009-04,dogru,ggg,,
+rb1-cmp-010-01,dogru,gri,,2: sorudaki bilginin tekrarı; 3: e-posta sorulmuyor
+rb1-cmp-010-02,dogru,ggg,,
+rb1-cmp-010-03,yanlis,gygt,,"Eğitimde öne çıkan A (ilk yıl ücretsiz), altın C'yi en uzun sayıyor; 4: genel kazanan için ağırlık yok"
+rb1-cmp-010-04,belirsiz,tggi,,1: A da savunulabilir; 4: bekleyen onay uyarısı iki ihtiyaçtan biri değil
+rb1-cmp-011-01,dogru,gggii,,4 ve 5: temel fark sorulurken ikinci bir fark isteniyor
+rb1-cmp-011-02,dogru,gggg,,
+rb1-cmp-011-03,dogru,ggggg,,
+rb1-cmp-011-04,dogru,ggtg,,3: acil durum kaydı birkaç eşleşmeden biri
+rb1-cmp-012-01,dogru,ggg,,
+rb1-cmp-012-02,dogru,gggg,,
+rb1-cmp-012-03,dogru,gggg,,
+rb1-cmp-012-04,dogru,gggg,,
+rb1-cmp-014-01,dogru,ggg,,"3: ""ima edilir"" dediği için en düşük demek yetiyor"
+rb1-cmp-014-02,dogru,gggd,,4: hangisinin uzun olduğu sorulmuyor
+rb1-cmp-014-03,dogru,gggg,,
+rb1-cmp-014-04,dogru,gggdg,,4: en yüksek taahhüt sorulmuyor
+rb1-cmp-015-01,dogru,ggi,,3: geçiş kılavuzu sorulmuyor
+rb1-cmp-015-02,dogru,ggggi,,5: geçiş dönemi sorulmuyor
+rb1-cmp-015-03,dogru,gggg,,
+rb1-cmp-015-04,dogru,ggggg,,
+rb1-cmp-017-01,dogru,ddg,,
+rb1-cmp-017-02,dogru,gggg,,
+rb1-cmp-017-03,dogru,ggggg,,
+rb1-cmp-017-04,dogru,giggg,,2: hedefin altında kalma sorulmuyor
+rb1-cmp-018-01,dogru,gggg,,
+rb1-cmp-018-02,dogru,iiig,,1 ve 2: geçerlilik süresi sorulmuyor; 3: yenileme şartı olmayan program
+rb1-cmp-018-03,dogru,ggggg,,
+rb1-cmp-018-04,belirsiz,iddgt,,1: geçme notu sorulmuyor; 2: elenen programın yöntemi; 5: Bilgi Erişim de savunulabilir
+rb1-cmp-019-01,dogru,ggg,,
+rb1-cmp-019-02,dogru,gggg,,
+rb1-cmp-019-03,dogru,gggg,,
+rb1-cmp-019-04,dogru,gggg,,
+rb1-cmp-020-01,belirsiz,ttg,,"Mart raporu sızıntıyı ""rıhtım vinçleri""nde söylüyor, vinç 3 ve 5 hortum değişimiyle geçiyor"
+rb1-cmp-020-02,dogru,gggi,,4: stok yetersizliği sorulmuyor
+rb1-cmp-020-03,dogru,ggggd,,5: iyileşme yorumu
+rb1-cmp-020-04,dogru,gggg,,
+rb1-cmp-022-01,dogru,diig,,2 ve 3: elenen tekliflerin bedeli
+rb1-cmp-022-02,dogru,gggg,,
+rb1-cmp-022-03,dogru,gggg,1,"En uzun ve en kısa olanı söyleyen madde yok, yalnızca değerler var"
+rb1-cmp-022-04,dogru,ggggg,,
+rb1-cmp-024-01,dogru,ggg,,
+rb1-cmp-024-02,dogru,ggg,,
+rb1-cmp-024-03,dogru,gggd,,4: ihtimalin daha yüksek olduğu yorumu Kaynak 3'ten
+rb1-cmp-024-04,dogru,ggggg,,
+rb1-cmp-025-01,dogru,gddg,,
+rb1-cmp-025-02,dogru,gggg,,
+rb1-cmp-025-03,dogru,gggg,,
+rb1-cmp-025-04,dogru,gggg,,
+rb1-cmp-026-01,dogru,gii,,2 ve 3: şartı taşımayan kaynakların ayrıntısı
+rb1-cmp-026-02,dogru,gggg,,
+rb1-cmp-026-03,dogru,gggg,,
+rb1-cmp-026-04,belirsiz,gggg,1,"""En düşük saatlik tazminat"" tek kaynakta var; en kısa süreyi verenin hangisi olduğu hiçbir maddede yok"
+rb1-cmp-027-01,dogru,ggg,,
+rb1-cmp-027-02,dogru,gggg,,
+rb1-cmp-027-03,dogru,gggi,,"4: maliyet artışı prim yönteminden değil, özel teminat ve cihaz şartından"
+rb1-cmp-027-04,dogru,ggggt,,"5: kaynak uyum maliyetini de sayıyor, madde yalnızca caydırıcılığı kabul ediyor"
+rb1-cmp-028-01,belirsiz,gti,,2: yalnızca ekipman arızası diyen cevap da savunulabilir; 3: ekipman adları sorulmuyor
+rb1-cmp-028-02,dogru,gggg,,
+rb1-cmp-028-03,dogru,gggg,,
+rb1-cmp-028-04,yanlis+,gigiy,1,"5: üretim elle sürmüş, durdurma talebine uyulmamış; sonuç (Mavi Fırın) doğru ama hiçbir maddede yok; 2 ve 4: tedarik sözleşmesi sorulmuyor"
+rb1-cmp-029-01,dogru,ddg,,
+rb1-cmp-029-02,dogru,ddg,,
+rb1-cmp-029-03,dogru,ggg,,
+rb1-cmp-029-04,dogru,tgtg,,"1: düşük iade oranı, 3: düşük maliyet artışı birkaç güçlü yönden biri"
+rb1-cmp-034-01,dogru,dii,1,2 ve 3: elenen tekliflerin süreleri; en kısa olduğu hiçbir maddede yok
+rb1-cmp-034-02,dogru,gggg,,
+rb1-cmp-034-03,belirsiz,tgggg,,"A iş bitiminde ödeme istiyor, başlangıç ödemesi yok; altın yalnızca C'yi sayıyor"
+rb1-cmp-034-04,eksik,ggggg,1,"Yanıt süresi yok; saha ziyaretinde A ile C eşit, altın yalnızca C'yi sayıyor; en hızlı ve en kısa olan hiçbir maddede yok"
+rb1-cmp-035-01,dogru,ggi,,3: artış sorulmuyor
+rb1-cmp-035-02,dogru,gggg,,
+rb1-cmp-035-03,dogru,gggg,,
+rb1-cmp-035-04,dogru,ggg,,
+rb1-cmp-037-01,dogru,ddg,,
+rb1-cmp-037-02,dogru,ggg,,
+rb1-cmp-037-03,dogru,gggi,,4: eğitim oranı dijital sistem eksikliğinin etkisi değil
+rb1-cmp-037-04,dogru,iig,,1 ve 2: arıza sayısı sorulmuyor
+rb1-cmp-038-01,belirsiz,tidt,,"A'nın ""toplam"" teklifi opsiyonlar hariç 2.400.000 TL, o okumada en düşük A; 2: elenen teklifin toplamı"
+rb1-cmp-038-02,dogru,gggg,,
+rb1-cmp-038-03,dogru,ggggg,,
+rb1-cmp-038-04,dogru,dddtg,,1 ve 2: elenen tekliflerin toplamları; 4: garanti süresi birkaç gerekçeden biri
+rb1-cmp-039-01,dogru,ggg,,
+rb1-cmp-039-02,dogru,gggg,,
+rb1-cmp-039-03,dogru,ggggg,,"5: soru geçiş hükümlerini istiyor, kör cevabım bunu atlamıştı"
+rb1-cmp-039-04,dogru,ggtt,,"3: yalnızca süren kiralamalar için doğru; 4: birkaç geçiş hükmünden biri, altında da yok"
+rb1-cmp-041-01,dogru,ggr,,3: sorudaki bilginin tekrarı
+rb1-cmp-041-02,dogru,gggg,,"Kaynak 3 iki sürede de tersini söylüyor, altın şube verilerini esas almış"
+rb1-cmp-041-03,dogru,gggg,,
+rb1-cmp-041-04,dogru,ggggg,,
+rb1-cmp-043-01,dogru,ggi,,3: sürenin başlangıcı sorulmuyor
+rb1-cmp-043-02,belirsiz,ttr,,Gerekçeli bildirim ve hakem heyeti de yenilik; 3: sorudaki bilginin tekrarı
+rb1-cmp-043-03,dogru,gggg,,
+rb1-cmp-043-04,dogru,gggg,,
+rb1-cmp-044-01,dogru,ggg,,
+rb1-cmp-044-02,dogru,ggg,,
+rb1-cmp-044-03,dogru,gggg,,
+rb1-cmp-044-04,belirsiz,gigt,,"Rapor A benzer hataların son üç sevkiyatta tekrarlandığını yazıyor, menşe uyumsuzluğu da tekrarlayan sayılabilir; 2: tekrarlamayan bulgu sorulmuyor; 4: sistematik olma yorumu"
+rb1-cmp-046-01,dogru,gggg,,
+rb1-cmp-046-02,dogru,tgggg,,"1: tesis izlemesi takip teknolojisi sayılmış, ""dijital takip yok"" da doğru"
+rb1-cmp-046-03,dogru,ggggg,,
+rb1-cmp-046-04,belirsiz,ggggg,,"Haftada üç gün ""haftalık veya daha seyrek"" değil; maddelerde bu iddia yok"
+rb1-cmp-047-01,dogru,ggg,,
+rb1-cmp-047-02,dogru,ggg,,
+rb1-cmp-047-03,dogru,ggi,,3: ortak kişiler sorulmuyor
+rb1-cmp-047-04,dogru,ggg,,
+rb1-cmp-050-01,dogru,ddi,1,3: ne en kısa ne en uzun olan sürüm; en kısa ve en uzun olduğu hiçbir maddede yok
+rb1-cmp-050-02,dogru,ggg,,
+rb1-cmp-050-03,belirsiz,gggy,,4: en uzun rapor süresi A'da (10 iş günü); en esnek sürüm ölçüte göre değişiyor
+rb1-cmp-050-04,dogru,gggg,,
+rb1-cmp-053-01,dogru,ggr,,3: sorudaki bilginin tekrarı
+rb1-cmp-053-02,dogru,gddg,,2 ve 3: diğer şubenin değerleri
+rb1-cmp-053-03,dogru,gggg,,
+rb1-cmp-053-04,belirsiz,gggt,,"4: şikâyetlerle acil durum planı arasında kaynakta bağ yok, ""bağ kurulamaz"" da savunulabilir"
+rb1-cmp-054-01,dogru,gg*g*,,2 ve 3 doğru bilgiyi (operatörün ayrı ücretlendirildiğini) cezalandırıyor
+rb1-cmp-054-02,dogru,ggg*,,"3: iki poliçenin de yangın ve hırsızlığı kapsadığı doğru, madde bunu yanlış sayıyor"
+rb1-cmp-054-03,dogru,gggg,,
+rb1-cmp-054-04,dogru,ggggg,,
+rb1-cmp-057-01,dogru,dig,,2: elenen şubenin değeri
+rb1-cmp-057-02,dogru,ddg,,
+rb1-cmp-057-03,dogru,ggg,,
+rb1-cmp-057-04,dogru,ggggg,,
+rb1-cmp-061-01,dogru,ddg,,
+rb1-cmp-061-02,dogru,ggg,,
+rb1-cmp-061-03,dogru,ggg,,
+rb1-cmp-061-04,dogru,gggg,1,Sonuç (Güney) hiçbir maddede yok; 1: kör cevabım Kuzey'in önerisini atlamıştı
+rb1-cmp-062-01,dogru,gggg,,
+rb1-cmp-062-02,dogru,ggdi,1,3: elenen teklifin değerleri; 4: onay şartı sorulmuyor; sonuç (Karadeniz) hiçbir maddede yok
+rb1-cmp-062-03,yanlis,gygt,,2: Karadeniz'in teklifinde bu hizmetler geçmiyor; 4: etki açık uçlu
+rb1-cmp-062-04,dogru,dggt,,"1: %30 kazananın değeri; 4: ikinci bir dezavantaj, soru bir tane istiyor"
+rb1-cmp-063-01,dogru,ddg,,
+rb1-cmp-063-02,dogru,ggg,,
+rb1-cmp-063-03,dogru,ggg,,
+rb1-cmp-063-04,dogru,ggg,,
+rb1-cmp-064-01,dogru,ggd,,3: ay sayıları
+rb1-cmp-064-02,dogru,gggg,,
+rb1-cmp-064-03,dogru,ggtg,,3: süresi geçmiş kalibrasyon birkaç gerekçeden biri
+rb1-cmp-064-04,dogru,gggg,,
+rb1-cmp-067-01,dogru,ggi,,3: kaynak doğrulaması sorulmuyor
+rb1-cmp-067-02,dogru,gggi,,4: kaynak doğrulaması sorulmuyor
+rb1-cmp-067-03,dogru,gdi,,2: üst yönetim onayı eşiğin sonucu; 3: kaynak doğrulaması sorulmuyor
+rb1-cmp-067-04,dogru,ggi,,3: kaynak doğrulaması sorulmuyor
+rb1-cmp-068-01,dogru,ggg,,
+rb1-cmp-068-02,dogru,ggdg,,"3: ek ihtiyaç, kullanım oranı değil"
+rb1-cmp-068-03,dogru,gggi,,4: ortak satın alma uzlaştırma önerisi değil
+rb1-cmp-068-04,dogru,gggg,,3: kör cevabım personel zorluğunu yazmamıştı
+rb1-cmp-069-01,dogru,ggg,,
+rb1-cmp-069-02,yanlis,gggi,,"Altın Güney diyor, oranlar eşit (%60); maddeler doğru; 4: Kaynak 3 sorulmuyor"
+rb1-cmp-069-03,dogru,gggg,,
+rb1-cmp-069-04,yanlis+,gygi,,"2: Kuzey tam sınırda (%65), üzerinde değil; 4: eğitim sayısı sorulmuyor"
+rb1-cmp-070-01,dogru,dii,1,2 ve 3: elenen tedarikçiler; en hızlı olduğu hiçbir maddede yok
+rb1-cmp-070-02,dogru,ggg,,
+rb1-cmp-070-03,belirsiz,tgdg,1,1: Kuzey ile Mavi de savunulabilir; 3: diğer tedarikçinin değeri; önerilen kombinasyon hiçbir maddede yok
+rb1-cmp-070-04,dogru,gggg,,2 ve 3: kör cevabım hakem ve inceleme süresini atlamıştı
+rb1-cmp-071-01,dogru,ddg,,
+rb1-cmp-071-02,dogru,gggg,,
+rb1-cmp-071-03,dogru,gggg,,
+rb1-cmp-071-04,dogru,gggg,,
+rb1-cmp-073-01,dogru,ggg,,
+rb1-cmp-073-02,dogru,gggg,,
+rb1-cmp-073-03,dogru,gddd,,"2 ve 3: yüzdeler müdürlük notunda yok, şube raporundan; 4: diğer şubenin durumu"
+rb1-cmp-073-04,dogru,ggg,,
+rb1-cmp-074-01,yanlis,igry,,"4: Nordis'te 7/24 çağrı merkezi var, müdahale yok; 1: çağrı merkezi sorulmuyor; 3: sorudaki bilginin tekrarı"
+rb1-cmp-074-02,dogru,rggg,,1: sorudaki bilginin tekrarı
+rb1-cmp-074-03,dogru,ggggg,,
+rb1-cmp-074-04,dogru,rgggg,,1: sorudaki bilginin tekrarı
+rb1-cmp-076-01,dogru,gggg,,
+rb1-cmp-076-02,dogru,ggr,,3: sorudaki bilginin tekrarı
+rb1-cmp-076-03,dogru,gggr,,4: sorudaki bilginin tekrarı
+rb1-cmp-076-04,dogru,ggdr,,3: seçimin dayanağı; 4: sorudaki bilginin tekrarı
+rb1-cmp-077-01,dogru,gdi,,3: elenen şubenin değeri
+rb1-cmp-077-02,dogru,gggg,,
+rb1-cmp-077-03,dogru,gggg,,
+rb1-cmp-077-04,dogru,gggg,,
+rb1-cmp-078-01,dogru,dii,1,2 ve 3: elenen teklifler; en düşük olduğu hiçbir maddede yok
+rb1-cmp-078-02,belirsiz,gdii,,Hiçbir teklif ikisini birden sağlamıyor; 3 ve 4: elenen teklifler
+rb1-cmp-078-03,dogru,ggggg,,
+rb1-cmp-078-04,belirsiz,ggggg,1,Firma A da savunulabilir; sonuç hiçbir maddede yok
+rb1-cmp-080-01,dogru,ggi,,3: %3 sınırı sorulmuyor
+rb1-cmp-080-02,dogru,gigi,,"2: durum, koşul değil; 4: iyileştirme planı fesih koşulu değil"
+rb1-cmp-080-03,dogru,gggg,,
+rb1-cmp-080-04,dogru,iggg,,1: ikinci denetim şartının yerine gelmesi gerekçe değil
+rb1-cmp-084-01,dogru,gggg,,
+rb1-cmp-084-02,dogru,ggt,,"3: ret garanti süresinin dolmasından da olabilir, altın da öyle diyor"
+rb1-cmp-084-03,dogru,gggg,,
+rb1-cmp-084-04,dogru,gggg,,
+rb1-cmp-087-01,dogru,ggg,,
+rb1-cmp-087-02,dogru,ggg,,
+rb1-cmp-087-03,dogru,ggggg,,
+rb1-cmp-087-04,dogru,gggg,,
+rb1-cmp-089-01,dogru,dig,,2: elenen şubenin değeri
+rb1-cmp-089-02,dogru,gggg,,
+rb1-cmp-089-03,dogru,gggg,,"Altın tabloyu karma bırakıyor, maddeler iki sonucu da kabul ediyor"
+rb1-cmp-089-04,dogru,ggggg,,
+rb1-cmp-090-01,dogru,dii,1,2 ve 3: elenen teklifler; en kısa olduğu hiçbir maddede yok
+rb1-cmp-090-02,dogru,gggg,,
+rb1-cmp-090-03,dogru,ggdd,1,3 ve 4: elenen tekliflerin değerleri; sonuç (C) hiçbir maddede yok
+rb1-cmp-090-04,eksik,gggg,1,"Soru en uygun teklifi istiyor, ne altın ne maddeler bir teklif seçiyor ya da önceliğe bağlı diyor"
+rb1-cmp-091-01,dogru,ddg,,
+rb1-cmp-091-02,dogru,gggg,,
+rb1-cmp-091-03,dogru,gggg,,
+rb1-cmp-091-04,dogru,gggg,,
+rb1-cmp-092-01,dogru,dii,,2 ve 3: elenen kaynaklar
+rb1-cmp-092-02,dogru,gggg,,
+rb1-cmp-092-03,yanlis,gdgy,,"Acil plan ve süreli yeniden denetim Kaynak 1 ve 2'de; altın 2 ve 3 diyor, Kaynak 3'te ikisi de yok; 2: benzemeyen kaynağın önerisi"
+rb1-cmp-092-04,dogru,gggg,,
+rb1-cmp-095-01,dogru,ggg,,
+rb1-cmp-095-02,dogru,gggi,,4: eski yönetmelik sorulmuyor
+rb1-cmp-095-03,dogru,gggggg,,
+rb1-cmp-095-04,dogru,ggggg,,
+rb1-cmp-097-01,dogru,gdi,,3: elenen şubenin değeri
+rb1-cmp-097-02,dogru,ggggd,,5: karşılaştırma yönü
+rb1-cmp-097-03,dogru,ggtt,,"3: olası sonuçlardan biri; 4: öneri, sonuç değil"
+rb1-cmp-097-04,dogru,gggi,,4: depo doluluğu sorulmuyor
+rb1-cmp-099-01,dogru,ddg,,
+rb1-cmp-099-02,dogru,gggg,,
+rb1-cmp-099-03,dogru,ggg,,
+rb1-cmp-099-04,dogru,ggigg,,"3: bildirim yöntemi, kayıt tutma sorulmuş"
+rb1-cmp-100-01,dogru,ggg*,,3: diğer şirketin süresini yazan doğru cevabı cezalandırıyor
+rb1-cmp-100-02,dogru,gggg,,
+rb1-cmp-100-03,dogru,gggg,,
+rb1-cmp-100-04,dogru,gggg,,
+rb1-cmp-102-01,dogru,dgg,,1: kazananın değeri
+rb1-cmp-102-02,belirsiz,ggdg,,Oran A ile C'de eşit; son madde ikisini de kabul ediyor; 3: elenen tedarikçinin oranı
+rb1-cmp-102-03,dogru,gggi,1,4: fesih süresi sorulmuyor; öneri (B) hiçbir maddede yok
+rb1-cmp-102-04,dogru,gggg,1,En riskli tedarikçi (C) maddelerde adıyla sorulmuyor
+rb1-cmp-103-01,dogru,ddg,,
+rb1-cmp-103-02,dogru,gggg,,
+rb1-cmp-103-03,dogru,ggig,,3: kılavuzun teyidi bir fark değil
+rb1-cmp-103-04,dogru,ggggg,,
+rb1-cmp-104-01,dogru,gi,,2: diğer bölge
+rb1-cmp-104-02,dogru,gggi,,4: stok devir hızı sorulmuyor
+rb1-cmp-104-03,dogru,ggd,,3: karşılaştırma yorumu
+rb1-cmp-104-04,dogru,ggg,,
+rb1-cmp-105-01,dogru,dig,,2: elenen şubenin değeri
+rb1-cmp-105-02,dogru,ddg,,
+rb1-cmp-105-03,dogru,ggg,,
+rb1-cmp-105-04,dogru,gggg,,
+rb1-cmp-108-01,dogru,ggd,,3: karşılaştırma yönü
+rb1-cmp-108-02,dogru,gggg,,
+rb1-cmp-108-03,dogru,dgdgg,,1 ve 3: diğer kurumun değerleri
+rb1-cmp-108-04,dogru,gggg,,
+rb1-cmp-109-01,dogru,ggg,,
+rb1-cmp-109-02,dogru,ggggg,,
+rb1-cmp-109-03,dogru,ggggg,,
+rb1-cmp-109-04,dogru,ggggg,1,Genel sonuç (Kuzey) hiçbir maddede yok
+rb1-cmp-110-01,dogru,gdg,,2: kazananın değeri
+rb1-cmp-110-02,belirsiz,tigg,,Yalnızca Kırmızı Örgü'nün 9.000 adet teklifi var; 1: Mavi Dokuma ancak yorumla; 2: Yeşil İplik'in teklifi 10.000 adet için
+rb1-cmp-110-03,dogru,ggd,,3: elenen tedarikçi
+rb1-cmp-110-04,yanlis,ggyi,,"Toplam maliyet 1.000 kat küçük (10.000 x 265.000 TL = 2,65 milyar TL); 3: 8.000 alt sınırı 10.000 adedi engellemez; 4: elenen tedarikçi"
+rb1-cmp-111-01,dogru,gggi,,4: acil olmayan parça sorulmuyor
+rb1-cmp-111-02,dogru,ggggg,,
+rb1-cmp-111-03,dogru,gggg,,
+rb1-cmp-111-04,belirsiz,ggggt,,"Altın geçiş sürelerini zorluk sayıyor, 5. madde zorluğu hafiflettiğini söylüyor; yenilikler açık uçlu"
+rb1-cmp-113-01,dogru,dig,,2: elenen şubenin değeri
+rb1-cmp-113-02,dogru,iigg,,"1 ve 2: toplam tazminat, kargo gecikmesi sorulmuş"
+rb1-cmp-113-03,belirsiz,ttg,,"Onaylanan iade başına hesap da savunulabilir (21,76 ve 20,95); sonuç iki hesapta da aynı"
+rb1-cmp-113-04,dogru,gggt,,4: memnuniyet kaynakta platforma bağlanmıyor; Kaynak 3 manuel işlem azalmasında raporların tersini yazıyor
+rb1-cmp-114-01,dogru,ggi,,3: uymayan teklif
+rb1-cmp-114-02,eksik,tgtg,,Teslimat günleri yazılmamış; 1 ve 3: iş programı süresi takvim yerine konmuş
+rb1-cmp-114-03,belirsiz,gggg,1,En avantajlı teklif ağırlığa bağlı; sonuç hiçbir maddede yok
+rb1-cmp-114-04,belirsiz,dti,1,Tam uyum şart sayılırsa en düşük olasılık A'da; 1: kazananın değeri; 3: uyum ayrıntısı; sonuç hiçbir maddede yok
+rb1-cmp-116-01,dogru,dig,,2: elenen tedarikçinin değeri
+rb1-cmp-116-02,dogru,ggggg,,
+rb1-cmp-116-03,yanlis+,ggggy,,5: üçüncü çeyrek ikinci çeyrekten erken değil; Mavi Sofra sonucu kısa plan süresiyle savunulabilir
+rb1-cmp-116-04,belirsiz,ggggt,,Yıldız Gıda da savunulabilir (soğuk zincir sapması); 5: kısa düzeltme süresinin risk demek olduğu kaynakta yok
+rb1-cmp-117-01,dogru,gi,,2: kaynak doğrulaması
+rb1-cmp-117-02,dogru,gggg,,
+rb1-cmp-117-03,dogru,ggggg,,
+rb1-cmp-117-04,dogru,gggg,,
+rb1-cmp-119-01,dogru,ggr,,3: sorudaki bilginin tekrarı
+rb1-cmp-119-02,dogru,gggg,,
+rb1-cmp-119-03,dogru,gggg,,
+rb1-cmp-119-04,dogru,ggggr,,5: sorudaki bilginin tekrarı
+rb1-cmp-121-01,dogru,rgg,,"1: soruyu anlatıyor, cevaptan bir şey istemiyor"
+rb1-cmp-121-02,dogru,ggii,,3 ve 4: iki şubenin toplamı sorulmuyor; altın karşılaştırmak yerine topluyor
+rb1-cmp-121-03,dogru,ggggg,,
+rb1-cmp-121-04,dogru,ggggg,,
+rb1-cmp-122-01,dogru,dii,1,2 ve 3: elenen tedarikçiler; en kısa olduğu hiçbir maddede yok
+rb1-cmp-122-02,belirsiz,ttdd,1,C ya da B de savunulabilir; 1 ve 2 yalnızca A'yı destekliyor; 3 ve 4: diğer tedarikçilerin değerleri; sonuç hiçbir maddede yok
+rb1-cmp-122-03,eksik,gggg,1,"Soru karşılaştırma istiyor, altın yalnızca B'yi yazıyor; ayrışanın B olduğu hiçbir maddede yok"
+rb1-cmp-122-04,belirsiz,gggg,1,Toplam maliyeti en düşük olan B de savunulabilir; altın diğer toplamları yazmıyor; sonuç hiçbir maddede yok
+rb1-cmp-125-01,dogru,dig,,2: elenen şubenin değeri
+rb1-cmp-125-02,dogru,ggdg,,3: karşılaştırma yönü
+rb1-cmp-125-03,dogru,ggggg,,
+rb1-cmp-125-04,dogru,ggggg,,
+rb1-cmp-127-01,eksik,ddg,,Altın 8 saatlik farkı yazmıyor
+rb1-cmp-127-02,dogru,ggg,,
+rb1-cmp-127-03,dogru,gggg,,
+rb1-cmp-127-04,eksik,ggggg,,Kaynak 3'teki geçerlilik süresi değişikliği (2 yıldan 3 yıla) altında ve maddelerde yok
+rb1-cmp-128-01,belirsiz,ttg,,"Soru tek eksiklik soruyor, ortak olan iki tane; birini yazan cevap da savunulabilir"
+rb1-cmp-128-02,dogru,gggg,,
+rb1-cmp-128-03,dogru,gggi,,"4: tekrarlanan uygunsuzluklar ayrı bir gerekçe, soru 30 günlük süreyi soruyor"
+rb1-cmp-128-04,dogru,gggg,,
+rb1-cmp-129-01,dogru,ggi,,3: oranların yakınlığı sorulmuyor
+rb1-cmp-129-02,dogru,gggg,,
+rb1-cmp-129-03,dogru,ggggi,,5: sertifikasyon oranı sorulmuyor
+rb1-cmp-129-04,dogru,giigi,,"2, 3 ve 5: çalışan sayıları sorulmuyor, soru oranları ve eğitim saatini sayıyor"
+rb1-cmp-135-01,dogru,ggg,,
+rb1-cmp-135-02,dogru,ggg,,
+rb1-cmp-135-03,dogru,gggg,,
+rb1-cmp-135-04,dogru,ggggg,,
+rb1-cmp-136-01,belirsiz,tti,,"Soru tek eksiklik soruyor, ortak olan iki tane; 3: anahtar kartı sorulmuyor"
+rb1-cmp-136-02,dogru,ggg,,
+rb1-cmp-136-03,dogru,ggt,,3: itiraf karşıtlığı farkı anlatmanın yollarından biri
+rb1-cmp-136-04,dogru,gdg,,2: diğer otelin durumu
+rb1-cmp-137-01,dogru,ggg,,
+rb1-cmp-137-02,dogru,gggg,,
+rb1-cmp-137-03,dogru,gggg,,
+rb1-cmp-137-04,dogru,gggg,,
+rb1-cmp-139-01,dogru,ggi,,3: kaynak doğrulaması sorulmuyor
+rb1-cmp-139-02,dogru,gggg,,
+rb1-cmp-139-03,dogru,gggg,,
+rb1-cmp-139-04,dogru,gggg,,
+rb1-cmp-141-01,dogru,gg,,
+rb1-cmp-141-02,dogru,gggg,,
+rb1-cmp-141-03,dogru,ggdg,,3: diğer şubenin değeri
+rb1-cmp-141-04,yanlis+,gggy,,"4: soğuk zincir prosedürünün güçlendirilmesini hiçbir kaynak önermiyor; sayım gerekçesi (%2,3) hiçbir maddede yok"
+rb1-cmp-142-01,dogru,gdg,,2: kazananın değeri
+rb1-cmp-142-02,dogru,gggg,,
+rb1-cmp-142-03,dogru,ggggg,,
+rb1-cmp-142-04,dogru,gggg,,
+rb1-cmp-143-01,dogru,ggg,,
+rb1-cmp-143-02,dogru,ggg,,
+rb1-cmp-143-03,dogru,gggg,,
+rb1-cmp-143-04,dogru,gggg,,
+rb1-cmp-144-01,dogru,gg,,
+rb1-cmp-144-02,dogru,gggg,,
+rb1-cmp-144-03,dogru,gggg,,
+rb1-cmp-144-04,dogru,gggt,,"4: yedek planın tek başına yetmediği, açık uçlu sorunun yorumlarından biri"
+rb1-cmp-146-01,belirsiz,gti,,"""Şart"" sözü yalnızca A'da geçiyor; 3: şartı taşımayan teklif"
+rb1-cmp-146-02,dogru,ggg,,
+rb1-cmp-146-03,dogru,gggg,,
+rb1-cmp-146-04,dogru,gggg,,
+rb1-cmp-149-01,dogru,ggg,,
+rb1-cmp-149-02,dogru,ggggg,,
+rb1-cmp-149-03,dogru,ggggg,,
+rb1-cmp-149-04,dogru,ggggi,,5: kaynak doğrulaması
+rb1-cmp-150-01,dogru,grg*,,2: sorudaki bilginin tekrarı; 3 doğru bilgiyi (A'da %10 düzenli depolama) cezalandırıyor
+rb1-cmp-150-02,dogru,gggg,,
+rb1-cmp-150-03,dogru,gggg,,
+rb1-cmp-150-04,dogru,gggtd,,4: karbon ayak izi birkaç gerekçeden biri; 5: diğer tekliflerle karşılaştırma
+rb1-cmp-152-01,dogru,ddg,,
+rb1-cmp-152-02,dogru,gggg,,
+rb1-cmp-152-03,dogru,gggg,,
+rb1-cmp-152-04,dogru,ggggg,,
+rb1-cmp-154-01,dogru,diig,,2 ve 3: elenen tedarikçiler
+rb1-cmp-154-02,dogru,ggggi,,5: sigortası dahil olmayan tedarikçi
+rb1-cmp-154-03,belirsiz,itig,,İndirim yalnızca kiraya uygulanırsa 3.915 TL; 2: yalnızca 3.825 TL kabul ediliyor; 1 ve 3: elenen tedarikçiler; kazanan iki hesapta da aynı
+rb1-cmp-154-04,yanlis,gyggg,,"İptalde en esnek olan 24 saat isteyen ZirveKiralama, altın 72 saat isteyen KıyıRota'yı sayıyor; 4 ve 5: kör cevabım MaviYol'un değerlerini atlamıştı"
+rb1-cmp-155-01,dogru,ddg,,
+rb1-cmp-155-02,dogru,ggg,,
+rb1-cmp-155-03,dogru,gggg,,
+rb1-cmp-155-04,dogru,gggg,,
+rb1-cmp-158-01,dogru,dii,1,2 ve 3: elenen tedarikçiler; en uzun olduğu hiçbir maddede yok
+rb1-cmp-158-02,dogru,gggggg,,
+rb1-cmp-158-03,dogru,dggii,,1: elenen tedarikçi; 4 ve 5: kart arızasıyla ilgisiz istisnalar
+rb1-cmp-158-04,dogru,gggggg,,
+rb1-cmp-160-01,dogru,ggg,,
+rb1-cmp-160-02,dogru,gggg,,
+rb1-cmp-160-03,dogru,ggggi,,"5: soru dört önlem sayıyor, sayaç okuma bunlardan biri değil"
+rb1-cmp-160-04,dogru,gggg,,
+rb1-cmp-163-01,dogru,ggg,,
+rb1-cmp-163-02,dogru,ggggg,,
+rb1-cmp-163-03,dogru,ggggg,,
+rb1-cmp-163-04,dogru,gggg,,

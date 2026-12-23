@@ -1,0 +1,543 @@
+"""RQ1 comparison table on validation: every policy against B1 and against random routing.
+
+All policies are scored on the same questions, first answers and traffic weights. A router is only
+useful if it beats dealing out the same tiers at random, so every policy gets its own random
+baselines, as expected values rather than one draw:
+
+- same rate: the tier shares of the policy are spread over all questions;
+- same rate per package: the shares are kept inside every package, so the task type is already used.
+
+Offline: reads saved step outputs, labels and the output store. The test split is not read.
+Rules: docs/superpowers/specs/2026-12-23-baselines-reproduce-design.md
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import logging
+from collections import Counter, defaultdict
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from scripts.faz1_package_baseline import (
+    _tier_costs,
+    macro_scale,
+    select_package_rule,
+    task_type_probability,
+)
+from scripts.faz1_router_auroc import GRID
+from scripts.faz1_val_analysis import (
+    MARGIN_POINTS,
+    _create_out_dirs,
+    _write_json,
+    add_routing_inputs,
+    build_store_context,
+    load_embedding_cache,
+    load_trainval_items,
+    read_jsonl,
+)
+from scripts.power_simulation import Sample, t_interval
+
+from sayzek.router import EmbeddingLogisticRouter
+from sayzek.router.types import DEFAULT_TIER_ORDER, TierCapabilities, load_tier_capabilities
+from sayzek.sim.b0_b1 import RouteItem
+from sayzek.sim.baselines import binary_auroc
+from sayzek.sim.calibration import _routing_context_for_item
+from sayzek.sim.cost import PREREG_TRAFFIC_WEIGHTS, restrict_weights
+from sayzek.sim.splits import connected_component_ids
+from sayzek.stats.tests import paired_bootstrap_ci
+
+logger = logging.getLogger(__name__)
+
+# (item_id, tier) -> first-answer score, or response cost in CR
+type ByTier = Mapping[tuple[str, str], float]
+# item_id -> tiers tried in order; the last one gave the answer
+type Paths = Mapping[str, Sequence[str]]
+
+B1 = "B1_large"
+RULE = "task_type_rule"
+PREDICTED = "task_type_rule_predicted"
+PACKAGES = ("extraction", "numeric", "classification", "agent")
+ORDER = (
+    "B0_small",
+    "always_medium",
+    B1,
+    "B3a_routellm_bert",
+    "B3b_knn_embedding",
+    "B3c_rule_router",
+    "B3c_embedding_lr",
+    "B3c_two_stage",
+    RULE,
+    PREDICTED,
+    "B4_cascade",
+    "B6_oracle",
+)
+# These policies embed every prompt before they choose a tier. EVREN price list, 2026-12-23,
+# off-peak: CR per million tokens of `qwen3-embedding-8b`.
+USES_EMBEDDING = ("B3b_knn_embedding", "B3c_embedding_lr", "B3c_two_stage", PREDICTED)
+EMBEDDING_PRICE = 0.037
+CURVE_POLICIES = ("B0_small", "B3c_two_stage", "B4_cascade", "B6_oracle")
+
+
+# --- Policies ----------------------------------------------------------------------
+
+
+def predict_rule(
+    train: Sequence[RouteItem],
+    items: Sequence[RouteItem],
+    vectors: Mapping[str, Sequence[float]],
+    rule: Mapping[str, str],
+    tiers: Mapping[str, TierCapabilities],
+) -> tuple[dict[str, str], dict[str, float]]:
+    """Follow the task-type rule without the package label: learn its tier from the embedding."""
+    router = EmbeddingLogisticRouter(tiers, name=PREDICTED).fit(
+        [vectors[it.item_id] for it in train], [rule[it.package] for it in train]
+    )
+    choices, small = {}, {}
+    for it in items:
+        context = _routing_context_for_item(it).model_copy(
+            update={"embedding": list(vectors[it.item_id])}
+        )
+        decision = router.score(it.prompt, context)
+        choices[it.item_id] = decision.selected_tier
+        small[it.item_id] = decision.small_sufficiency_score
+    return choices, small
+
+
+def load_win_rates(path: Path, items: Sequence[RouteItem]) -> dict[str, float]:
+    """RouteLLM's chance that the large model is needed, checked against the prompts."""
+    rows = {str(row["item_id"]): row for row in read_jsonl(path)}
+    missing = [it.item_id for it in items if it.item_id not in rows]
+    if missing:
+        msg = f"{len(missing)} questions without a RouteLLM score: {missing[:5]}"
+        raise ValueError(msg)
+    for it in items:
+        if rows[it.item_id]["prompt_sha256"] != hashlib.sha256(it.prompt.encode()).hexdigest():
+            msg = f"The RouteLLM score of {it.item_id} belongs to another prompt"
+            raise ValueError(msg)
+    return {it.item_id: float(rows[it.item_id]["win_rate"]) for it in items}
+
+
+def cheapest_threshold(
+    items: Sequence[RouteItem],
+    win_rates: Mapping[str, float],
+    scores: ByTier,
+    costs: ByTier,
+) -> float:
+    """Threshold with the lowest cost whose macro loss against large stays within the margin.
+
+    Questions with a win rate at or above the threshold go to large, the others to small.
+    """
+    scale = dict(zip((it.item_id for it in items), macro_scale(items), strict=True))
+    ordered = sorted((it.item_id for it in items), key=lambda key: win_rates[key])
+    loss = 0.0
+    cost = sum(costs[key, "large"] for key in ordered)
+    best = (cost, win_rates[ordered[0]])
+    for position, key in enumerate(ordered):
+        loss += scale[key] * (scores[key, "large"] - scores[key, "small"]) / len(items)
+        cost += costs[key, "small"] - costs[key, "large"]
+        last = position + 1 == len(ordered)
+        threshold = float("inf") if last else win_rates[ordered[position + 1]]
+        if threshold > win_rates[key] and loss <= MARGIN_POINTS and cost < best[0]:
+            best = (cost, threshold)
+    return best[1]
+
+
+# --- Baselines and intervals -------------------------------------------------------
+
+
+def expected_random(
+    items: Sequence[RouteItem],
+    scores: ByTier,
+    choices: Mapping[str, str],
+    *,
+    per_package: bool,
+) -> list[float]:
+    """Expected score of every question when the policy's tiers are dealt out at random."""
+    dealt: dict[str, Counter[str]] = defaultdict(Counter)
+    for it in items:
+        dealt[it.package if per_package else ""][choices[it.item_id]] += 1
+    result = []
+    for it in items:
+        shares = dealt[it.package if per_package else ""]
+        result.append(
+            sum(n * scores[it.item_id, tier] for tier, n in shares.items()) / shares.total()
+        )
+    return result
+
+
+def _t_bounds(
+    items: Sequence[RouteItem], values: Sequence[float], components: Mapping[str, int]
+) -> tuple[float | None, float | None]:
+    """The t interval of the test design study (M2); undefined for a single component."""
+    sums: dict[str, dict[int, list[float]]] = defaultdict(lambda: defaultdict(list))
+    for it, value in zip(items, values, strict=True):
+        sums[it.package][components[it.item_id]].append(value)
+    if any(len(rows) < 2 for rows in sums.values()):
+        return None, None
+    weights = restrict_weights(PREREG_TRAFFIC_WEIGHTS, sums)
+    low, high = t_interval(
+        [
+            Sample(
+                weight=weights[package],
+                sums=np.array([[sum(row) for row in rows.values()]]),
+                sizes=np.array([[float(len(row)) for row in rows.values()]]),
+            )
+            for package, rows in sums.items()
+        ]
+    )
+    return float(low[0]), float(high[0])
+
+
+def difference(
+    items: Sequence[RouteItem],
+    a: Sequence[float],
+    b: Sequence[float],
+    *,
+    n_resamples: int = 10_000,
+) -> dict[str, float | None]:
+    """Traffic-weighted mean of `a - b` with the registered interval and the t interval."""
+    scale = macro_scale(items)
+    components = connected_component_ids(items)
+    ci = paired_bootstrap_ci(
+        [f * value for f, value in zip(scale, a, strict=True)],
+        [f * value for f, value in zip(scale, b, strict=True)],
+        n_resamples=n_resamples,
+        cluster_ids=[str(components[it.item_id]) for it in items],
+    )
+    t_low, t_high = _t_bounds(items, [x - y for x, y in zip(a, b, strict=True)], components)
+    return {
+        "mean": ci.mean_diff,
+        "ci_low": ci.ci_low,
+        "ci_high": ci.ci_high,
+        "t_low": t_low,
+        "t_high": t_high,
+    }
+
+
+def summarise(
+    items: Sequence[RouteItem], paths: Paths, scores: ByTier, costs: ByTier
+) -> dict[str, Any]:
+    """Macro score, package means, response cost and tier shares of one policy."""
+    by_package: dict[str, list[float]] = defaultdict(list)
+    for it in items:
+        by_package[it.package].append(scores[it.item_id, paths[it.item_id][-1]])
+    packages = {package: sum(rows) / len(rows) for package, rows in sorted(by_package.items())}
+    weights = restrict_weights(PREREG_TRAFFIC_WEIGHTS, packages)
+    answered = Counter(paths[it.item_id][-1] for it in items)
+    return {
+        "macro": sum(weights[package] * mean for package, mean in packages.items()),
+        "packages": packages,
+        "cost_cr": sum(costs[it.item_id, tier] for it in items for tier in paths[it.item_id]),
+        "tier_pct": {tier: 100.0 * answered[tier] / len(items) for tier in DEFAULT_TIER_ORDER},
+    }
+
+
+def embedding_cost(name: str, questions: int, manifest: Mapping[str, Any]) -> float:
+    """CR of the embedding calls of a policy; the registered cost includes helper models."""
+    if name not in USES_EMBEDDING:
+        return 0.0
+    mean_tokens = manifest.get("mean_tokens") or (
+        manifest["total_tokens"] / manifest["items_embedded"]
+    )
+    return float(questions * mean_tokens * EMBEDDING_PRICE / 1e6)
+
+
+def compare(items: Sequence[RouteItem], policies: Mapping[str, Paths], scores: ByTier) -> Any:
+    """Differences of every policy from B1, its two random baselines and the task-type rule."""
+
+    def values(name: str) -> list[float]:
+        return [scores[it.item_id, policies[name][it.item_id][-1]] for it in items]
+
+    large, rule = values(B1), values(RULE)
+    result: dict[str, dict[str, dict[str, Any]]] = {}
+    for name, paths in policies.items():
+        own = values(name)
+        rows: dict[str, dict[str, Any]] = {}
+        if name != B1:
+            rows["b1_minus_policy"] = difference(items, large, own)
+            rows["b1_minus_policy"]["holds"] = rows["b1_minus_policy"]["ci_high"] <= MARGIN_POINTS
+        choices = {key: path[-1] for key, path in paths.items()}
+        if len(set(choices.values())) > 1:
+            for key, per_package in (("random", False), ("package_random", True)):
+                dealt = expected_random(items, scores, choices, per_package=per_package)
+                rows[f"policy_minus_{key}"] = difference(items, own, dealt)
+        if name != RULE:
+            rows["policy_minus_task_type_rule"] = difference(items, own, rule)
+        for key, row in rows.items():
+            if key != "b1_minus_policy":
+                row["holds"] = row["ci_low"] > 0.0
+        result[name] = rows
+    return result
+
+
+# --- Tables ------------------------------------------------------------------------
+
+
+def _number(value: float | None, digits: int = 2) -> str:
+    """Fixed decimals without a negative zero; empty when there is no value."""
+    if value is None:
+        return ""
+    text = f"{value:.{digits}f}"
+    return text.lstrip("-") if float(text) == 0.0 else text
+
+
+def _cell(value: Any) -> str:
+    if isinstance(value, bool):
+        return "yes" if value else "no"
+    return _number(value) if value is None or isinstance(value, float) else str(value)
+
+
+def write_csv(path: Path, header: Sequence[str], rows: Sequence[Sequence[Any]]) -> None:
+    """Write a table whose bytes depend only on its values."""
+    with path.open("x", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(header)
+        writer.writerows([[_cell(value) for value in row] for row in rows])
+
+
+def search_rows(cv: Mapping[str, Any]) -> list[list[str]]:
+    """Settings and out-of-fold training results of every router candidate."""
+    results = cv["results"]
+    if len(results) != len(GRID):
+        msg = f"Expected {len(GRID)} candidates, found {len(results)}"
+        raise ValueError(msg)
+    return [
+        [
+            str(row["id"]),
+            _cell(config.soft),
+            config.preprocessing,
+            f"{config.penalty:g}",
+            str(config.dimensions or ""),
+            str(config.k or ""),
+            f"{config.temperature:g}" if config.k else "",
+            _number(row["auroc"], 4),
+            _number(row["mean"], 4),
+            _number(row["sd"], 4),
+            _number(row["macro"]),
+            _number(row["cr"], 3),
+        ]
+        for config, row in zip(GRID, results, strict=True)
+    ]
+
+
+def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
+    rows, differences = [], []
+    b1_cost = table["policies"][B1]["cost_cr"]
+    for name, row in table["policies"].items():
+        rows.append(
+            [
+                name,
+                row["macro"],
+                *(row["packages"].get(package) for package in PACKAGES),
+                _number(row["cost_cr"], 4),
+                _number(row["embedding_cr"], 4),
+                100.0 * (1.0 - (row["cost_cr"] + row["embedding_cr"]) / b1_cost),
+                *(_number(row["tier_pct"][tier], 1) for tier in DEFAULT_TIER_ORDER),
+                _number(row["auroc"], 4),
+            ]
+        )
+        for key, diff in table["differences"][name].items():
+            bounds = ("mean", "ci_low", "ci_high", "t_low", "t_high", "holds")
+            differences.append([name, key, *(diff[bound] for bound in bounds)])
+    write_csv(
+        out_dir / "policies.csv",
+        ["policy", "macro", *PACKAGES, "cost_cr", "embedding_cr", "saving_vs_b1_pct"]
+        + [f"{tier}_pct" for tier in DEFAULT_TIER_ORDER]
+        + ["auroc"],
+        rows,
+    )
+    write_csv(
+        out_dir / "differences.csv",
+        ["policy", "comparison", "mean", "ci_low", "ci_high", "t_low", "t_high", "holds"],
+        differences,
+    )
+
+
+def _write_step_tables(args: argparse.Namespace) -> None:
+    """Tables that only reshape the output of one earlier step."""
+
+    def read(path: Path) -> Any:
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    calibration = read(args.routing_dir / "calibration" / "calibration_report.json")
+    write_csv(
+        args.out_dir / "cascade.csv",
+        ["tier", "temperature", "ece_before", "ece_after", "threshold"],
+        [
+            [
+                tier,
+                row["selected_temperature"],
+                _number(row["ece_before"], 4),
+                _number(row["ece_after"], 4),
+                calibration["cascade_threshold_selection"]["selected_threshold"],
+            ]
+            for tier, row in calibration["temperature_calibrations"].items()
+        ],
+    )
+    curves = read(args.routing_dir / "cost" / "cost_report.json")["price_ratio_curves"]
+    write_csv(
+        args.out_dir / "price_ratio.csv",
+        ["policy", "large_to_small_price", "saving_vs_b1_pct"],
+        [
+            [name, f"{point['ratio']:g}", point["cost_reduction_pct"]]
+            for name in CURVE_POLICIES
+            for point in curves[name]
+        ],
+    )
+    if args.search_dir is not None:
+        write_csv(
+            args.out_dir / "router_search.csv",
+            ["candidate", "soft_targets", "preprocessing", "l2", "pca_dimensions", "neighbours"]
+            + ["neighbour_temperature", "auroc", "fold_auroc_mean", "fold_auroc_sd"]
+            + ["macro", "cost_cr"],
+            search_rows(read(args.search_dir / "cv.json")),
+        )
+    if args.size_dir is not None:
+        decision = read(args.size_dir / "sizing_report.json")["decision"]
+        keys = ["n_val", "n_components", "icc_val", "icc_used", "design_effect"]
+        keys += ["discordance_rate", "paired_sd_points", "required_test_size", "total_dataset_size"]
+        write_csv(
+            args.out_dir / "test_size.csv",
+            ["quantity", "value"],
+            [
+                [key, _number(value, 4) if isinstance(value, float) else str(value)]
+                for key, value in ((key, decision[key]) for key in keys)
+            ],
+        )
+    if args.t02_dir is not None:
+        online = read(args.t02_dir / "t02_analysis.json")["policies"]
+        write_csv(
+            args.out_dir / "t02_online.csv",
+            ["policy", "answered", "questions", "online_minus_offline", "ci_low", "ci_high"]
+            + ["status"],
+            [
+                [
+                    name,
+                    str(row["n_success"]),
+                    str(row["n_target"]),
+                    *(row["primary"][key] for key in ("mean_diff", "ci_low", "ci_high")),
+                    row["primary"]["status"],
+                ]
+                for name, row in online.items()
+            ],
+        )
+
+
+def _check_against_router_report(
+    rows: Mapping[str, Mapping[str, Any]], report: Mapping[str, Any]
+) -> None:
+    """The table must repeat the score and cost that the routing step reported."""
+    for saved in report["scenarios"][0]["results"]:
+        row = rows.get(saved["name"])
+        if row is None:
+            continue
+        same_score = abs(row["macro"] - saved["macro_mean_score"]) < 1e-9
+        if not same_score or abs(row["cost_cr"] - saved["total_cost_usd"]) > 1e-9:
+            msg = f"{saved['name']} differs from the router report"
+            raise ValueError(msg)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
+    add_routing_inputs(parser)
+    parser.add_argument(
+        "--routing-dir", type=Path, required=True, help="Output of `faz1_val_analysis routing`"
+    )
+    parser.add_argument("--search-dir", type=Path, help="Output of the router search")
+    parser.add_argument("--size-dir", type=Path, help="Output of the test size rule")
+    parser.add_argument("--t02-dir", type=Path, help="Output of the online/offline comparison")
+    parser.add_argument("--routellm-scores", type=Path, help="Win rates of B3a from Kaggle")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Write the RQ1 tables as CSV and their full-precision source as JSON."""
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    args = build_parser().parse_args(argv)
+    train_all, val_all = load_trainval_items(args.data, args.release_items_dir, args.split_manifest)
+    labeled = {r["item_id"]: r for r in read_jsonl(args.labels) if r["status"] == "labeled"}
+    train = [it for it in train_all if it.item_id in labeled]
+    val = [it for it in val_all if it.item_id in labeled]
+    repeats = {key: row["repeat_scores_by_tier"] for key, row in labeled.items()}
+    scores = {(key, tier): rows[tier][0] for key, rows in repeats.items() for tier in rows}
+    small_is_enough = {key: row["oracle_label"] == "small" for key, row in labeled.items()}
+    vectors, embedding_manifest = load_embedding_cache(
+        args.embeddings, args.embedding_manifest, [*train_all, *val_all]
+    )
+    tiers = load_tier_capabilities(args.models)
+    ctx = build_store_context(args.config, args.models, args.store)
+    costs = _tier_costs(val, ctx)
+
+    router_dir = args.routing_dir / "router"
+    saved = json.loads((router_dir / "val_decisions.json").read_text(encoding="utf-8"))
+    report = json.loads((router_dir / "router_val_metrics.json").read_text(encoding="utf-8"))
+    rule = select_package_rule(train, repeats)
+    found: dict[str, Paths] = {
+        **{name: paths for name, paths in saved.items() if name in ORDER},
+        "always_medium": {it.item_id: ["medium"] for it in val},
+        RULE: {it.item_id: [rule[it.package]] for it in val},
+    }
+    small_probability = {RULE: task_type_probability(train, small_is_enough, val)}
+    predicted, small_probability[PREDICTED] = predict_rule(
+        train, [*train, *val], vectors, rule, tiers
+    )
+    found[PREDICTED] = {it.item_id: [predicted[it.item_id]] for it in val}
+    agreement = {
+        split: 100.0 * sum(predicted[it.item_id] == rule[it.package] for it in items) / len(items)
+        for split, items in (("train", train), ("val", val))
+    }
+
+    table: dict[str, Any] = {
+        "test_split_read": False,
+        "n_items": len(val),
+        "task_type_rule": rule,
+        "predicted_rule_agreement_pct": agreement,
+        "routellm_threshold": None,
+    }
+    if args.routellm_scores is not None:
+        win_rates = load_win_rates(args.routellm_scores, [*train, *val])
+        threshold = cheapest_threshold(train, win_rates, scores, _tier_costs(train, ctx))
+        table["routellm_threshold"] = threshold if threshold < float("inf") else "always small"
+        found["B3a_routellm_bert"] = {
+            it.item_id: ["large" if win_rates[it.item_id] >= threshold else "small"] for it in val
+        }
+        small_probability["B3a_routellm_bert"] = {k: 1.0 - v for k, v in win_rates.items()}
+
+    policies = {name: found[name] for name in ORDER if name in found}
+    rows = {name: summarise(val, paths, scores, costs) for name, paths in policies.items()}
+    _check_against_router_report(rows, report)
+    reported = {r["name"]: r["auroc_small_sufficient"] for r in report["scenarios"][0]["results"]}
+    truth = [small_is_enough[it.item_id] for it in val]
+    for name, row in rows.items():
+        row["embedding_cr"] = embedding_cost(name, len(val), embedding_manifest)
+        by_item = small_probability.get(name)
+        row["auroc"] = (
+            reported.get(name)
+            if by_item is None
+            else binary_auroc(truth, [by_item[it.item_id] for it in val])
+        )
+    table["policies"] = rows
+    table["differences"] = compare(val, policies, scores)
+
+    _create_out_dirs(args.out_dir, ("",))
+    _write_json(args.out_dir / "rq1_table.json", table)
+    _write_policy_tables(args.out_dir, table)
+    _write_step_tables(args)
+    logger.info(
+        "RQ1 table done: %d policies on %d questions, rule=%s, predicted rule agrees on %.1f%%",
+        len(policies),
+        len(val),
+        rule,
+        agreement["val"],
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

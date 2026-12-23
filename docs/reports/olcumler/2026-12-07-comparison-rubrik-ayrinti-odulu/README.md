@@ -154,3 +154,19 @@ Mevcut `rubric` metinleri silinmeden korunur; her öğeye deterministik bir **`r
   2. `scripts/rubric_detail_bias_rule.py score` kesinlik, duyarlılık, F1, doğruluk ve 15 öğelik uyum oranını (`cohen_kappa`) hesaplar.
   3. Yalnız `train` sonuçlarına bakılarak en fazla **bir** kural revizyonu yapılabilir; ardından donmuş kural `val`'deki `comparison` öğelerinde **tek seferlik** ölçülür (`eval-val --confirm-single-val-pass`).
   4. **Kabul eşiği:** `TODO(proje sahibi)` *(öneri: kesinlik ≥ 0,80)*.
+
+### Sonuç (23 Aralık 2026, yalnız `train`)
+
+Claude 60 soruyu kuralın çıktısını görmeden etiketledi ve etiketler puanlamadan önce donduruldu ([`n2_etiketler_inceleyici.csv`](n2_etiketler_inceleyici.csv), commit `e15453f`). Proje sahibinin 15 soruluk ikinci etiketi henüz yok.
+
+| Kural | Bayraklı / 60 | Kesinlik | Duyarlılık | `train`'deki bayraklı soru (324) |
+| :--- | ---: | ---: | ---: | ---: |
+| İlk hâli | 30 | 0,60 (18/30) | 0,82 (18/22) | 32 |
+| Tek düzeltmeden sonra | 19 | 0,89 (17/19) | 0,77 (17/22) | 21 |
+
+- **Düzeltme:** Kural artık soruda "kaynak" kelimesinin her çekimini tanıyor ("üç kaynağı", "kaynaklar"). "Karşılaştırın" ve "kıyaslayın" diyen sorularda farkı ve dönemi istenmemiş saymıyor. İkinci satır aynı 60 soruda ölçüldüğü için iyimserdir.
+- **Duyarlılık gerçekte daha düşük.** Örneklemin yarısı bayraklı sorulardan seçildi. Bütün `train`'e ağırlıklandırınca `comparison` sorularının yaklaşık %18'i sorulmayan ayrıntıya puan veriyor ve kural bunların yaklaşık %31'ini yakalıyor. Yani kural güvenilir ama eksiktir, uzunluk yanlılığını tek başına çözmez.
+- **`val` ölçümü (23 Aralık, tek geçiş):** kesinlik 4/4, duyarlılık 4/13 (0,31). Etiketler [tam denetimden](../2026-12-23-1.2-altin-kontrolu/karsilastirma.md) geliyor.
+- **Tam sayım tahminden kötü.** Denetime göre `train` sorularının %24'ü sorulmayan ayrıntıya puan veriyor ve kural bunların %22'sini buluyor. Yukarıdaki %18 ve %31 örneklemden hesaplanmış tahminlerdi.
+- **Önerim kuralı kullanmamak.** Ağırlıklar denetim dosyasından gelirse ([21](../../../proje-sahibi/21-ertelenen-kararlar.md), 10. karar) 15 soruluk ikinci etikete de gerek kalmaz.
+- **Düzeltilen not:** `N2-033` satırındaki "altın toplam tutar veriyor" notu yanlıştı, kaynak bu değerlere birim fiyat diyor. Not silindi, etiket (`0`) değişmedi.

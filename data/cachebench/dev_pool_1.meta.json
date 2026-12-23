@@ -1,0 +1,81 @@
+{
+  "pool_id": "cdp1",
+  "generator": "deepseek-v4.1-flash",
+  "revisions": [
+    "deepseek-v4.1-flash@deepseek/deepseek-v4.1-flash"
+  ],
+  "topics_drafted": 248,
+  "topics_overlapping": 1,
+  "pairs": 862,
+  "blind_check": {
+    "paraphrase": {
+      "drafted": 494,
+      "kept": 418,
+      "belirsiz": 66,
+      "hayir": 10
+    },
+    "negation": {
+      "drafted": 50,
+      "kept": 29,
+      "belirsiz": 20,
+      "evet": 1
+    },
+    "person": {
+      "drafted": 50,
+      "kept": 39,
+      "belirsiz": 8,
+      "evet": 3
+    },
+    "ascii_mixed": {
+      "drafted": 50,
+      "kept": 50
+    },
+    "tense_mood": {
+      "drafted": 50,
+      "kept": 37,
+      "belirsiz": 11,
+      "evet": 2
+    },
+    "ability_permission": {
+      "drafted": 49,
+      "kept": 37,
+      "evet": 2,
+      "belirsiz": 10
+    },
+    "question": {
+      "drafted": 48,
+      "kept": 33,
+      "belirsiz": 15
+    },
+    "entity": {
+      "drafted": 50,
+      "kept": 47,
+      "belirsiz": 3
+    },
+    "numeric": {
+      "drafted": 49,
+      "kept": 47,
+      "belirsiz": 2
+    },
+    "direction": {
+      "drafted": 50,
+      "kept": 45,
+      "belirsiz": 3,
+      "evet": 2
+    },
+    "constraint": {
+      "drafted": 49,
+      "kept": 40,
+      "belirsiz": 8,
+      "evet": 1
+    },
+    "other": {
+      "drafted": 49,
+      "kept": 40,
+      "belirsiz": 9
+    }
+  },
+  "sha256": "ae151074480e736e8da9abbba781609d8a5402e7ac695ad57fcde492b7272c93",
+  "checked_by": "agent (blind); no human approval",
+  "use": "development only"
+}

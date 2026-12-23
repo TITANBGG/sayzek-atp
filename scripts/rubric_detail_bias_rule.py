@@ -63,6 +63,8 @@ _SINGLE_WINNER_RE = re.compile(
     r"|\bhangi\s+\w+(?:\s+\w+){0,3}\s+(?:en\s+|belirtilmiştir|vardır|geçerlidir|zorunluluğu)\w*)",
     re.IGNORECASE,
 )
+_SOURCE_Q_RE = re.compile(r"\bkayna[kğ]\w*", re.IGNORECASE)
+_COMPARE_Q_RE = re.compile(r"\b(?:karşılaştır|kıyasla)\w*", re.IGNORECASE)
 _DIFF_Q_RE = re.compile(r"\b(?:fark|artış|azalış|değişim)\w*", re.IGNORECASE)
 _DIFF_RUBRIC_RE = re.compile(r"\barasındaki\s+fark\w*", re.IGNORECASE)
 _YEAR_RE = re.compile(r"\b(20\d{2})\b")
@@ -183,6 +185,8 @@ def evaluate_item_rubric_weights(item: RouteItem) -> RubricWeightEvaluation:
     q_years = set(_YEAR_RE.findall(q_norm))
     q_quarters = set(_QUARTER_RE.findall(q_norm))
     single_winner = bool(not _OPEN_EXPLAIN_RE.search(q_norm) and _SINGLE_WINNER_RE.search(q_norm))
+    asks_for_sources = bool(_SOURCE_Q_RE.search(q_norm))
+    asks_to_compare = bool(_COMPARE_Q_RE.search(q_norm))
 
     weights: list[int] = []
     reasons_per_crit: list[tuple[str, ...]] = []
@@ -192,7 +196,7 @@ def evaluate_item_rubric_weights(item: RouteItem) -> RubricWeightEvaluation:
         c_norm = normalize_turkish_lower(crit)
         reasons: list[str] = []
 
-        if "kaynak " not in q_norm and (
+        if not asks_for_sources and (
             _KAYNAK_REF_RE.search(c_norm) or _GUIDE_CONFIRM_RE.search(c_norm)
         ):
             reasons.append("unrequested_source_ref")
@@ -208,7 +212,7 @@ def evaluate_item_rubric_weights(item: RouteItem) -> RubricWeightEvaluation:
             )
             and _PERIOD_CONFIRM_RE.search(c_norm)
         )
-        if has_diff_leak or has_period_repeat:
+        if not asks_to_compare and (has_diff_leak or has_period_repeat):
             reasons.append("unrequested_diff_or_period")
 
         if reasons:
@@ -546,41 +550,18 @@ def evaluate_n2_labels(
     )
 
 
-def evaluate_val_once(
-    dataset_path: Path,
-    val_labels_path: Path,
-    *,
-    split_seed: int = 42,
-    confirm_single_val_pass: bool = False,
-) -> N2EvaluationReport:
-    """Measure the frozen rule once on `splits.val` comparison items against human labels."""
-    if not confirm_single_val_pass:
-        msg = "Pass confirm_single_val_pass=True only after train labels & single revision finish."
-        raise ValueError(msg)
-    items = load_route_items(dataset_path)
-    splits = split_route_items(items, seed=split_seed)
-    val_cmp = {it.item_id: it for it in splits.val if it.package == "comparison"}
-
-    rows_by_id = _read_label_rows(val_labels_path)
-    if set(rows_by_id.keys()) != set(val_cmp.keys()):
-        msg = (
-            f"val labels keys ({len(rows_by_id)}) must match val comparison items ({len(val_cmp)})"
-        )
-        raise ValueError(msg)
-
+def evaluate_rule(items: Mapping[str, RouteItem], labels: Mapping[str, int]) -> N2EvaluationReport:
+    """Apply the current rule to labelled questions and compare it with the labels."""
     pairs: list[tuple[int, int]] = []
     by_diff: dict[str, list[tuple[int, int]]] = defaultdict(list)
     by_rule: dict[str, list[tuple[int, int]]] = defaultdict(list)
-    for iid in sorted(val_cmp):
-        ev = evaluate_item_rubric_weights(val_cmp[iid])
-        pred = 1 if ev.flagged else 0
-        gold = _parse_binary_label(
-            rows_by_id[iid].get("ayrinti_odulu_var"), row_id=iid, path=val_labels_path
-        )
-        pairs.append((pred, gold))
-        by_diff[ev.difficulty].append((pred, gold))
+    for item_id, gold in sorted(labels.items()):
+        ev = evaluate_item_rubric_weights(items[item_id])
+        pair = (int(ev.flagged), gold)
+        pairs.append(pair)
+        by_diff[ev.difficulty].append(pair)
         for rule_name in ev.rules_triggered:
-            by_rule[rule_name].append((pred, gold))
+            by_rule[rule_name].append(pair)
 
     overall = _stratum_metrics(pairs)
     precision = overall.precision if overall.precision is not None else 0.0
@@ -602,6 +583,51 @@ def evaluate_val_once(
         by_difficulty={k: _stratum_metrics(v) for k, v in sorted(by_diff.items())},
         by_rule={k: _stratum_metrics(v) for k, v in sorted(by_rule.items())},
     )
+
+
+def recheck_labelled_sheet(items_path: Path, sheet_path: Path) -> N2EvaluationReport:
+    """Measure the current rule on a labelled sheet; the key only holds the first version."""
+    items = {it.item_id: it for it in load_route_items(items_path)}
+    labels = {
+        row["item_id"]: _parse_binary_label(
+            row.get("ayrinti_odulu_var"), row_id=row_id, path=sheet_path
+        )
+        for row_id, row in _read_label_rows(sheet_path).items()
+    }
+    return evaluate_rule(items, labels)
+
+
+def evaluate_val_once(
+    dataset_path: Path,
+    val_labels_path: Path,
+    *,
+    split_seed: int = 42,
+    confirm_single_val_pass: bool = False,
+    only_val_items: bool = False,
+) -> N2EvaluationReport:
+    """Measure the frozen rule once on `splits.val` comparison items against human labels.
+
+    With `only_val_items` the file already holds just the validation questions, so the full
+    dataset with the test split is not opened.
+    """
+    if not confirm_single_val_pass:
+        msg = "Pass confirm_single_val_pass=True only after train labels & single revision finish."
+        raise ValueError(msg)
+    items = load_route_items(dataset_path)
+    val_items = items if only_val_items else split_route_items(items, seed=split_seed).val
+    val_cmp = {it.item_id: it for it in val_items if it.package == "comparison"}
+
+    rows_by_id = _read_label_rows(val_labels_path)
+    if set(rows_by_id.keys()) != set(val_cmp.keys()):
+        msg = (
+            f"val labels keys ({len(rows_by_id)}) must match val comparison items ({len(val_cmp)})"
+        )
+        raise ValueError(msg)
+    labels = {
+        iid: _parse_binary_label(row.get("ayrinti_odulu_var"), row_id=iid, path=val_labels_path)
+        for iid, row in rows_by_id.items()
+    }
+    return evaluate_rule(val_cmp, labels)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -626,10 +652,20 @@ def build_parser() -> argparse.ArgumentParser:
 
     val_p = sub.add_parser("eval-val", help="Single-pass precision/recall check on val items.")
     val_p.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
+    val_p.add_argument(
+        "--only-val-items",
+        action="store_true",
+        help="--dataset holds just the validation questions; no split is computed",
+    )
     val_p.add_argument("--val-labels", type=Path, required=True)
     val_p.add_argument("--seed", type=int, default=42)
     val_p.add_argument("--confirm-single-val-pass", action="store_true")
     val_p.add_argument("--out-json", type=Path, default=None)
+
+    again = sub.add_parser("recheck", help="Apply the current rule to a labelled sheet again.")
+    again.add_argument("--items", type=Path, required=True)
+    again.add_argument("--sheet", type=Path, required=True)
+    again.add_argument("--out-json", type=Path, default=None)
     return parser
 
 
@@ -661,17 +697,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.out_json.write_text(payload + "\n", encoding="utf-8")
         logger.info("N2 score summary:\n%s", payload)
         return 0
-    report = evaluate_val_once(
-        args.dataset,
-        args.val_labels,
-        split_seed=args.seed,
-        confirm_single_val_pass=args.confirm_single_val_pass,
-    )
+    if args.command == "recheck":
+        report = recheck_labelled_sheet(args.items, args.sheet)
+    else:
+        report = evaluate_val_once(
+            args.dataset,
+            args.val_labels,
+            split_seed=args.seed,
+            confirm_single_val_pass=args.confirm_single_val_pass,
+            only_val_items=args.only_val_items,
+        )
     payload = report.model_dump_json(indent=2)
     if args.out_json is not None:
         args.out_json.parent.mkdir(parents=True, exist_ok=True)
         args.out_json.write_text(payload + "\n", encoding="utf-8")
-    logger.info("N2 val summary:\n%s", payload)
+    logger.info("N2 %s summary:\n%s", args.command, payload)
     return 0
 
 

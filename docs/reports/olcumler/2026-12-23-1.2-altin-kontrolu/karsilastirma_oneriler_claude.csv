@@ -1,0 +1,155 @@
+item_id,islem,madde_no,sorun,eski,yeni
+rb1-cmp-003-03,degistir,3,tek_cevap_kabul_ediyor,Eski yönetmelikte bakım kayıtlarının düzenli tutulmaması durumunda garantinin geçersiz sayılabileceği belirtilir.,Eski yönetmelikteki bakım kaydı kuralı yazılır: kayıt düzenli tutulmazsa garanti geçersiz sayılabilir. Kaydın eskide de zorunlu olduğunu yazmak da kabul edilir.
+rb1-cmp-006-01,ekle,,sonuc_sorulmuyor,,İki tedarikçinin de (ÖlçümTek ve HassasKal) bu iki koşulu karşıladığı belirtilir.
+rb1-cmp-007-01,altin,,eksik_altin,"- Eski yönetmelik: Mart ayı sonu
+- Yeni yönetmelik: Şubat ayı sonu","- Eski yönetmelik: Mart ayı sonu
+- Yeni yönetmelik: Şubat ayı sonu
+- Fark: son tarih bir ay öne alınmıştır"
+rb1-cmp-010-03,degistir,2,yanlis_madde,Eğitim desteğinde Teklif C'nin 6 ay ücretsiz olduğu ifade edilmiştir.,Eğitim desteğinde Teklif A'nın öne çıktığı belirtilir (ilk yıl ücretsiz).
+rb1-cmp-010-03,degistir,4,tek_cevap_kabul_ediyor,Genel avantaj değerlendirmesinde Teklif C'nin öne çıktığı ancak fiyatının yüksek olduğu vurgulanmıştır.,"En avantajlı teklif, öne çıktığı ölçütle gerekçelendirilerek seçilir: A (eğitim), B (fiyat) ya da C (geçerlilik süresi). Seçimi önceliğe bağlayan cevap da kabul edilir."
+rb1-cmp-010-03,altin,,yanlis_altin,"- Fiyat: Teklif B en düşük (38 TL), Teklif A 45 TL, Teklif C 52 TL.
+- Eğitim desteği: Teklif C 6 ay ücretsiz (en uzun), Teklif A 1 yıl ücretsiz, Teklif B 3 ay ücretsiz.
+- Geçerlilik: Teklif C 60 gün (en uzun), Teklif B 45 gün, Teklif A 30 gün.
+- Genel avantaj: Teklif C, uzun eğitim desteği ve geçerlilik süresiyle öne çıkar; ancak fiyatı en yüksektir.","- Fiyat: Teklif B en düşük (38 TL), Teklif A 45 TL, Teklif C 52 TL.
+- Eğitim desteği: Teklif A ilk yıl ücretsiz (en uzun), Teklif C 6 ay ücretsiz, Teklif B 3 ay ücretsiz.
+- Geçerlilik: Teklif C 60 gün (en uzun), Teklif B 45 gün, Teklif A 30 gün.
+- Genel avantaj: her ölçütte başka bir teklif öne çıkar. Eğitim önemliyse A, fiyat önemliyse B, uzun geçerlilik önemliyse C seçilir."
+rb1-cmp-010-04,degistir,1,tek_cevap_kabul_ediyor,Teklif C'nin daha iyi karşıladığı belirtilmiştir.,"İki ihtiyacı daha iyi karşılayan teklif gerekçesiyle söylenir: Teklif C (otomatik devir raporu, ek ücretsiz entegrasyon) ya da Teklif A (tam entegrasyon, zorunlu dijital devir formu)."
+rb1-cmp-018-04,degistir,5,tek_cevap_kabul_ediyor,K3'ün süresiz geçerlilik ve ödev+final yapısıyla ayrıştığı ifade edilir.,"Ayrışan program, sorulan iki ölçütten biriyle gerekçelendirilir: Kaynak 3 (süresiz geçerlilik) ya da Kaynak 1 (tek sınav, jüri önünde proje)."
+rb1-cmp-020-01,degistir,1,tek_cevap_kabul_ediyor,Vinç 3'te sızıntı olduğu belirtilir.,Sızıntının rıhtım vinçlerinde olduğu belirtilir. Vinç 3 ve vinç 5 cevabı da kabul edilir.
+rb1-cmp-022-03,ekle,,sonuc_sorulmuyor,,"En uzun ödeme vadesini Teklif C'nin, en kısa geçerlilik süresini Teklif A'nın sunduğu belirtilir."
+rb1-cmp-026-04,ekle,,sonuc_sorulmuyor,,En kısa ilk yanıt süresini Kaynak 3'ün (8 saat) öngördüğü belirtilir.
+rb1-cmp-028-04,degistir,5,yanlis_madde,Denetçinin Mavi Fırın Gıda'da üretimi durdurma talebine işletmenin uyduğu ifade edilir.,En az bir denetçi talebi doğru yazılır: Mavi Fırın'da parça gelene kadar üretimin durdurulması ya da Lalezar'da iki gün içinde onarım.
+rb1-cmp-028-04,ekle,,sonuc_sorulmuyor,,Mavi Fırın Gıda'nın daha hazırlıklı olduğu belirtilir.
+rb1-cmp-028-04,altin,,yanlis_altin,"- Mavi Fırın Gıda daha hazırlıklıdır: acil durum planı günceldir, tedarik sözleşmesi vardır ve denetçi üretimin durdurulmasını talep etmiştir; işletme buna uymuştur.
+- Lalezar Gıda'da acil durum planı güncel değildir, tedarik sözleşmesi yoktur ve denetçi iki gün içinde onarım istemiştir.","- Mavi Fırın Gıda daha hazırlıklıdır: acil durum planı günceldir, tedarik sözleşmesi vardır ve denetçi üretimin durdurulmasını talep etmiştir; işletme makineyi devre dışı bırakıp üretimi elle sürdürmüştür.
+- Lalezar Gıda'da acil durum planı güncel değildir, tedarik sözleşmesi yoktur ve denetçi iki gün içinde onarım istemiştir."
+rb1-cmp-029-04,degistir,1,tek_cevap_kabul_ediyor,"Kuzey Bölge'nin güçlü yönleri arasında yüksek sevkiyat hacmi, yüksek zamanında teslimat oranı ve düşük iade oranı sayılır.","Kuzey'in en az iki güçlü yönü doğru sayılır: sevkiyat hacmi, teslimat süresi, zamanında teslimat, düşük iade oranı, yeni müşteri sayısı, elektrikli araç payı."
+rb1-cmp-029-04,degistir,3,tek_cevap_kabul_ediyor,Güney Bölge'nin güçlü yönleri arasında yüksek depo doluluk oranı ve daha düşük maliyet artışı sayılır.,"Güney'in en az iki güçlü yönü doğru sayılır: depo doluluğu, daha düşük maliyet artışı, rota optimizasyonu çalışması."
+rb1-cmp-034-01,ekle,,sonuc_sorulmuyor,,En kısa garanti süresini B Firması'nın sunduğu belirtilir.
+rb1-cmp-034-03,degistir,1,tek_cevap_kabul_ediyor,C Firması %20 avans ile en düşük başlangıç ödemesini gerektirir.,"En düşük başlangıç ödemesi gerekçesiyle söylenir: A Firması (tamamı iş bitiminde, başlangıç ödemesi yok) ya da avans isteyenler içinde C Firması (%20)."
+rb1-cmp-034-04,ekle,,sonuc_sorulmuyor,,"En hızlı saha ziyaretini A ve C Firmalarının (ikisi de 48 saat), en kısa onarım süresini B Firması'nın sağladığı belirtilir."
+rb1-cmp-034-04,ekle,,sonuc_sorulmuyor,,"Arıza bildirimine yanıt süreleri yazılır: C Firması 12 saat, B Firması 24 saat içinde uzaktan teşhis."
+rb1-cmp-034-04,altin,,eksik_altin,"- En hızlı saha ziyareti: C Firması 48 saat (A 48 saat, B 72 saat).
+- En kısa onarım süresi: B Firması 7 iş günü.
+- A onarım 10 iş günü, C onarım 12 iş günüdür.","- En hızlı saha ziyareti: A ve C Firmaları 48 saat (B 72 saat).
+- En kısa onarım süresi: B Firması 7 iş günü.
+- A onarım 10 iş günü, C onarım 12 iş günüdür.
+- Yanıt süresi: C 12 saat, B 24 saat içinde uzaktan teşhis. A ayrı bir yanıt süresi vermez."
+rb1-cmp-038-01,ekle,,sonuc_sorulmuyor,,En düşük toplam maliyet olarak Teklif C (ek kalemler dahil 2.550.000 TL) gösterilir. Opsiyonel kalemleri hariç tuttuğunu belirten Teklif A (2.400.000 TL) cevabı da kabul edilir.
+rb1-cmp-039-04,degistir,3,tek_cevap_kabul_ediyor,Sigorta poliçesi süresi ve kapsamı gibi farklar geçiş döneminde eski hükümlere göre işler.,"Geçiş hükümleri en az bir eski ve yeni kural farkıyla ilişkilendirilir: sigorta süresi, poliçe kapsamı, sigorta şirketi şartı, kiralama süresi ya da belediye onay listesi."
+rb1-cmp-043-02,ekle,,sonuc_sorulmuyor,,"Eski yönetmelikte olmayan iki yenilik yazılır. Kabul edilenler: elektronik ortamda şikâyet kabulü, yıllık rapor, kararın gerekçeli bildirilmesi, itirazın hakem heyetine yapılması."
+rb1-cmp-044-04,degistir,4,tek_cevap_kabul_ediyor,Genel uyumun zayıf olduğu ve HS kodu sorununun sistematik olabileceği belirtilir.,Firmanın genel uyumunun zayıf ya da yetersiz olduğu sonucuna varılır.
+rb1-cmp-046-02,degistir,1,tek_cevap_kabul_ediyor,Mavi Liman'da 24 saat izleme olduğu belirtilir.,Mavi Liman'ın takip durumu yazılır: 24 saat tesis izlemesi olduğu ya da dijital atık takibi bulunmadığı.
+rb1-cmp-050-01,ekle,,sonuc_sorulmuyor,,"En kısa sürenin Sürüm C'de, en uzun sürenin Sürüm B'de olduğu belirtilir."
+rb1-cmp-050-03,degistir,4,yanlis_madde,Sürüm B'nin rapor süresinin en uzun (7 iş günü) olduğunu belirtir.,"Sürüm A'nın rapor teslim süresi, üç sürümün en uzunu olarak yazılır (10 iş günü)."
+rb1-cmp-053-04,degistir,4,tek_cevap_kabul_ediyor,Güney'in faturalama hatası payının daha düşük olduğu ve bunun acil durum planı/e-fatura kontrolüyle ilişkilendirilebileceği belirtilir.,Verilerin acil durum planı hakkında ne düşündürdüğü yazılır: Güney'in planı daha etkin olabilir ya da bu veriler bunu tek başına göstermez.
+rb1-cmp-054-01,degistir,2,dogruyu_cezalandiriyor,Yıldız Vinç'in operatör ücretini ayrı gösterdiği ima edilmez.,Yıldız Vinç'in operatörü kira bedeline dahil ettiği söylenmez.
+rb1-cmp-054-01,degistir,3,dogruyu_cezalandiriyor,Doruk Ekipman'ın operatör ücretini ayrı gösterdiği ima edilmez.,Doruk Ekipman'ın operatörü kira bedeline dahil ettiği söylenmez.
+rb1-cmp-054-02,degistir,3,dogruyu_cezalandiriyor,"Diğer hasar türlerinin (yangın, hırsızlık vb.) her iki tedarikçide de kapsandığına dair yanlış bir ifade kullanılmaz.",Yangın ve hırsızlık teminatının iki tedarikçide farklı olduğu söylenmez.
+rb1-cmp-061-04,ekle,,sonuc_sorulmuyor,,"İyileştirme alanı daha fazla olan şube gerekçesiyle söylenir: Güney (daha uzun müdahale süresi, daha düşük kapatma oranı) ya da Kuzey (jeneratör testlerinde üç gecikme)."
+rb1-cmp-062-02,ekle,,sonuc_sorulmuyor,,Daha esnek ve daha hızlı teklifin Karadeniz Bakım A.Ş. olduğu belirtilir.
+rb1-cmp-062-03,degistir,2,yanlis_madde,Karadeniz Bakım A.Ş.'de yağ analizi ve titreşim ölçümü standart pakete dahildir.,Karadeniz Bakım A.Ş.'nin bu hizmetleri standart pakete dahil ettiği söylenmez.
+rb1-cmp-062-03,degistir,4,tek_cevap_kabul_ediyor,Standart pakete dahil olması periyodik bakım bütçe payını artırabilir; Ege'de ek maliyet toplam bütçeyi etkiler.,"Bütçeye olası bir etki yazılır: örneğin hizmetlerin dahil olması periyodik bakım payını artırabilir, Ege'de ise ek maliyet çıkarır."
+rb1-cmp-062-03,altin,,yanlis_altin,"- Vardar Enerji ve Karadeniz Bakım A.Ş. tekliflerinde yağ analizi ve titreşim ölçümü standart pakete dahildir.
+- Ege Teknik Servis'te bu hizmetler ek ücretlidir.
+- Standart pakete dahil olması, periyodik bakım payının daha yüksek olmasına yol açabilir (Vardar %40, Karadeniz %50); Ege'de ise periyodik bakım payı %45 olmasına rağmen bu hizmetler ek maliyet oluşturur.","- Yağ analizi ve titreşim ölçümü yalnızca Vardar Enerji'de standart pakete dahildir. Karadeniz Bakım A.Ş.'nin teklifinde bu hizmetlerden söz edilmez.
+- Ege Teknik Servis'te bu hizmetler ek ücretlidir.
+- Standart pakete dahil olması, periyodik bakım payının daha yüksek olmasına yol açabilir; Ege'de ise bu hizmetler ek maliyet oluşturur."
+rb1-cmp-069-02,altin,,yanlis_altin,"- Güney Şube’in geri dönüşüm oranı daha yüksektir.
+- Oran: %60 (90/150).
+- Kuzey Şube’in oranı: %60 (72/120); eşit görünse de Kaynak 3 bu eşitliği doğrular.","- İki şubenin geri dönüşüm oranı eşittir: %60.
+- Kuzey Şube: %60 (72/120).
+- Güney Şube: %60 (90/150)."
+rb1-cmp-069-04,degistir,2,yanlis_madde,Her iki şubenin de saha içi ayrıştırma oranının %65 alt sınırının üzerinde olduğu ifade edilir.,İki şubenin de önerilen %65 alt sınırını karşıladığı belirtilir (Kuzey tam sınırda).
+rb1-cmp-069-04,altin,,yanlis_altin,"- Saha içi ayrıştırma: Güney %70 ile Kuzey’in %65’inden yüksektir; her ikisi de önerilen %65 alt sınırının üzerindedir.
+- Tehlikeli atık: Her iki şube de lisanslı firmaya teslim etmiştir; Güney’de miktar 6 ton, Kuzey’de 4 tondur.
+- Kaynak 3’e göre eğitim sayısı tek başına yeterli gösterge değildir.","- Saha içi ayrıştırma: Güney %70 ile Kuzey’in %65’inden yüksektir; her ikisi de önerilen %65 alt sınırını karşılar, Kuzey tam sınırdadır.
+- Tehlikeli atık: Her iki şube de lisanslı firmaya teslim etmiştir; Güney’de miktar 6 ton, Kuzey’de 4 tondur.
+- Kaynak 3’e göre eğitim sayısı tek başına yeterli gösterge değildir."
+rb1-cmp-070-01,ekle,,sonuc_sorulmuyor,,En hızlı ilk yanıtı Batı Lojistik Çözümleri'nin taahhüt ettiği belirtilir.
+rb1-cmp-070-03,ekle,,sonuc_sorulmuyor,,Önerilen kombinasyonda Kuzey Depolama yer alır (bağımsız hakem heyeti). İzleme için Batı ya da Mavi ile birleştirilmesi kabul edilir.
+rb1-cmp-074-01,degistir,4,yanlis_madde,Nordis ve Altera'nın bu şartı karşıladığı ifade edilir.,Nordis İletişim'in bu şartı karşıladığı söylenmez.
+rb1-cmp-074-01,altin,,yanlis_altin,"- Nordis İletişim: 7/24 çağrı merkezi var.
+- Altera Sistem: 7/24 müdahale sunuyor.
+- Vektora şartnamesi 7/24 talep ediyor; Nordis ve Altera uygun.","- Altera Sistem: 7/24 müdahale sunuyor.
+- Nordis İletişim'de 7/24 olan yalnızca çağrı merkezi, şartı karşıladığı söylenemez."
+rb1-cmp-078-01,ekle,,sonuc_sorulmuyor,,En düşük toplam bedeli Firma B'nin sunduğu belirtilir.
+rb1-cmp-078-04,ekle,,sonuc_sorulmuyor,,"Daha avantajlı teklif gerekçesiyle söylenir: Firma C (belgeler dahil, en uzun ücretsiz servis) ya da Firma A (belgeler dahil, daha düşük bedel)."
+rb1-cmp-084-02,degistir,3,tek_cevap_kabul_ediyor,Kullanıcı hatası değişim reddine yol açmıştır.,"Değişim talebinin reddedildiği belirtilir. Gerekçe olarak kullanıcı hatası, süresi dolmuş garanti ya da ikisi birden kabul edilir."
+rb1-cmp-090-01,ekle,,sonuc_sorulmuyor,,En kısa müdahale süresini Teklif B'nin sunduğu belirtilir.
+rb1-cmp-090-03,ekle,,sonuc_sorulmuyor,,En yoğun programı Teklif C'nin sunduğu belirtilir.
+rb1-cmp-090-04,ekle,,sonuc_sorulmuyor,,"Daha uygun teklif, sorudaki ölçütlerden en az birine dayandırılarak seçilir: A (en düşük maliyet), B (en sık rapor, gerçek zamanlı izleme) ya da C (ikisinin arası). Seçimi önceliğe bağlayan cevap da kabul edilir."
+rb1-cmp-090-04,altin,,eksik_altin,"- Teklif A: 2.4M TL, aylık rapor, tek yazılım.
+- Teklif B: 2.8M TL, haftalık rapor, bulut tabanlı.
+- Teklif C: 2.6M TL, iki haftada bir rapor, yerel sunucu.
+- En düşük maliyet A; en sık raporlama B.","- Teklif A: 2.4M TL, aylık rapor, tek yazılım.
+- Teklif B: 2.8M TL, haftalık rapor, bulut tabanlı.
+- Teklif C: 2.6M TL, iki haftada bir rapor, yerel sunucu.
+- En düşük maliyet A; en sık raporlama B.
+- Sonuç önceliğe bağlı: maliyet öncelikliyse A, sık raporlama ve gerçek zamanlı izleme öncelikliyse B."
+rb1-cmp-092-01,ekle,,sonuc_sorulmuyor,,Kalibrasyon tarihi geçmiş cihazların Kaynak 1'deki denetimde (Yeşilova Tarım Kooperatifi) saptandığı belirtilir.
+rb1-cmp-092-03,degistir,4,yanlis_madde,Kaynak 2 ve 3 acil önlem planı istemesi yönüyle benzerdir.,En çok benzeyenlerin Kaynak 1 ve Kaynak 2 olduğu belirtilir; ikisi de plan ve belirli süre içinde yeniden denetim ister.
+rb1-cmp-092-03,altin,,yanlis_altin,"- Kaynak 2 ve Kaynak 3 benzerdir: her ikisinde de acil önlem planı istenmiş ve izleme denetimi önerilmiştir.
+- Kaynak 2'de iki hafta içinde izleme denetimi, Kaynak 3'te sıkı takip ve yazılı prosedür önerisi vardır.
+- Kaynak 1'de ise 10 gün içinde tekrar denetim ve düzeltici faaliyet planı istenmiştir; süre ve vurgu farklıdır.","- Kaynak 1 ve Kaynak 2 benzerdir: ikisinde de ivedi bir plan (düzeltici faaliyet planı, acil önlem planı) ve belirli süre içinde yeniden denetim istenmiştir.
+- Süreler: Kaynak 1'de 10 gün, Kaynak 2'de iki hafta.
+- Kaynak 3'te plan ya da denetim süresi yoktur; teslimat takibinin sıkılaştırılması ve yazılı bilgilendirme prosedürü önerilmiştir."
+rb1-cmp-097-03,degistir,3,tek_cevap_kabul_ediyor,Kuzey'deki yüksek kargo kaynaklı oranın işlem süresini olumsuz etkileyebileceği değerlendirilir.,"Kuzey'deki yüksek oranın en az bir olası sonucu yazılır: örneğin işlem süresinin uzaması, memnuniyetin düşmesi ya da taşıyıcı firmanın gözden geçirilmesi."
+rb1-cmp-100-01,degistir,3,dogruyu_cezalandiriyor,Lojistik A.Ş.'nin süresinden (7 gün) bahsedilmez veya karşılaştırma yapılmaz.,Lojistik A.Ş.'nin süresi yazılmışsa doğru yazılır (7 gün). Yazılmaması eksik sayılmaz.
+rb1-cmp-102-03,ekle,,sonuc_sorulmuyor,,Sözleşme yenileme için Tedarikçi B'nin önerildiği belirtilir.
+rb1-cmp-102-04,ekle,,sonuc_sorulmuyor,,Fesih riski açısından en riskli tedarikçinin Tedarikçi C olduğu belirtilir.
+rb1-cmp-109-04,ekle,,sonuc_sorulmuyor,,Birlikte değerlendirmede Kuzey'in öne çıktığı belirtilir.
+rb1-cmp-110-04,degistir,3,yanlis_madde,Mavi Dokuma'nın 8.000 adet alt sınırı nedeniyle 10.000 adet için uygun olmadığı vurgulanmalı.,"Toplam maliyet kaynaktaki birim fiyatla hesaplanır: 10.000 × 265.000 TL = 2,65 milyar TL."
+rb1-cmp-110-04,altin,,yanlis_altin,"- Yeşil İplik: 10.000 adet için 265.000 TL birim fiyat, 200 gr/m² ve 30 gün ile şartnameyi korur. Toplam maliyet: 2.650.000 TL.
+- Mavi Dokuma: 8.000 adet alt sınırı nedeniyle 10.000 adet için teklif vermez; 8.000 adette 260.000 TL birim fiyatla toplam 2.080.000 TL olur ancak adet yetersizdir.
+- Kırmızı Örgü: 9.000 adet için 250.000 TL ve 70 gün ile şartnameyi karşılamaz.","- Yeşil İplik: 10.000 adet için 265.000 TL birim fiyat, 200 gr/m² ve 30 gün ile şartnameyi korur. Toplam maliyet: 2.650.000.000 TL.
+- Mavi Dokuma: 10.000 adet için ayrı bir fiyat vermez; bütçe kesintisinde en az 8.000 adet ve 260.000 TL birim fiyat ister.
+- Kırmızı Örgü: 9.000 adet için 250.000 TL ve 70 gün ile şartnameyi karşılamaz."
+rb1-cmp-113-03,degistir,1,tek_cevap_kabul_ediyor,"Marmara için iade başına tazminat yaklaşık 15,42 TL'dir.","Marmara için iade başına tazminat hesaplanır: 15,42 TL (1.200 talep üzerinden) ya da 21,76 TL (850 onaylanan iade üzerinden)."
+rb1-cmp-113-03,degistir,2,tek_cevap_kabul_ediyor,"Ege için iade başına tazminat yaklaşık 14,67 TL'dir.","Ege için iade başına tazminat hesaplanır: 14,67 TL (1.500 talep üzerinden) ya da 20,95 TL (1.050 onaylanan iade üzerinden)."
+rb1-cmp-114-02,degistir,1,tek_cevap_kabul_ediyor,Teklif B'nin iş programı süresi 100 gündür.,"Teklif B'nin teslimat takvimi yazılır: teslimat günleri (20, 50 ve 80) ya da iş programı süresi (100 gün)."
+rb1-cmp-114-02,degistir,3,tek_cevap_kabul_ediyor,Teklif C'nin iş programı süresi 110 gündür.,"Teklif C'nin teslimat takvimi yazılır: teslimat günleri (10, 40 ve 85) ya da iş programı süresi (110 gün)."
+rb1-cmp-114-02,altin,,eksik_altin,"- Teklif B: 100 gün, çelik montajı 5 gün gecikmeli, kısmi uyum.
+- Teklif C: 110 gün, tüm teslimatlar zamanında, tam uyum.","- Teklif B: temel betonu 20., çelik montajı 50., cephe kaplaması 80. gün; iş programı 100 gün. Çelik montajı 5 gün gecikmeli, kısmi uyum.
+- Teklif C: temel betonu 10., çelik montajı 40., cephe kaplaması 85. gün; iş programı 110 gün. Tam uyum."
+rb1-cmp-114-03,ekle,,sonuc_sorulmuyor,,"En avantajlı teklif, sorudaki ölçütlerden en az birine dayandırılarak seçilir: C (en düşük bedel, taksitli ödeme), B (tedarik riski yok) ya da A (bedel ve riskte orta yol). Seçimi önceliğe bağlayan cevap da kabul edilir."
+rb1-cmp-114-04,ekle,,sonuc_sorulmuyor,,Gecikme olasılığı en yüksek teklifin Teklif C olduğu belirtilir.
+rb1-cmp-114-04,ekle,,sonuc_sorulmuyor,,Gecikme olasılığı en düşük teklif olarak Teklif B (tedarik riski yok) ya da tam uyumu şart sayan okumada Teklif A gösterilir.
+rb1-cmp-116-03,degistir,5,yanlis_madde,Mavi Sofra Ltd.'nin daha kısa süre ve daha erken denetimle daha sıkı takip edildiği ifade edilir.,"Daha sıkı takip gerekçesiyle söylenir: plan süresinde Mavi Sofra, tekrar denetimde Yıldız Gıda. Yalnızca birini seçen cevap da kabul edilir."
+rb1-cmp-116-03,altin,,yanlis_altin,"- Yıldız Gıda A.Ş.: düzeltici faaliyet planı süresi 15 gün, tekrar denetim 2025 ikinci çeyrek.
+- Mavi Sofra Ltd.: düzeltici faaliyet planı süresi 10 gün, tekrar denetim 2025 üçüncü çeyrek.
+- Mavi Sofra Ltd. için daha kısa süre (10 gün) ve daha erken tekrar denetim (üçüncü çeyrek) öngörüldüğünden takip daha sıkıdır.","- Yıldız Gıda A.Ş.: düzeltici faaliyet planı süresi 15 gün, tekrar denetim 2025 ikinci çeyrek.
+- Mavi Sofra Ltd.: düzeltici faaliyet planı süresi 10 gün, tekrar denetim 2025 üçüncü çeyrek.
+- Plan süresi daha kısa olduğu için (10 gün) Mavi Sofra Ltd. daha sıkı takip edilir. Tekrar denetimi daha erken olan ise Yıldız Gıda A.Ş.'dir (ikinci çeyrek)."
+rb1-cmp-116-04,degistir,5,tek_cevap_kabul_ediyor,Mavi Sofra Ltd.'nin daha kısa düzeltici faaliyet süresi nedeniyle daha riskli görüldüğü ifade edilir.,"Daha riskli tedarikçi gerekçesiyle söylenir: Mavi Sofra (daha düşük uyum, daha çok ret) ya da Yıldız Gıda (sıcaklık sapması %15)."
+rb1-cmp-122-01,ekle,,sonuc_sorulmuyor,,En kısa teslimat süresini Tedarikçi C'nin teklif ettiği belirtilir.
+rb1-cmp-122-02,ekle,,sonuc_sorulmuyor,,"En dengeli teklif, iki ölçütteki değerleriyle gerekçelendirilerek seçilir: Tedarikçi A (5 iş günü, %2), C (7 iş günü, %3) ya da B (10 iş günü, %1)."
+rb1-cmp-122-03,ekle,,sonuc_sorulmuyor,,İki ölçütte de ayrışan tedarikçinin Tedarikçi B olduğu belirtilir.
+rb1-cmp-122-03,altin,,eksik_altin,Tedarikçi B: fatura üzerinde menşe ibaresi sunar ve 500 TL dosya masrafı talep eder.,"- Ayrışan: Tedarikçi B. Fatura üzerinde menşe ibaresi sunar ve 500 TL dosya masrafı talep eder.
+- Tedarikçi C: fatura üzerinde menşe bilgisi istemez, dosya masrafı almaz.
+- Tedarikçi A: tedarikçi beyanını yeterli sayar, dosya masrafından söz etmez."
+rb1-cmp-122-04,ekle,,sonuc_sorulmuyor,,"En avantajlı teklif, hesaplanan toplam ve vadeyle gerekçelendirilerek seçilir: Tedarikçi C (98.000 TL, 60 gün) ya da Tedarikçi B (95.500 TL, 45 gün)."
+rb1-cmp-127-01,altin,,eksik_altin,"- Eski yönetmelikte 16 saat
+- Yeni yönetmelikte 24 saat","- Eski yönetmelikte 16 saat
+- Yeni yönetmelikte 24 saat
+- Fark: 8 saat artış"
+rb1-cmp-127-04,altin,,eksik_altin,"- Yenilikler: eğitim süresinin 24 saate çıkması, akredite özel kurumların devreye girmesi, tatbikat sıklığının altı aya inmesi, yıllık performans değerlendirmesi.
+- Olası etkiler: personel için daha fazla eğitim yükü ve sürekli değerlendirme baskısı; ancak daha güncel ve çeşitli eğitim imkanları.","- Yenilikler: sertifika geçerliliğinin iki yıldan üç yıla, yenileme eğitiminin 16 saatten 24 saate çıkması, akredite özel kurumların devreye girmesi, tatbikat sıklığının altı aya inmesi, yıllık performans değerlendirmesi.
+- Olası etkiler: personel için daha fazla eğitim yükü ve sürekli değerlendirme baskısı; ancak daha güncel ve çeşitli eğitim imkanları."
+rb1-cmp-128-01,degistir,1,tek_cevap_kabul_ediyor,Vinç operasyonları verimlilik kayıtlarının tutulmadığı belirtilir.,En az bir ortak eksiklik doğru yazılır: vinç verimlilik kayıtlarının tutulmaması ya da tatbikat raporlarının arşivlenmemesi.
+rb1-cmp-136-01,ekle,,sonuc_sorulmuyor,,"En az bir ortak eksiklik doğru yazılır: vardiya defterinin düzenli ya da tam tutulmaması, misafir taleplerinin yazılı kaydedilmemesi."
+rb1-cmp-141-04,degistir,4,yanlis_madde,Soğuk zincir ihlali nedeniyle prosedürlerin güçlendirilmesi gerektiği ifade edilir.,"Sayım önerisinin gerekçesi olarak stok sayım farkının yüksekliği (%2,3) gösterilir."
+rb1-cmp-141-04,altin,,yanlis_altin,"- Raf ömrü eğitimi önerilir; çünkü son kullanma tarihi yaklaşan ürün oranı %12 ile yüksektir.
+- Sayım süreçlerinin gözden geçirilmesi önerilir; çünkü stok sayım farkı oranı %2.3'tür.
+- Soğuk zincir ihlali yaşandığı için soğuk zincir prosedürlerinin güçlendirilmesi gerekir.","- Raf ömrü eğitimi önerilir; çünkü son kullanma tarihi yaklaşan ürün oranı %12 ile yüksektir.
+- Sayım süreçlerinin gözden geçirilmesi önerilir; çünkü stok sayım farkı oranı %2.3'tür.
+- Soğuk zincir ihlali de kaydedilmiştir, ama kaynaklar bunun için ayrı bir adım önermez."
+rb1-cmp-150-01,degistir,3,dogruyu_cezalandiriyor,Diğer tekliflerde düzenli depolama veya bertaraf yöntemlerinin olduğu ima edilmez.,Teklif A'nın düzenli depolamayı kaldırdığı söylenmez.
+rb1-cmp-154-04,degistir,2,yanlis_madde,İptal süresi en uzun olan KıyıRota'dır (72 saat).,İptal koşulu en esnek olan ZirveKiralama'dır (24 saat öncesine kadar ücretsiz).
+rb1-cmp-154-04,altin,,yanlis_altin,"- Hasar muafiyeti: En düşük 1.000 TL ile KıyıRota avantajlı.
+- İptal koşulu: 72 saat öncesine kadar ücretsiz ile KıyıRota en esnek.
+- Teslimat mesafesi: 25 km ücretsiz ile ZirveKiralama en geniş kapsamlı.","- Hasar muafiyeti: En düşük 1.000 TL ile KıyıRota avantajlı.
+- İptal koşulu: 24 saat öncesine kadar ücretsiz iptalle ZirveKiralama en esnek.
+- Teslimat mesafesi: 25 km ücretsiz ile ZirveKiralama en geniş kapsamlı."
+rb1-cmp-158-01,ekle,,sonuc_sorulmuyor,,En uzun garanti süresini DenizMekanik Sistemler'in sunduğu belirtilir.
