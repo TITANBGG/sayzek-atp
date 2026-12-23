@@ -226,8 +226,11 @@ def test_frontier_leaves_out_the_oracle_and_dominated_policies() -> None:
     assert auc == pytest.approx((70.0 * 1.2 + 85.0 * 7.8) / 10.0)
 
 
-def _answer(tokens_in: int, tokens_out: int, seconds: float, signature: str | None) -> OutputRecord:
+def _answer(
+    tokens_in: int, tokens_out: int, seconds: float, signature: str | None, model: str = "small"
+) -> OutputRecord:
     return OutputRecord.model_construct(
+        model_revision=model,
         tokens_in=tokens_in,
         tokens_out=tokens_out,
         latency_ms=1000.0 * seconds,
@@ -241,8 +244,8 @@ ANSWERS = {
     for question in ("a", "b")
     for tier, answer in {
         "small": _answer(100, 100, 1.0, "vllm-0.28.0-tp2-5ac704fc"),
-        "medium": _answer(100, 90, 2.0, "vllm-0.31.0-tp4-ep-2dcbbedd"),
-        "large": _answer(100, 900, 10.0, "vllm-0.28.1rc1.dev580+g385dce36b-tp8-ep-1fdba6cd"),
+        "medium": _answer(100, 90, 2.0, "vllm-0.31.0-tp4-ep-2dcbbedd", "medium"),
+        "large": _answer(100, 900, 10.0, "vllm-0.28.1rc1.dev580+g385dce36b-tp8-ep-1f", "large"),
     }.items()
 }
 ONE_EACH = {"a": ["small"], "b": ["large"]}
@@ -279,6 +282,17 @@ def test_needed_ratio_says_from_when_a_policy_saves_enough() -> None:
     assert most == pytest.approx(95.0)
     # No ratio is enough for a policy that spends more than 60% on the large tier.
     assert needed_ratio({"a": ["small", "large"], "b": ["large"]}, ANSWERS, 0.0) == (None, 0.0)
+
+
+def test_needed_ratio_knows_a_middle_tier_that_is_the_small_model() -> None:
+    """Owner decision 12, option A: one model answers without and with thinking."""
+    thinking = {
+        key: answer.model_copy(update={"model_revision": "small"}) if key[1] == "medium" else answer
+        for key, answer in ANSWERS.items()
+    }
+    ratio, most = needed_ratio({"a": ["small", "medium"], "b": ["small"]}, thinking, 0.0)
+    assert ratio == pytest.approx((200 + 90) / (0.6 * 1800))
+    assert most == pytest.approx(100.0)
 
 
 def test_cost_views_leave_the_gpu_part_empty_without_signatures() -> None:

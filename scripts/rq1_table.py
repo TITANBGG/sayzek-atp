@@ -354,8 +354,8 @@ def needed_ratio(
     """How many times dearer than `small` a token of `large` must be for the policy to save 40%.
 
     It holds for every cost that grows with the tokens, prices and GPU-seconds alike. What is
-    unknown counts against the policy: `medium` is as dear as `large`, the embedding model as dear
-    as `small`. The second value is the saving in percent that no ratio can exceed.
+    unknown counts against the policy: a third model is as dear as `large`, the embedding model as
+    dear as `small`. The second value is the saving in percent that no ratio can exceed.
     """
 
     def units(item_id: str, tier: str) -> float:
@@ -364,8 +364,9 @@ def needed_ratio(
 
     cheap, dear = input_share * helper_tokens, 0.0
     for item_id, path in paths.items():
+        small_model = answers[item_id, "small"].model_revision
         for tier in path:
-            if tier.partition("/")[0] == "small":
+            if answers[item_id, tier].model_revision == small_model:
                 cheap += units(item_id, tier)
             else:
                 dear += units(item_id, tier)
