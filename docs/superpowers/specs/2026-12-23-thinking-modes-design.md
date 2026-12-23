@@ -68,7 +68,9 @@ Kollar, farklar ve eşikler bu sonuçlara göre seçilmedi; tek tekrarla başlam
 
 Ters kiplerin üçü de RQ1 tablosuna tek başına birer politika olarak girer: "hep küçük, düşünerek", "hep orta, düşünerek" ve K4'ün istediği "B1, düşünme kapalı". Öteki satırlar gibi val'de ve ilk yanıtla hesaplanırlar. Her politikanın "hep küçük, düşünerek" ile eşleştirilmiş farkı da verilir.
 
-Neden: küçük model düşünerek yeterince iyiyse yönlendirici gerekmez. RQ1'i okuyan ilk bunu sorar. Bu satırlar birincil farkı ve yorum kurallarını değiştirmez.
+Dördüncü satır "görev türü kuralı, kipler dahil". Bugünkü kural her pakette, train ortalaması B1'in en çok 3 puan gerisinde kalan en ucuz modeli seçiyor. Bu sürüm aynı kuralı altı kol arasından uygular, yani model yerine düşünme kipini de seçebilir. Ayar aranmaz.
+
+Neden: küçük model düşünerek yeterince iyiyse yönlendirici gerekmez ya da modeli değil kipi seçmesi yeter. RQ1'i okuyan ilk bunu sorar. Bu satırlar birincil farkı ve yorum kurallarını değiştirmez.
 
 Bu ek yazılırken yeni yanıtların yalnızca sayısı, süresi, token'ları ve bitiş nedenleri biliniyordu, puanları bilinmiyordu.
 

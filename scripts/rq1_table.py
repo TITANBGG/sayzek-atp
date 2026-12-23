@@ -24,6 +24,7 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+from statistics import fmean
 from typing import Any
 
 import numpy as np
@@ -86,6 +87,7 @@ FLIPPED_ARMS = {
 }
 RULE = "task_type_rule"
 PREDICTED = "task_type_rule_predicted"
+RULE_WITH_MODES = "task_type_rule_with_modes"
 PACKAGES = ("extraction", "numeric", "classification", "agent")
 COMPARISON = "comparison"  # has a column only when a judge scored its answers
 ORDER = (
@@ -102,6 +104,7 @@ ORDER = (
     "B3c_two_stage",
     RULE,
     PREDICTED,
+    RULE_WITH_MODES,
     "B4_cascade",
     "B6_oracle",
 )
@@ -117,6 +120,23 @@ INPUT_SHARES = {"output_only": 0.0, "price_list": 0.3, "equal": 1.0}
 
 
 # --- Policies ----------------------------------------------------------------------
+
+
+def cheapest_arms(
+    items: Sequence[RouteItem], scores: ByTier, costs: ByTier, arms: Sequence[str]
+) -> dict[str, str]:
+    """The task-type rule over tiers and thinking modes: the cheapest arm close to large."""
+    rule = {}
+    for package in sorted({it.package for it in items}):
+        keys = [it.item_id for it in items if it.package == package]
+        means = {arm: fmean(scores[key, arm] for key in keys) for arm in arms}
+        prices = {
+            arm: fmean(costs[key, arm] for key in keys)
+            for arm in arms
+            if means[arm] >= means["large"] - MARGIN_POINTS
+        }
+        rule[package] = min(prices, key=prices.__getitem__)
+    return rule
 
 
 def predict_rule(
@@ -760,9 +780,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             for row in (json.loads(args.flip_scores.read_text("utf-8")) if args.flip_scores else [])
             if row["repeat_idx"] == 0
         }
-        for tier in args.flip_tiers.split(","):
+        shown = args.flip_tiers.split(",")
+        every_tier = set(shown) == set(DEFAULT_TIER_ORDER)
+        for tier in shown:
             name, arm = FLIPPED_ARMS[tier]
-            for it in val:
+            for it in [*val, *(train if every_tier else [])]:
                 score = judged.get((it.item_id, tier))
                 if it.scorer_type == "rubric" and score is None:
                     msg = f"The {arm} answer of {it.item_id} has no judge score"
@@ -772,6 +794,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                 costs[it.item_id, arm] = record_cost(answer, flipped.tiers[tier])
                 answers[it.item_id, arm] = answer
             found[name] = {it.item_id: [arm] for it in val}
+        if every_tier:
+            arms = (*DEFAULT_TIER_ORDER, *(arm for _, arm in FLIPPED_ARMS.values()))
+            means = {
+                (it.item_id, tier): fmean(repeats[it.item_id][tier])
+                for it in train
+                for tier in DEFAULT_TIER_ORDER
+            }
+            by_package = cheapest_arms(train, scores | means, costs | _tier_costs(train, ctx), arms)
+            table[RULE_WITH_MODES] = by_package
+            found[RULE_WITH_MODES] = {it.item_id: [by_package[it.package]] for it in val}
 
     policies = {name: found[name] for name in ORDER if name in found}
     rows = {name: summarise(val, paths, scores, costs) for name, paths in policies.items()}

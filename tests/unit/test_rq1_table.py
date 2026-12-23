@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 import yaml
 from scripts.rq1_table import (
+    cheapest_arms,
     cheapest_threshold,
     cost_views,
     difference,
@@ -285,6 +286,27 @@ def test_predicted_rule_learns_the_tier_of_the_task_type() -> None:
     assert small["v1"] > 0.5 > small["v2"]
 
 
+@pytest.mark.parametrize(
+    ("small_on", "numeric_arm"), [(100.0, "small/on"), (97.0, "small/on"), (96.9, "large")]
+)
+def test_rule_over_all_arms_takes_the_cheapest_one_within_the_margin(
+    small_on: float, numeric_arm: str
+) -> None:
+    """The same rule as over the tiers, but a thinking mode can be chosen as well."""
+    arms = {"small": 1.0, "small/on": 2.0, "large": 9.0}
+    by_arm = {"small": 50.0, "small/on": small_on, "large": 100.0}
+    scores = {
+        (it.item_id, arm): by_arm[arm] if it.package == "numeric" else 100.0
+        for it in ITEMS
+        for arm in arms
+    }
+    costs = {(it.item_id, arm): cost for it in ITEMS for arm, cost in arms.items()}
+
+    chosen = cheapest_arms(ITEMS, scores, costs, tuple(arms))
+
+    assert chosen == {"agent": "small", "numeric": numeric_arm}
+
+
 def test_search_rows_describe_every_candidate_by_its_settings() -> None:
     results = [
         {"id": n, "auroc": 0.7, "mean": 0.71, "sd": 0.02, "macro": 88.0, "cr": 2.5}
@@ -331,8 +353,9 @@ def _flipped_run(fx: Fixture, *, judged: bool = False, tiers: Sequence[str] = ("
     path.write_text(yaml.safe_dump(config, sort_keys=False), "utf-8")
     current = build_store_context(fx.config, fx.models, fx.store)
     flipped = build_store_context(path, fx.models, fx.store)
-    questions = [it for it in fx.val if judged or it.scorer_type != "rubric"]
-    for number, item in enumerate(questions):
+    # The rule over all arms is learned on train, so it needs the training answers of every tier.
+    questions = [*fx.val, *(fx.train if len(tiers) == 3 else [])]
+    for number, item in enumerate(it for it in questions if judged or it.scorer_type != "rubric"):
         right = number % 3 != 0
         changes: dict[str, Any] = {"tokens_out": 5, "tool_calls_json": None}
         if item.scorer_type == "state_match":
@@ -640,6 +663,13 @@ def test_every_tier_can_get_a_row_in_its_other_thinking_mode(tmp_path: Path) -> 
     small_on = policies["B0_small_thinking_on"]
     assert (small_on["numeric"], small_on["agent"]) == ("66.67", "0.00")
     assert (small_on["small_pct"], small_on["large_pct"]) == ("100.0", "0.0")
+
+    # On train the flipped arms miss a third of the numeric questions but no agent question.
+    table = json.loads((out / "rq1_table.json").read_text("utf-8"))
+    assert table["task_type_rule_with_modes"] == {"agent": "small/on", "numeric": "large"}
+    with_modes, rule = policies["task_type_rule_with_modes"], policies["task_type_rule"]
+    assert (with_modes["numeric"], with_modes["agent"]) == (rule["numeric"], small_on["agent"])
+    assert with_modes["auroc"] == ""
 
     # Every other policy is compared with it on the same questions.
     exact = json.loads((out / "rq1_table.json").read_text("utf-8"))["policies"]
