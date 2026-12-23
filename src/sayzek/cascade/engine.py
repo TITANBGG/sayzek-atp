@@ -322,7 +322,7 @@ class CascadeEngine:
                 else dict(self.default_body)
             )
             hop_payload = deep_merge_dicts(tier_defaults, payload)
-            hop_payload["model"] = tier_model.id
+            hop_payload["model"] = getattr(tier_model, "upstream_model", None) or tier_model.id
             if self.config.collection_defaults and "stream" not in payload:
                 # Collector v1 omits stream and chooses the output cap after tier selection.
                 hop_payload.pop("stream", None)

@@ -68,6 +68,8 @@ class ModelInfo(BaseModel):
     """Registered model metadata exposed via `/v1/models` and used for cost accounting."""
 
     id: str
+    # Name that the upstream knows, if it differs: two tiers can be one model in two modes.
+    upstream_model: str | None = None
     tier: str = "small"
     revision: str = "TODO(ölçülecek)"
     owned_by: str = "sayzek-atp"
@@ -197,9 +199,11 @@ def load_runtime_config(
                     else {}
                 )
                 raw_cap = spec.get("max_output_tokens")
+                name = str(spec.get("name", tier_name))
                 models.append(
                     ModelInfo(
-                        id=str(spec.get("name", tier_name)),
+                        id=str(spec.get("id", name)),
+                        upstream_model=name,
                         context_window=spec.get("context_window", 8192),
                         supports_tools=spec.get("supports_tools", True),
                         supports_logprobs=spec.get("supports_logprobs", True),
@@ -649,6 +653,8 @@ def create_app(
         pool_timeout_s=runtime.upstream_pool_timeout_s,
     )
     model_map: dict[str, ModelInfo] = {m.id: m for m in runtime.models}
+    if len(model_map) != len(runtime.models):
+        raise ValueError("Two tiers share the id of a model; give one of them its own `id`")
     router = None
     if runtime.routing.enabled:
         router = AutomaticRouter(
@@ -841,6 +847,7 @@ def create_app(
 
             effective_defaults = deep_merge_dicts(runtime.default_body, model_info.extra_body)
             payload = apply_default_body(payload, effective_defaults)
+            payload["model"] = model_info.upstream_model or model_info.id
 
             # S4 (AUD-SEC-02): reserve the worst-case cost before dispatch so concurrent requests
             # cannot jointly exceed the daily budget; settled exactly once with the charged amount.

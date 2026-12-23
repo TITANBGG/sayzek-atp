@@ -11,6 +11,7 @@ import respx
 from scripts.export_finalist import read_finalist
 from scripts.faz1_val_analysis import build_parser, load_embedding_cache, load_trainval_items
 
+from sayzek.cascade import CascadeConfig
 from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, create_app
 from sayzek.gateway.app import load_runtime_config
 from sayzek.gateway.routing import RoutingConfig
@@ -28,15 +29,15 @@ ANSWER = {
 }
 
 
-def config(tmp_path: Path) -> GatewayRuntimeConfig:
-    cfg = load_runtime_config()
+def config(tmp_path: Path, models_yaml: Path = Path("configs/models.yaml")) -> GatewayRuntimeConfig:
+    cfg = load_runtime_config(models_yaml=models_yaml)
     assert not cfg.routing.enabled
     cfg.upstream_base_url = URL
     cfg.upstream_api_key = None
     cfg.api_keys = [ApiKeyPolicy(key="local", tenant="tenant")]
     cfg.telemetry_path = tmp_path / "telemetry.jsonl"
     path = tmp_path / "router.json"
-    tiers = load_tier_capabilities(Path("configs/models.yaml"))
+    tiers = load_tier_capabilities(models_yaml)
     model = TwoStageEmbeddingRouter(tiers, feature_mode="embedding").fit(
         ["sample", "other", "third"],
         ["small", "medium", "large"],
@@ -136,6 +137,34 @@ async def test_passthrough(tmp_path: Path) -> None:
     assert row.route_decision == "passthrough" and row.stage_ms.route is None
 
 
+@pytest.mark.parametrize(
+    ("mode", "asked", "thinking"),
+    [
+        ("passthrough", ["gemma-4-31b", "gemma-4-31b-thinking"], [False, True]),
+        ("router", ["sayzek-auto"], [True]),
+        ("cascade", ["gemma-4-31b"], [False, True]),
+    ],
+)
+async def test_two_tiers_can_be_one_model_in_two_thinking_modes(
+    tmp_path: Path, mode: str, asked: list[str], thinking: list[bool]
+) -> None:
+    cfg = config(tmp_path, Path("configs/models-thinking-middle.yaml"))
+    cfg.routing.enabled = mode == "router"
+    cfg.cascade = CascadeConfig(enabled=mode == "cascade", max_escalations=1)
+    with respx.mock(assert_all_called=False) as mock:
+        mock.post(EMBED).mock(return_value=vector([-1.0, 0.0]))  # goes to the middle tier
+        chat = mock.post(CHAT).respond(200, json=ANSWER)  # without logprobs: cascade escalates
+        async with client(cfg) as c:
+            listed = {m["id"] for m in (await c.get("/v1/models")).json()["data"]}
+            for model in asked:
+                assert model in listed
+                body = {**BODY, "model": model}
+                assert (await c.post("/v1/chat/completions", json=body)).status_code == 200
+        sent = [json.loads(call.request.content) for call in chat.calls]
+    assert {body["model"] for body in sent} == {"gemma-4-31b"}  # the name that EVREN knows
+    assert [body["chat_template_kwargs"]["enable_thinking"] for body in sent] == thinking
+
+
 async def test_capability_fallback_avoids_unsupported_tier(tmp_path: Path) -> None:
     cfg = config(tmp_path)
     cfg.models[2].supports_tools = False
@@ -181,6 +210,11 @@ def test_config_conflicts(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="cascade"):
         create_app(cfg)
     cfg.cascade.enabled = False
+    cfg.routing.enabled = False
+    cfg.models[1].id = cfg.models[0].id  # the second one would silently replace the first
+    with pytest.raises(ValueError, match="share the id"):
+        create_app(cfg)
+    cfg.routing.enabled = True
     cfg.models.pop()
     with pytest.raises(ValueError, match="tier"):
         create_app(cfg)
