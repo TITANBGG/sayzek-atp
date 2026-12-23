@@ -55,6 +55,48 @@ def test_held_out_groups_do_not_choose_their_own_threshold() -> None:
     assert sorted(set(folds.values())) == [0, 1, 2, 3, 4]
 
 
+def test_other_ways_to_deal_the_folds_change_the_number_of_false_hits() -> None:
+    rows = _rows(10)
+    scores = {r.key: 0.85 if r.positive else 0.1 for r in rows}
+    scores |= {"g003-t": 0.9, "g007-t": 0.8}
+    result = report.fold_sensitivity(rows, scores, k=5, seeds=range(200))
+    # The highest trap always passes, because no other fold holds a higher one. The second trap
+    # passes only when both sit in the same fold, which happens for one of the nine other places.
+    assert result["false_hits"].keys() == {1, 2}
+    assert sum(result["false_hits"].values()) == 200
+    assert result["false_hits"][2] == pytest.approx(200 / 9, abs=15)
+    assert result["worst_upper_bound"] == pytest.approx(report.upper_bound(2, 10))
+    # Paraphrases pass only in the fold that holds the highest trap: two groups of ten.
+    assert (result["paraphrase_hit_rate_min"], result["paraphrase_hit_rate_max"]) == (0.2, 0.2)
+
+
+def test_folds_command_reads_the_pool_only(tmp_path: Path) -> None:
+    _, rows = _study(tmp_path)
+    pairs = tmp_path / "pool.jsonl"
+    _jsonl(
+        pairs,
+        [
+            {
+                "pair_id": row.key.partition("/")[2],
+                "category": row.category,
+                "label": "positive" if row.positive else "hard_negative",
+                "query_a": row.stored,
+                "query_b": row.incoming,
+                "source_group_id": row.group,
+            }
+            for row in rows
+            if row.source == "pool"
+        ],
+    )
+    out = tmp_path / "folds.json"
+    args = ["folds", "--config", str(CONFIG), "--pool", str(pairs), "--splits", "20"]
+    assert report.main([*args, "--scores-dir", str(tmp_path), "--out", str(out)]) == 0
+    result = json.loads(out.read_text("utf-8"))
+    assert result.keys() == {"cos_plain", "rerank_default", "llm_small"}
+    assert result["llm_small"]["false_hits"] == {"0": 20}
+    assert result["llm_small"]["paraphrase_hit_rate_min"] == 1.0
+
+
 def test_upper_bound_matches_known_values() -> None:
     assert report.upper_bound(0, 200) == pytest.approx(1 - 0.05 ** (1 / 200))
     assert report.upper_bound(4, 500) == pytest.approx(0.0182, abs=1e-4)

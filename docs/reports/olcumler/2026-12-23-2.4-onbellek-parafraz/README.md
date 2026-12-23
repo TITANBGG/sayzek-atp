@@ -31,6 +31,8 @@ AUROC 0,50, yazı tura demek. Embedding yakın parafrazları tuzaklardan bir öl
 
 Yanlış isabetlerde en sık neden kişi eki: ayarsız hâlde `gemma`'nın 12 hatasının 4'ü, `qwen`'in 4 hatasının 3'ü.
 
+**Yanlış isabet neden her satırda 1?** Eşik öteki katlardaki en yüksek tuzağa göre seçiliyor, bu yüzden havuzun en yüksek puanlı tuzağı her zaman geçiyor. Yani 1, bu yöntemin verebileceği en iyi sonuç. Sonucun katlara bölmeye ne kadar bağlı olduğunu görmek için konular 1.000 farklı biçimde bölündü (protokolden sonra eklendi). `qwen3.8-flash-next` bunların 804'ünde 1, 157'sinde 2, 31'inde 3, 8'inde 4–5 tuzak geçirdi. Üst sınır 3 hataya kadar %2'nin altında kaldığı için hedef, bölmelerin %99'unda tutuyor. Parafraz isabeti hep %85–87 arasında.
+
 ## 2. İmza neden reddediyor?
 
 | Çift | İmzanın kabul ettiği |
@@ -130,13 +132,14 @@ Planlanan 200 tuzakta %2'lik üst sınır ancak **sıfır** hatayla geçiliyor. 
 
 ## 9. Yeniden üretim
 
-Depo kökünde, PowerShell ile. Puanlar `runs/cache-verifiers-1/` ve `runs/cache-verifiers-1-dropped/` klasörlerinde saklı. Analiz model çağırmaz ve yaklaşık bir dakika sürer. Aşağıdaki üç komut bu rapordaki bütün tabloları verir.
+Depo kökünde, PowerShell ile. Puanlar `runs/cache-verifiers-1/` ve `runs/cache-verifiers-1-dropped/` klasörlerinde saklı. Analiz model çağırmaz ve yaklaşık bir dakika sürer. Aşağıdaki dört komut bu rapordaki bütün tabloları verir.
 
 ```powershell
 $ciftler = 'pool=data/cachebench/dev_pool_1.jsonl', 'human=data/cache_eval/dev/pairs.jsonl', 'pilot=data/pilot/cache_pilot.jsonl'
 uv run python scripts/cache_pair_report.py analyze --config configs/experiments/cache-verifiers-1.yaml --pairs $ciftler --scores-dir runs/cache-verifiers-1 --out runs/cache-verifiers-1/analiz.json
 uv run python scripts/cache_pair_report.py border --dropped data/cachebench/dev_pool_1.dropped.jsonl --scores runs/cache-verifiers-1-dropped/scores.jsonl --analysis runs/cache-verifiers-1/analiz.json --out runs/cache-verifiers-1-dropped/elenenler.json
 uv run python scripts/cache_pair_report.py size --out runs/cache-verifiers-1/boyut.json
+uv run python scripts/cache_pair_report.py folds --config configs/experiments/cache-verifiers-1.yaml --pool data/cachebench/dev_pool_1.jsonl --scores-dir runs/cache-verifiers-1 --out runs/cache-verifiers-1/bolmeler.json
 ```
 
 Puanları baştan toplamak EVREN'de yaklaşık 45 dakika sürer ve boş bir `--out-dir` ister. Yarım kalan koşu aynı komutla kaldığı yerden devam eder.

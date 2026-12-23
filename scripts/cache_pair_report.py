@@ -3,7 +3,8 @@
 `analyze` turns the scores of `scripts/score_cache_pairs.py` into cross-validated false hits and
 paraphrase hits, an outside check, retrieval ranks and an end-to-end trial. `border` applies the
 chosen thresholds to the pairs that the blind check removed. `size` tabulates how many traps the
-RQ2 test needs. Reading rules were fixed before scoring in
+RQ2 test needs. `folds` shows how much the cross-validated decisions depend on the split; it was
+added after the protocol. Reading rules were fixed before scoring in
 docs/superpowers/specs/2026-12-23-cache-paraphrase-design.md
 """
 
@@ -14,7 +15,7 @@ import math
 import random
 import sys
 from collections import Counter, defaultdict
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -99,6 +100,32 @@ def cross_validated_hits(
     """Decide every pair with a threshold its own group did not influence."""
     limits = fold_thresholds(rows, scores, folds, allowed_share=allowed_share)
     return {row.key: scores[row.key] > limits[folds[row.group]] for row in rows}
+
+
+def fold_sensitivity(
+    rows: Sequence[PairRow], scores: Mapping[str, float], *, k: int, seeds: Iterable[int]
+) -> dict[str, Any]:
+    """Repeat the strict decisions for other ways to deal the groups into folds.
+
+    The highest trap has no higher one in the other folds, so every split has a false hit unless
+    the highest score is shared.
+    """
+    traps = [row.key for row in rows if not row.positive]
+    paraphrases = [row.key for row in rows if row.category == "paraphrase"]
+    false_hits: Counter[int] = Counter()
+    rates: list[float] = []
+    for seed in seeds:
+        folds = assign_folds(rows, k=k, seed=seed)
+        hits = cross_validated_hits(rows, scores, folds, allowed_share=0.0)
+        false_hits[sum(hits[key] for key in traps)] += 1
+        rates.append(sum(hits[key] for key in paraphrases) / len(paraphrases))
+    return {
+        "false_hits": dict(sorted(false_hits.items())),
+        "worst_upper_bound": upper_bound(max(false_hits), len(traps)),
+        "paraphrase_hit_rate_mean": sum(rates) / len(rates),
+        "paraphrase_hit_rate_min": min(rates),
+        "paraphrase_hit_rate_max": max(rates),
+    }
 
 
 def _binomial_cdf(k: int, n: int, p: float) -> float:
@@ -571,6 +598,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     border.add_argument("--scores", type=Path, required=True)
     border.add_argument("--analysis", type=Path, required=True)
     border.add_argument("--out", type=Path, required=True)
+    folds = commands.add_parser("folds", allow_abbrev=False)
+    folds.add_argument("--config", type=Path, required=True)
+    folds.add_argument("--pool", type=Path, required=True)
+    folds.add_argument("--scores-dir", type=Path, required=True)
+    folds.add_argument("--splits", type=int, default=1000)
+    folds.add_argument("--out", type=Path, required=True)
     size = commands.add_parser("size", allow_abbrev=False)
     size.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -579,6 +612,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             result: Any = size_table(SIZES, TRUE_RATES)
         elif args.command == "border":
             result = _border(args)
+        elif args.command == "folds":
+            pool = load_pairs("pool", args.pool)
+            by_scorer = scores_by_scorer(read_records(args.scores_dir / "scores.jsonl"), pool)
+            k = load_study_config(args.config).folds
+            result = {
+                name: fold_sensitivity(pool, scores, k=k, seeds=range(args.splits))
+                for name, scores in by_scorer.items()
+            }
         else:
             rows = [
                 row
