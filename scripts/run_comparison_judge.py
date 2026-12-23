@@ -369,6 +369,7 @@ async def _live(sheet: Path, cfg: JudgeConfig, root: Path) -> None:
         max_tokens=cfg.max_tokens,
         seed=cfg.seed,
         json_mode=cfg.json_mode,
+        reasoning_effort=cfg.reasoning_effort,
     ) as backend:
         await run_judge(sheet, cfg, backend, root)
 

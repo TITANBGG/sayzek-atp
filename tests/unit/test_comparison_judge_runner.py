@@ -300,3 +300,20 @@ async def test_journal_recovers_missing_projection(tmp_path: Path) -> None:
     await run_judge(path, config(), Fake(), tmp_path)
     assert records(scores) == expected
     assert len(records(out / "calls.jsonl")) == 2
+
+
+async def test_live_run_passes_the_configured_options_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SAYZEK_JUDGE_API_KEY", "synthetic-judge-secret")
+    seen: list[OpenAICompatibleJudgeBackend] = []
+
+    async def capture(
+        sheet: Path, cfg: JudgeConfig, judge: OpenAICompatibleJudgeBackend, root: Path
+    ) -> None:
+        seen.append(judge)
+
+    monkeypatch.setattr(run_comparison_judge, "run_judge", capture)
+    cfg = config(provider="openai-compatible", reasoning_effort="none", json_mode=True, seed=7)
+    await run_comparison_judge._live(tmp_path / "blind.csv", cfg, tmp_path)
+    assert (seen[0].reasoning_effort, seen[0].json_mode, seen[0].seed) == ("none", True, 7)

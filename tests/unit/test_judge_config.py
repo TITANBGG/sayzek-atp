@@ -42,3 +42,14 @@ def test_disclosure(name: str, value: str, caplog: pytest.LogCaptureFixture) -> 
     cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     assert JudgeConfig.model_validate({**cfg, name: value}).disclosure_required
     assert "disclosure_required" in caplog.text
+
+
+def test_reasoning_effort_is_a_chat_completions_option() -> None:
+    cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    openai = {**cfg, "provider": "openai-compatible", "reasoning_effort": "none"}
+    assert JudgeConfig.model_validate(openai).reasoning_effort == "none"
+    assert JudgeConfig.model_validate(cfg).reasoning_effort is None
+    with pytest.raises(ValueError, match="reasoning_effort"):
+        JudgeConfig.model_validate({**openai, "provider": "anthropic"})
+    with pytest.raises(ValueError):
+        JudgeConfig.model_validate({**openai, "reasoning_effort": "off"})

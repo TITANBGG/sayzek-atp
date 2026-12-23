@@ -50,6 +50,7 @@ class _HTTPJudge(ABC):
         max_tokens: int,
         seed: int | None = None,
         json_mode: bool = False,
+        reasoning_effort: str | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         secret = os.environ.get("SAYZEK_JUDGE_API_KEY", "").strip()
@@ -60,6 +61,7 @@ class _HTTPJudge(ABC):
         self.max_tokens = max_tokens
         self.seed = seed
         self.json_mode = json_mode
+        self.reasoning_effort = reasoning_effort
         self.client = httpx.AsyncClient(
             base_url=base_url,
             transport=transport,
@@ -149,7 +151,7 @@ class _HTTPJudge(ABC):
 
 
 class OpenAICompatibleJudgeBackend(_HTTPJudge):
-    """Chat Completions with optional deterministic seed and JSON response mode."""
+    """Chat Completions with optional seed, JSON response mode and reasoning effort."""
 
     async def _post(self, system: str, body: dict[str, Any]) -> httpx.Response:
         body["messages"].insert(0, {"role": "system", "content": system})
@@ -157,6 +159,8 @@ class OpenAICompatibleJudgeBackend(_HTTPJudge):
             body["seed"] = self.seed
         if self.json_mode:
             body["response_format"] = {"type": "json_object"}
+        if self.reasoning_effort is not None:
+            body["reasoning_effort"] = self.reasoning_effort
         return await self.client.post(
             "chat/completions",
             json=body,
