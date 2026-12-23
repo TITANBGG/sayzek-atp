@@ -204,11 +204,18 @@ def _read_table(path: Path) -> list[list[str]]:
 
 
 def table_differences(published: Path, produced: Path) -> list[str]:
-    """Compare two folders of CSV tables cell by cell; only line ends may differ."""
-    old, new = ({p.name for p in folder.glob("*.csv")} for folder in (published, produced))
+    """Compare CSV tables cell by cell and SVG figures as a whole; only line ends may differ."""
+    old, new = (
+        {path.name for path in folder.iterdir() if path.suffix in (".csv", ".svg")}
+        for folder in (published, produced)
+    )
     problems = [f"table not reproduced: {name}" for name in sorted(old - new)]
     problems += [f"table not published: {name}" for name in sorted(new - old)]
     for name in sorted(old & new):
+        if name.endswith(".svg"):
+            if input_sha256(published / name) != input_sha256(produced / name):
+                problems.append(f"{name}: the figure differs")
+            continue
         before, after = _read_table(published / name), _read_table(produced / name)
         if len(before) != len(after):
             problems.append(f"{name}: published {len(before)} lines, reproduced {len(after)}")

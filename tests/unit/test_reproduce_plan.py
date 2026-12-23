@@ -88,6 +88,27 @@ def test_a_different_cell_is_named_and_fails(
     assert "88.10" in caplog.text and "88.09" in caplog.text
 
 
+def test_a_different_figure_is_named_and_fails(
+    plan: dict[str, Any], caplog: pytest.LogCaptureFixture
+) -> None:
+    # Figures are compared as a whole; again only line ends may differ.
+    Path("figure.svg").write_bytes(b"<svg>\n<text>1</text>\n</svg>\n")
+    plan["inputs"]["figure.svg"] = reproduce.input_sha256(Path("figure.svg"))
+    plan["steps"]["draw"] = {
+        "after": ["second"],
+        "run": "copy_step figure.svg {out}/tables/figure.svg",
+    }
+    published = Path("published/figure.svg")
+    published.write_bytes(b"<svg>\r\n<text>1</text>\r\n</svg>\r\n")
+    assert _run(plan) == 0
+
+    Path("out").rename("first-out")
+    published.write_bytes(b"<svg>\n<text>2</text>\n</svg>\n")
+    with caplog.at_level(logging.ERROR):
+        assert _run(plan) == 1
+    assert "figure.svg" in caplog.text
+
+
 def test_a_missing_or_unpublished_table_fails(
     plan: dict[str, Any], caplog: pytest.LogCaptureFixture
 ) -> None:
