@@ -21,9 +21,9 @@ Notun: …
 
 ## 2. Test bölümündeki altınları kim denetlesin?
 
-Train ve val'deki 392 sayısal altının 55'i yanlıştı. Sınıflandırma altınlarının %36'sı, ajan altınlarının %26'sı da yanlış ya da tek cevap değil. Test bölümündeki 264 sayısal, 196 sınıflandırma ve 132 ajan sorusu aynı hattan geldi ve hiç denetlenmedi. Denetlenmeden dondurulursa test sonucu da aynı hatayı taşır. Denetim için test bölümünün açılması gerekiyor, bu yüzden senin iznin olmadan yapmıyorum.
+Train ve val'deki 392 sayısal altının 55'i yanlıştı. Sınıflandırma altınlarının %36'sı, ajan altınlarının %26'sı, karşılaştırma altınlarının %10'u da yanlış ya da tek cevap değil. Test bölümündeki 264 sayısal, 196 sınıflandırma, 132 ajan ve 260 karşılaştırma sorusu aynı hattan geldi ve hiç denetlenmedi. Denetlenmeden dondurulursa test sonucu da aynı hatayı taşır. Denetim için test bölümünün açılması gerekiyor, bu yüzden senin iznin olmadan yapmıyorum.
 
-- [ ] **A (önerim).** Yönlendirici geliştirmeyen ayrı bir oturum, altınları ve model yanıtlarını görmeden bu 592 soruyu cevaplasın. Farklı çıkan altınlara sen ya da D1/D2 baksın.
+- [ ] **A (önerim).** Yönlendirici geliştirmeyen ayrı bir oturum, altınları ve model yanıtlarını görmeden bu 852 soruyu cevaplasın, karşılaştırmada puanlama maddelerini de okusun. Farklı çıkan altınlara sen ya da D1/D2 baksın.
 - [ ] **B.** Denetimi yalnızca insanlar yapsın.
 - [ ] **C.** Denetim yapılmasın, risk raporda yazılsın.
 
@@ -114,5 +114,17 @@ RQ3, önbellek ile yönlendiricinin birlikte kazancını ölçecek (Faz 3, 29 Ma
 - [ ] **C.** Kayıtlı tasarım aynen koşulsun, sınırları raporda yazılsın.
 
 Kabul edersen `PREREG.md`'ye tarihli bir not olarak ben eklerim. Faz 3 başlamadan (29 Mart 2027) yeter.
+
+Notun: …
+
+## 10. Karşılaştırma maddeleri nasıl düzeltilsin?
+
+**Yargıç asıl puanlamaya başlamadan önce karar ver.** [Denetime](../reports/olcumler/2026-12-23-1.2-altin-kontrolu/karsilastirma.md) göre doğru ve kısa bir cevap karşılaştırma sorularının %27'sinde geçme sınırının altında kalıyor, çünkü maddeler sorulmayan ayrıntıya puan veriyor. Paket, trafik ağırlığının %22'si.
+
+- [ ] **A (önerim).** Yalnızca sorunun istediği maddeler sayılsın, 60 soruda [yazdığım yeni metinler](../reports/olcumler/2026-12-23-1.2-altin-kontrolu/karsilastirma_oneriler_claude.csv) kullanılsın, 18 altın düzeltilsin. Kit ([22](22-altin-kontrol-kiti.md)) dönünce, D1 ile D2'nin ikisinin de itiraz ettiği maddeleri ayrıca düzeltirim.
+- [ ] **B.** Yalnızca sorunun istediği maddeler sayılsın, metni değişmesi gereken 60 soru çıkarılsın. Train ve val'de 392 yerine 332 soru kalır, benim yazdığım hiçbir metin kullanılmaz.
+- [ ] **C.** Hiçbir şey değişmesin. Kısa yazan model haksız yere puan kaybeder, bu paketin sonucu yorumlanamaz.
+
+D1 ve D2'nin kalibrasyon sayfaları ([18](18-comparison-kalibrasyon-gonderimi.md)) üç seçenekte de aynı kalır. `PREREG.md` madde ağırlığından söz etmiyor, yalnızca 80 sınırını yazıyor. A ya da B'yi seçersen ağırlığı tarihli bir not olarak ben eklerim.
 
 Notun: …

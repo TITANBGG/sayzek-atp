@@ -20,7 +20,7 @@ Sayısal pakette 55 yanlış altın çıkınca diğer paketlerin altınları da 
 | Ajan (ilk adım) | 196 | Hepsi, altın görülmeden | 146 | 46 | 4 | %25,5 |
 | Bilgi çıkarma | 492 | 56 rastgele soru ve en az bir yanıtı reddedilen 100 soru | 141 | 2 | 4 | Rastgele örneklemde 0/56 |
 | Sayısal | 374 | [1. aşamada](../2026-12-23-1.3-sayisal-altin-duzeltme/README.md) hepsi | 330 | 44 | Düzeltildi | %11,8 |
-| Karşılaştırma | 392 | Tam denetim yapılmadı (bölüm 5) | — | — | — | — |
+| Karşılaştırma | 392 | Hepsi, altın görülmeden ([ayrı rapor](karsilastirma.md)) | 346, ayrıca 7 eksik | 28 | 11 | %9,9 |
 
 **Belirsiz**, altının savunulabilir olduğu ama tek cevap olmadığı anlamına gelir. **Kusurlu**, belirsiz ile yanlışın toplamıdır. Bu geniş bir ölçü. Dar ölçü altının benim ilk tercihim olmamasıdır ve sınıflandırmada %15,9 (47 soru), ajanda %15,8 (31 soru) çıkıyor.
 
@@ -106,17 +106,18 @@ Bundan iki sonuç çıkıyor. Bu soru setiyle öğrenen bir yönlendiricinin bas
 
 ## 5. Karşılaştırma paketi
 
-Bu paket hâlâ puansız (yargıç kararı [17](../../../proje-sahibi/17-comparison-yargic-kararlari.md), insan kalibrasyonu [18](../../../proje-sahibi/18-comparison-kalibrasyon-gonderimi.md)). Okurken şunlar görüldü:
+Bu paket hâlâ puansız (yargıç kararı [17](../../../proje-sahibi/17-comparison-yargic-kararlari.md), insan kalibrasyonu [18](../../../proje-sahibi/18-comparison-kalibrasyon-gonderimi.md)). 392 sorunun altını ve 1.507 puanlama maddesi sonradan baştan sona denetlendi ([rapor](karsilastirma.md)):
 
-- Dört altın yanlış: `rb1-cmp-010-03`, `062-03`, `069-02`, `154-04`. Dördü daha sorunlu: `044-04`, `078-02`, `111-04`, `116-04`.
-- Soruların yaklaşık %18'i, sorulmayan ayrıntıya puan veriyor. Bu, uzun yazan büyük modele avantaj sağlar. Bunu yakalayan kural ([Kart N2](../2026-12-07-comparison-rubrik-ayrinti-odulu/README.md)) bir düzeltmeyle kesinliği 0,60'tan 0,89'a çıkardı, ama bu soruların yalnızca üçte birini buluyor.
+- **Doğru ve kısa bir cevap soruların %27'sinde sınıfta kalıyor.** Maddeler sorulmayan ayrıntıya puan veriyor ya da savunulabilir cevaplardan yalnızca birini kabul ediyor. Bu, uzun yazan büyük modele avantaj sağlar.
+- Altınların %10'u kusurlu: 28'i belirsiz, 11'i yanlış.
+- Ayrıntıyı otomatik yakalayan kural ([Kart N2](../2026-12-07-comparison-rubrik-ayrinti-odulu/README.md)) yetmiyor, val'deki 13 sorunlu sorunun 4'ünü buldu.
 
-392 sorunun altını ve puanlama maddeleri, insan ya da yargıç puanları kullanılmadan önce baştan sona denetlenmeli.
+Paket düzeltilmeden puanlanmamalı. Madde ağırlıkları ve 60 sorunun yeni metinleri hazır, kararını bekliyor ([21](../../../proje-sahibi/21-ertelenen-kararlar.md), 10. karar).
 
 ## 6. Sırada ne var?
 
 1. **D1 ve D2 kiti doldurur** ([22](../../../proje-sahibi/22-altin-kontrol-kiti.md)). Benim okumamın isabeti ancak böyle ölçülür.
-2. **Üç karar** [21 numaralı dosyada](../../../proje-sahibi/21-ertelenen-kararlar.md): puanlayıcı ve kusurlu altınlar, daha zor sorular, test altınlarının denetimi.
+2. **Dört karar** [21 numaralı dosyada](../../../proje-sahibi/21-ertelenen-kararlar.md): puanlayıcı ve kusurlu altınlar, daha zor sorular, test altınlarının denetimi, karşılaştırma maddeleri.
 3. Karardan sonra yeni veri ve puanlayıcı sürümü çıkarılır, 3. aşama son kez yinelenir. Bugünkü resmî sayılar o zamana kadar geçerli.
 
 ## 7. Okumanın güvenilirliği
@@ -169,7 +170,6 @@ Senaryo betiği yeni puanı yazmadan önce 12.222 yanıtın içerik hash'ini ve 
 
 - Okumamın insan değerlendiricilerle ne kadar uyuştuğu. D1 ve D2 kitleri dolunca ölçülecek.
 - Test bölümündeki altınların durumu. Verilen aralıklar aynı üretim hattı varsayımına dayanıyor.
-- Karşılaştırma paketinin tam hata oranı.
 
 ## Test edilmeyen varsayımlar
 

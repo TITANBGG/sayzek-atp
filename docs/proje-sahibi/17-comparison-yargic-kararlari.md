@@ -2,6 +2,8 @@
 
 İlk yargıç çağrısından önce senden şunu yapmanı istiyorum. Aşağıdaki dört kararı kaydet ve [ADR-010](../adr/0010-llm-judge-calibration.md) ile [yargıç yapılandırmasını](../../configs/judge.yaml) birlikte gözden geçir. Bu hazırlık tek başına kalibrasyonu başlatmaz.
 
+**Asıl puanlamadan önce bir karar daha var (23 Aralık).** Puanlama maddelerinin bir kısmı kısa ve doğru cevabı cezalandırıyor. Düzeltme [21 numaralı dosyadaki](21-ertelenen-kararlar.md) 10. karara bağlı. Kalibrasyonu etkilemiyor.
+
 ## 1. Hangi κ kapı olacak?
 
 Önerim `pass80`. Oracle etiketi için kullanılan 80 puan sınırındaki anlaşmayı ölçüyor. Madde bazında uyumu önceliyorsan `criterion`, büyük puan farklarını daha ağır değerlendirmek istiyorsan `quadratic` seç. ADR-010’daki **Karar** satırında ters tırnak içindeki değeri bu üç addan biriyle değiştir. Analizde aynı adı `--gate` ile ver. Eşik her üçü için de κ ≥ 0,80. Seçim yapılana kadar analiz karar vermez.

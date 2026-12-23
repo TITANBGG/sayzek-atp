@@ -80,4 +80,6 @@ Dört durum ayrıca işaretlendi:
 - **Doğru bir bilgiyi yazmayı cezalandıran maddeler** (`*`): kısa cevap karşıladığı için `gerekli` kaldı, ama metinlerinin değişmesi gerekir.
 - **"Hangisi" sorusunun cevabını hiçbir maddenin sormadığı sorular** (`sonuc_maddede_yok`): sonucu yanlış yazan cevap da bu sorulardan tam puan alabilir.
 
+**Ana ölçümden sonra eklenen:** Tartışmalı maddeye 0 ağırlık vermek 18 soruda sorulan bir parçayı ölçüm dışı bıraktığı için bu maddeler, savunulabilir bütün cevapları kabul edecek biçimde yeniden yazıldı. Ağırlıkların kullanılması da 3. karardan ayrılıp aynı dosyada 10. karar oldu.
+
 CSV'deki `maddeler` sütununda her harf bir maddedir: `g` gerekli, `d` destek, `i` ve `r` istenmeyen, `t` tartışmalı, `y` yanlış.

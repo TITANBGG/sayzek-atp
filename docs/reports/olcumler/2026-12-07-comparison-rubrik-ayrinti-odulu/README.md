@@ -166,5 +166,7 @@ Claude 60 soruyu kuralın çıktısını görmeden etiketledi ve etiketler puanl
 
 - **Düzeltme:** Kural artık soruda "kaynak" kelimesinin her çekimini tanıyor ("üç kaynağı", "kaynaklar"). "Karşılaştırın" ve "kıyaslayın" diyen sorularda farkı ve dönemi istenmemiş saymıyor. İkinci satır aynı 60 soruda ölçüldüğü için iyimserdir.
 - **Duyarlılık gerçekte daha düşük.** Örneklemin yarısı bayraklı sorulardan seçildi. Bütün `train`'e ağırlıklandırınca `comparison` sorularının yaklaşık %18'i sorulmayan ayrıntıya puan veriyor ve kural bunların yaklaşık %31'ini yakalıyor. Yani kural güvenilir ama eksiktir, uzunluk yanlılığını tek başına çözmez.
-- **`val` ölçümü yapılmadı.** Protokol tek geçişe izin veriyor. 68 `val` sorusunun etiketi, karşılaştırma altınlarının tam denetimiyle birlikte çıkarılacak.
+- **`val` ölçümü (23 Aralık, tek geçiş):** kesinlik 4/4, duyarlılık 4/13 (0,31). Etiketler [tam denetimden](../2026-12-23-1.2-altin-kontrolu/karsilastirma.md) geliyor.
+- **Tam sayım tahminden kötü.** Denetime göre `train` sorularının %24'ü sorulmayan ayrıntıya puan veriyor ve kural bunların %22'sini buluyor. Yukarıdaki %18 ve %31 örneklemden hesaplanmış tahminlerdi.
+- **Önerim kuralı kullanmamak.** Ağırlıklar denetim dosyasından gelirse ([21](../../../proje-sahibi/21-ertelenen-kararlar.md), 10. karar) 15 soruluk ikinci etikete de gerek kalmaz.
 - **Düzeltilen not:** `N2-033` satırındaki "altın toplam tutar veriyor" notu yanlıştı, kaynak bu değerlere birim fiyat diyor. Not silindi, etiket (`0`) değişmedi.
