@@ -58,6 +58,21 @@ def test_cache_answers_repeats_of_written_answers_only() -> None:
     assert cells.lookups == 4
 
 
+def test_counts_the_lookups_that_can_never_hit() -> None:
+    """With the router, question 1 goes to the small model and its answer is never written."""
+    assert rehearsal.lookups_without_a_chance(_pool()) == [0.0, 0.5]
+
+
+def test_describes_the_stored_answers_of_each_tier() -> None:
+    cost = np.array([[[1.0, 3.0], [2.0, 2.0], [5.0, 7.0]], [[2.0, 2.0], [2.0, 2.0], [6.0, 6.0]]])
+    latency = 10 * cost
+    latency[0, 0, 1] = 900.0  # one slow answer moves the mean, not the median
+    facts = rehearsal.answer_facts(cost, latency)
+    assert list(facts) == ["small", "medium", "large"]
+    assert facts["small"] == {"mean_price_cr": 2.0, "median_latency_ms": 20.0}
+    assert facts["large"] == {"mean_price_cr": 6.0, "median_latency_ms": 60.0}
+
+
 def test_paraphrase_hits_only_below_its_chance() -> None:
     stream = _stream([(0, NEW), (0, PARAPHRASE)])
     assert rehearsal.run_cells(_pool(), stream, paraphrase_hit=0.6).hits.tolist() == [1, 1]

@@ -444,8 +444,27 @@ def _is_eligible(item: RouteItem) -> bool:
     return assess_eligibility({"messages": [{"role": "user", "content": item.prompt}]}).eligible
 
 
-def load_pools(args: argparse.Namespace, train: Sequence[RouteItem]) -> dict[str, Pool]:
-    """Build one pool per router and cascade reading from the stored train answers."""
+def lookups_without_a_chance(pool: Pool) -> list[float]:
+    """Share of lookups for questions whose answer is never written, without and with the router."""
+    never = 1.0 - pool.cacheable[pool.eligible].mean(axis=0)
+    return [float(share) for share in never]
+
+
+def answer_facts(cost: FloatArray, latency_ms: FloatArray) -> dict[str, dict[str, float]]:
+    """Mean list price and median time of the stored answers; axes are question, tier, repeat."""
+    return {
+        tier: {
+            "mean_price_cr": float(cost[:, i].mean()),
+            "median_latency_ms": float(np.median(latency_ms[:, i])),
+        }
+        for i, tier in enumerate(DEFAULT_TIER_ORDER)
+    }
+
+
+def load_pools(
+    args: argparse.Namespace, train: Sequence[RouteItem]
+) -> tuple[dict[str, Pool], dict[str, dict[str, float]]]:
+    """Build one pool per router and cascade reading, and describe the stored train answers."""
     labelled = {r["item_id"]: r for r in read_jsonl(args.labels) if r["status"] == "labeled"}
     items = registered_questions([it for it in train if it.item_id in labelled])
     repeats = {it.item_id: labelled[it.item_id]["repeat_scores_by_tier"] for it in items}
@@ -500,13 +519,14 @@ def load_pools(args: argparse.Namespace, train: Sequence[RouteItem]) -> dict[str
                 score=np.stack([p.score for p in both], axis=1),
                 cacheable=np.stack([p.cacheable for p in both], axis=1),
             )
-    return pools
+    latency_ms = _by_tier(items, lambda it, tier, k: ctx.record(it, tier, k).latency_ms)
+    return pools, answer_facts(cost, latency_ms)
 
 
 def simulate(args: argparse.Namespace) -> dict[str, Any]:
     """Run every variant at the three registered repeat rates."""
     train, _ = load_trainval_items(args.data, args.release_items_dir, args.split_manifest)
-    pools = load_pools(args, train)
+    pools, stored_answers = load_pools(args, train)
     size = len(next(iter(pools.values())).easy)
     requests = request_count(size)
     result: dict[str, Any] = {
@@ -514,6 +534,10 @@ def simulate(args: argparse.Namespace) -> dict[str, Any]:
         "questions": size,
         "requests": requests,
         "streams": args.streams,
+        "stored_answers": stored_answers,
+        "lookups_without_a_chance": {
+            name: lookups_without_a_chance(pool) for name, pool in pools.items()
+        },
         "registered_mix": {
             f"{rate:.2f}": registered_mix(
                 route=len(registered_questions(train)),
