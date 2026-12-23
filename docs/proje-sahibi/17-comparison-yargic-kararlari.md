@@ -21,8 +21,21 @@ Tek bir bağımsız aile ve tarihli, sabit bir revizyon öneriyorum. Böylece ye
 - Önce aşağıdaki çevrimdışı tahmini incele. Alt uç tek giriş ve sıfır çıktı, üst uç benzersiz istem başına tüm ayrıştırma denemeleri ve tam çıktı sınırı varsayar. Giriş sayısı `sayzek.tokens` tahminidir. Sağlayıcının gerçek sayacı farklı olabilir. Sağlayıcı destekliyorsa hesap tarafında da harcama sınırı koy.
 
 ```powershell
-uv run python scripts/run_comparison_judge.py dry-run --sheet runs/comparison_calibration_blind_sheet.csv
+uv run python scripts/run_comparison_judge.py dry-run --sheet runs/comparison_cal/cal100_r0_blind.csv
 ```
+
+**Bütçeyi bütün koşulara göre seç.** Kalibrasyon işin küçük kısmı. Sayılar tek denemelik üst sınır. Yargıç bozuk çıktı verirse aynı yanıt en fazla iki kez daha sorulur.
+
+| Koşu | Ne zaman | Yanıt | Giriş token'ı | Çıktı token'ı |
+| :--- | :--- | ---: | ---: | ---: |
+| Kalibrasyon | D1 ve D2 bitince | 300 | 0,46 milyon | 0,31 milyon |
+| Eğitim ve doğrulama | Kalibrasyon geçince | 3.528 | 5,2 milyon | 3,4 milyon |
+| Test | Şubat | 2.340 | yaklaşık 3,4 milyon | yaklaşık 2,3 milyon |
+| Düşünmesi kapalı B1 (ön kaydın ikinci satırı), soru başına bir yanıt | Yukarıdaki iki koşuyla birlikte | 652 | yaklaşık 1,0 milyon | yaklaşık 0,7 milyon |
+
+Yargıç madde başına bir satır yazdığı için gerçek çıktı bu sınırın çok altında kalmalı, ama ölçmedim. Gerçek sayıyı kalibrasyon verecek. Asıl koşuların bedelini ondan hesaplayıp sana yazarım.
+
+**Düşünen bir model seçersen bana söyle.** Düşünme token'ları da çıktı sınırına sayılıyorsa 1.024 token yetmeyebilir ve yanıt yarım kalır. Sınırı kalibrasyondan önce yükseltmek gerekir, çünkü ayar sonradan değişirse kalibrasyon baştan yapılır.
 
 Koşturucu yalnız kör sayfayı alır. `*_key.csv` dosyasını yalnız puanlama sonrasında analizcinin `--key-csv` seçeneğiyle kullan. `runs/judge/<judge_version>/` dizininde `calls.jsonl` denemeleri, `scores.jsonl` puanları, `invalid.jsonl` puanlanamayan satırları ve `manifest.json` toplamları saklar. Analizci `scores.jsonl` yanındaki `invalid.jsonl` dosyasını otomatik okur.
 
@@ -40,3 +53,13 @@ try {
     $secret.Dispose()
 }
 ```
+
+## Kalibrasyon geçince
+
+Kör sayfayı ben hazırlarım, 21 numaralı dosyadaki 10. kararı da verdiysen. Sen 4. bölümdeki oturumda tek bir komut çalıştırırsın:
+
+```powershell
+uv run python scripts/run_comparison_judge.py run --sheet runs/comparison-scores/sayfa.csv
+```
+
+Kesilirse aynı komut kaldığı yerden sürer, yalnızca o anda yarım kalan çağrılar yinelenir. Bitince bana "yargıç bitti" yaz. Puanları etiketlere ve tablolara bağlayan adımlar hazır ve sahte puanlarla denendi ([kuralları ve komutları](../superpowers/specs/2026-12-23-comparison-scores-design.md)).
