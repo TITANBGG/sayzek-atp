@@ -8,6 +8,7 @@ from scripts.faz1_package_baseline import (
     macro_scale,
     select_package_rule,
     size_by_policy,
+    task_type_probability,
 )
 
 from sayzek.sim import RouteItem
@@ -41,6 +42,13 @@ def test_rule_picks_cheapest_tier_within_margin_of_large() -> None:
         "extraction": "small",
         "agent": "medium",
     }
+
+
+def test_task_type_alone_ranks_questions_by_the_train_rate_of_their_package() -> None:
+    train = [_item("a", "numeric"), _item("b", "numeric"), _item("c", "extraction")]
+    small_is_enough = {"a": False, "b": True, "c": True}
+    val = [_item("v1", "numeric"), _item("v2", "extraction")]
+    assert task_type_probability(train, small_is_enough, val) == {"v1": 0.5, "v2": 1.0}
 
 
 def test_macro_scale_makes_plain_mean_equal_weighted_macro() -> None:

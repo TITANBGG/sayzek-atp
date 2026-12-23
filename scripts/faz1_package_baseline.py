@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict
 from pathlib import Path
@@ -36,7 +36,7 @@ from scripts.faz1_val_analysis import (
 
 from sayzek.router.types import DEFAULT_TIER_ORDER
 from sayzek.sim.b0_b1 import RouteItem
-from sayzek.sim.baselines import _record_cost_usd
+from sayzek.sim.baselines import _record_cost_usd, binary_auroc
 from sayzek.sim.cost import PREREG_TRAFFIC_WEIGHTS, restrict_weights
 from sayzek.sim.sizing import FinalTestSizeDecision, final_test_size_from_val
 from sayzek.sim.splits import connected_component_ids
@@ -65,6 +65,16 @@ def select_package_rule(items: Sequence[RouteItem], scores: RepeatScores) -> dic
         floor = means["large"] - MARGIN_POINTS
         rule[package] = next(tier for tier in DEFAULT_TIER_ORDER if means[tier] >= floor)
     return rule
+
+
+def task_type_probability(
+    train: Sequence[RouteItem], small_is_enough: Mapping[str, bool], items: Sequence[RouteItem]
+) -> dict[str, float]:
+    """Score questions only by how often `small` was enough for their package on train."""
+    outcomes: dict[str, list[bool]] = defaultdict(list)
+    for it in train:
+        outcomes[it.package].append(small_is_enough[it.item_id])
+    return {it.item_id: sum(outcomes[it.package]) / len(outcomes[it.package]) for it in items}
 
 
 def macro_scale(items: Sequence[RouteItem]) -> list[float]:
@@ -156,11 +166,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     train, val = load_trainval_items(args.data, args.release_items_dir, args.split_manifest)
-    scores = {
-        row["item_id"]: row["repeat_scores_by_tier"]
-        for row in read_jsonl(args.labels)
-        if row["status"] == "labeled"
-    }
+    labeled = [row for row in read_jsonl(args.labels) if row["status"] == "labeled"]
+    scores = {row["item_id"]: row["repeat_scores_by_tier"] for row in labeled}
+    small_is_enough = {row["item_id"]: row["oracle_label"] == "small" for row in labeled}
     decisions = json.loads(args.finalist.read_text(encoding="utf-8"))["decisions"]
     ctx = build_store_context(args.config, args.models, args.store)
     splits = {
@@ -192,6 +200,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             "policies": compare_policies(items, scores, _tier_costs(items, ctx), policies),
         }
         if name == "val":
+            truth = [small_is_enough[it.item_id] for it in items]
+            by_type = task_type_probability(splits["train"], small_is_enough, items)
+            payload["val_small_is_enough_auroc"] = {
+                "router": binary_auroc(truth, [decisions[it.item_id][1] for it in items]),
+                "task_type_only": binary_auroc(truth, [by_type[it.item_id] for it in items]),
+            }
             payload["val_test_size_vs_large"] = {
                 k: asdict(v) for k, v in size_by_policy(items, scores, policies).items()
             }
