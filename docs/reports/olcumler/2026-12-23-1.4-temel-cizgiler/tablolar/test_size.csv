@@ -1,0 +1,10 @@
+quantity,value
+n_val,239
+n_components,52
+icc_val,0.2766
+icc_used,0.2766
+design_effect,1.9946
+discordance_rate,0.2301
+paired_sd_points,44.0191
+required_test_size,3154
+total_dataset_size,7885

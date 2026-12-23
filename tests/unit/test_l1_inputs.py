@@ -55,6 +55,14 @@ def test_store_check_covers_every_answer_of_the_scored_questions(
         assert _check() == 0
 
 
+def test_joint_hash_sees_a_changed_answer_but_not_the_order(plan: dict[str, Any]) -> None:
+    answers = l1_inputs.scored_answers(plan, Path("local"))
+    digest = l1_inputs.answers_sha256(answers)
+    changed = answers[0].model_copy(update={"response_text": "another answer"})
+    assert l1_inputs.answers_sha256(answers[::-1]) == digest
+    assert l1_inputs.answers_sha256([changed, *answers[1:]]) != digest
+
+
 def test_store_check_names_a_missing_answer(
     plan: dict[str, Any], caplog: pytest.LogCaptureFixture
 ) -> None:
