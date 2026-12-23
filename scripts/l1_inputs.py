@@ -81,7 +81,8 @@ def check_store(plan: Mapping[str, Any], root: Path) -> int:
     logger.info("%d answers, sha256 %s", len(answers), digest)
     expected = plan["store"]
     if len(answers) != expected["records"] or digest != expected["sha256"]:
-        logger.error("The plan expects %d answers, %s", expected["records"], expected["sha256"])
+        # `%s`: the plan of the test day holds TODO texts until this output fills them.
+        logger.error("The plan expects %s answers, %s", expected["records"], expected["sha256"])
         return 1
     return 0
 

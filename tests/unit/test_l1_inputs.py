@@ -56,6 +56,18 @@ def test_store_check_covers_every_answer_of_the_listed_packages(
         assert _check() == 0
 
 
+def test_store_check_prints_the_values_for_a_plan_that_still_holds_todo(
+    plan: dict[str, Any], caplog: pytest.LogCaptureFixture
+) -> None:
+    """The runbook of the test day fills the plan from this output."""
+    plan["store"] |= {"records": "TODO(test günü)", "sha256": "TODO(test günü)"}
+    _save(plan)
+    with caplog.at_level(logging.INFO):
+        assert _check() == 1
+    assert "234 answers, sha256 " in caplog.text
+    assert "The plan expects TODO(test günü)" in caplog.text
+
+
 def test_store_check_covers_every_experiment_with_its_own_repeats(plan: dict[str, Any]) -> None:
     # The second experiment has the same body, so it finds the first repeat of every answer.
     shutil.copyfile("exp.yaml", "second.yaml")
