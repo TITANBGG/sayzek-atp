@@ -58,6 +58,8 @@ class GroupWeights(NamedTuple):
 
 def strict_threshold(trap_scores: Sequence[float], *, allowed_share: float) -> float:
     """Return the score a pair must exceed so that at most this share of the traps passes."""
+    if not trap_scores:
+        return -math.inf
     ordered = sorted(trap_scores, reverse=True)
     return ordered[int(allowed_share * len(ordered))]
 

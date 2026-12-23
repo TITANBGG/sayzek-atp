@@ -37,6 +37,10 @@ def test_threshold_is_the_highest_trap_that_must_be_refused() -> None:
     assert report.strict_threshold(traps, allowed_share=0.01) == traps[-3]
 
 
+def test_accepts_every_score_when_no_trap_is_left() -> None:
+    assert report.strict_threshold([], allowed_share=0.0) == float("-inf")
+
+
 def test_held_out_groups_do_not_choose_their_own_threshold() -> None:
     rows = _rows(10)
     folds = report.assign_folds(rows, k=5, seed=42)
