@@ -109,6 +109,14 @@ def test_test_size_table() -> None:
     assert report.size_table([100], [0.005])[0]["allowed_errors"] is None
 
 
+def test_size_command_covers_the_sizes_offered_to_the_owner() -> None:
+    """The report compares the planned 200 traps with 390 and 460, so one command prints them."""
+    allowed = {
+        row["traps"]: row["allowed_errors"] for row in report.size_table(report.SIZES, [0.005])
+    }
+    assert [allowed.get(n) for n in (200, 390, 460)] == [0, 3, 4]
+
+
 def test_end_to_end_takes_the_first_accepted_candidate() -> None:
     candidates = {"q1": ["g1", "g2"], "q2": ["g2", "g1"], "q3": ["g1", "g2"]}
     accepted = {("q1", "g2"), ("q2", "g2"), ("q2", "g1")}
