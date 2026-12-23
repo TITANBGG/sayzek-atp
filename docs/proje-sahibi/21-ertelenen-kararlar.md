@@ -62,3 +62,45 @@ Notun: …
 | [13](13-classification-altin-adaylari.md) | 46 sınıflandırma sorusunun altını | Şimdilik doldurma, 3. karara bağlı |
 | [12](12-hf-trainval-yayini.md) | Veri setinin Hugging Face'te yayımlanması | Paket yeni altınlarla yeniden hazırlanana kadar bekle |
 | [20](20-sayisal-altin-kararlari.md) | 13 sayısal karar; önerilerimi uyguladım | Yalnızca farklı bir seçenek istiyorsan bildir |
+
+## 6. Önbellek "aynı istek" kararını neye göre versin?
+
+Bugünkü plan, iki mesajın ekleri farklıysa (morfoloji imzası) isabeti reddediyor. [Ölçüme](../reports/olcumler/2026-12-23-2.4-onbellek-parafraz/README.md) göre imza, aynı isteğin başka sözcüklerle yazılmış hâllerinin yarısını reddediyor ve %60 hedefi tutmuyor. Embedding eşiği hiç ayıramıyor. Adayı kısa bir `qwen3.8-flash-next` çağrısıyla doğrulamak ise 394 tuzağın 1'ini geçirdi, parafrazların %86'sını yakaladı. Bedeli yaklaşık 1 saniye ve küçük modelin bir yanıtı kadar ücret.
+
+- [ ] **A (önerim).** [ADR-011](../adr/0011-cache-verifier.md)'i kabul et. Kararı doğrulayıcı verir, imza zorunlu olmaktan çıkar. RQ2 deneyinde imza, embedding eşiği ve doğrulayıcı ayrı kollar olarak karşılaştırılır, yani hipotez yine sınanır.
+- [ ] **B.** İmza zorunlu kalsın. %60 parafraz isabeti hedefi büyük olasılıkla tutmaz.
+- [ ] **C.** Önce planda yazan çok dilli NLI modelini Kaggle'da dene, sonra karar ver.
+
+Faz 2 başlamadan (27 Şubat 2027) yeter.
+
+Notun: …
+
+## 7. RQ2 testinde kaç tuzak olsun?
+
+**D1 ve D2 yazmaya başlamadan önce karar ver.** Planlanan 200 tuzakta %2'lik üst sınır yalnızca sıfır hatayla geçiliyor. Yöntem gerçekte tuzakların %0,5'inde yanılıyorsa testi geçme olasılığı %37. Tuzak sayısı ön kayıtta yazmıyor, yani `PREREG.md` değişmez.
+
+- [ ] **A (önerim).** 390 tuzak, geçme olasılığı %87. Kılavuzun %30 kuralıyla D1 ve D2 kişi başına 60 çift yazar (30 yerine, yaklaşık 2–3 saat).
+- [ ] **B.** 460 tuzak, %92. Kişi başına 70 çift.
+- [ ] **C.** 200'de kal. Kişi başına 30 çift.
+
+A'da toplam yazılacak tuzak artmıyor. Kılavuz 500 tuzağın yarısını geliştirmeye ayırıyordu. Denetlenmiş 394 tuzaklık geliştirme havuzu artık var, bu yüzden yazılacakların çoğu teste gidebilir.
+
+Notun: …
+
+## 8. Sınır durumdaki çiftler nasıl etiketlensin?
+
+**Bu da D1 ve D2 yazmaya başlamadan önce.** Kılavuzda bunlar için kural yok. Havuzu kurarken 494 tuzağın 89'u bu yüzden elendi. Örnekler:
+
+- "Hattımı başka bir operatöre taşıyabilir miyim?" / "… taşıyamaz mıyım?"
+- "Bu ayın maaş bordromu hazırlayıp bana gönderebilir misin?" / "… gönderecek misin?"
+- "Bu dairenin aylık kirası ne kadar?" / "… ne kadar olabilir?"
+
+Kural olmazsa iki etiketleyici böyle çiftlerde ayrışır, `κ ≥ 0,80` hedefi zorlaşır.
+
+- [ ] **A (önerim).** Tek soru sorulsun: birinci mesaja verilen yanıt, tek kelimesi değişmeden ikinciye de gönderilebilir mi? Evetse çift "aynı", hayırsa "tuzak". Emin olunamıyorsa çift kullanılmaz, sayısı raporda yazılır.
+- [ ] **B.** Emin olunamayan çift tuzak sayılsın. Daha katı, ama doğru bir isabeti hata gibi sayabilir.
+- [ ] **C.** Kural yazılmasın.
+
+A ya da B'yi seçersen kılavuza ben eklerim.
+
+Notun: …

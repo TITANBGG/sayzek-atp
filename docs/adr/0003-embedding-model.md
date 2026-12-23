@@ -9,7 +9,7 @@ Hem anlamsal önbellek (Faz 2) hem de embedding+LR / kNN yönlendiricileri (Faz 
 - **Ek yük bütçesi:** `730 ms` (aşağıda).
 - **Fail-open:** EVREN embedding hatası (`503`, zaman aşımı, bağlantı kopması) isteği durdurmaz; istek önbelleği atlar.
 - **Karşılaştırma:** `multilingual-e5-small` (int8/ONNX, Kaggle) Faz 2'de doğruluk ve gecikme karşılaştırması için tutulur; `BGE-M3` yalnızca doğruluk üst sınırıdır.
-- **Doğruluk:** Sert negatif ayrımı henüz ölçülmedi; Faz 2'de dev kümesinde ölçülecek.
+- **Doğruluk:** Sert negatif ayrımı henüz ölçülmedi; Faz 2'de dev kümesinde ölçülecek. **Ölçüldü (`2026-12-23`, geliştirme havuzu):** Embedding aday bulmak için yeterli, karar vermek için yetersiz. Parafrazların kendi mesajı ilk üç adayın içinde %98–100 oranında bulunuyor, ama parafraz ile tuzağı ayırma gücü yazı tura düzeyinde (AUROC 0,50–0,58). Ayrıntı: [rapor](../reports/olcumler/2026-12-23-2.4-onbellek-parafraz/README.md), öneri: [ADR-011](0011-cache-verifier.md).
 
 ## Alternatifler
 - **`multilingual-e5-small` (int8 / ONNX):** Küçük ayak izi, CPU ve GPU'da hızlı çıkarım, çok dilli Türkçe desteği.

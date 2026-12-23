@@ -9,6 +9,11 @@ Yeni özellikler, optimizasyonlar veya kapsam dışı fikirler aktif faza eklenm
 - `2026-12-23` — **Görev türü kuralı içinde cascade (Faz 1.5):** Aynı tür içinde zor soruyu ayırdığı gösterilen tek sinyal cascade'in güveni (+2,86 puan [1,03; 4,69]). Sayısal sorularda önce küçük modeli deneyip güven düşükse büyüğe geçen, öteki türlerde küçükte kalan bir politika kuralın maliyetini düşürebilir. Val beş kez kullanıldığı için yalnızca train'de çapraz doğrulamayla denenmeli.
 - `2026-12-17` — Yönlendiriciyle ilk basamağı seçip cascade ile yükseltmenin kalite ve maliyet etkisi ayrı bir deneyde incelenebilir. T02 üç düzeni ayrı tutar.
 
+## Önbellek
+- `2026-12-23` — **Çok dilli NLI modeli (Faz 2.4, B5b):** Planda B5b için düşünülen cross-encoder/NLI modeli EVREN'de yok. Kaggle'da küçük bir model, doğrulayıcı çağrısının süresini ve ücretini düşürebilir. Aynı 862 çiftte ölçülmeli.
+- `2026-12-23` — **Benzerlik tabanı (Faz 2.5):** Talimatlı embedding'de 0,70 tabanı uzak parafrazların %96'sını tutuyor ama yeni soruların %70'i yine doğrulayıcıya gidiyor. Taban, depo büyüdükçe yeniden ölçülmeli.
+- `2026-12-23` — **İmzada -ma/-me isim-fiili (Faz 2.4, Sert Kapı 6 açıldıktan sonra):** İmza "yedekleme", "ödeme" ve "kartıma" gibi sözcükleri olumsuz sayıyor. Havuzda olumsuzluk farkı görülen 53 parafrazın 46'sında gerçek bir olumsuzluk yok. Düzeltme bir guard kuralı değişikliği olduğu için bağımsız negatifler sabitlenmeden yapılmaz.
+
 ## Plan v3'ten Bilerek Kapsam Dışı Bırakılanlar
 - Çok turlu konuşmalarda anlamsal önbellekleme (v1'de bypass edilir; ablasyon olarak yalnızca son N mesaj hash'i denenebilir).
 - Yeni bir LLM eğitmek veya ince ayar (fine-tuning) yapmak.
