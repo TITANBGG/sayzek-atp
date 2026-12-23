@@ -32,6 +32,8 @@
 - **İki basit yönlendirici başarısız.** Tek aşamalı doğrusal model her soruyu küçük modele gönderiyor. Anahtar kelime kuralının AUROC'u yazı turanın (0,5) altında.
 - **Embedding ücreti ilk kez dahil ve küçük.** kNN, iki doğrusal yönlendirici ve tahminli kural her istek için bir embedding çağrısı yapar. EVREN'in liste fiyatı 1 milyon token'a 0,037 CR, soru başına ortalama 300 token gidiyor. Bu, tasarrufu 0,1 puan azaltıyor. Önceki raporlardaki %72,5 ve %63,8 yalnızca yanıt maliyetiydi.
 
+**Kalite–maliyet sınırı.** Ucuzdan pahalıya B0, kNN, cascade, iki aşamalı B3c ve görev türü kuralı. B1 sınırın dışında: kural daha yüksek puanı üçte birinden biraz fazla maliyetle veriyor. Sınırın altında kalan alan 86,21 (en fazla 100). Soru ve bileşen sayıları [packages.csv](tablolar/packages.csv), özet sayılar [summary.csv](tablolar/summary.csv) dosyasında. GPU-saniye görünümü [ayrı raporda](../2026-12-23-1.6-gpu-gorunumu/README.md).
+
 ## 2. Rastgele seçime göre kazanç
 
 "Yönlendirici işe yarıyor mu?" sorusunun iki ayrı karşılaştırması var. İkisi de tek bir çekiliş değil, beklenen değer:

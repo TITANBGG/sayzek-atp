@@ -19,6 +19,8 @@ import csv
 import hashlib
 import json
 import logging
+import math
+import re
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -62,6 +64,7 @@ from sayzek.sim.calibration import _routing_context_for_item
 from sayzek.sim.cost import PREREG_TRAFFIC_WEIGHTS, restrict_weights
 from sayzek.sim.splits import connected_component_ids
 from sayzek.stats.tests import paired_bootstrap_ci
+from sayzek.store import OutputRecord
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +72,8 @@ logger = logging.getLogger(__name__)
 type ByTier = Mapping[tuple[str, str], float]
 # item_id -> tiers tried in order; the last one gave the answer
 type Paths = Mapping[str, Sequence[str]]
+# (item_id, tier) -> first answer with its tokens, response time and server signature
+type Answers = Mapping[tuple[str, str], OutputRecord]
 
 B1 = "B1_large"
 B1_OFF = "B1_large_thinking_off"  # second reference of PREREG section 2 (K4)
@@ -97,6 +102,10 @@ ORDER = (
 USES_EMBEDDING = ("B3b_knn_embedding", "B3c_embedding_lr", "B3c_two_stage", PREDICTED)
 EMBEDDING_PRICE = 0.037
 CURVE_POLICIES = ("B0_small", "B3c_two_stage", "B4_cascade", "B6_oracle")
+SAVING_TARGET = 0.40  # of the cost of B1, PREREG section 1
+# Cost of an input token as a share of an output token of the same model. Only the written tokens
+# take time in a single request; the EVREN price list says 0.3; the last one is the worst case.
+INPUT_SHARES = {"output_only": 0.0, "price_list": 0.3, "equal": 1.0}
 
 
 # --- Policies ----------------------------------------------------------------------
@@ -260,23 +269,101 @@ def embedding_cost(name: str, questions: int, manifest: Mapping[str, Any]) -> fl
     return questions * mean_prompt_tokens(manifest) * EMBEDDING_PRICE / 1e6
 
 
-def frontier(rows: Mapping[str, Mapping[str, Any]]) -> tuple[list[str], float]:
+def frontier(
+    rows: Mapping[str, Mapping[str, Any]], costs: Mapping[str, float]
+) -> tuple[list[str], float]:
     """Policies that no cheaper one matches, and the quality-cost area up to the cost of B1.
 
-    Helper calls count as cost. The oracle knows the scores, so it belongs to neither.
+    The oracle knows the scores, so it belongs to neither.
     """
     points = [
         OfflineEvalResult.model_construct(
-            name=name,
-            macro_mean_score=row["macro"],
-            total_cost_usd=row["cost_cr"] + row["embedding_cr"],
+            name=name, macro_mean_score=row["macro"], total_cost_usd=costs[name]
         )
         for name, row in rows.items()
     ]
     references = (ORACLE_REFERENCE_NAME,)
     names = [point.name for point in pareto_frontier(points, exclude=references)]
-    area = quality_cost_auc(points, exclude=references, max_cost_reference=rows[B1]["cost_cr"])
-    return names, area
+    return names, quality_cost_auc(points, exclude=references, max_cost_reference=costs[B1])
+
+
+def replica_gpus(signature: str | None) -> int | None:
+    """GPUs behind an answer: vLLM writes the parallelism of the replica into its signature."""
+    if signature is None:
+        return None
+    return math.prod(int(degree) for degree in re.findall(r"-(?:tp|pp)(\d+)", signature))
+
+
+def gpu_seconds(paths: Paths, answers: Answers) -> float | None:
+    """GPU-seconds that the calls of a policy occupied: response time times GPUs of the replica.
+
+    The time in the queue of the shared server is included, so this is an upper estimate.
+    """
+    total = 0.0
+    for item_id, path in paths.items():
+        for tier in path:
+            answer = answers[item_id, tier]
+            gpus = replica_gpus(answer.upstream_fingerprint)
+            if gpus is None:
+                return None
+            total += gpus * answer.latency_ms / 1000.0
+    return total
+
+
+def needed_ratio(
+    paths: Paths, answers: Answers, input_share: float, helper_tokens: float = 0.0
+) -> tuple[float | None, float]:
+    """How many times dearer than `small` a token of `large` must be for the policy to save 40%.
+
+    It holds for every cost that grows with the tokens, prices and GPU-seconds alike. What is
+    unknown counts against the policy: `medium` is as dear as `large`, the embedding model as dear
+    as `small`. The second value is the saving in percent that no ratio can exceed.
+    """
+
+    def units(item_id: str, tier: str) -> float:
+        answer = answers[item_id, tier]
+        return input_share * answer.tokens_in + answer.tokens_out
+
+    calls = [(item_id, tier) for item_id, path in paths.items() for tier in path]
+    cheap = input_share * helper_tokens + sum(units(*call) for call in calls if call[1] == "small")
+    dear = sum(units(*call) for call in calls if call[1] != "small")
+    reference = sum(units(item_id, "large") for item_id in paths)
+    room = (1.0 - SAVING_TARGET) * reference - dear
+    return cheap / room if room > 0.0 else None, 100.0 * (1.0 - dear / reference)
+
+
+def cost_views(
+    rows: Mapping[str, Mapping[str, Any]],
+    policies: Mapping[str, Paths],
+    answers: Answers,
+    helper_tokens: Mapping[str, float],
+) -> tuple[list[dict[str, Any]], float | None]:
+    """The GPU-second view of every policy and the ratio it needs, with the quality-GPU area."""
+    occupied = {name: gpu_seconds(paths, answers) for name, paths in policies.items()}
+    known = {name: value for name, value in occupied.items() if value is not None}
+    names, area = frontier(rows, known) if len(known) == len(policies) else ([], None)
+    views = []
+    for name, paths in policies.items():
+        own, reference = occupied[name], occupied[B1]
+        needed = {
+            share: needed_ratio(paths, answers, value, helper_tokens.get(name, 0.0))
+            for share, value in INPUT_SHARES.items()
+        }
+        views.append(
+            {
+                "policy": name,
+                "gpu_s_per_question": None if own is None else own / len(paths),
+                "gpu_saving_vs_b1_pct": (
+                    None if own is None or reference is None else 100.0 * (1.0 - own / reference)
+                ),
+                "on_gpu_frontier": (
+                    None if area is None or name == ORACLE_REFERENCE_NAME else name in names
+                ),
+                **{f"needed_ratio_{share}": ratio for share, (ratio, _) in needed.items()},
+                "max_saving_pct": needed["price_list"][1],
+            }
+        )
+    return views, area
 
 
 def package_rows(
@@ -458,7 +545,8 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
         rows,
     )
     counts = table["packages"]
-    write_csv(out_dir / "packages.csv", list(counts[0]), [list(row.values()) for row in counts])
+    for name, found in (("packages", counts), ("cost_views", table["cost_views"])):
+        write_csv(out_dir / f"{name}.csv", list(found[0]), [list(row.values()) for row in found])
     write_csv(
         out_dir / "summary.csv",
         ["quantity", "value"],
@@ -466,6 +554,7 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
             ["questions", counts[-1]["questions"]],
             ["components", counts[-1]["components"]],
             ["quality_cost_auc", table["quality_cost_auc"]],
+            ["quality_gpu_auc", table["quality_gpu_auc"]],
             ["predicted_rule_agreement_pct", table["predicted_rule_agreement_pct"]["val"]],
         ],
     )
@@ -607,6 +696,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     tiers = load_tier_capabilities(args.models)
     ctx = build_store_context(args.config, args.models, args.store)
     costs = _tier_costs(val, ctx)
+    answers = {
+        (it.item_id, tier): ctx.record(it, tier, 0) for it in val for tier in DEFAULT_TIER_ORDER
+    }
 
     router_dir = args.routing_dir / "router"
     saved = json.loads((router_dir / "val_decisions.json").read_text(encoding="utf-8"))
@@ -658,6 +750,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             score = judged.get(it.item_id)
             scores[it.item_id, LARGE_OFF] = record_score(it, answer) if score is None else score
             costs[it.item_id, LARGE_OFF] = record_cost(answer, flipped.tiers["large"])
+            answers[it.item_id, LARGE_OFF] = answer
         found[B1_OFF] = {it.item_id: [LARGE_OFF] for it in val}
 
     policies = {name: found[name] for name in ORDER if name in found}
@@ -674,7 +767,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             else binary_auroc(truth, [by_item[it.item_id] for it in val])
         )
     table["policies"] = rows
-    table["frontier"], table["quality_cost_auc"] = frontier(rows)
+    table["frontier"], table["quality_cost_auc"] = frontier(
+        rows, {name: row["cost_cr"] + row["embedding_cr"] for name, row in rows.items()}
+    )
+    prompt_tokens = len(val) * mean_prompt_tokens(embedding_manifest)
+    table["cost_views"], table["quality_gpu_auc"] = cost_views(
+        rows, policies, answers, dict.fromkeys(USES_EMBEDDING, prompt_tokens)
+    )
     table["packages"] = package_rows(
         val, {key: str(row["oracle_label"]) for key, row in labeled.items()}
     )

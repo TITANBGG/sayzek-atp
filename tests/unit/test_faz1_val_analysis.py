@@ -33,6 +33,12 @@ _TOOLS = [
     }
     for name in ("step_one", "step_two")
 ]
+# vLLM server signatures; the number after `tp` is the GPU count of the replica.
+_SIGNATURES = {
+    "small": "vllm-0.28.0-tp2-5ac704fc",
+    "medium": "vllm-0.31.0-tp4-ep-2dcbbedd",
+    "large": "vllm-0.28.1rc1.dev580+g385dce36b-tp8-ep-1fdba6cd",
+}
 _FIRST_STEP_ONLY = json.dumps(
     [{"id": "c1", "type": "function", "function": {"name": "step_one", "arguments": '{"id": "1"}'}}]
 )
@@ -292,6 +298,7 @@ def _build(tmp_path: Path) -> Fixture:
                         tokens_out=20,
                         latency_ms=100.0,
                         schema_version=2,
+                        upstream_fingerprint=_SIGNATURES[tier_name],
                         tool_calls_json=calls,
                         logprobs_json=_logprobs(-0.02 if right else -0.25),
                         finish_reason="stop",
@@ -374,6 +381,7 @@ def store_answers(fx: Fixture, item: RouteItem, texts: Mapping[str, str]) -> Non
                     tokens_out=20,
                     latency_ms=100.0,
                     schema_version=2,
+                    upstream_fingerprint=_SIGNATURES[tier_name],
                     logprobs_json=_logprobs(-0.1),
                     finish_reason="stop",
                 )

@@ -12,12 +12,16 @@ import pytest
 import yaml
 from scripts.rq1_table import (
     cheapest_threshold,
+    cost_views,
     difference,
     embedding_cost,
     expected_random,
     frontier,
+    gpu_seconds,
     load_win_rates,
+    needed_ratio,
     predict_rule,
+    replica_gpus,
     search_rows,
     summarise,
     thinking_rows,
@@ -33,6 +37,7 @@ from tests.unit.test_faz1_val_analysis import (
 from sayzek.router.types import TierCapabilities
 from sayzek.sim import RouteItem
 from sayzek.sim.b0_b1 import resolve_output_key
+from sayzek.store import OutputRecord
 
 
 def _item(item_id: str, package: str, group: str | None = None) -> RouteItem:
@@ -175,10 +180,91 @@ def test_frontier_leaves_out_the_oracle_and_dominated_policies() -> None:
         "B1_large": {"macro": 90.0, "cost_cr": 10.0, "embedding_cr": 0.0},
         "B6_oracle": {"macro": 95.0, "cost_cr": 3.0, "embedding_cr": 0.0},
     }
-    names, auc = frontier(rows)
+    names, auc = frontier(
+        rows, {k: row["cost_cr"] + row["embedding_cr"] for k, row in rows.items()}
+    )
     assert names == ["B0_small", "task_type_rule", "B1_large"]
     # Nothing below cost 1, then two trapezoids up to the cost of the large model.
     assert auc == pytest.approx((70.0 * 1.2 + 85.0 * 7.8) / 10.0)
+
+
+def _answer(tokens_in: int, tokens_out: int, seconds: float, signature: str | None) -> OutputRecord:
+    return OutputRecord.model_construct(
+        tokens_in=tokens_in,
+        tokens_out=tokens_out,
+        latency_ms=1000.0 * seconds,
+        upstream_fingerprint=signature,
+    )
+
+
+# The small tier writes 100 tokens in a second on two GPUs, the large one 900 in ten on eight.
+ANSWERS = {
+    (question, tier): answer
+    for question in ("a", "b")
+    for tier, answer in {
+        "small": _answer(100, 100, 1.0, "vllm-0.28.0-tp2-5ac704fc"),
+        "medium": _answer(100, 90, 2.0, "vllm-0.31.0-tp4-ep-2dcbbedd"),
+        "large": _answer(100, 900, 10.0, "vllm-0.28.1rc1.dev580+g385dce36b-tp8-ep-1fdba6cd"),
+    }.items()
+}
+ONE_EACH = {"a": ["small"], "b": ["large"]}
+
+
+def test_server_signature_tells_the_gpus_of_a_replica() -> None:
+    assert replica_gpus("vllm-0.28.0-tp2-5ac704fc") == 2
+    assert replica_gpus("vllm-0.28.0-1bc396dd") == 1
+    assert replica_gpus("vllm-0.28.1rc1.dev580+g385dce36b-tp8-ep-1fdba6cd") == 8
+    assert replica_gpus("vllm-0.31.0-tp4-pp2-0a1b2c3d") == 8
+    assert replica_gpus(None) is None
+
+
+def test_gpu_seconds_count_every_call() -> None:
+    assert gpu_seconds(ONE_EACH, ANSWERS) == pytest.approx(2.0 + 80.0)
+    assert gpu_seconds({"a": ["small", "medium"]}, ANSWERS) == pytest.approx(2.0 + 8.0)
+    # An unknown replica would make the sum too small.
+    unknown = {**ANSWERS, ("a", "small"): _answer(100, 100, 1.0, None)}
+    assert gpu_seconds(ONE_EACH, unknown) is None
+
+
+def test_needed_ratio_says_from_when_a_policy_saves_enough() -> None:
+    # Of the 1,800 tokens of B1, 60% may still be paid; 900 of them are spent on question b.
+    ratio, most = needed_ratio(ONE_EACH, ANSWERS, input_share=0.0)
+    assert ratio == pytest.approx(100 / (0.6 * 1800 - 900))
+    assert most == pytest.approx(50.0)
+    # Input that costs as much as output, and 100 prompt tokens for the embedding model.
+    ratio, most = needed_ratio(ONE_EACH, ANSWERS, input_share=1.0, helper_tokens=100.0)
+    assert ratio == pytest.approx((200 + 100) / (0.6 * 2000 - 1000))
+    assert most == pytest.approx(50.0)
+    # The price of the medium tier is unknown here, so it counts as dear as the large one.
+    ratio, most = needed_ratio({"a": ["small", "medium"], "b": ["small"]}, ANSWERS, 0.0)
+    assert ratio == pytest.approx(200 / (0.6 * 1800 - 90))
+    assert most == pytest.approx(95.0)
+    # No ratio is enough for a policy that spends more than 60% on the large tier.
+    assert needed_ratio({"a": ["small", "large"], "b": ["large"]}, ANSWERS, 0.0) == (None, 0.0)
+
+
+def test_cost_views_leave_the_gpu_part_empty_without_signatures() -> None:
+    policies = {
+        "B0_small": {"a": ["small"], "b": ["small"]},
+        "B1_large": dict.fromkeys("ab", ["large"]),
+    }
+    rows = {"B0_small": {"macro": 60.0}, "B1_large": {"macro": 90.0}}
+    views, area = cost_views(rows, policies, ANSWERS, {})
+    assert [row["policy"] for row in views] == ["B0_small", "B1_large"]
+    assert views[0]["gpu_s_per_question"] == pytest.approx(2.0)
+    assert views[0]["gpu_saving_vs_b1_pct"] == pytest.approx(97.5)
+    assert views[0]["on_gpu_frontier"] is True
+    assert views[0]["needed_ratio_output_only"] == pytest.approx(200 / 1080)
+    assert area is not None and 0.0 < area < 100.0
+
+    blind = {
+        key: answer.model_copy(update={"upstream_fingerprint": None})
+        for key, answer in ANSWERS.items()
+    }
+    views, area = cost_views(rows, policies, blind, {})
+    assert area is None
+    assert {views[0][name] for name in views[0] if "gpu" in name} == {None}
+    assert views[0]["needed_ratio_output_only"] == pytest.approx(200 / 1080)
 
 
 def test_predicted_rule_learns_the_tier_of_the_task_type() -> None:
@@ -323,6 +409,19 @@ def test_table_covers_every_policy_and_matches_the_router_report(tmp_path: Path)
     assert policies["B6_oracle"]["on_frontier"] == ""
     assert {row["on_frontier"] for row in policies.values()} == {"yes", "no", ""}
 
+    # Every answer took 0.1 s and 60 + 20 tokens; the replicas have 2, 4 and 8 GPUs.
+    views = {row["policy"]: row for row in _cells(out / "cost_views.csv")}
+    assert list(views) == list(policies)
+    small, large = views["B0_small"], views["B1_large"]
+    assert (small["gpu_s_per_question"], small["gpu_saving_vs_b1_pct"]) == ("0.20", "75.00")
+    assert (large["gpu_s_per_question"], large["gpu_saving_vs_b1_pct"]) == ("0.80", "0.00")
+    assert views["always_medium"]["gpu_s_per_question"] == "0.40"
+    assert small["on_gpu_frontier"] == "yes"
+    assert views["B6_oracle"]["on_gpu_frontier"] == ""
+    needed = [small[f"needed_ratio_{share}"] for share in ("output_only", "price_list", "equal")]
+    assert needed == ["1.67", "1.67", "1.67"]
+    assert (large["needed_ratio_price_list"], large["max_saving_pct"]) == ("", "0.00")
+
     # Two of the ten questions share a source; no question here is unsolvable.
     packages = _cells(out / "packages.csv")
     assert [row["package"] for row in packages] == ["numeric", "agent", "all"]
@@ -338,6 +437,7 @@ def test_table_covers_every_policy_and_matches_the_router_report(tmp_path: Path)
     summary = {row["quantity"]: row["value"] for row in _cells(out / "summary.csv")}
     assert (summary["questions"], summary["components"]) == ("10", "6")
     assert 0.0 < float(summary["quality_cost_auc"]) < 100.0
+    assert 0.0 < float(summary["quality_gpu_auc"]) < 100.0
 
     # Without the flipped run there is no second reference.
     assert {row["saving_vs_b1_off_pct"] for row in policies.values()} == {""}
@@ -481,6 +581,10 @@ def test_large_without_thinking_is_a_second_reference(tmp_path: Path) -> None:
     off_cost = exact["B1_large_thinking_off"]["cost_cr"]
     assert 0.0 < off_cost < exact["B1_large"]["cost_cr"]
     assert off["saving_vs_b1_off_pct"] == "0.00"
+    views = {row["policy"]: row for row in _cells(out / "cost_views.csv")}
+    # Five tokens instead of twenty, but the stored answers took as long.
+    assert views["B1_large_thinking_off"]["max_saving_pct"] == "39.47"
+    assert views["B1_large_thinking_off"]["gpu_s_per_question"] == "0.80"
     for name, row in exact.items():
         saving = 100.0 * (1.0 - (row["cost_cr"] + row["embedding_cr"]) / off_cost)
         assert float(policies[name]["saving_vs_b1_off_pct"]) == pytest.approx(saving, abs=0.006)

@@ -128,3 +128,13 @@ Notun: …
 D1 ve D2'nin kalibrasyon sayfaları ([18](18-comparison-kalibrasyon-gonderimi.md)) üç seçenekte de aynı kalır. `PREREG.md` madde ağırlığından söz etmiyor, yalnızca 80 sınırını yazıyor. A ya da B'yi seçersen ağırlığı tarihli bir not olarak ben eklerim.
 
 Notun: …
+
+## 11. GPU-saniye görünümü raporda nasıl verilsin?
+
+`PREREG.md` §1, maliyet düşüşünün Kaggle'da ölçülen GPU-saniye ile de raporlanmasını yazıyor. Büyük model Kaggle'a sığmıyor, EVREN onu 8 GPU'da sunuyor. [Ölçüm yapmadan ne söylenebileceğini](../reports/olcumler/2026-12-23-1.6-gpu-gorunumu/README.md) hesapladım. Tek istekte düşüş B3c'de %79, basit kuralda %74, cascade'de %87. Yoğun yükte ise yalnızca bir eşik verilebiliyor: büyük modelin token başına GPU süresi küçüğünkinin 1,4 katını (en elverişsiz varsayımla 2,6 katını) aşarsa üçü de %40'ı geçer.
+
+- [ ] **A (önerim).** Raporda bu iki sonuç verilsin, Kaggle ölçümü yapılmasın. `PREREG.md`'ye test açılmadan tarihli bir not eklerim.
+- [ ] **B.** A'ya ek olarak Kaggle'a sığan birkaç küçük model ölçülsün. Sayılar bizim modellerimize ait olmaz. Hazırlığı benden, çalıştırması senden.
+- [ ] **C.** Bu görünüm rapordan çıksın, ön kayıttan sapma olarak yazılsın.
+
+Notun: …
