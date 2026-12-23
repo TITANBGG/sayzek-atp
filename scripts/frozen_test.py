@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from scripts.derive_trainval_inputs import SPLIT_FILES, kept_embedding_lines, load_splits
+from scripts.export_comparison_labeling_sheet import format_rubric_items
 from scripts.faz1_val_analysis import (
     TEST_SPLIT,
     _membership_sha256,
@@ -36,6 +37,7 @@ from scripts.faz1_val_analysis import (
     mean_prompt_tokens,
     read_jsonl,
 )
+from scripts.run_comparison_judge import parse_rubric
 
 from sayzek.scoring.judge import rubric_score
 from sayzek.sim.b0_b1 import RouteItem, score_item
@@ -67,7 +69,8 @@ def gold_points(row: Mapping[str, Any]) -> float:
     """Points of an answer that repeats the gold; anything below 100 means a broken gold."""
     item = RouteItem.model_validate(row)
     if item.scorer_type == "rubric":
-        met = [1] * len(item.rubric or [])
+        criteria = parse_rubric(format_rubric_items(item.rubric))  # as the judge will read them
+        met = [1] * len(criteria)
         return rubric_score(met, row.get("rubric_weights") or met)
     calls = None
     if item.scorer_type == "state_match":

@@ -220,6 +220,7 @@ def test_sound_golds_of_every_kind_are_frozen(parent: Parent) -> None:
         _question(5, package="agent", scorer_type="state_match", agent_spec={"tools": _TOOLS}),
         _comparison(5, rubric_weights=[1]),
         _comparison(5, rubric_weights=[0, 0]),
+        _comparison(5, rubric=["A daha\nucuz", "B daha hızlı"]),  # three lines in the sheet
     ],
 )
 def test_nothing_is_frozen_when_a_gold_does_not_pass_its_own_scorer(

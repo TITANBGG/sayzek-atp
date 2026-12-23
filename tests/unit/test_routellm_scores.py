@@ -60,6 +60,24 @@ def test_scores_keep_the_prompt_hash_and_count_truncated_prompts(tmp_path: Path)
     assert manifest["questions_sha256"] == hashlib.sha256(questions.read_bytes()).hexdigest()
 
 
+def test_a_prompt_may_hold_unicode_line_breaks(tmp_path: Path) -> None:
+    """`str.splitlines` would cut the JSON line at U+2028 and stop the run on Kaggle."""
+    prompt = "Kaç?\u2028İki\x85üç?"
+    data = tmp_path / "data.jsonl"
+    data.write_text(
+        json.dumps({"item_id": "a", "prompt": prompt}, ensure_ascii=False) + "\n", "utf-8"
+    )
+    seen: list[str] = []
+
+    def classify(text: str) -> tuple[list[float], int]:
+        seen.append(text)
+        return [0.0, 0.0, 0.0], 3
+
+    export_kit(data, tmp_path / "kit")
+    score_questions(tmp_path / "kit" / "questions.jsonl", tmp_path / "out", classify)
+    assert seen == [prompt]
+
+
 def test_script_runs_alone_on_kaggle() -> None:
     """Only the standard library may be imported at the top; the rest comes from Kaggle."""
     tree = ast.parse(Path(routellm_scores.__file__).read_text("utf-8"))

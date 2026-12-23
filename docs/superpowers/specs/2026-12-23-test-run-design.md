@@ -20,7 +20,7 @@ Analiz betikleri bugün "train'de eğit, val'de ölç" diye çalışıyor. Büt�
 1. **Dondurma.** `frozen_test.py freeze` test dosyasını bir kez yazar ve özetini verir, var olan dosyanın üstüne yazmaz. Şunlardan biri varsa hiçbir şey yazmadan durur:
    - okunamayan bir satır, iki kez geçen ya da test bölümünden olmayan bir soru,
    - train ya da val ile ortak şablon veya kaynak,
-   - kendi puanlayıcısından tam puan alamayan bir altın,
+   - kendi puanlayıcısından tam puan alamayan bir altın; yargıcın sayfasında ikiye bölünecek bir madde de buna girer,
    - train ve val'in her sorusunda dolu olup burada boş kalan bir alan. Örneğin ağırlığı unutulan bir karşılaştırma sorusu sessizce başka bir kuralla puanlanırdı.
 2. **İzin, proje sahibinin açıklamalı git etiketidir.** `frozen_test.py check` şunları arar:
    - etiketin adı `PREREG.md` içinde yazıyor,

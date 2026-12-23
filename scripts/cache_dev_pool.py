@@ -223,7 +223,7 @@ def apply_answers(
 def _records(journal: Path) -> list[dict[str, Any]]:
     if not journal.exists():
         return []
-    return [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines()]
+    return [json.loads(line) for line in journal.read_text(encoding="utf-8").split("\n") if line]
 
 
 def load_drafts(journal: Path) -> dict[str, dict[str, str]]:

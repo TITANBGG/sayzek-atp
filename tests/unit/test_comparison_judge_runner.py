@@ -18,6 +18,7 @@ from scripts.run_comparison_judge import (
     BudgetExceeded,
     dry_run,
     main,
+    parse_rubric,
     read_sheet,
     run_judge,
 )
@@ -93,6 +94,13 @@ def sheet(root: Path, *answers: str, extra: str = "not") -> Path:
 
 def records(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def test_criteria_come_back_as_they_were_exported() -> None:
+    """U+2028 and U+0085 are text; only line feeds separate the criteria."""
+    rubric = ["A daha\u2028ucuz", "B\x85hızlı"]
+    assert parse_rubric(format_rubric_items(rubric)) == rubric
+    assert parse_rubric("1) a\r\n2) b") == ["a", "b"]
 
 
 def test_read_sheet_accepts_excel_bom_and_export_columns(tmp_path: Path) -> None:

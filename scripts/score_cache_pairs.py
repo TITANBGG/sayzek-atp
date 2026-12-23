@@ -101,7 +101,7 @@ def read_records(path: Path) -> list[dict[str, Any]]:
     """Read a JSONL file; a missing file is empty."""
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line]
 
 
 def load_pairs(source: str, path: Path) -> list[PairRow]:

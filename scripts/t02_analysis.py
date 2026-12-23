@@ -487,7 +487,7 @@ def _tiers(counts: Mapping[str, int]) -> str:
 
 
 def _read_jsonl(path: Path) -> list[Obj]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line]
 
 
 def main(argv: Sequence[str] | None = None) -> int:

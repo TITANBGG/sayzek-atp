@@ -38,7 +38,7 @@ def strong_win_rate(logits: Sequence[float]) -> float:
 
 def export_kit(data_path: Path, out_dir: Path) -> None:
     """Write the prompts without golds, next to a copy of this file."""
-    rows = [json.loads(line) for line in data_path.read_text("utf-8").splitlines() if line]
+    rows = [json.loads(line) for line in data_path.read_text("utf-8").split("\n") if line]
     out_dir.mkdir(parents=True)
     with (out_dir / "questions.jsonl").open("x", encoding="utf-8", newline="\n") as handle:
         for row in rows:
@@ -74,7 +74,7 @@ def load_classifier() -> tuple[Classify, dict[str, Any]]:
 
 def score_questions(questions: Path, out_dir: Path, classify: Classify) -> dict[str, Any]:
     """Write one win rate per question and return the run summary."""
-    rows = [json.loads(line) for line in questions.read_text("utf-8").splitlines() if line]
+    rows = [json.loads(line) for line in questions.read_text("utf-8").split("\n") if line]
     out_dir.mkdir(parents=True, exist_ok=True)
     truncated = 0
     with (out_dir / "routellm_scores.jsonl").open("x", encoding="utf-8", newline="\n") as handle:

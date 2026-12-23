@@ -48,7 +48,7 @@ class BudgetExceeded(RuntimeError):
 def parse_rubric(text: str) -> list[str]:
     """Invert the exporter's numbered, newline-separated format."""
     rubric = []
-    for i, line in enumerate(text.splitlines(), 1):
+    for i, line in enumerate(re.split(r"\r?\n", text), 1):
         prefix = f"{i}) "
         if not line.startswith(prefix) or not line[len(prefix) :].strip():
             raise ValueError("Invalid rubric numbering or empty criterion")
