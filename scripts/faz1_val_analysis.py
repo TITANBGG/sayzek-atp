@@ -124,9 +124,12 @@ class StoreContext:
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
-    """Read a JSONL file (BOM tolerated), skipping blank lines."""
+    """Read a JSONL file (BOM tolerated), skipping blank lines.
+
+    Not `splitlines`: it also breaks at U+2028 and U+0085, which model texts may hold.
+    """
     text = path.read_text(encoding="utf-8-sig")
-    return [json.loads(line) for line in text.splitlines() if line.strip()]
+    return [json.loads(line) for line in text.split("\n") if line.strip()]
 
 
 def _membership_sha256(ids: set[str]) -> str:

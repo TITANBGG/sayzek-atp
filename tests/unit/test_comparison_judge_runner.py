@@ -12,6 +12,7 @@ import httpx
 import pytest
 import yaml
 from scripts.export_comparison_labeling_sheet import format_rubric_items
+from scripts.faz1_val_analysis import read_jsonl
 from scripts.run_comparison_judge import (
     BudgetExceeded,
     dry_run,
@@ -176,6 +177,21 @@ async def test_resume_replay_and_invalid(tmp_path: Path) -> None:
     assert manifest["git_commit"] and manifest["config_sha256"] and manifest["finished_at"]
     with pytest.raises(ValueError, match="judge_version"):
         await run_judge(path, config(pinned_model_revision="new"), Fake(), tmp_path)
+
+
+async def test_line_separators_in_the_judge_text_do_not_break_a_resume(tmp_path: Path) -> None:
+    """JSON keeps U+2028 and U+0085 as they are, and `str.splitlines` breaks lines there."""
+    reason = OK.replace("ok", "fiyat\u2028süre\u0085")
+    path = sheet(tmp_path, "a", "b")
+    with pytest.raises(RuntimeError, match="interrupted"):
+        await run_judge(path, config(), Fake(reason, "stop"), tmp_path)
+    resumed = Fake(OK)
+    await run_judge(path, config(), resumed, tmp_path)
+    assert len(resumed.calls) == 1
+    assert [row["overall_score"] for row in read_jsonl(tmp_path / "test" / "scores.jsonl")] == [
+        50.0,
+        50.0,
+    ]
 
 
 @pytest.mark.parametrize("concurrency", [1, 2])

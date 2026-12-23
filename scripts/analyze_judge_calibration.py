@@ -107,7 +107,8 @@ def _read_csv_by_row_id(path: Path) -> dict[str, dict[str, str]]:
 
 def _read_judge_jsonl(path: Path) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    # Not `splitlines`: it also breaks at U+2028 and U+0085, which judge texts may hold.
+    for line in path.read_text(encoding="utf-8").split("\n"):
         stripped = line.strip()
         if not stripped:
             continue

@@ -435,6 +435,18 @@ def test_single_look_replay_matches_default_router_and_checks_membership(
         _two_stage_decisions(args, ctx, fit, fit_labels, fx.val[1:], embeddings)
 
 
+def test_read_jsonl_ends_a_record_only_at_a_newline(tmp_path: Path) -> None:
+    """Judge and model texts may hold U+2028 or U+0085, which JSON writes as they are."""
+    from scripts.faz1_val_analysis import read_jsonl
+
+    rows = [{"text": "a\u2028b\u0085c"}, {"text": "d"}]
+    path = tmp_path / "rows.jsonl"
+    text = "".join(json.dumps(row, ensure_ascii=False) + "\n\n" for row in rows)
+    path.write_text(text, encoding="utf-8-sig")
+
+    assert read_jsonl(path) == rows
+
+
 def test_load_trainval_items_splits_by_pinned_membership(fx: Fixture) -> None:
     from scripts.faz1_val_analysis import load_trainval_items
 

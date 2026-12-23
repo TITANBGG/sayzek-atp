@@ -132,7 +132,8 @@ def dry_run(rows: Sheet, cfg: JudgeConfig) -> Record:
 
 def _entries(path: Path) -> list[Record]:
     path.touch(exist_ok=True)
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    # Not `splitlines`: it also breaks at U+2028 and U+0085, which judge texts may hold.
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line]
 
 
 def _append(path: Path, record: Record) -> None:
