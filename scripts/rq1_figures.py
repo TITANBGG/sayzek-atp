@@ -16,6 +16,7 @@ import logging
 import math
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from itertools import pairwise
 from pathlib import Path
 
@@ -74,6 +75,9 @@ WIDTH, HEIGHT = 920, 600
 LEFT, RIGHT, TOP, BOTTOM = 48, 24, 124, 56
 RADIUS = 5
 CHAR_WIDTH, TEXT_HEIGHT = 6.0, 14.0  # of 12 px text, on the wide side
+MISREAD = 100.0  # price of a name that is covered or that points at the wrong marker
+CLEARLY = 3.0  # px by which a name has to be nearer to its marker than to any other
+PLANS = 60  # layouts kept while the names are placed one after the other
 BLUE, GRAY, INK, MUTED = "#257de0", "#8c8c8c", "#191919", "#666666"
 GRID, AXIS, SURFACE = "#e7e7e7", "#c2c2c2", "#ffffff"
 
@@ -88,6 +92,9 @@ class Point:
     low: float
     high: float
     on_frontier: bool
+
+
+type Line = tuple[tuple[float, float], tuple[float, float]]
 
 
 @dataclass(frozen=True)
@@ -108,6 +115,30 @@ class Box:
             and other.top < self.bottom
         )
 
+    def nearest(self, x: float, y: float) -> tuple[float, float]:
+        """The point of the rectangle closest to a place."""
+        return min(max(x, self.left), self.right), min(max(y, self.top), self.bottom)
+
+    def distance(self, x: float, y: float) -> float:
+        """How far a place is from the rectangle; 0 inside it."""
+        return math.dist((x, y), self.nearest(x, y))
+
+    def crossed(self, line: Line) -> bool:
+        """Whether a straight line runs through the rectangle."""
+        (x1, y1), (x2, y2) = line
+        enter, leave = 0.0, 1.0
+        for start, end, low, high in (
+            (x1, x2, self.left, self.right),
+            (y1, y2, self.top, self.bottom),
+        ):
+            if start == end:
+                if not low < start < high:
+                    return False
+                continue
+            first, last = sorted(((low - start) / (end - start), (high - start) / (end - start)))
+            enter, leave = max(enter, first), min(leave, last)
+        return enter < leave
+
 
 @dataclass(frozen=True)
 class Label:
@@ -118,6 +149,10 @@ class Label:
     box: Box
     distance: int = 0
     origin: tuple[float, float] | None = None
+
+    def leader(self) -> Line | None:
+        """The line from its marker; none right beside the marker."""
+        return (self.origin, self.box.nearest(*self.origin)) if self.origin else None
 
 
 @dataclass(frozen=True)
@@ -147,8 +182,11 @@ class Frame:
         share = (self.max_gain - gain) / (self.max_gain - self.min_gain)
         return TOP + (HEIGHT - TOP - BOTTOM) * share
 
+    def center(self, point: Point) -> tuple[float, float]:
+        return self.x(point.cost), self.y(point.gain)
+
     def marker(self, point: Point) -> Box:
-        x, y, size = self.x(point.cost), self.y(point.gain), RADIUS + 2
+        (x, y), size = self.center(point), RADIUS + 2
         return Box(x - size, y - size, x + size, y + size)
 
     def whisker(self, point: Point) -> Box:
@@ -259,42 +297,70 @@ def _places(x: float, y: float, text: str) -> Iterator[Label]:
             yield Label(text, anchor, box, distance, (x, y) if distance > 10 else None)
 
 
-def _curve(points: Sequence[Point], frame: Frame) -> list[list[Box]]:
-    """The line between neighbours on the frontier as chains of small boxes."""
-    corners = [(frame.x(p.cost), frame.y(p.gain)) for p in points if p.on_frontier]
-    chains = []
-    for (x1, y1), (x2, y2) in pairwise(corners):
-        steps = [step / 40 for step in range(41)]
-        dots = [(x1 + (x2 - x1) * step, y1 + (y2 - y1) * step) for step in steps]
-        chains.append([Box(x - 1, y - 1, x + 1, y + 1) for x, y in dots])
-    return chains
+def _apart(line: Line, x: float, y: float) -> float:
+    """How far a place is from a line."""
+    (x1, y1), (x2, y2) = line
+    length = math.dist(*line) ** 2
+    share = ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / length if length else 0.0
+    share = min(max(share, 0.0), 1.0)
+    return math.dist((x, y), (x1 + share * (x2 - x1), y1 + share * (y2 - y1)))
+
+
+def _clash(one: Label, other: Label) -> float:
+    """What two names cost each other: overlap, or a line that runs under the other one."""
+    lines = ((one.leader(), other.box), (other.leader(), one.box))
+    hidden = sum(line is not None and box.crossed(line) for line, box in lines)
+    return MISREAD * (one.box.overlaps(other.box) + hidden)
 
 
 def place_labels(points: Sequence[Point], frame: Frame) -> list[Label]:
-    """Name every marker where the name covers the least."""
+    """Name every marker so that the names cover little and none is read with a wrong marker.
+
+    A name placed early can take the only good place of a later one, so the cheapest
+    `PLANS` layouts are carried on instead of a single one.
+    """
     solid = [frame.marker(point) for point in points] + [note.box for note in frame.notes()]
     whiskers = [frame.whisker(point) for point in points]
-    curve = _curve(points, frame)
+    curve = [frame.center(point) for point in points if point.on_frontier]
+    clash = lru_cache(maxsize=None)(_clash)
 
-    def covered(label: Label) -> float:
+    def misread(label: Label, group: Sequence[Point]) -> bool:
+        others = [frame.center(point) for point in points if point not in group]
+        line = label.leader()
+        if line:
+            return any(_apart(line, *place) < RADIUS for place in others)
+        own = label.box.distance(*frame.center(group[0]))
+        return any(label.box.distance(*place) < own + CLEARLY for place in others)
+
+    def alone(label: Label, group: Sequence[Point]) -> float:
         def hits(boxes: Sequence[Box]) -> int:
             return sum(label.box.overlaps(box) for box in boxes)
 
         return (
-            100.0 * (hits(solid) + (not frame.contains(label.box)))
+            MISREAD * (hits(solid) + misread(label, group))
             + 4.0 * hits(frame.limits())
-            + 4.0 * sum(hits(chain) > 0 for chain in curve)
+            + 4.0 * sum(label.box.crossed(line) for line in pairwise(curve))
             + 2.0 * hits(whiskers)
             + label.distance / 3.0
         )
 
-    placed = []
+    plans: list[tuple[float, list[Label]]] = [(0.0, [])]
     for group in _groups(points, frame):
         text = " / ".join(LABELS[point.name] for point in group)
-        x, y = frame.x(group[0].cost), frame.y(group[0].gain)
-        placed.append(min(_places(x, y, text), key=covered))
-        solid.append(placed[-1].box)
-    return placed
+        places = [
+            (alone(label, group), label)
+            for label in _places(*frame.center(group[0]), text)
+            if frame.contains(label.box)
+        ]
+        plans = sorted(
+            (
+                (cost + own + sum(clash(label, other) for other in placed), [*placed, label])
+                for cost, placed in plans
+                for own, label in places
+            ),
+            key=lambda plan: plan[0],
+        )[:PLANS]
+    return plans[0][1]
 
 
 # --- SVG ---------------------------------------------------------------------------
@@ -396,10 +462,8 @@ def draw(points: Sequence[Point], view: View, questions: str) -> str:
         body.append(_line(x, frame.y(point.high), x, frame.y(point.low), style))
     labels = place_labels(points, frame)
     for label in labels:
-        if label.origin is not None:
-            (x, y), box = label.origin, label.box
-            end = min(max(x, box.left), box.right), min(max(y, box.top), box.bottom)
-            body.append(_line(x, y, *end, f'class="leader" stroke="{MUTED}"'))
+        if line := label.leader():
+            body.append(_line(*line[0], *line[1], f'class="leader" stroke="{MUTED}"'))
     curve = [point for point in points if point.on_frontier]
     path = " ".join(f"{frame.x(point.cost):.1f},{frame.y(point.gain):.1f}" for point in curve)
     body.append(

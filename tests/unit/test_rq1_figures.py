@@ -5,12 +5,13 @@ from __future__ import annotations
 import csv
 from collections.abc import Sequence
 from itertools import combinations
+from math import dist
 from pathlib import Path
 from xml.etree import ElementTree
 
 import pytest
 from scripts import rq1_figures
-from scripts.rq1_figures import LABELS, Point, place_labels, read_points
+from scripts.rq1_figures import LABELS, Frame, Point, place_labels, read_points
 from scripts.rq1_table import ORDER, RULE, write_csv
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -46,6 +47,34 @@ def tables(tmp_path: Path) -> Path:
 
 def _by_name(points: Sequence[Point]) -> dict[str, Point]:
     return {point.name: point for point in points}
+
+
+def _misread(points: Sequence[Point], frame: Frame) -> list[str]:
+    """Labels that a reader would tie to the wrong marker."""
+    labels = place_labels(points, frame)
+    found = []
+    for label in labels:
+        own: list[tuple[float, float]] = []
+        others: list[tuple[float, float]] = []
+        for point in points:
+            named = LABELS[point.name] in label.text.split(" / ")
+            (own if named else others).append(frame.center(point))
+        line = label.leader()
+        if line is None:
+            # Without a line to its marker, a name belongs to the marker that is clearly nearest.
+            nearest = min(label.box.distance(*place) for place in others)
+            clear = min(label.box.distance(*place) for place in own) + 3.0 <= nearest
+        else:
+            # The names are drawn over the lines: a line under another name looks cut.
+            hidden = any(other.box.crossed(line) for other in labels if other is not label)
+            (x1, y1), (x2, y2) = line
+            steps = [(x1 + (x2 - x1) * k / 50, y1 + (y2 - y1) * k / 50) for k in range(51)]
+            clear = not hidden and all(
+                dist(step, place) > 5.0 for step in steps for place in others
+            )
+        if not clear:
+            found.append(label.text)
+    return found
 
 
 def test_points_show_the_cost_share_and_the_quality_against_b1(tables: Path) -> None:
@@ -118,13 +147,41 @@ def test_a_label_far_from_its_marker_is_tied_to_it() -> None:
     assert figure.count('class="leader"') == len(moved)
 
 
+def test_names_of_a_row_of_markers_are_not_mixed_up() -> None:
+    # Three policies of equal quality, closer to each other than their names are long.
+    points = [
+        Point(name, cost, 1.2, -2.5, 5.0, on_frontier=True)
+        for name, cost in (
+            ("task_type_rule_with_modes", 10.6),
+            ("always_medium_thinking_on", 16.9),
+            ("B0_small_thinking_on", 19.3),
+        )
+    ]
+    points.append(Point("B3c_two_stage", 20.7, 0.1, -5.4, 5.2, on_frontier=False))
+    assert _misread(points, Frame.around(points)) == []
+
+
+def test_line_to_a_name_does_not_run_over_another_marker() -> None:
+    # The marker in the middle: the shortest line to its name runs over a neighbour.
+    points = [
+        Point(name, cost, gain, gain, gain, on_frontier=False)
+        for name, cost, gain in (
+            ("B4_cascade", 37.5, 0.75),
+            ("task_type_rule_predicted", 37.5, 1.0),
+            ("B1_large_thinking_off", 38.0, 1.25),
+        )
+    ]
+    assert _misread(points, Frame.around(points)) == []
+
+
 @pytest.mark.parametrize("view", ["price", "gpu"])
 def test_labels_of_the_published_tables_are_readable(view: str) -> None:
     points = read_points(PUBLISHED, view)
-    frame = rq1_figures.Frame.around(points)
+    frame = Frame.around(points)
     boxes = [label.box for label in place_labels(points, frame)]
     assert not any(one.overlaps(other) for one, other in combinations(boxes, 2))
     assert all(frame.contains(box) for box in boxes)
+    assert _misread(points, frame) == []
 
 
 def test_figures_are_valid_svg_and_depend_only_on_the_tables(tables: Path, tmp_path: Path) -> None:
