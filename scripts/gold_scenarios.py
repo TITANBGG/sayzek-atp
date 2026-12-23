@@ -7,7 +7,8 @@ per scored question. `labels` rescores the stored model answers under one scenar
 - `K` (strict set): only questions whose gold is the single defensible answer.
 
 The official scorer, data and labels are not changed, no model is called and the test split is not
-read. Rules and purpose: docs/superpowers/specs/2026-12-23-gold-check-design.md.
+read. Rules and purpose: docs/superpowers/specs/2026-12-23-gold-check-design.md. `gaps` compares
+the small and the large tier per package for any label file.
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ from sayzek.scoring.metrics import (
 from sayzek.scoring.oracle import is_sufficient, oracle_label, threshold_for_scorer
 from sayzek.scoring.state_match import _extract_actual_trace, _json_exact_equal
 from sayzek.sim.b0_b1 import RouteItem, extract_item_tools, score_item
+from sayzek.stats.tests import paired_bootstrap_ci
 
 logger = logging.getLogger(__name__)
 
@@ -498,6 +500,47 @@ def summarize(
     }
 
 
+def tier_gaps(
+    rows: Iterable[Mapping[str, Any]], templates: Mapping[str, str]
+) -> dict[str, dict[str, Any]]:
+    """Small minus large share of right answers per package, resampled by template."""
+    groups: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    for row in rows:
+        if row["status"] == "labeled":
+            groups[row["package"]].append(row)
+
+    def right(row: Mapping[str, Any], tier: str) -> float:
+        limit = threshold_for_scorer(row["scorer_type"])
+        scores: list[float] = row["repeat_scores_by_tier"][tier]
+        return 100.0 * sum(score >= limit for score in scores) / len(scores)
+
+    gaps = {}
+    for package, group in sorted(groups.items()):
+        ci = paired_bootstrap_ci(
+            [right(row, "small") for row in group],
+            [right(row, "large") for row in group],
+            cluster_ids=[templates[row["item_id"]] for row in group],
+        )
+        gaps[package] = {
+            "n": len(group),
+            "clusters": ci.n_clusters,
+            "mean": round(ci.mean_diff, 2),
+            "low": round(ci.ci_low, 2),
+            "high": round(ci.ci_high, 2),
+        }
+    return gaps
+
+
+def cmd_gaps(args: argparse.Namespace) -> None:
+    templates = {key: item.template_id for key, item in _load_items(args.data).items()}
+    result = {str(path): tier_gaps(_read_jsonl(path), templates) for path in args.labels}
+    with args.out.open("x", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    for path, gaps in result.items():
+        for package, gap in gaps.items():
+            logger.info("%s %s: %s", path, package, gap)
+
+
 def cmd_labels(args: argparse.Namespace) -> None:
     items = _load_items(args.data)
     audits = {row["item_id"]: GoldAudit(**row) for row in _read_jsonl(args.audit)}
@@ -554,6 +597,11 @@ def build_parser() -> argparse.ArgumentParser:
     labels.add_argument("--labels", type=Path, required=True, help="Official oracle_labels.jsonl")
     labels.add_argument("--out-dir", type=Path, required=True)
     labels.set_defaults(run=cmd_labels)
+    gaps = commands.add_parser("gaps", help="Compare small and large per package.")
+    gaps.add_argument("--data", type=Path, required=True)
+    gaps.add_argument("--labels", type=Path, nargs="+", required=True)
+    gaps.add_argument("--out", type=Path, required=True)
+    gaps.set_defaults(run=cmd_gaps)
     return parser
 
 

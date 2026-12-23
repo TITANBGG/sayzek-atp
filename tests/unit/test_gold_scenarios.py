@@ -19,6 +19,7 @@ from scripts.gold_scenarios import (
     numeric_accepts,
     parse_step,
     scenario_rows,
+    tier_gaps,
 )
 
 
@@ -260,3 +261,22 @@ def test_scenarios_relabel_every_question_or_only_the_verified_ones() -> None:
     strict = scenario_rows("K", official, audits, verdict)
     assert [r["item_id"] for r in strict] == ["a", "c"]
     assert official[1]["oracle_label"] == "large"  # the official rows are not changed
+
+
+def test_tier_gap_is_the_paired_share_of_right_answers_per_package() -> None:
+    zero, full, half = [0.0] * 3, [100.0] * 3, [100.0, 0.0, 0.0]
+    rows = [
+        _official("a", {"small": zero, "medium": zero, "large": full}),
+        _official("b", {"small": full, "medium": zero, "large": full}),
+        _official("c", {"small": half, "medium": zero, "large": zero}),
+        {"item_id": "d", "package": "comparison", "status": "deferred"},
+    ]
+
+    gaps = tier_gaps(rows, {"a": "t1", "b": "t1", "c": "t2", "d": "t3"})
+
+    assert list(gaps) == ["classification"]
+    gap = gaps["classification"]
+    assert (gap["n"], gap["clusters"]) == (3, 2)
+    assert gap["mean"] == pytest.approx(-22.22, abs=0.01)
+    assert gap["low"] == pytest.approx(-50.0)
+    assert gap["high"] == pytest.approx(33.33, abs=0.01)
