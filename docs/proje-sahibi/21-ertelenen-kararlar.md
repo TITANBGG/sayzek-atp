@@ -33,7 +33,7 @@ Notun: …
 
 Resmî puanlayıcı doğru bilgiyi veren çıkarım yanıtlarının %11'ini reddediyor. Belirsiz sorularda da savunulabilir birkaç cevaptan yalnızca birini kabul ediyor. 3. aşamanın kalite ve AUROC sonuçları buna bağlı. `PREREG.md` çıkarım eşiğini adıyla yazdığı için değişiklik ön kayda not düşmeyi gerektirir, onu da senin onayınla yaparım.
 
-- [ ] **A (önerim).** Yeni puanlayıcı ve veri sürümü: çıkarımda içerik kuralı, ajanda serbest metin ve sıra aranmaması, belirsiz sorularda birden çok kabul edilen cevap. Koşulu: kitteki ([22](22-altin-kontrol-kiti.md)) sınıflandırma ve ajan sorularında D1 ve D2 benim kararımla en fazla %10 oranında çelişsin. Çelişki, seçtikleri etiketin kabul listemde olmaması ya da kabul ettiğim bir ajan adımına `hatali` demeleridir. Oran daha yüksek çıkarsa listeyi önce onların cevaplarıyla düzeltirim.
+- [ ] **A (önerim).** Yeni puanlayıcı ve veri sürümü: çıkarımda içerik kuralı, ajanda serbest metin ve sıra aranmaması, belirsiz sorularda birden çok kabul edilen cevap. Koşulu: kitteki ([22](22-altin-kontrol-kiti.md)) sınıflandırma ve ajan sorularında D1 ve D2 benim kararımla en fazla %10 oranında çelişsin. Çelişki, seçtikleri etiketin kabul listemde olmaması ya da kabul ettiğim bir ajan adımına `hatali` demeleridir. Oran, ikisinin bu iki sekmedeki cevapları birlikte sayılarak hesaplanır. Daha yüksek çıkarsa listeyi önce onların cevaplarıyla düzeltirim.
 - [ ] **B.** Belirsiz ve yanlış sorular çıkarılsın. Train ve val'de 1.358 soru 1.151'e iner, test de benzer oranda küçülür. Daha basit, ama geriye daha kolay sorular kalır.
 - [ ] **C.** Hiçbir şey değişmesin, gürültü raporda yazılsın. Bu hâliyle kalite iddiası kurulamaz.
 

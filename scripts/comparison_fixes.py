@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import logging
 from collections import Counter, defaultdict
@@ -41,7 +42,9 @@ class Fix:
 
 
 def read_fixes(path: Path) -> list[Fix]:
-    with path.open(encoding="utf-8", newline="") as handle:
+    # Git on Windows writes CRLF, also inside the cells; the dataset has LF.
+    text = path.read_text(encoding="utf-8")
+    with io.StringIO(text, newline="") as handle:
         return [
             Fix(
                 item_id=row["item_id"],

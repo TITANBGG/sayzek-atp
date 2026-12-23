@@ -41,6 +41,19 @@ uv run python scripts/routebench_review.py export-blind --input data/routebench/
 
 `score-kappa` iki dolu kiti karşılaştırır. Sayısal cevap resmî puanlayıcının toleransıyla (%1), sınıflandırma cevabı resmî etiket eşlemesiyle altına uyuyorsa `dogru`, uymuyorsa `hatali` sayılır. Boş bırakılıp not yazılan satır `belirsiz`, notsuz boş satır yapılmamış sayılır. Rapor her pakette uyumu, κ'yı ve hata oranının iki sınırını verir: ikisinin de reddettiği altınlar (alt sınır) ve en az birinin onaylamadığı altınlar (üst sınır).
 
+`check-reading` aynı kitlerle Claude'un okumasını sınar. Bu komut ve kuralları 23 Aralık'ta, hiçbir dolu kit gelmeden eklendi:
+
+1. **Çelişki** iki durumda sayılır: sınıflandırma ya da sayısal cevap Claude'un kabul listesinde yoksa ve değerlendirici, Claude'un kabul ettiği bir altına `hatali` dediyse. `belirsiz` çelişki sayılmaz.
+2. **21 numaralı dosyadaki 3. kararın %10 sınırı** sınıflandırma ve ajan sekmelerine uygulanır. İki değerlendiricinin bu iki sekmedeki bütün cevapları birlikte sayılır (kit tam dolarsa 112 cevap). Diğer sekmelerin oranı yalnızca raporlanır.
+3. Claude'un kendisinin reddettiği bir altını değerlendirici doğru bulursa bu çelişki sayılmaz, ama tabloda ayrıca görünür.
+4. Karşılaştırma sekmesindeki notlar, Claude'un gerekli saydığı maddelerin yanında listelenir. Hangi notun hangi maddeyi kastettiğine elle karar verilir.
+
+```powershell
+$k = 'runs/human_validation'; $g = "$k/gelen"
+uv run python -m scripts.routebench_review score-kappa --key $k/blind_key.jsonl --rater-a $g/altin_kontrol_D1.xlsx --rater-b $g/altin_kontrol_D2.xlsx --out $k/uyum.json
+uv run python -m scripts.routebench_review check-reading --key $k/blind_key.jsonl --rater-a $g/altin_kontrol_D1.xlsx --rater-b $g/altin_kontrol_D2.xlsx --reading data/routebench/gold_audit_v1_draft4_numfix2.jsonl data/routebench/comparison_audit_v1_draft4_numfix2.jsonl --out $k/okuma_isabeti.json
+```
+
 ## Duyarlılık analizi
 
 23 Aralık 2026'da, tam denetim cevapları altınlarla karşılaştırıldıktan sonra, ama hiçbir yeni puan veya etiket hesaplanmadan önce yazıldı. Soru şu: 3. aşamanın sonuçları kusurlu altınlara ve katı puanlamaya ne kadar bağlı?
