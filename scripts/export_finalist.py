@@ -1,11 +1,16 @@
-"""Export only frozen candidate 26 after an exact round-trip replay, without tuning."""
+"""Export candidate 26 for the gateway after an exact replay of its decisions, without tuning.
+
+The defaults rebuild the router of the Phase 1.4 report, which T02 measured. Other labels (new
+golds, tiers or judge scores) give another router: `--finalist` names the decision file of that
+run (`faz1_router_auroc --validate`) and `--finalist-sha256` pins it.
+"""
 
 import argparse
-import asyncio
 import hashlib
 import json
 import logging
 import os
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -20,10 +25,10 @@ FINALIST = Path("runs/auroc-finalist-20261217/finalist.json")
 PIN = "f4d31989330027bfa11a9c0794f24b3ba89b535b2e74f383eccfb9109f608ed6"
 
 
-def read_finalist(path: Path = FINALIST) -> dict[str, Any]:
-    """Require the immutable decision file from the Phase 1.4 report."""
+def read_finalist(path: Path = FINALIST, pin: str = PIN) -> dict[str, Any]:
+    """Require the immutable decision file with this hash."""
     raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != PIN:
+    if hashlib.sha256(raw).hexdigest() != pin:
         raise ValueError("Finalist SHA-256 mismatch")
     data: dict[str, Any] = json.loads(raw)
     return data
@@ -31,7 +36,7 @@ def read_finalist(path: Path = FINALIST) -> dict[str, Any]:
 
 def check_decisions(expected: dict[str, Any], actual: dict[str, Any]) -> None:
     """Allow no tolerance on either tier or continuous score."""
-    if len(expected) != 244 or actual != expected:
+    if not expected or actual != expected:
         raise ValueError("Finalist replay mismatch")
 
 
@@ -42,7 +47,7 @@ def export(args: argparse.Namespace) -> None:
         for k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS")
     ):
         raise ValueError("Set BLAS, OMP and MKL to one thread")
-    frozen = read_finalist()
+    frozen = read_finalist(args.finalist, args.finalist_sha256)
     tiers = load_tier_capabilities(args.models)
     training, contexts, labels, targets = load_training(args)
     train, val = load_trainval_items(args.data, args.release_items_dir, args.split_manifest)
@@ -53,8 +58,8 @@ def export(args: argparse.Namespace) -> None:
     router = TwoStageEmbeddingRouter.from_dict(json.loads(raw), tiers)
     actual = {}
     for item in val:
-        if item.scorer_type == "rubric":
-            continue
+        if item.scorer_type == "rubric" and item.item_id not in frozen["decisions"]:
+            continue  # waits for a judge score
         context = _routing_context_for_item(item).model_copy(
             update={"embedding": vectors[item.item_id]}
         )
@@ -66,8 +71,16 @@ def export(args: argparse.Namespace) -> None:
     logging.info("candidate=26 exact=%d sha256=%s", len(actual), hashlib.sha256(raw).hexdigest())
 
 
-if __name__ == "__main__":
+def main(argv: Sequence[str] | None = None) -> int:
+    """CLI entrypoint."""
     logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser(description=__doc__)
     add_routing_inputs(parser)
-    asyncio.run(asyncio.to_thread(export, parser.parse_args()))
+    parser.add_argument("--finalist", type=Path, default=FINALIST)
+    parser.add_argument("--finalist-sha256", default=PIN)
+    export(parser.parse_args(argv))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

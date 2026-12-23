@@ -28,7 +28,7 @@ class RoutingConfig(BaseModel):
     """Routing stays dormant unless explicitly enabled."""
 
     enabled: bool = False
-    router_path: Path = Path("runs/t02-router-20261217/router.json")
+    router_path: Path = Path("runs/router-numfix2-20261223/router.json")
     fallback_tier: Literal["small", "medium", "large"] = "large"
     embed_timeout_ms: int = Field(default=730, gt=0)
 

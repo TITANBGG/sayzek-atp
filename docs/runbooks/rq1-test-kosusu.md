@@ -27,7 +27,19 @@ Toplama, etiketin ertesi günü başlar ve gece gündüz sürer. 10.584 çağrı
 - [ ] `runs/` klasörünün yedeği güncel ([24](../proje-sahibi/24-yedek.md)).
 - [ ] Kararlara göre son train/val sürümü hazır ve tabloları yayımlanmış. Dosya adı değiştiyse `configs/reproduce/faz1-test.yaml` içinde de değişmiş.
 - [ ] Düşünme kipi kararı katman ayarlarını değiştirdiyse iki test deneyinin ayarları da aynı şekilde değişmiş. Birim testi bunu denetliyor.
+- [ ] Ağ geçidinin yönlendirici dosyası son etiketlerle yenilenmiş ve `configs/gateway.yaml` içindeki yol güncellenmiş. Etiketten sonra ayar değişirse açılış reddedilir. Komutu aşağıda.
 - [ ] Ana klasörün diskinde en az 2 GB boş yer var. Koşu ayrı bir klasörde yapılacak (4. adım).
+
+Yönlendirici dosyası, son train/val tablolarının çıktı klasöründen (`$tablo`) üretilir. Komut, tablodaki val kararlarını birebir tekrarlayamazsa dosyayı yazmaz:
+
+```powershell
+$env:OPENBLAS_NUM_THREADS = '1'; $env:OMP_NUM_THREADS = '1'; $env:MKL_NUM_THREADS = '1'
+$tablo = 'runs/<tabloların çıktı klasörü>'
+$karar = "$tablo/decisions/finalist.json"
+$ozet = (Get-FileHash $karar).Hash.ToLower()
+
+uv run python -m scripts.export_finalist --data <son veri> --split-manifest <son bölünme dosyası> --labels <son etiketler> --release-items-dir "$tablo/inputs/items" --embeddings "$tablo/inputs/embeddings.jsonl" --embedding-manifest "$tablo/inputs/embedding_manifest.json" --finalist $karar --finalist-sha256 $ozet --out-dir runs/router-<sürüm>
+```
 
 ## 1. Test dosyasını dondur
 
