@@ -1,7 +1,7 @@
 """Check or export the inputs of `make reproduce` that are not in the repository.
 
-`check-store` reads the stored answers of every scored train/val question, for all tiers and the
-repeats of every experiment in the plan, and compares their joint hash with the plan. `export`
+`check-store` reads the stored answers that the plan names (questions, packages, tiers and repeats
+of every experiment) and compares their joint hash with the plan. `export`
 copies the listed inputs under `runs/` and exactly those answers into a new folder with the same
 layout, so a clean checkout only needs that folder. Answers of other questions are neither read
 nor copied.
@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from scripts.faz1_val_analysis import build_store_context, is_scored, judged_scores
+from scripts.faz1_val_analysis import build_store_context
 
 from sayzek.router.types import DEFAULT_TIER_ORDER
 from sayzek.sim.b0_b1 import load_route_items
@@ -47,10 +47,9 @@ def _experiment(name: str, entry: int | Mapping[str, Any]) -> Experiment:
     return Experiment(**entry)
 
 
-def scored_answers(plan: Mapping[str, Any], root: Path) -> list[OutputRecord]:
+def needed_answers(plan: Mapping[str, Any], root: Path) -> list[OutputRecord]:
     """Stored answers that the plan needs; a missing one raises `KeyError` with its name."""
     store = plan["store"]
-    judged = judged_scores(root / store["labels"])
     answers: list[OutputRecord] = []
     for config, entry in store["experiments"].items():
         experiment = _experiment(config, entry)
@@ -58,8 +57,7 @@ def scored_answers(plan: Mapping[str, Any], root: Path) -> list[OutputRecord]:
         answers += [
             ctx.record(item, tier, repeat)
             for item in load_route_items(Path(experiment.data or store["data"]))
-            if is_scored(item, judged)
-            and (experiment.packages is None or item.package in experiment.packages)
+            if experiment.packages is None or item.package in experiment.packages
             for tier in experiment.tiers
             for repeat in range(experiment.repeats)
         ]
@@ -75,7 +73,7 @@ def answers_sha256(answers: Sequence[OutputRecord]) -> str:
 def check_store(plan: Mapping[str, Any], root: Path) -> int:
     """Compare the stored answers with the plan."""
     try:
-        answers = scored_answers(plan, root)
+        answers = needed_answers(plan, root)
     except KeyError as exc:
         logger.error("%s", exc.args[0])
         return 1
@@ -97,7 +95,7 @@ def export(plan: Mapping[str, Any], root: Path, out_dir: Path) -> int:
     paths = [Path(path) for path in plan["inputs"] if path.startswith("runs/")]
     paths += [
         store / row.content_hash[:2] / f"{row.content_hash}.parquet"
-        for row in scored_answers(plan, root)
+        for row in needed_answers(plan, root)
     ]
     for path in paths:
         (out_dir / path).parent.mkdir(parents=True, exist_ok=True)

@@ -26,8 +26,7 @@ def plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         "store": {
             "root": "runs/store-v1",
             "data": "train_val.jsonl",
-            "labels": "runs/labels.jsonl",
-            "experiments": {"exp.yaml": 3},
+            "experiments": {"exp.yaml": {"repeats": 3, "packages": ["numeric", "agent"]}},
             "models": "models.yaml",
             "records": 234,
             "sha256": "0" * 64,
@@ -45,12 +44,12 @@ def _check(root: str = "local") -> int:
     return l1_inputs.main(["check-store", "--plan", "plan.yaml", "--root", root])
 
 
-def test_store_check_covers_every_answer_of_the_scored_questions(
+def test_store_check_covers_every_answer_of_the_listed_packages(
     plan: dict[str, Any], caplog: pytest.LogCaptureFixture
 ) -> None:
     with caplog.at_level(logging.INFO):
         assert _check() == 1  # the plan still holds a placeholder hash
-        # 26 scored questions, three tiers, three repeats; comparison questions are left out.
+        # 26 questions, three tiers, three repeats; no judge has scored the comparison package.
         assert "234 answers" in caplog.text
         plan["store"]["sha256"] = caplog.text.split("sha256 ")[1].split()[0]
         _save(plan)
@@ -60,8 +59,11 @@ def test_store_check_covers_every_answer_of_the_scored_questions(
 def test_store_check_covers_every_experiment_with_its_own_repeats(plan: dict[str, Any]) -> None:
     # The second experiment has the same body, so it finds the first repeat of every answer.
     shutil.copyfile("exp.yaml", "second.yaml")
-    plan["store"]["experiments"]["second.yaml"] = 1
-    answers = l1_inputs.scored_answers(plan, Path("local"))
+    plan["store"]["experiments"]["second.yaml"] = {
+        "repeats": 1,
+        "packages": ["numeric", "agent"],
+    }
+    answers = l1_inputs.needed_answers(plan, Path("local"))
     assert len(answers) == 234 + 78
     assert {row.repeat_idx for row in answers[234:]} == {0}
 
@@ -71,7 +73,7 @@ def test_an_experiment_may_hold_only_some_tiers_and_packages(plan: dict[str, Any
     shutil.copyfile("exp.yaml", "second.yaml")
     part = {"repeats": 1, "tiers": ["large"], "packages": ["numeric"]}
     plan["store"]["experiments"]["second.yaml"] = part
-    added = l1_inputs.scored_answers(plan, Path("local"))[234:]
+    added = l1_inputs.needed_answers(plan, Path("local"))[234:]
     assert {(row.tier, row.repeat_idx) for row in added} == {("large", 0)}
     assert added and all(row.item_id.startswith("num-") for row in added)
 
@@ -81,33 +83,28 @@ def test_an_experiment_may_answer_another_question_file(plan: dict[str, Any]) ->
     first = Path("train_val.jsonl").read_text("utf-8").split("\n")[0]
     Path("other.jsonl").write_text(first + "\n", "utf-8")
     plan["store"]["experiments"]["second.yaml"] = {"repeats": 1, "data": "other.jsonl"}
-    added = l1_inputs.scored_answers(plan, Path("local"))[234:]
+    added = l1_inputs.needed_answers(plan, Path("local"))[234:]
     assert [row.item_id for row in added] == [json.loads(first)["item_id"]] * 3
 
 
 def test_a_mistyped_experiment_option_is_refused(plan: dict[str, Any]) -> None:
     plan["store"]["experiments"]["exp.yaml"] = {"repeats": 3, "tier": ["large"]}
     with pytest.raises(ValueError, match="tier"):
-        l1_inputs.scored_answers(plan, Path("local"))
+        l1_inputs.needed_answers(plan, Path("local"))
 
 
-def test_judged_comparison_questions_need_their_answers_too(
+def test_without_a_package_list_every_question_counts(
     plan: dict[str, Any], caplog: pytest.LogCaptureFixture
 ) -> None:
-    row = {
-        "item_id": "cmp-00",
-        "scorer_type": "rubric",
-        "status": "labeled",
-        "repeat_scores_by_tier": {"small": [80.0] * 3},
-    }
-    Path("local/runs/labels.jsonl").write_text(json.dumps(row) + "\n", "utf-8")
+    plan["store"]["experiments"]["exp.yaml"] = 3
+    _save(plan)
     with caplog.at_level(logging.ERROR):
         assert _check() == 1
     assert "cmp-00" in caplog.text
 
 
 def test_joint_hash_sees_a_changed_answer_but_not_the_order(plan: dict[str, Any]) -> None:
-    answers = l1_inputs.scored_answers(plan, Path("local"))
+    answers = l1_inputs.needed_answers(plan, Path("local"))
     digest = l1_inputs.answers_sha256(answers)
     changed = answers[0].model_copy(update={"response_text": "another answer"})
     assert l1_inputs.answers_sha256(answers[::-1]) == digest

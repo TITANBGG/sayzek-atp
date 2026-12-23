@@ -70,7 +70,7 @@ uv run python -m scripts.rubric_scores --data $veri --config $kosu --sheet "$cik
 
 Yargıç ayarları kalibrasyondakiyle aynı kalmalı. Bu yüzden sayfaları `judge_version` değil `--out-root` ayırır. `budget_usd_cap` her sayfa için ayrı sayılır.
 
-Sonra `configs/reproduce/faz1-trainval.yaml` dosyasında üç yer değişir: etiket dosyasının yolu ve özeti, kayıt sayısı, `l1_inputs check-store` komutunun yazdığı ortak özet. Tabloları `make reproduce` üretir.
+Sonra `configs/reproduce/faz1-trainval.yaml` dosyasında şunlar değişir: etiket dosyasının yolu ve özeti, ana deneyin `packages` listesi (`comparison` eklenir), kayıt sayısı ve `l1_inputs check-store` komutunun yazdığı ortak özet. Tabloları `make reproduce` üretir.
 
 ### Düşünmesi kapalı B1 satırı
 
