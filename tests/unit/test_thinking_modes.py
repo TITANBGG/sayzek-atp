@@ -115,6 +115,23 @@ def test_longer_comparison_config_raises_only_the_limit_of_large() -> None:
     assert longer == first
 
 
+def test_three_answers_of_small_with_thinking_are_asked_like_the_first() -> None:
+    from sayzek.config import load_yaml_config
+
+    first = load_yaml_config(_CONFIGS["flipped"])
+    more = load_yaml_config(
+        _ROOT / "configs/experiments/routebench-v1-draft4-numfix2-thinking-small-r3.yaml"
+    )
+    # All 1,750 questions: the comparison package needs labels as well.
+    assert more["data_path"] == "data/routebench/train_val_1750_v1_draft4_numfix2.jsonl"
+    assert (first["collect"].pop("repeats"), more["collect"].pop("repeats")) == (1, 3)
+    for settings in (first, more):
+        del settings["collect"]["per_item_token_cap"]  # follows the repeats
+    changed = {key for key in first if first[key] != more[key]}
+    assert first.keys() == more.keys()
+    assert changed == {"experiment_id", "data_version", "data_path"}
+
+
 def test_prepare_rejects_a_question_outside_train_and_validation(tmp_path: Path) -> None:
     from scripts.thinking_modes import main
 
