@@ -104,3 +104,15 @@ Kural olmazsa iki etiketleyici böyle çiftlerde ayrışır, `κ ≥ 0,80` hedef
 A ya da B'yi seçersen kılavuza ben eklerim.
 
 Notun: …
+
+## 9. RQ3 deneyi kayıtlı hâliyle mi koşulsun?
+
+RQ3, önbellek ile yönlendiricinin birlikte kazancını ölçecek (Faz 3, 29 Mart). [Prova](../reports/olcumler/2026-12-23-3.1-rq3-provasi/README.md) kayıtlı tasarımın hipotezin açıklamasını sınayamadığını gösterdi: sonuç "etki var" çıkar ama bu yalnızca aritmetikten gelir. Değişiklik `PREREG.md` §7'yi etkiliyor, deneyden önce yazılması gerekiyor.
+
+- [ ] **A (önerim).** Altı değişikliğin hepsi: ana ölçü oransal kazanç, kolay soruların daha popüler olduğu durum da denensin, tek akış yerine saklanan yanıtlarla 200 akış, cascade kapalı ana düzen, önbelleğin masrafı maliyete dahil, 150 eğitim sorusuna parafraz yazılsın. Ek maliyeti, parafrazlanan sorular için yaklaşık 1.350 model çağrısı, yani bir günlük kotadan az. Parafrazları yazıp kör denetlemem yarım saatten kısa sürer.
+- [ ] **B.** Yalnızca ek veri istemeyen beşi. Akıştaki isteklerin %28–44'ünde doğruluk ölçülemez.
+- [ ] **C.** Kayıtlı tasarım aynen koşulsun, sınırları raporda yazılsın.
+
+Kabul edersen `PREREG.md`'ye tarihli bir not olarak ben eklerim. Faz 3 başlamadan (29 Mart 2027) yeter.
+
+Notun: …

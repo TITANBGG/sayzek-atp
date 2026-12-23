@@ -14,6 +14,8 @@ Yeni özellikler, optimizasyonlar veya kapsam dışı fikirler aktif faza eklenm
 - `2026-12-23` — **Benzerlik tabanı (Faz 2.5):** Talimatlı embedding'de 0,70 tabanı uzak parafrazların %96'sını tutuyor ama yeni soruların %70'i yine doğrulayıcıya gidiyor. Taban, depo büyüdükçe yeniden ölçülmeli.
 - `2026-12-23` — **İmzada -ma/-me isim-fiili (Faz 2.4, Sert Kapı 6 açıldıktan sonra):** İmza "yedekleme", "ödeme" ve "kartıma" gibi sözcükleri olumsuz sayıyor. Havuzda olumsuzluk farkı görülen 53 parafrazın 46'sında gerçek bir olumsuzluk yok. Düzeltme bir guard kuralı değişikliği olduğu için bağımsız negatifler sabitlenmeden yapılmaz.
 
+- `2026-12-23` — **Önce yönlendirici, sonra önbellek (Faz 3):** Yönlendirici küçük modeli seçtiğinde yanıt önbelleğe yazılmıyor, yani o isteklerin önbelleğe bakması boşuna (bakışların %69'u). Önbelleğe yalnızca orta ya da büyük modele gidecek istekler bakarsa bakış masrafının üçte ikisi kalkar. Plandaki sırayı değiştirdiği için ayrı karar gerekir.
+
 ## Plan v3'ten Bilerek Kapsam Dışı Bırakılanlar
 - Çok turlu konuşmalarda anlamsal önbellekleme (v1'de bypass edilir; ablasyon olarak yalnızca son N mesaj hash'i denenebilir).
 - Yeni bir LLM eğitmek veya ince ayar (fine-tuning) yapmak.

@@ -90,10 +90,10 @@ Hepsi `PREREG.md` §7'ye deneyden önce yazılmalı. Karar [21 numaralı dosyada
 
 1. **Ana ölçü oransal etkileşim olsun.** CR etkileşimi yanında, "tanım gereği artı çıkar" notuyla verilsin.
 2. **Popülerlik ile zorluğun bağı** üç düzeyde denensin: −0,5, 0 ve +0,5.
-3. **Düzey başına 200 akış** koşulsun. Deney saklanan yanıtlarla yürütülürse ek çağrı gerekmez. Gecikme için bir akış canlı koşulur.
+3. **Düzey başına 200 akış** koşulsun. Deney saklanan yanıtlarla yürütülürse akış sayısı ek çağrı getirmez. Gecikme için bir akış canlı koşulur.
 4. **Cascade kapalı** ana düzen olsun, açık hâli ayrı bir analiz olarak verilsin.
 5. **Önbelleğin masrafı** önbellekli hücrelerin maliyetine yazılsın. `PREREG.md` §1 yardımcı modelleri zaten maliyete katıyor. Sabit bakış ücreti, zaten ucuz olan yönlendiricili hücrede daha çok yer tuttuğu için oransal etkileşim yaklaşık +1 puana kayar, ±2 sınırını yine aşmaz.
-6. **Parafrazlar RouteBench sorularına yazılsın** (yaklaşık 150 eğitim sorusu, [7. aşamadaki](../2026-12-23-2.4-onbellek-parafraz/README.md) kör denetimle). Böylece parafraz isteklerinin de altın cevabı olur.
+6. **Parafrazlar RouteBench sorularına yazılsın** (yaklaşık 150 eğitim sorusu, [7. aşamadaki](../2026-12-23-2.4-onbellek-parafraz/README.md) kör denetimle). Böylece parafraz isteklerinin de altın cevabı olur. Bu soruların yanıtları üç modelden toplanmalı: yaklaşık 1.350 çağrı, bir günlük kotadan az.
 
 Ağ geçidi bugün yönlendiriciyi önbellekle birlikte çalıştırmayı reddediyor (`src/sayzek/gateway/app.py`). Canlı akış için bu birleşimin Faz 3'ün başında yazılması gerekiyor.
 
@@ -134,7 +134,7 @@ Bu raporun çıktılarının özetleri (sha256): `interaction.json` `f92c77c0…
 - **Prova kayıtlı deneyin aynısı değil.** Havuz 959 soru (kayıtlı tahmin en çok 1.546), akış 1.100 istek (kayıtlı 1.500). `comparison` soruları puansız olduğu, CacheBench mesajlarının saklanan yanıtı olmadığı için yok.
 - **Doğrulayıcının hatası sabit bir oran sayıldı.** %2 yanlış isabet, önbellekli iki hücrede ortalama puanı yaklaşık 1,3 düşürüyor, oransal etkileşimi değiştirmiyor.
 - **Yönlendiricinin kendi embedding ücreti tabloda yok.** 1.000 istekte en az 0,1 CR tutar ve yönlendiricili iki hücreye de eklenir. Oransal kazancı 1–2 puan düşürür, oransal etkileşimi en çok 0,6 puan artırır. 1. kuralın sonucu değişmez.
-- **Bakış ücreti taban ücrete dayanıyor.** Hafta içi gündüz EVREN ücreti iki katına çıkabiliyor. O zaman %20 tekrarda net kazanç neredeyse kalmıyor.
+- **Ücretler gece ve hafta sonu tarifesine göre.** EVREN hafta içi gündüz bütün çağrıları iki katına yazıyor. O saatlerde bir bakış 0,0003 CR, büyük modelin yanıtı da iki kat tutuyor, yani önbelleğin net kazancı oran olarak azalmıyor.
 
 ## Doğrulayamadıklarım
 
