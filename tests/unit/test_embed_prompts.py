@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 import pytest
 from scripts import embed_prompts
+from scripts.derive_trainval_inputs import kept_embedding_lines
 from scripts.evren_calls import EvrenCaller
 from scripts.faz1_val_analysis import load_embedding_cache
 
@@ -90,6 +91,8 @@ def test_the_analysis_reads_the_cache_of_all_given_files(tmp_path: Path, server:
         out / "embeddings.jsonl", out / "embedding_manifest.json", items
     )
     assert vectors == {it.item_id: [float(len(it.prompt)), 1.0] for it in items}
+    asked = {it.item_id: it.prompt for it in items}
+    assert len(kept_embedding_lines(out / "embeddings.jsonl", asked)) == 5
     # The same prompt is embedded once.
     assert sorted(len(batch) for batch in server.batches) == [2, 2]
     assert manifest["model"] == "qwen3-embedding-8b"

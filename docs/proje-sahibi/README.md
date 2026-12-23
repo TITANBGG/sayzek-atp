@@ -14,8 +14,10 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 4 Ocak 2027 | T09 pilotunun eşiklerini, bütçesini ve kör etiketleyicisini belirle | [15](15-t09-pilot.md) |
 | 10 Ocak | D1 ve D2'den dolu dosyaları al | [22](22-altin-kontrol-kiti.md), [18](18-comparison-kalibrasyon-gonderimi.md) |
 | Ocak, yargıç asıl puanlamaya başlamadan | Yargıcın κ kapısı, sağlayıcısı ve bütçesi. Karşılaştırma maddeleri (10. karar) | [17](17-comparison-yargic-kararlari.md), [21](21-ertelenen-kararlar.md) |
-| Şubat başı, test dondurulmadan | 1–4. kararlar ve test boyutu | [21](21-ertelenen-kararlar.md), [16](16-test-boyutu-karari.md), [19](19-test-boyutu-karsilastirma-karari.md) |
-| 26 Şubat | RouteLLM'i Kaggle'da bir kez çalıştır | [23](23-routellm-kaggle.md) |
+| 31 Ocak, test dondurulmadan | 1–4. kararlar ve test boyutu | [21](21-ertelenen-kararlar.md), [16](16-test-boyutu-karari.md), [19](19-test-boyutu-karsilastirma-karari.md) |
+| 10 Şubat'tan önce | RouteLLM'i Kaggle'da bir kez çalıştır | [23](23-routellm-kaggle.md) |
+| 10 Şubat | Test dosyasının dondurulmasına izin ver, ön kayıt notunu onayla, git etiketini koy | [Test koşusu kılavuzu](../runbooks/rq1-test-kosusu.md) |
+| 16 Şubat | RouteLLM'i test istemleriyle ikinci kez çalıştır | [Test koşusu kılavuzu](../runbooks/rq1-test-kosusu.md) |
 | 27 Şubat | Önce 7. ve 8. kararlar, sonra D1 ve D2'nin tuzakları ve hash'i. Önbelleğin doğrulayıcısı (6. karar) | [21](21-ertelenen-kararlar.md), [06](06-bagimsiz-negatifler.md) |
 | 29 Mart | RQ3'ün tasarımı (9. karar) | [21](21-ertelenen-kararlar.md) |
 | Benden haber bekle | Hugging Face yayını ve 46 sınıflandırma sorusu | [12](12-hf-trainval-yayini.md), [13](13-classification-altin-adaylari.md) |

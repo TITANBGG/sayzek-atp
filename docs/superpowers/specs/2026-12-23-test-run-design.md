@@ -36,4 +36,23 @@ Analiz betikleri bugün "train'de eğit, val'de ölç" diye çalışıyor. Büt�
 ## Bitti ölçütü
 
 - Birim testleri yapay veriyle her kuralı ayrı ayrı sınıyor.
-- Provada val soruları test yerine geçiyor ve bütün adımlar sırayla çalışıyor. Çıkan tablolar yayımlanmış val tablolarıyla aynı.
+- Provada val soruları test yerine geçiyor ve bütün adımlar sırayla çalışıyor. Çıkan tablolar aynı kodla üretilen val tablolarıyla aynı.
+
+## Provanın sonucu (23 Aralık 2026)
+
+Prova, test sorusu içeren hiçbir dosyanın bulunmadığı ayrı bir depoda yapıldı.
+
+| Adım | Sonuç |
+| :--- | :--- |
+| Dondurma | 307 soru yazıldı. Düşen 5, istemi değişen 0, altını değişen 11 |
+| İzin | Etiket, `PREREG.md` notu ve README özeti yokken reddetti ve üç nedeni de yazdı. Üçü de varken izin verdi |
+| Açılış defteri | İlk açılışta bir satır. Aynı etiketle ikincisinde yeni satır yok |
+| Toplayıcı | Ağ yerine yalnızca sürüm yoklamasını yanıtlayan sahte bir sunucuyla çalıştı. 2.763 yanıtın hepsini depoda buldu, başka istek göndermedi |
+| Depo denetimi | 15.750 yanıtın hepsi bulundu |
+| Tablolar | Altı CSV dosyası val tablolarıyla bayt bayt aynı. JSON dosyasındaki tek fark `test_split_read` alanı |
+
+Tablo zinciri yaklaşık dört dakika sürdü. Toplayıcı her başlangıçta deponun tamamını okuyor, 16.152 dosyada bu yaklaşık bir dakika.
+
+**Embedding.** 40 train istemi yeniden gömüldü (7.328 token, 0,0005 CR). 17 Aralık'taki vektörlerle en düşük kosinüs benzerliği 0,99985, 19'u birebir aynı. Oynama çok küçük ama sıfır değil. Bu yüzden train, val ve test aynı koşuda gömülecek.
+
+Provanın gösteremediği şey: gerçek test sorularının içeriğinden doğacak sorunlar, örneğin beklenenden uzun yanıtlar ya da puanlanamayan bir altın.

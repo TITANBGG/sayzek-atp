@@ -1,6 +1,6 @@
 # 23 — RouteLLM karşılaştırmasını Kaggle'da bir kez çalıştır
 
-> **Senden şunu yapmanı istiyorum:** Hazırladığım iki dosyayı Kaggle'a yükle, tek bir hücre çalıştır, çıkan dosyayı bana geri getir. Yaklaşık 15 dakika sürer (benim tahminim). Acil değil, 2. rapordan (26 Şubat 2027) önce olması yeterli.
+> **Senden şunu yapmanı istiyorum:** Hazırladığım iki dosyayı Kaggle'a yükle, tek bir hücre çalıştır, çıkan dosyayı bana geri getir. Yaklaşık 15 dakika sürer (benim tahminim). Acil değil, 10 Şubat 2027'den önce olması yeterli: eşik, test açılmadan seçilmiş olmalı. Test istemleri için 16 Şubat dolayında aynı adımları bir kez daha isteyeceğim.
 
 ## Neden?
 
