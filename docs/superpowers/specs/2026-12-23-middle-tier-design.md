@@ -76,7 +76,7 @@ A seçilirse, bu sırayla:
 5. Yargıcın sayfasını yeni koşu ayarları ve yeni katman kaydıyla hazırla (`--config`, `--models`). Okuyacağı yanıt sayısı değişmez: 3.528. Puanlar etiketlere `trainval_labels --score-overrides` ile girer.
 6. Test günü dosyalarını değiştir: `routebench-v1-test-think.yaml` (katman kaydı ve `medium` ayarı), `faz1-test.yaml` (katman kaydı, train yanıtlarının deneyi, etiket dosyası, `--models`), [kılavuzdaki](../../runbooks/rq1-test-kosusu.md) süreler ve kopyalanan etiket klasörü. Val'in test yerine geçtiği provayı bu dosyalarla yinele.
 7. Ağ geçidinin varsayılan katman kaydını yeni dosyaya çevir, yönlendiriciyi yeniden dışa aktar. `configs/models.yaml` eski deneyler için durur.
-8. T02'yi yalnızca B3c için, yeni katmanlarla bir kez yinele: 239 val sorusu gerçek ağ geçidinden geçer. T02 simülatörün doğru hesapladığını bugünkü katmanlarla gösterdi, ama düşünen orta katman ağ geçidinde gerçek yanıtlarla hiç denenmedi. Önce `t02_online.py` düzeltilmeli: katmanı modelin adından buluyor, oysa iki katman aynı modeli kullanacak.
+8. T02'yi yalnızca B3c için, yeni katmanlarla bir kez yinele: 239 val sorusu gerçek ağ geçidinden geçer. T02 simülatörün doğru hesapladığını bugünkü katmanlarla gösterdi, ama düşünen orta katman ağ geçidinde gerçek yanıtlarla hiç denenmedi. `t02_online.py` buna hazır: aynı modeli kullanan iki katmanı isteğin düşünme ayarından ayırıyor. 244 val sorusunda, üç politikayla ve sahte sunucuya karşı denendi, 732 isteğin hepsi beklenen gövdeyle gitti. Canlı koşudan önce betikteki sabitler yenilenmeli: yönlendirici dosyası ve özeti, soru sayısı (239), cascade eşiği ve sıcaklıkları, yeni katman kaydı, çıktı klasörü.
 
 ## Bu belge yazılırken bilinenler
 
