@@ -1,6 +1,6 @@
 quantity,value
 questions,239
 components,52
-quality_cost_auc,86.21
-quality_gpu_auc,86.93
+quality_cost_auc,87.95
+quality_gpu_auc,87.64
 predicted_rule_agreement_pct,100.00

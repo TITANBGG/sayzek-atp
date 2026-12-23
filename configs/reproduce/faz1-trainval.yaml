@@ -31,8 +31,9 @@ inputs_note: >-
   Files under runs/ are not in the repository. Unpack the input package of the project owner here;
   `python -m scripts.l1_inputs export` creates it.
 
-# Stored answers of the scored questions: 1,358 questions, three tiers, three repeats. The
-# comparison package joins the list once a judge has scored its answers.
+# Stored answers of the scored questions: 1,358 questions and three tiers, with three repeats in
+# the thinking mode every tier has today and one repeat in the other mode. The comparison package
+# joins the list once a judge has scored its answers.
 store:
   root: runs/store-v1
   data: data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
@@ -42,8 +43,11 @@ store:
     configs/experiments/routebench-v1-draft4-trainval-think.yaml:
       repeats: 3
       packages: [extraction, numeric, classification, agent]
-  records: 12222
-  sha256: d57bfa5675073fb04135c0616de427dcd0ea91ca7d3bdb1ceb535c97e702c2de
+    configs/experiments/routebench-v1-draft4-numfix2-thinking-flip.yaml:
+      repeats: 1
+      packages: [extraction, numeric, classification, agent]
+  records: 16296
+  sha256: 9340aae0d22ff9135c93231b7174a52c0ac71c1eeabc7de6e767459794d746aa
 
 variables:
   split: >-
@@ -92,11 +96,22 @@ steps:
       scripts.t02_analysis --run-dir runs/t02-online-r2-20261219
       --corrected-data data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
       --out-dir {out}/online
+  # Every tier with thinking off and on.
+  thinking:
+    after: [inputs]
+    run: >-
+      scripts.thinking_modes analyze
+      --data data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
+      --release-items-dir {out}/inputs/items
+      --store runs/store-v1 --flip-store runs/store-v1 --out {out}/thinking.json
   tables:
-    after: [routing, search, test-size, online]
+    after: [routing, search, test-size, online, thinking]
     run: >-
       scripts.rq1_table {routing} --routing-dir {out}/routing --search-dir {out}/search
-      --size-dir {out}/test-size --t02-dir {out}/online --out-dir {out}/tables
+      --size-dir {out}/test-size --t02-dir {out}/online
+      --flip-config configs/experiments/routebench-v1-draft4-numfix2-thinking-flip.yaml
+      --flip-tiers small,medium,large
+      --thinking-report {out}/thinking.json --out-dir {out}/tables
   # The quality-cost curve of each cost view, drawn from the tables.
   figures:
     after: [tables]
