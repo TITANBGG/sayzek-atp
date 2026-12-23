@@ -22,7 +22,12 @@ from scripts.rq1_table import (
     thinking_rows,
     write_csv,
 )
-from tests.unit.test_faz1_val_analysis import _FIRST_STEP_ONLY, Fixture, _build
+from tests.unit.test_faz1_val_analysis import (
+    _FIRST_STEP_ONLY,
+    Fixture,
+    _build,
+    judge_comparison,
+)
 
 from sayzek.router.types import TierCapabilities
 from sayzek.sim import RouteItem
@@ -199,7 +204,7 @@ def _with_repeat_scores(fx: Fixture) -> None:
     fx.labels.write_text("".join(json.dumps(r) + "\n" for r in rows), "utf-8")
 
 
-def _large_without_thinking(fx: Fixture) -> Path:
+def _large_without_thinking(fx: Fixture, *, judged: bool = False) -> Path:
     """Store one cheap answer of the large tier per validation question; every third is wrong."""
     from scripts.faz1_val_analysis import build_store_context
 
@@ -209,7 +214,8 @@ def _large_without_thinking(fx: Fixture) -> Path:
     path.write_text(yaml.safe_dump(config, sort_keys=False), "utf-8")
     current = build_store_context(fx.config, fx.models, fx.store)
     flipped = build_store_context(path, fx.models, fx.store)
-    for number, item in enumerate(it for it in fx.val if it.scorer_type != "rubric"):
+    questions = [it for it in fx.val if judged or it.scorer_type != "rubric"]
+    for number, item in enumerate(questions):
         right = number % 3 != 0
         key = resolve_output_key(
             item=item,
@@ -295,6 +301,39 @@ def test_table_covers_every_policy_and_matches_the_router_report(tmp_path: Path)
     assert table["test_split_read"] is False
     assert table["task_type_rule"] == {"agent": "medium", "numeric": "large"}
     assert 0.0 <= table["predicted_rule_agreement_pct"]["val"] <= 100.0
+
+
+def test_judged_comparison_questions_get_their_own_column(tmp_path: Path) -> None:
+    from scripts.faz1_val_analysis import main as routing_main
+    from scripts.rq1_table import main
+
+    fx = _build(tmp_path)
+    _with_repeat_scores(fx)
+    judge_comparison(fx)
+    flip = _large_without_thinking(fx, judged=True)
+    routing = tmp_path / "routing"
+    assert routing_main(fx.routing_args(routing)) == 0
+
+    args = [*fx.routing_args(tmp_path / "table")[1:], "--routing-dir", str(routing)]
+    assert main(args) == 0
+    policies = {row["policy"]: row for row in _cells(tmp_path / "table" / "policies.csv")}
+    assert policies["B0_small"]["comparison"] == "80.00"
+    assert policies["B1_large"]["comparison"] == "90.00"
+    assert float(policies["B1_large"]["macro"]) == pytest.approx(96.0)
+    table = json.loads((tmp_path / "table" / "rq1_table.json").read_text("utf-8"))
+    assert table["n_items"] == len(fx.val)
+    assert table["task_type_rule"]["comparison"] == "large"
+
+    # No scorer can grade the second reference on these questions; the judge has to.
+    args = [*fx.routing_args(tmp_path / "flip")[1:], "--routing-dir", str(routing)]
+    args += ["--flip-config", str(flip)]
+    with pytest.raises(ValueError, match="cmp-01.*no judge score"):
+        main(args)
+    judged = [{"item_id": "cmp-01", "tier": "large", "repeat_idx": 0, "score": 70.0}]
+    (tmp_path / "judged.json").write_text(json.dumps(judged), "utf-8")
+    assert main([*args, "--flip-scores", str(tmp_path / "judged.json")]) == 0
+    policies = {row["policy"]: row for row in _cells(tmp_path / "flip" / "policies.csv")}
+    assert policies["B1_large_thinking_off"]["comparison"] == "70.00"
 
 
 THINKING_REPORT: dict[str, Any] = {

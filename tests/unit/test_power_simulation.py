@@ -10,6 +10,7 @@ from scripts.power_simulation import (
     components_for_target,
     formula_sizes,
     macro_difference,
+    planned_test,
     pooled_intervals,
     simulate,
     stability_summary,
@@ -191,6 +192,14 @@ def test_strata_reject_a_component_that_spans_two_packages() -> None:
     scores = {i: {"small": [0.0] * 3, "large": [0.0] * 3} for i in ("a", "b")}
     with pytest.raises(ValueError, match="two packages"):
         build_strata(items, scores, {"a": "small", "b": "small"})
+
+
+def test_planned_test_holds_the_packages_that_have_scores() -> None:
+    scored = dict.fromkeys(("numeric", "agent", "extraction", "classification"), _stratum(1, [[0]]))
+    today = {"extraction": 81, "numeric": 33, "classification": 49, "agent": 33}
+    assert list(planned_test(scored).items()) == list(today.items())
+    judged = scored | {"comparison": _stratum(1, [[0]])}
+    assert planned_test(judged) == today | {"comparison": 65}
 
 
 def test_t_power_is_the_power_of_the_simulated_t_interval() -> None:

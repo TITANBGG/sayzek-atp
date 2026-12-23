@@ -66,6 +66,7 @@ LARGE_OFF = "large/off"  # the large tier without thinking, named as in `thinkin
 RULE = "task_type_rule"
 PREDICTED = "task_type_rule_predicted"
 PACKAGES = ("extraction", "numeric", "classification", "agent")
+COMPARISON = "comparison"  # has a column only when a judge scored its answers
 ORDER = (
     "B0_small",
     "always_medium",
@@ -380,13 +381,15 @@ def thinking_rows(
 def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
     rows, differences = [], []
     references = [table["policies"].get(name) for name in (B1, B1_OFF)]
+    judged = COMPARISON in table["policies"][B1]["packages"]
+    packages = (*PACKAGES, COMPARISON) if judged else PACKAGES
     for name, row in table["policies"].items():
         cost = row["cost_cr"] + row["embedding_cr"]
         rows.append(
             [
                 name,
                 row["macro"],
-                *(row["packages"].get(package) for package in PACKAGES),
+                *(row["packages"].get(package) for package in packages),
                 _number(row["cost_cr"], 4),
                 _number(row["embedding_cr"], 4),
                 *(100.0 * (1.0 - cost / ref["cost_cr"]) if ref else None for ref in references),
@@ -399,7 +402,7 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
             differences.append([name, key, *(diff[bound] for bound in bounds)])
     write_csv(
         out_dir / "policies.csv",
-        ["policy", "macro", *PACKAGES, "cost_cr", "embedding_cr"]
+        ["policy", "macro", *packages, "cost_cr", "embedding_cr"]
         + ["saving_vs_b1_pct", "saving_vs_b1_off_pct"]
         + [f"{tier}_pct" for tier in DEFAULT_TIER_ORDER]
         + ["auroc"],
@@ -517,6 +520,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--flip-config", type=Path, help="Experiment that stored the large tier without thinking"
     )
+    parser.add_argument(
+        "--flip-scores", type=Path, help="Judge scores of that experiment (`rubric_scores`)"
+    )
     parser.add_argument("--thinking-report", type=Path, help="Output of `thinking_modes analyze`")
     return parser
 
@@ -576,9 +582,18 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.flip_config is not None:
         flipped = build_store_context(args.flip_config, args.models, args.store)
+        judged = {
+            row["item_id"]: float(row["score"])
+            for row in (json.loads(args.flip_scores.read_text("utf-8")) if args.flip_scores else [])
+            if (row["tier"], row["repeat_idx"]) == ("large", 0)
+        }
         for it in val:
+            if it.scorer_type == "rubric" and it.item_id not in judged:
+                msg = f"The thinking-off answer of {it.item_id} has no judge score"
+                raise ValueError(msg)
             answer = flipped.record(it, "large", 0)
-            scores[it.item_id, LARGE_OFF] = record_score(it, answer)
+            score = judged.get(it.item_id)
+            scores[it.item_id, LARGE_OFF] = record_score(it, answer) if score is None else score
             costs[it.item_id, LARGE_OFF] = record_cost(answer, flipped.tiers["large"])
         found[B1_OFF] = {it.item_id: [LARGE_OFF] for it in val}
 

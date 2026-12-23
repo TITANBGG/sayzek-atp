@@ -35,6 +35,8 @@ inputs_note: >-
 store:
   root: runs/store-v1
   data: data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
+  # Comparison questions join as soon as this file holds their judge scores.
+  labels: runs/oracle-labels-v1draft4-numfix2-20261223/oracle_labels.jsonl
   models: configs/models.yaml
   # Experiment: repeats per question and tier.
   experiments:
@@ -67,7 +69,10 @@ steps:
       --manifest-out {out}/inputs/split_manifest.json --out-dir {out}/inputs
   test-size:
     after: [inputs]
-    run: scripts.faz1_val_analysis test-size {split} --out-dir {out}/test-size
+    run: >-
+      scripts.faz1_val_analysis test-size {split}
+      --labels runs/oracle-labels-v1draft4-numfix2-20261223/oracle_labels.jsonl
+      --out-dir {out}/test-size
   # Out-of-fold training results of the 40 router candidates; the longest step.
   search:
     after: [inputs]

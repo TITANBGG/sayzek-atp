@@ -40,8 +40,14 @@ Interval = tuple[FloatArray, FloatArray]  # lower and upper bound per data set
 Z_975 = NormalDist().inv_cdf(0.975)
 MARGIN_POINTS = 3.0
 ROUTER_CANDIDATE = 26
-# Components of the test split in the scored packages (T03 report); the split itself stays closed.
-TEST_COMPONENTS = {"extraction": 81, "numeric": 33, "classification": 49, "agent": 33}
+# Components of the test split per package (T03 report); the split itself stays closed.
+TEST_COMPONENTS = {
+    "extraction": 81,
+    "numeric": 33,
+    "classification": 49,
+    "agent": 33,
+    "comparison": 65,
+}
 SIZE_FACTORS = (1.0, 1.5, 2.0, 3.0, 4.0)
 TRUE_DIFFERENCES = (-1.0, 0.0, 1.0)
 BATCH = 250  # data sets simulated at once
@@ -89,6 +95,11 @@ def build_strata(
         )
         for package, components in groups.items()
     }
+
+
+def planned_test(strata: Mapping[str, Stratum]) -> dict[str, int]:
+    """Components of the test split, for the packages that have scores."""
+    return {package: k for package, k in TEST_COMPONENTS.items() if package in strata}
 
 
 def macro_difference(strata: Mapping[str, Stratum]) -> float:
@@ -351,7 +362,7 @@ def _cross_validate(seed: int) -> Decisions:
         )
         for index in fold.validation_indices:
             item = train[index]
-            if item.scorer_type != "rubric":
+            if item.item_id in contexts:
                 decision = router.score(item.prompt, contexts[item.item_id])
                 decisions[item.item_id] = (decision.selected_tier, decision.small_sufficiency_score)
     return decisions
@@ -443,7 +454,7 @@ def _simulate_design(job: tuple[Mapping[str, Stratum], dict[str, int], int, int,
 def _power_by_size(strata: Mapping[str, Stratum], repeats: int, n_sims: int) -> dict[str, Any]:
     result = {}
     for factor in SIZE_FACTORS:
-        counts = {p: round(factor * k) for p, k in TEST_COMPONENTS.items()}
+        counts = {p: round(factor * k) for p, k in planned_test(strata).items()}
         result[str(factor)] = {
             "components": sum(counts.values()),
             "questions": round(sum(k * float(strata[p].sizes.mean()) for p, k in counts.items())),
@@ -474,7 +485,7 @@ def cmd_simulate(args: argparse.Namespace) -> None:
     val_strata = {policy: build_strata(val_items, scores, c) for policy, c in choices.items()}
     designs = {
         "val": {package: len(s.sizes) for package, s in val_strata["rule"].items()},
-        "test": TEST_COMPONENTS,
+        "test": planned_test(populations["rule"]),
     }
     keys = [(p, d, r) for p in populations for d in designs for r in (1, 3)]
     jobs = [(populations[p], designs[d], r, args.sims, args.resamples) for p, d, r in keys]
@@ -503,14 +514,14 @@ def cmd_simulate(args: argparse.Namespace) -> None:
                 "population_difference": macro_difference(strata),
                 "power_by_size": {str(r): _power_by_size(strata, r, args.sims) for r in (1, 3)},
                 "variance_share": {
-                    str(r): variance_share(strata, TEST_COMPONENTS, repeats=r) for r in (1, 3)
+                    str(r): variance_share(strata, designs["test"], repeats=r) for r in (1, 3)
                 },
                 "power_by_size_if_spread_is_like_val": _power_by_size(
                     val_strata[policy], 1, args.sims
                 ),
                 "targeted_growth": {
                     str(power): targeted_growth(
-                        strata, TEST_COMPONENTS, power=power, repeats=1, n_sims=args.sims
+                        strata, designs["test"], power=power, repeats=1, n_sims=args.sims
                     )
                     for power in (0.8, 0.9)
                 },

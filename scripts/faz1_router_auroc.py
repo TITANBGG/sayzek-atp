@@ -84,11 +84,7 @@ def fit_candidate(
     tiers: Mapping[str, TierCapabilities],
     trace: dict[int, float] | None = None,
 ) -> TwoStageEmbeddingRouter:
-    fit = [
-        it
-        for it in items
-        if it.scorer_type != "rubric" and labels[it.item_id] in DEFAULT_TIER_ORDER
-    ]
+    fit = [it for it in items if labels.get(it.item_id) in DEFAULT_TIER_ORDER]
     rate = {0.001: 1.0, 10.0: 0.05}.get(config.penalty, 0.5)
     return TwoStageEmbeddingRouter(
         tiers,
@@ -142,9 +138,10 @@ def load_training(
     embeddings = _training_rows(args.embeddings, ids)
     oracle = _training_rows(args.labels, ids)
     for item in items:
-        if item.scorer_type == "rubric":
-            continue
         key = item.item_id
+        row = oracle[key]
+        if item.scorer_type == "rubric" and row["status"] == "deferred":
+            continue
         vector = embeddings[key]
         if (
             vector["prompt_sha256"] != hashlib.sha256(item.prompt.encode()).hexdigest()
@@ -154,7 +151,6 @@ def load_training(
         contexts[key] = _routing_context_for_item(item).model_copy(
             update={"embedding": vector["embedding"]}
         )
-        row = oracle[key]
         if (
             row["scorer_version"] != "v1.4"
             or row["agent_scoring"] != AGENT_SCORING
@@ -172,12 +168,12 @@ type Outcomes = dict[tuple[str, str, int], tuple[float, float]]
 type LabelScores = Mapping[str, Mapping[str, Sequence[float]]]
 
 
-def label_scores(path: Path) -> LabelScores:
-    """Repeat scores of the label file, for labels that a gold scenario rescored."""
+def label_scores(path: Path, *, judged_only: bool = False) -> LabelScores:
+    """Repeat scores of the label file: of a gold scenario, or only those of the judge."""
     return {
         row["item_id"]: row["repeat_scores_by_tier"]
         for row in read_jsonl(path)
-        if row["status"] == "labeled"
+        if row["status"] == "labeled" and (not judged_only or row.get("scorer_type") == "rubric")
     }
 
 
@@ -189,18 +185,20 @@ def cache_outcomes(
 ) -> Outcomes:
     """Read and score each response once. Verify all three repeats against oracle labels.
 
-    With `scenario`, the scores come from the label file and only the costs from the store.
+    Questions in `scenario` take their scores from the label file, only the costs come from the
+    store.
     """
     table: Outcomes = {}
     for item in items:
+        given = scenario.get(item.item_id) if scenario is not None else None
         sufficient = {}
         for tier in DEFAULT_TIER_ORDER:
             scores = []
             for rep in REPEATS:
                 rec = store.record(item, tier, rep)
                 score = (
-                    scenario[item.item_id][tier][rep]
-                    if scenario is not None
+                    given[tier][rep]
+                    if given is not None
                     else score_item(
                         item,
                         rec.response_text,
@@ -276,11 +274,11 @@ def validate_finalist(args: argparse.Namespace) -> None:
     if {components[it.item_id] for it in train} & {components[it.item_id] for it in val}:
         raise ValueError("Overlapping train/val components")
     vectors, _ = load_embedding_cache(args.embeddings, args.embedding_manifest, [*train, *val])
-    scored = [it for it in val if it.scorer_type != "rubric"]
     oracle = load_oracle_labels(args.labels)
+    scored = [it for it in val if it.scorer_type != "rubric" or it.item_id in oracle]
     truth = {it.item_id: oracle[it.item_id].label for it in scored}
     store = build_store_context(args.config, args.models, args.store)
-    scenario = label_scores(args.labels) if args.scores_from_labels else None
+    scenario = label_scores(args.labels, judged_only=not args.scores_from_labels)
     table = cache_outcomes(scored, store, truth, scenario)
     b1_macro, b1_cr = policy_totals(scored, table, dict.fromkeys(truth, "large"))
     scores = {}
@@ -322,7 +320,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         validate_finalist(args)
         return 0
     train, contexts, labels, targets = load_training(args)
-    scored = [it for it in train if it.scorer_type != "rubric"]
+    scored = [it for it in train if it.item_id in labels]
     folds = build_grouped_folds(train, 5, 42)
     tiers = load_tier_capabilities(args.models)
     logger.info("Caching %d training responses", len(scored) * 9)
@@ -330,7 +328,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         scored,
         build_store_context(args.config, args.models, args.store),
         labels,
-        label_scores(args.labels) if args.scores_from_labels else None,
+        label_scores(args.labels, judged_only=not args.scores_from_labels),
     )
     b1_score, b1_cost = policy_totals(scored, table, dict.fromkeys(labels, "large"))
     rows: list[dict[str, Any]] = []
@@ -360,7 +358,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             keys = []
             for idx in fold.validation_indices:
                 item = train[idx]
-                if item.scorer_type == "rubric":
+                if item.item_id not in labels:
                     continue
                 key = item.item_id
                 keys.append(key)

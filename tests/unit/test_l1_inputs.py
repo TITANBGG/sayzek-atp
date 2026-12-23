@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import shutil
 from pathlib import Path
@@ -25,6 +26,7 @@ def plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         "store": {
             "root": "runs/store-v1",
             "data": "train_val.jsonl",
+            "labels": "runs/labels.jsonl",
             "experiments": {"exp.yaml": 3},
             "models": "models.yaml",
             "records": 234,
@@ -62,6 +64,21 @@ def test_store_check_covers_every_experiment_with_its_own_repeats(plan: dict[str
     answers = l1_inputs.scored_answers(plan, Path("local"))
     assert len(answers) == 234 + 78
     assert {row.repeat_idx for row in answers[234:]} == {0}
+
+
+def test_judged_comparison_questions_need_their_answers_too(
+    plan: dict[str, Any], caplog: pytest.LogCaptureFixture
+) -> None:
+    row = {
+        "item_id": "cmp-00",
+        "scorer_type": "rubric",
+        "status": "labeled",
+        "repeat_scores_by_tier": {"small": [80.0] * 3},
+    }
+    Path("local/runs/labels.jsonl").write_text(json.dumps(row) + "\n", "utf-8")
+    with caplog.at_level(logging.ERROR):
+        assert _check() == 1
+    assert "cmp-00" in caplog.text
 
 
 def test_joint_hash_sees_a_changed_answer_but_not_the_order(plan: dict[str, Any]) -> None:

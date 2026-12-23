@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -341,6 +342,71 @@ def fx(tmp_path: Path) -> Fixture:
     return _build(tmp_path)
 
 
+def store_answers(fx: Fixture, item: RouteItem, texts: Mapping[str, str]) -> None:
+    """Add the three stored repeats of every tier for a question without answers."""
+    from scripts.faz1_val_analysis import build_store_context
+
+    ctx = build_store_context(fx.config, fx.models, fx.store)
+    for tier_name, text in texts.items():
+        tier = ctx.tiers[tier_name]
+        for repeat in range(3):
+            key = resolve_output_key(
+                item=item,
+                tier=tier,
+                model_revision=tier.revision,
+                repeat_idx=repeat,
+                **{
+                    **ctx.lookup_kwargs(),
+                    "tier_sampling_params": ctx.tier_sampling_params.get(tier_name),
+                },
+            )
+            ctx.store.put(
+                OutputRecord(
+                    content_hash=key,
+                    item_id=item.item_id,
+                    tier=tier_name,
+                    model_name=tier.name,
+                    model_revision=tier.revision,
+                    sampling_params_json="{}",
+                    repeat_idx=repeat,
+                    response_text=text,
+                    tokens_in=60,
+                    tokens_out=20,
+                    latency_ms=100.0,
+                    schema_version=2,
+                    logprobs_json=_logprobs(-0.1),
+                    finish_reason="stop",
+                )
+            )
+
+
+# Judge scores: the train question needs medium, on the validation question small is enough.
+JUDGED = {
+    "cmp-00": ("medium", {"small": [40.0] * 3, "medium": [80.0] * 3, "large": [100.0] * 3}),
+    "cmp-01": ("small", {"small": [80.0] * 3, "medium": [60.0] * 3, "large": [90.0] * 3}),
+}
+
+
+def judge_comparison(fx: Fixture) -> None:
+    """Give both comparison questions stored answers and judge scores in the label file."""
+    for item in (*fx.train, *fx.val):
+        if item.item_id in JUDGED:
+            store_answers(fx, item, dict.fromkeys(("small", "medium", "large"), "A daha ucuz"))
+    rows = []
+    for line in fx.labels.read_text("utf-8").splitlines():
+        row = json.loads(line)
+        if row["item_id"] in JUDGED:
+            label, scores = JUDGED[row["item_id"]]
+            row |= {
+                "status": "labeled",
+                "oracle_label": label,
+                "scorer_type": "rubric",
+                "repeat_scores_by_tier": scores,
+            }
+        rows.append(row)
+    _write_jsonl(fx.labels, rows)
+
+
 def test_two_stage_replay_uses_train_cv_and_deferred_val_mask(fx: Fixture, tmp_path: Path) -> None:
     from scripts.faz1_router_improvement import main
 
@@ -409,6 +475,42 @@ def test_train_auroc_search_ignores_validation_payloads(
     assert (out / "cv.json").read_bytes() == (rerun / "cv.json").read_bytes()
 
 
+def test_router_search_and_finalist_use_judged_comparison_questions(
+    fx: Fixture, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts import faz1_router_auroc as search
+
+    judge_comparison(fx)
+    data = search.read_jsonl(fx.data)
+    for idx, item in enumerate(data[:15]):
+        item["template_id"] = f"triple-{idx // 3}"
+    _write_jsonl(fx.data, data)
+    cache = json.loads(fx.embedding_manifest.read_text(encoding="utf-8"))
+    cache["model"] = "qwen3-embedding-8b"
+    fx.embedding_manifest.write_text(json.dumps(cache), encoding="utf-8")
+    rows = []
+    for row in search.read_jsonl(fx.labels):
+        hits = 3 if row["oracle_label"] == "small" else 0
+        row |= {"scorer_version": "v1.4", "agent_scoring": "first_step"}
+        row.setdefault("repeat_scores_by_tier", {"small": [100] * hits + [0] * (3 - hits)})
+        rows.append(row)
+    _write_jsonl(fx.labels, rows)
+
+    full_grid = search.GRID
+    monkeypatch.setattr(search, "GRID", [full_grid[0]])
+    out = tmp_path / "cv"
+    assert search.main(fx.routing_args(out)[1:]) == 0
+    diagnostics = json.loads((out / "diagnostics.json").read_text())
+    assert diagnostics["records"] == 17 * 9
+    assert "comparison" in diagnostics["baseline"]["packages"]
+    monkeypatch.setattr(search, "GRID", full_grid)
+    validation = tmp_path / "validation"
+    assert search.main(["--validate", *fx.routing_args(validation)[1:]]) == 0
+    finalist = json.loads((validation / "finalist.json").read_text())
+    assert set(finalist["decisions"]) == {it.item_id for it in fx.val}
+    assert finalist["b1_macro"] == pytest.approx((200 * 100 + 100 * 100 + 200 * 90) / 500)
+
+
 def test_single_look_replay_matches_default_router_and_checks_membership(
     fx: Fixture, tmp_path: Path
 ) -> None:
@@ -416,6 +518,7 @@ def test_single_look_replay_matches_default_router_and_checks_membership(
         _two_stage_decisions,
         build_parser,
         build_store_context,
+        first_step_overrides,
         load_embedding_cache,
         load_oracle_labels,
     )
@@ -426,13 +529,18 @@ def test_single_look_replay_matches_default_router_and_checks_membership(
     fit = [it for it in fx.train if it.item_id in labels]
     fit_labels = [labels[it.item_id].label for it in fit]
     ctx = build_store_context(fx.config, fx.models, fx.store)
-    choices, scores = _two_stage_decisions(args, ctx, fit, fit_labels, fx.val, embeddings)
+    first_step = first_step_overrides([*fx.train, *fx.val], ctx)
+
+    def decide(val: list[RouteItem]) -> tuple[dict[str, str], dict[str, float]]:
+        return _two_stage_decisions(args, ctx, fit, fit_labels, val, embeddings, first_step)
+
+    choices, scores = decide(fx.val)
     decisions = {key: [tier, scores[key]] for key, tier in choices.items()}
     args.two_stage_replay = tmp_path / "replay.json"
     args.two_stage_replay.write_text(json.dumps({"id": 26, "decisions": decisions}))
-    assert _two_stage_decisions(args, ctx, fit, fit_labels, fx.val, embeddings) == (choices, scores)
+    assert decide(fx.val) == (choices, scores)
     with pytest.raises(ValueError, match="membership"):
-        _two_stage_decisions(args, ctx, fit, fit_labels, fx.val[1:], embeddings)
+        decide(fx.val[1:])
 
 
 def test_read_jsonl_ends_a_record_only_at_a_newline(tmp_path: Path) -> None:
@@ -593,6 +701,48 @@ def test_routing_saves_the_tiers_tried_for_every_validation_question(
     assert not any(name.startswith("B4_cascade@") for name in paths)
 
 
+def test_the_comparison_package_counts_even_if_a_few_questions_have_no_score() -> None:
+    from scripts.faz1_val_analysis import has_judged_comparison
+
+    first, second, numeric = _comparison_item(0), _comparison_item(1), _numeric_item(0)
+    scores = {(first.item_id, tier, 0): 100.0 for tier in ("small", "medium", "large")}
+
+    assert has_judged_comparison([first, second, numeric], scores)
+    assert not has_judged_comparison([second, numeric], scores)
+    assert not has_judged_comparison([first, second, numeric], {})
+
+
+def test_judged_comparison_questions_count_in_every_routing_step(
+    fx: Fixture, tmp_path: Path
+) -> None:
+    from scripts.faz1_val_analysis import main
+
+    judge_comparison(fx)
+    out = tmp_path / "out"
+    assert main(fx.routing_args(out)) == 0
+
+    router = json.loads((out / "router" / "router_val_metrics.json").read_text("utf-8"))
+    alignment = router["scorer_alignment"]
+    assert alignment["oracle_label_mismatch_ids"] == []
+    assert alignment["oracle_label_comparison_count"] == 28
+    assert alignment["state_match_override_count"] == 2 * 3 * 3
+    assert router["source"]["train_comparison_deferred"] == 0
+    assert router["embedding_router_training_items"] == 17
+    for scenario in router["scenarios"]:
+        assert scenario["comparison_deferred"] == 0
+        assert scenario["n_evaluated"] == len(fx.val)
+        assert "comparison_included" in scenario["scenario"]
+    b1 = next(r for r in router["scenarios"][0]["results"] if r["name"] == "B1_large")
+    # Traffic weights 200 numeric, 100 agent, 200 comparison; large earns 100, 100 and 90.
+    assert b1["macro_mean_score"] == pytest.approx((200 * 100 + 100 * 100 + 200 * 90) / 500)
+
+    paths = json.loads((out / "router" / "val_decisions.json").read_text("utf-8"))
+    everyone = {it.item_id for it in fx.val}
+    assert all(set(rows) == everyone for rows in paths.values())
+    calibration = json.loads((out / "calibration" / "calibration_report.json").read_text("utf-8"))
+    assert calibration["source"]["val_deferred_comparison"] == 0
+
+
 def test_routing_refuses_existing_output_dir(fx: Fixture, tmp_path: Path) -> None:
     from scripts.faz1_val_analysis import main
 
@@ -616,3 +766,17 @@ def test_test_size_scores_first_repeat_on_val_only(fx: Fixture, tmp_path: Path) 
     assert report["source"]["repeat_indices_used"] == [0]
     assert report["source"]["state_match_agent_scoring"] == "first_step"
     assert report["decision"]["required_test_size"] >= 400
+    assert "Provisional" in report["limitations"][0]
+
+
+def test_test_size_counts_judged_comparison_questions(fx: Fixture, tmp_path: Path) -> None:
+    from scripts.faz1_val_analysis import main
+
+    judge_comparison(fx)
+    out = tmp_path / "size"
+    assert main([*fx.size_args(out), "--labels", str(fx.labels)]) == 0
+
+    report = json.loads((out / "sizing_report.json").read_text("utf-8"))
+    assert report["source"]["scored_items"] == len(fx.val)
+    assert report["source"]["deferred_comparison_items"] == 0
+    assert not any("Provisional" in note for note in report["limitations"])

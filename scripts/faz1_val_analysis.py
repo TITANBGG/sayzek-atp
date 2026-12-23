@@ -12,7 +12,8 @@ Two subcommands, both reading only the train/val data file and the immutable out
 
 Agent (`state_match`) items are scored with `first_step`, matching the official scorer v1.4
 oracle labels; `routing` fails the alignment check loudly in its report if they disagree.
-`comparison` (`rubric`) items stay deferred (ADR-010). Train/val membership is checked
+`comparison` (`rubric`) items count as soon as the label file holds their judge scores and
+stay deferred until then (ADR-010). Train/val membership is checked
 against the pinned split manifest hashes. Output directories are created exclusively.
 """
 
@@ -52,6 +53,7 @@ from sayzek.sim.baselines import (
     OfflineEvalResult,
     ScoreOverrides,
     _lookup_record,
+    _score_for_item,
     compute_oracle_table,
     evaluate_routed_policy,
     logprob_confidence_from_record,
@@ -235,6 +237,30 @@ def first_step_overrides(items: Sequence[RouteItem], ctx: StoreContext) -> Score
     return overrides
 
 
+def judged_scores(labels_path: Path) -> dict[tuple[str, str, int], float]:
+    """Judge scores of the comparison questions; empty until the label file holds them."""
+    return {
+        (str(row["item_id"]), tier_name, repeat_idx): float(score)
+        for row in read_jsonl(labels_path)
+        if row.get("scorer_type") == "rubric" and row["status"] == "labeled"
+        for tier_name, scores in row["repeat_scores_by_tier"].items()
+        for repeat_idx, score in enumerate(scores)
+    }
+
+
+def is_scored(item: RouteItem, outside_scores: ScoreOverrides) -> bool:
+    """Every question but a comparison question that no judge has scored yet."""
+    return (
+        item.scorer_type != "rubric"
+        or (item.item_id, DEFAULT_TIER_ORDER[0], REPEATS[0]) in outside_scores
+    )
+
+
+def has_judged_comparison(items: Sequence[RouteItem], outside_scores: ScoreOverrides) -> bool:
+    """Whether the comparison package counts: a judge has scored at least one of its questions."""
+    return any(it.scorer_type == "rubric" and is_scored(it, outside_scores) for it in items)
+
+
 def _create_out_dirs(out_dir: Path, subdirs: Sequence[str]) -> None:
     if out_dir.exists():
         msg = f"Refusing to reuse existing output directory: {out_dir}"
@@ -282,9 +308,10 @@ def _two_stage_decisions(
     fit_labels: list[str],
     val: list[RouteItem],
     embeddings: Mapping[str, list[float]],
+    overrides: ScoreOverrides,
 ) -> tuple[dict[str, str], dict[str, float]]:
     """Use the sole frozen finalist (26) or replay its saved, single-look decisions."""
-    scored = [it for it in val if it.scorer_type != "rubric"]
+    scored = [it for it in val if is_scored(it, overrides)]
     if args.two_stage_replay is not None:
         replay = json.loads(args.two_stage_replay.read_text(encoding="utf-8"))
         rows = replay["decisions"]
@@ -305,13 +332,7 @@ def _two_stage_decisions(
         hits = 0
         for rep in REPEATS:
             record = ctx.record(it, "small", rep)
-            score = score_item(
-                it,
-                record.response_text,
-                tool_calls_json=record.tool_calls_json,
-                agent_scoring=AGENT_SCORING,
-            )
-            hits += score >= threshold
+            hits += _score_for_item(it, "small", rep, record, overrides) >= threshold
         rates.append(hits / len(REPEATS))
     router = TwoStageEmbeddingRouter(
         load_tier_capabilities(args.models),
@@ -344,9 +365,10 @@ def run_routing(args: argparse.Namespace) -> int:
         args.embeddings, args.embedding_manifest, all_items
     )
     lookup = ctx.lookup_kwargs()
-    overrides = first_step_overrides(all_items, ctx)
+    agent_scores = first_step_overrides(all_items, ctx)
+    overrides = {**agent_scores, **judged_scores(args.labels)}
 
-    scorable = [it for it in all_items if it.scorer_type != "rubric"]
+    scorable = [it for it in all_items if is_scored(it, overrides)]
     computed = compute_oracle_table(
         scorable, ctx.store, ctx.tiers, score_overrides=overrides, **lookup
     )
@@ -355,7 +377,7 @@ def run_routing(args: argparse.Namespace) -> int:
     alignment = {
         "oracle_scorer_version": ORACLE_SCORER_VERSION,
         "agent_scoring": AGENT_SCORING,
-        "state_match_override_count": len(overrides),
+        "state_match_override_count": len(agent_scores),
         "oracle_label_comparison_count": len(comparable),
         "oracle_label_mismatch_count": len(mismatches),
         "oracle_label_mismatch_ids": mismatches,
@@ -391,7 +413,9 @@ def run_routing(args: argparse.Namespace) -> int:
     ]
     fit_labels = [labels[it.item_id].label for it in fit_items]
     fit_vectors = [embeddings[it.item_id] for it in fit_items]
-    choices, scores = _two_stage_decisions(args, ctx, fit_items, fit_labels, val, embeddings)
+    choices, scores = _two_stage_decisions(
+        args, ctx, fit_items, fit_labels, val, embeddings, overrides
+    )
     lr_router = EmbeddingLogisticRouter(capabilities, name="embedding_lr").fit(
         fit_vectors, fit_labels
     )
@@ -408,7 +432,7 @@ def run_routing(args: argparse.Namespace) -> int:
     def val_scenario(
         name: str, items: list[RouteItem]
     ) -> tuple[dict[str, Any], list[OfflineEvalResult]]:
-        eval_items = [it for it in items if it.scorer_type != "rubric"]
+        eval_items = [it for it in items if is_scored(it, overrides)]
         result = run_offline_baselines(
             items=eval_items,
             store=ctx.store,
@@ -443,16 +467,20 @@ def run_routing(args: argparse.Namespace) -> int:
         result.results.append(extra)
         return _scenario(name, len(items), len(eval_items), result), result.results
 
-    main_scenario, main_results = val_scenario("comparison_excluded_unsolvable_included", val)
+    judged = has_judged_comparison(val, overrides)
+    main_scenario, main_results = val_scenario(
+        f"comparison_{'included' if judged else 'excluded'}_unsolvable_included", val
+    )
     extra_policy = main_results[-1]
     solvable_val = [
-        it
-        for it in val
-        if it.scorer_type != "rubric"
-        and it.item_id in labels
-        and labels[it.item_id].label != "unsolvable"
+        it for it in val if it.item_id in labels and labels[it.item_id].label != "unsolvable"
     ]
-    sensitivity, _ = val_scenario("comparison_and_unsolvable_excluded_sensitivity", solvable_val)
+    sensitivity, _ = val_scenario(
+        "comparison_included_unsolvable_excluded_sensitivity"
+        if judged
+        else "comparison_and_unsolvable_excluded_sensitivity",
+        solvable_val,
+    )
     scenarios = [main_scenario, sensitivity]
     router_payload = {
         "scorer_alignment": alignment,
@@ -470,7 +498,9 @@ def run_routing(args: argparse.Namespace) -> int:
         "embedding_router_training_items": len(fit_items),
         "embedding_tier_counts": dict(sorted(Counter(fit_labels).items())),
         "scenarios": scenarios,
-        "comparison_owner_options": [
+        "comparison_owner_options": []
+        if judged
+        else [
             "Exclude deferred comparison items and renormalize the remaining package weights "
             "(provisional scenario).",
             "Withhold the global macro score and quality-cost AUC until owner-approved "
@@ -718,11 +748,15 @@ def run_test_size(args: argparse.Namespace) -> int:
     _create_out_dirs(args.out_dir, ("",))
     _, val = load_trainval_items(args.data, args.release_items_dir, args.split_manifest)
     ctx = build_store_context(args.config, args.models, args.store)
-    scored = [it for it in val if it.scorer_type != "rubric"]
+    judged = judged_scores(args.labels) if args.labels is not None else {}
+    scored = [it for it in val if is_scored(it, judged)]
     small_scores: list[float] = []
     large_scores: list[float] = []
     for item in scored:
         for tier_name, bucket in (("small", small_scores), ("large", large_scores)):
+            if (item.item_id, tier_name, 0) in judged:
+                bucket.append(judged[item.item_id, tier_name, 0])
+                continue
             record = ctx.record(item, tier_name, 0)
             bucket.append(
                 score_item(
@@ -750,8 +784,14 @@ def run_test_size(args: argparse.Namespace) -> int:
         },
         "decision": asdict(decision),
         "limitations": [
-            "Provisional because comparison labels remain deferred; comparison items were "
-            "excluded from val scores.",
+            *(
+                []
+                if has_judged_comparison(val, judged)
+                else [
+                    "Provisional because comparison labels remain deferred; comparison items "
+                    "were excluded from val scores."
+                ]
+            ),
             "This is a recommended test size only; it does not change PREREG.md or freeze a "
             "test set.",
         ],
@@ -822,6 +862,7 @@ def build_parser() -> argparse.ArgumentParser:
     routing.set_defaults(func=run_routing)
     size = sub.add_parser("test-size", help="Faz 1.1 PREREG §4c test size recommendation")
     _add_common(size)
+    size.add_argument("--labels", type=Path, help="Label file with the judge scores, if any")
     size.set_defaults(func=run_test_size)
     return parser
 

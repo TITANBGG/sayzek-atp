@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from scripts.faz1_val_analysis import build_store_context
+from scripts.faz1_val_analysis import build_store_context, is_scored, judged_scores
 
 from sayzek.router.types import DEFAULT_TIER_ORDER
 from sayzek.sim.b0_b1 import load_route_items
@@ -30,7 +30,8 @@ logger = logging.getLogger(__name__)
 def scored_answers(plan: Mapping[str, Any], root: Path) -> list[OutputRecord]:
     """Stored answers that the plan needs; a missing one raises `KeyError` with its name."""
     store = plan["store"]
-    items = [it for it in load_route_items(Path(store["data"])) if it.scorer_type != "rubric"]
+    judged = judged_scores(root / store["labels"])
+    items = [it for it in load_route_items(Path(store["data"])) if is_scored(it, judged)]
     answers: list[OutputRecord] = []
     for config, repeats in store["experiments"].items():
         ctx = build_store_context(Path(config), Path(store["models"]), root / store["root"])
