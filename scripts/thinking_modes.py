@@ -152,6 +152,24 @@ def reading(ci_low: float, ci_high: float, cost_ratio: float) -> str:
     return "large_better_beyond_thinking" if ci_high < -MARGIN else "inconclusive"
 
 
+def answer_scores(
+    items: Sequence[RouteItem],
+    answers: Mapping[str, Sequence[OutputRecord]],
+    *,
+    untruncated: bool = False,
+) -> dict[str, float]:
+    """Mean score of the repeats of every item, on request without those cut off at the limit.
+
+    An item without any answer left gets no score.
+    """
+    scores = {}
+    for it in items:
+        used = [r for r in answers[it.item_id] if not (untruncated and r.finish_reason == "length")]
+        if used:
+            scores[it.item_id] = fmean(record_score(it, record) for record in used)
+    return scores
+
+
 def _macro(items: Sequence[RouteItem], values: Mapping[str, float]) -> float:
     factors = macro_factors(items)
     return fmean(factors[it.item_id] * values[it.item_id] for it in items)
@@ -195,6 +213,7 @@ def _contrast_row(
     second: Mapping[str, float],
     components: Mapping[str, int],
 ) -> Obj:
+    items = [it for it in items if it.item_id in first and it.item_id in second]
     factors = macro_factors(items)
     ci = paired_bootstrap_ci(
         [factors[it.item_id] * first[it.item_id] for it in items],
@@ -209,6 +228,7 @@ def _contrast_row(
         "ci_low": ci.ci_low,
         "ci_high": ci.ci_high,
         "n_clusters": ci.n_clusters,
+        "n_questions": len(items),
         "packages": _package_means(items, differences),
     }
 
@@ -247,24 +267,28 @@ def cmd_analyze(args: argparse.Namespace) -> None:
         }
         common = [it for it in scorable if all(it.item_id in found for found in answers.values())]
         groups = {"pooled": common, **split_items(common, args.release_items_dir)}
-        scores = {
-            arm: {
-                it.item_id: fmean(record_score(it, r) for r in found[it.item_id]) for it in common
+        scores, whole = (
+            {arm: answer_scores(common, found, untruncated=cut) for arm, found in answers.items()}
+            for cut in (False, True)
+        )
+        futures = [
+            {
+                f"{first} - {second}": {
+                    group: pool.submit(_contrast_row, items, used[first], used[second], components)
+                    for group, items in groups.items()
+                }
+                for first, second in CONTRASTS
+                if first in answers and second in answers
             }
-            for arm, found in answers.items()
-        }
-        rows = {
-            f"{first} - {second}": {
-                group: pool.submit(_contrast_row, items, scores[first], scores[second], components)
-                for group, items in groups.items()
+            for used in (scores, whole)
+        ]
+        contrasts, untruncated = (
+            {
+                name: {g: row.result() for g, row in by_group.items()}
+                for name, by_group in rows.items()
             }
-            for first, second in CONTRASTS
-            if first in answers and second in answers
-        }
-        contrasts = {
-            name: {group: row.result() for group, row in by_group.items()}
-            for name, by_group in rows.items()
-        }
+            for rows in futures
+        )
     arms = {
         arm: {
             group: _arm_row(items, found, scores[arm], prices[arm.split("/")[0]])
@@ -291,6 +315,7 @@ def cmd_analyze(args: argparse.Namespace) -> None:
         },
         "arms": arms,
         "contrasts": contrasts,
+        "untruncated_contrasts": untruncated,
     }
     with args.out.open("x", encoding="utf-8", newline="\n") as handle:
         json.dump(report, handle, ensure_ascii=False, indent=2)

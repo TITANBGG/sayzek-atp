@@ -74,6 +74,14 @@ Neden: küçük model düşünerek yeterince iyiyse yönlendirici gerekmez ya da
 
 Bu ek yazılırken yeni yanıtların yalnızca sayısı, süresi, token'ları ve bitiş nedenleri biliniyordu, puanları bilinmiyordu.
 
+## Ek: kesilen yanıtlar çıkarılınca (23 Aralık, puanlar görülmeden)
+
+Oracle etiketleri için 8 Aralık'ta sabitlenen [duyarlılık analizi](../../reports/olcumler/2026-12-08-1.3-oracle-etiketleri/README.md) bu farklara da uygulanır. Token sınırında kesilen yanıtlar çıkarılır, sorunun kalan yanıtlarının ortalaması alınır. Bir kolda hiç tam yanıtı kalmayan soru, o farkın iki tarafından da düşer. Bütün farklar bu hâliyle de verilir. Yorum kuralları yalnızca bütün yanıtlarla yapılan ana analize uygulanır.
+
+Neden: kesilen yanıt çoğunlukla boştur ve 0 puan alır. Kesilme düşünen kollarda daha sık, bu yüzden iki okuma ayrışabilir.
+
+Bu ek yazılırken yeni kollarda kaç yanıtın kesildiği biliniyordu (`large` kapalı 4, `small` açık 11, `medium` açık 34), puanlar bilinmiyordu. Eski kolların etkisi val'de hesaplanmıştı: 239 sorunun en çok 3'ü düşüyor, RQ1 tablosunda hiçbir sonuç değişmiyor.
+
 ## Bütçe
 
 Tek tekrarın tahmini: `large` kapalı 0,5 M, `small` açık 0,9 M, `medium` açık 1,0 M ağırlıklı token; toplam yaklaşık 2,4 M (günlük kota 10 M). Toplayıcı mevcut kota ve kapasite korumalarıyla çalışır, revizyon değişirse durur (Sert Kapı 8). Yanıtlar değişmez depoya eklenir; var olan kayıtların üzerine yazılmaz.

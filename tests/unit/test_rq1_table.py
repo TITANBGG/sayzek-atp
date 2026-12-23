@@ -14,6 +14,7 @@ import yaml
 from scripts.rq1_table import (
     cheapest_arms,
     cheapest_threshold,
+    compare,
     cost_views,
     difference,
     embedding_cost,
@@ -119,6 +120,27 @@ def test_difference_reports_both_intervals_and_skips_t_for_a_single_component() 
     one_component = [_item(f"i{n}", "numeric", group="g") for n in range(3)]
     result = difference(one_component, [1.0] * 3, [0.0] * 3, n_resamples=20)
     assert result["t_low"] is None and result["t_high"] is None
+
+
+def test_difference_from_b1_is_repeated_without_cut_off_answers() -> None:
+    policies = {
+        "B0_small": {it.item_id: ["small"] for it in ITEMS},
+        "B1_large": {it.item_id: ["large"] for it in ITEMS},
+        "task_type_rule": {"a": ["large"], "b": ["large"], "c": ["small"], "d": ["small"]},
+    }
+    # The answer of B1 to question c, worth 0 points, stopped at the token limit.
+    result = compare(ITEMS, policies, SCORES, {("c", "large"), ("a", "small")})
+    small, rule = result["B0_small"], result["task_type_rule"]
+    # Numeric weighs 200, agent 100; per package the differences are 50 and -50 points.
+    assert small["b1_minus_policy"]["mean"] == pytest.approx(50 / 3)
+    # Questions a and c leave, so the packages hold b and d with no difference at all.
+    assert small["b1_minus_policy_untruncated"]["mean"] == pytest.approx(0.0)
+    # The rule does not use the small answer to question a, so only question c leaves.
+    assert rule["b1_minus_policy"]["mean"] == pytest.approx(-50 / 3)
+    assert rule["b1_minus_policy_untruncated"]["mean"] == pytest.approx(0.0)
+    # The registered margin of 3 points holds for both readings, not a gain above zero.
+    assert rule["b1_minus_policy_untruncated"]["holds"] is True
+    assert "b1_minus_policy_untruncated" not in result["B1_large"]
 
 
 def test_cheapest_threshold_keeps_the_loss_against_large_within_the_margin() -> None:
@@ -436,6 +458,10 @@ def test_table_covers_every_policy_and_matches_the_router_report(tmp_path: Path)
     }
     assert not random_rows & {"B0_small", "always_medium", "B1_large"}
 
+    assert {row["truncated_pct"] for row in policies.values()} == {"0.0"}
+    whole = {row["policy"] for row in differences if row["comparison"].endswith("_untruncated")}
+    assert whole == set(policies) - {"B1_large"}
+
     assert policies["B0_small"]["on_frontier"] == "yes"
     assert policies["B6_oracle"]["on_frontier"] == ""
     assert {row["on_frontier"] for row in policies.values()} == {"yes", "no", ""}
@@ -538,10 +564,20 @@ THINKING_REPORT: dict[str, Any] = {
                 "ci_low": -4.0,
                 "ci_high": 1.0,
                 "n_clusters": 52,
+                "n_questions": 60,
                 "packages": {"agent": 2.0, "numeric": -3.0},
             }
         }
     },
+}
+THINKING_REPORT["untruncated_contrasts"] = {
+    "small/on - large/on": {
+        "val": {
+            **THINKING_REPORT["contrasts"]["small/on - large/on"]["val"],
+            "diff": -2.5,
+            "n_questions": 58,
+        }
+    }
 }
 
 
@@ -568,20 +604,22 @@ def test_thinking_rows_keep_the_arms_and_contrasts_of_every_group() -> None:
             "truncated": 1,
         }
     ]
-    assert contrasts == [
-        {
-            "contrast": "small/on - large/on",
-            "group": "val",
-            "difference": -1.5,
-            "ci_low": -4.0,
-            "ci_high": 1.0,
-            "components": 52,
-            "extraction": None,
-            "numeric": -3.0,
-            "classification": None,
-            "agent": 2.0,
-        }
-    ]
+    every = {
+        "contrast": "small/on - large/on",
+        "answers": "all",
+        "group": "val",
+        "questions": 60,
+        "difference": -1.5,
+        "ci_low": -4.0,
+        "ci_high": 1.0,
+        "components": 52,
+        "extraction": None,
+        "numeric": -3.0,
+        "classification": None,
+        "agent": 2.0,
+    }
+    whole = every | {"answers": "untruncated", "questions": 58, "difference": -2.5}
+    assert contrasts == [every, whole]
 
 
 def test_large_without_thinking_is_a_second_reference(tmp_path: Path) -> None:

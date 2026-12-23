@@ -23,6 +23,7 @@ import math
 import re
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from pathlib import Path
 from statistics import fmean
 from typing import Any
@@ -420,10 +421,17 @@ def package_rows(
     return rows
 
 
-def compare(items: Sequence[RouteItem], policies: Mapping[str, Paths], scores: ByTier) -> Any:
+def compare(
+    items: Sequence[RouteItem],
+    policies: Mapping[str, Paths],
+    scores: ByTier,
+    truncated: AbstractSet[tuple[str, str]],
+) -> Any:
     """Differences of every policy from the references, random routing and the task-type rule.
 
-    `holds` applies the quality margin to the references and asks for a gain everywhere else.
+    The difference from B1 is given once more without the questions where the answer of B1 or of
+    the policy stopped at the token limit. `holds` applies the quality margin to the references
+    and asks for a gain everywhere else.
     """
 
     def values(name: str) -> list[float]:
@@ -438,6 +446,12 @@ def compare(items: Sequence[RouteItem], policies: Mapping[str, Paths], scores: B
         rows: dict[str, dict[str, Any]] = {}
         if name != B1:
             rows["b1_minus_policy"] = difference(items, large, own)
+            whole = [
+                (it, reference, value)
+                for it, reference, value in zip(items, large, own, strict=True)
+                if not {(it.item_id, "large"), (it.item_id, paths[it.item_id][-1])} & truncated
+            ]
+            rows["b1_minus_policy_untruncated"] = difference(*zip(*whole, strict=True))
         if large_off is not None and name not in (B1, B1_OFF):
             rows["b1_off_minus_policy"] = difference(items, large_off, own)
         choices = {key: path[-1] for key, path in paths.items()}
@@ -450,7 +464,7 @@ def compare(items: Sequence[RouteItem], policies: Mapping[str, Paths], scores: B
         if small_on is not None and name != SMALL_ON:
             rows["policy_minus_small_on"] = difference(items, own, small_on)
         for key, row in rows.items():
-            against_reference = key.endswith("_minus_policy")
+            against_reference = key.startswith("b1_")
             row["holds"] = (
                 row["ci_high"] <= MARGIN_POINTS if against_reference else row["ci_low"] > 0.0
             )
@@ -535,14 +549,20 @@ def thinking_rows(
     contrasts = [
         {
             "contrast": name,
+            "answers": answers,
             "group": group,
+            "questions": row["n_questions"],
             "difference": row["diff"],
             "ci_low": row["ci_low"],
             "ci_high": row["ci_high"],
             "components": row["n_clusters"],
             **{package: row["packages"].get(package) for package in PACKAGES},
         }
-        for name, groups in report["contrasts"].items()
+        for answers, found in (
+            ("all", report["contrasts"]),
+            ("untruncated", report["untruncated_contrasts"]),
+        )
+        for name, groups in found.items()
         for group, row in groups.items()
     ]
     return arms, contrasts
@@ -564,6 +584,7 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
                 _number(row["embedding_cr"], 4),
                 *(100.0 * (1.0 - cost / ref["cost_cr"]) if ref else None for ref in references),
                 *(_number(row["tier_pct"][tier], 1) for tier in DEFAULT_TIER_ORDER),
+                _number(row["truncated_pct"], 1),
                 _number(row["auroc"], 4),
                 None if name == ORACLE_REFERENCE_NAME else name in table["frontier"],
             ]
@@ -576,7 +597,7 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
         ["policy", "macro", *packages, "cost_cr", "embedding_cr"]
         + ["saving_vs_b1_pct", "saving_vs_b1_off_pct"]
         + [f"{tier}_pct" for tier in DEFAULT_TIER_ORDER]
-        + ["auroc", "on_frontier"],
+        + ["truncated_pct", "auroc", "on_frontier"],
         rows,
     )
     counts = table["packages"]
@@ -810,7 +831,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     _check_against_router_report(rows, report)
     reported = {r["name"]: r["auroc_small_sufficient"] for r in report["scenarios"][0]["results"]}
     truth = [small_is_enough[it.item_id] for it in val]
+    truncated = {key for key, answer in answers.items() if answer.finish_reason == "length"}
     for name, row in rows.items():
+        final = [(item_id, path[-1]) for item_id, path in policies[name].items()]
+        row["truncated_pct"] = 100.0 * fmean(answer in truncated for answer in final)
         row["embedding_cr"] = embedding_cost(name, len(val), embedding_manifest)
         by_item = small_probability.get(name)
         row["auroc"] = (
@@ -829,7 +853,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     table["packages"] = package_rows(
         val, {key: str(row["oracle_label"]) for key, row in labeled.items()}
     )
-    table["differences"] = compare(val, policies, scores)
+    table["differences"] = compare(val, policies, scores, truncated)
 
     _create_out_dirs(args.out_dir, ("",))
     _write_json(args.out_dir / "rq1_table.json", table)

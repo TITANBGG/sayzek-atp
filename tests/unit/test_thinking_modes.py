@@ -254,6 +254,50 @@ def test_analyze_compares_all_arms_on_the_same_weighted_questions(tmp_path: Path
     }
 
 
+def test_every_contrast_is_repeated_without_cut_off_answers(tmp_path: Path) -> None:
+    from scripts.thinking_modes import main
+
+    assert main(_analysis_args(tmp_path)) == 0
+    result = json.loads((tmp_path / "analysis.json").read_text(encoding="utf-8"))
+    every, whole = result["contrasts"], result["untruncated_contrasts"]
+    assert set(whole) == set(every)
+    # The large tier has no whole answer to the train extraction: that question leaves both arms.
+    row = whole["small/on - large/on"]["pooled"]
+    assert (every["small/on - large/on"]["pooled"]["n_questions"], row["n_questions"]) == (6, 5)
+    assert row["packages"] == {"extraction": 0, "numeric": -25}
+    assert row["diff"] == pytest.approx(-25 * 200 / 450)
+    # No answer of these two arms was cut off, so nothing changes.
+    assert whole["large/off - small/off"] == every["large/off - small/off"]
+    # The reading rules still look at all answers.
+    main_row = every["small/on - large/on"]["pooled"]
+    assert result["primary"]["reading"] == reading_of(main_row, result["primary"]["cost_ratio"])
+
+
+def reading_of(row: dict[str, Any], cost_ratio: float) -> str:
+    from scripts.thinking_modes import reading
+
+    return reading(row["ci_low"], row["ci_high"], cost_ratio)
+
+
+def test_a_question_keeps_the_answers_that_were_not_cut_off() -> None:
+    from scripts.thinking_modes import answer_scores
+
+    def answer(text: str, reason: str) -> OutputRecord:
+        return OutputRecord.model_construct(
+            response_text=text, tool_calls_json=None, finish_reason=reason
+        )
+
+    one, two = _item("numeric", 7), _item("numeric", 8)
+    answers = {
+        one.item_id: [answer("7", "stop"), answer("9", "stop"), answer("", "length")],
+        two.item_id: [answer("", "length")],
+    }
+    assert answer_scores([one, two], answers) == pytest.approx(
+        {one.item_id: 100 / 3, two.item_id: 0.0}
+    )
+    assert answer_scores([one, two], answers, untruncated=True) == {one.item_id: 50.0}
+
+
 def test_analyze_reports_cost_latency_and_answer_problems(tmp_path: Path) -> None:
     from scripts.thinking_modes import main
 

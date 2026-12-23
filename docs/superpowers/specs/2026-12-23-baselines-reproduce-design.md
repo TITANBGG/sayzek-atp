@@ -42,6 +42,12 @@ Bütün politikalar aynı val soruları, aynı ilk yanıt ve aynı ağırlıklar
 
 Bu tablodan yönlendirici seçilmez. Sonuç ne çıkarsa çıksın bütün satırlar yayımlanır.
 
+## Ek: kesilen yanıtlar (23 Aralık, tablo yayımlandıktan sonra)
+
+B1 ile fark bir de kesilen yanıtlar çıkarılarak verilir. B1'in ya da politikanın son yanıtı token sınırında kesilmişse soru bu hesaptan düşer. Oracle etiketleri için aynı ayrım 8 Aralık'ta [sabitlenmişti](../../reports/olcumler/2026-12-08-1.3-oracle-etiketleri/README.md), RQ1 tablosunda eksikti. Her politikanın kesilen yanıt oranı da tabloya girer.
+
+Satır eklenmeden önce val'de hesaplandı: 239 sorunun en çok 3'ü düşüyor ve hiçbir sonuç değişmiyor. Testte de aynı satır çıkar. Ana sonuç, bütün yanıtlarla yapılan ön kayıtlı analizdir.
+
 ## Yeniden üretim
 
 `uv run python scripts/reproduce.py`:
