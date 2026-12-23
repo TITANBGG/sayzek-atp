@@ -1,0 +1,237 @@
+"""Tests for the analysis of the cache pair scores (`scripts/cache_pair_report.py`)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+from scripts import cache_pair_report as report
+from scripts.score_cache_pairs import (
+    PairRow,
+    StudyConfig,
+    candidate_rows,
+    load_study_config,
+    load_vectors,
+)
+
+from sayzek.sim.baselines import binary_auroc
+
+CONFIG = Path(__file__).resolve().parents[2] / "configs/experiments/cache-verifiers-1.yaml"
+
+
+def _rows(n_groups: int) -> list[PairRow]:
+    rows = []
+    for g in range(n_groups):
+        name = f"g{g:03d}"
+        rows.append(PairRow(f"{name}-p", "pool", name, "paraphrase", "yakin", True, "a", "b"))
+        rows.append(PairRow(f"{name}-t", "pool", name, "negation", "tuzak_1", False, "a", "c"))
+    return rows
+
+
+def test_threshold_is_the_highest_trap_that_must_be_refused() -> None:
+    assert report.strict_threshold([0.2, 0.9, 0.5], allowed_share=0.0) == 0.9
+    traps = [i / 200 for i in range(200)]
+    assert report.strict_threshold(traps, allowed_share=0.01) == traps[-3]
+
+
+def test_held_out_groups_do_not_choose_their_own_threshold() -> None:
+    rows = _rows(10)
+    folds = report.assign_folds(rows, k=5, seed=42)
+    scores = {r.key: 0.5 if r.positive else 0.1 for r in rows}
+    scores["g003-t"] = 0.8  # one trap that beats every paraphrase
+    hits = report.cross_validated_hits(rows, scores, folds, allowed_share=0.0)
+    fold = folds["g003"]
+    assert hits["g003-t"]
+    for row in rows:
+        if row.positive:
+            assert hits[row.key] == (folds[row.group] == fold)
+    assert sorted(set(folds.values())) == [0, 1, 2, 3, 4]
+
+
+def test_upper_bound_matches_known_values() -> None:
+    assert report.upper_bound(0, 200) == pytest.approx(1 - 0.05 ** (1 / 200))
+    assert report.upper_bound(4, 500) == pytest.approx(0.0182, abs=1e-4)
+    assert report.upper_bound(5, 500) > 0.02
+    assert report.upper_bound(3, 3) == 1.0
+
+
+def test_auroc_interval_agrees_with_the_exact_statistic() -> None:
+    rng = np.random.default_rng(0)
+    rows = _rows(40)
+    scores = {r.key: float(rng.normal(1.0 if r.positive else 0.0)) for r in rows}
+    scores["g000-p"] = scores["g001-t"]  # a tie counts half
+    weights = report.group_weights(rows, n=2000, seed=42)
+    value, low, high = report.auroc_interval(rows, scores, weights)
+    exact = binary_auroc([r.positive for r in rows], [scores[r.key] for r in rows])
+    assert value == pytest.approx(exact)
+    assert low < value < high
+    perfect = {r.key: float(r.positive) for r in rows}
+    assert report.auroc_interval(rows, perfect, weights) == (1.0, 1.0, 1.0)
+
+
+def test_rate_interval_resamples_whole_groups() -> None:
+    rows = [r for r in _rows(50) if r.positive]
+    hits = {r.key: i < 30 for i, r in enumerate(rows)}
+    weights = report.group_weights(rows, n=4000, seed=42)
+    value, low, high = report.rate_interval(rows, hits, weights)
+    assert value == 0.6
+    assert low == pytest.approx(0.46, abs=0.03)
+    assert high == pytest.approx(0.74, abs=0.03)
+
+
+def test_names_the_features_that_make_the_signature_refuse() -> None:
+    assert report.veto_reasons("Kapıyı kilitle.", "Kapıyı kilitle!") == []
+    assert report.veto_reasons("Kapıyı kilitledim.", "Kapıyı kilitledin.") == ["persons"]
+    assert "question" in report.veto_reasons("Tamirci geldi.", "Tamirci geldi mi?")
+
+
+@pytest.mark.parametrize(
+    ("false_hits", "traps", "hit_rate", "suitable"),
+    [(4, 500, 0.6, True), (5, 500, 0.9, False), (0, 500, 0.59, False)],
+)
+def test_reading_rule(false_hits: int, traps: int, hit_rate: float, suitable: bool) -> None:
+    assert report.is_suitable(false_hits, traps, hit_rate) is suitable
+
+
+def test_test_size_table() -> None:
+    table = {row["traps"]: row for row in report.size_table([200, 500], [0.005])}
+    assert table[200]["allowed_errors"] == 0
+    assert table[500]["allowed_errors"] == 4
+    assert table[200]["pass_probability"]["0.005"] == pytest.approx(0.995**200)
+    assert table[500]["pass_probability"]["0.005"] == pytest.approx(0.891, abs=0.002)
+    assert report.size_table([100], [0.005])[0]["allowed_errors"] is None
+
+
+def test_end_to_end_takes_the_first_accepted_candidate() -> None:
+    candidates = {"q1": ["g1", "g2"], "q2": ["g2", "g1"], "q3": ["g1", "g2"]}
+    accepted = {("q1", "g2"), ("q2", "g2"), ("q2", "g1")}
+    served = report.first_accepted(candidates, lambda q, g: (q, g) in accepted)
+    assert served == {"q1": "g2", "q2": "g2", "q3": None}
+
+
+def test_refuses_incomplete_or_mixed_scores() -> None:
+    rows = _rows(2)
+    records = [{"scorer": "s", "key": r.key, "score": 0.1, "revision": "m@1"} for r in rows]
+    assert report.scores_by_scorer(records, rows)["s"][rows[0].key] == 0.1
+    with pytest.raises(ValueError, match="g001-t"):
+        report.scores_by_scorer(records[:-1], rows)
+    with pytest.raises(ValueError, match="revision"):
+        report.scores_by_scorer([*records[:-1], {**records[-1], "revision": "m@2"}], rows)
+
+
+GROUPS = 250
+
+
+def _study(tmp_path: Path) -> tuple[StudyConfig, list[PairRow]]:
+    """A pool where only `llm_small` separates the traps, and two outside sources."""
+    cfg = load_study_config(CONFIG)
+    cfg = cfg.model_copy(
+        update={
+            "bootstrap": 200,
+            "scorers": {k: cfg.scorers[k] for k in ("cos_plain", "rerank_default", "llm_small")},
+        }
+    )
+    rows = []
+    for g in range(GROUPS):
+        group, stored = f"g{g:03d}", f"Konu {g} hazır."
+        for variant, category in (("yakin", "paraphrase"), ("tuzak_1", "negation")):
+            text = f"{variant} {g}"
+            positive = category == "paraphrase"
+            key = f"pool/{group}-{variant}"
+            rows.append(PairRow(key, "pool", group, category, variant, positive, stored, text))
+        rows.append(
+            PairRow(f"pool/{group}-x", "pool", group, "entity", "tuzak_2", False, stored, f"x {g}")
+        )
+    ascii_row = ("g000", "ascii_mixed", "ascii", True, "Konu 0 hazır.", "konu 0 hazir")
+    rows.append(PairRow("pool/g000-ascii", "pool", *ascii_row))
+    rows.append(
+        PairRow("human/1", "human", "h1", "paraphrase", "paraphrase", True, "Konu 1 hazır.", "h")
+    )
+    rows.append(
+        PairRow("human/2", "human", "h2", "person", "person", False, "Konu 1 hazır.", "x 1")
+    )
+    lines = []
+    for i, row in enumerate(rows):
+        for scorer, score in (
+            ("cos_plain", 0.9 - i * 1e-6),
+            ("rerank_default", 0.8 if row.positive else 0.2),
+            ("llm_small", 3.0 if row.positive else -3.0),
+        ):
+            lines.append({"scorer": scorer, "key": row.key, "score": score, "revision": "m@1"})
+    _jsonl(tmp_path / "scores.jsonl", lines)
+    rng = np.random.default_rng(1)
+    texts = sorted({text for row in rows for text in (row.stored, row.incoming)})
+    base = {text: rng.normal(size=8) for text in texts}
+    for row in rows:
+        base[row.incoming] = base[row.stored] + 0.01 * base[row.incoming]
+    vectors = np.stack([base[t] / np.linalg.norm(base[t]) for t in texts]).astype(np.float32)
+    np.savez_compressed(tmp_path / "vectors-cos_plain.npz", texts=np.array(texts), vectors=vectors)
+    usage = {"tokens_in": 100, "tokens_out": 1, "retries": 0}
+    _jsonl(
+        tmp_path / "latency.jsonl",
+        [
+            {"scorer": s, "key": str(i), "latency_ms": ms + i, **usage}
+            for s, ms in (("cos_plain", 100), ("rerank_default", 900), ("llm_small", 300))
+            for i in range(5)
+        ],
+    )
+    return cfg, rows
+
+
+def _jsonl(path: Path, records: list[dict[str, Any]]) -> None:
+    path.write_text("".join(json.dumps(r) + "\n" for r in records), "utf-8")
+
+
+def test_whole_report_recommends_the_fastest_suitable_verifier(tmp_path: Path) -> None:
+    cfg, rows = _study(tmp_path)
+    vectors = load_vectors(tmp_path / "vectors-cos_plain.npz")
+    candidates = candidate_rows(rows, vectors, k=2)
+    assert len(candidates) == 2 * 3 * GROUPS
+    good = {row.key: row.positive for row in rows}
+    records = [
+        {
+            "scorer": "llm_small",
+            "key": row.key,
+            # the first trap is accepted for another topic, everything else is judged correctly
+            "score": 3.0
+            if (good[row.key.split("|")[0]] and row.key.endswith(f"|{row.group}"))
+            or (row.key.startswith("pool/g000-tuzak_1|2"))
+            else -3.0,
+        }
+        for row in candidates
+    ]
+    _jsonl(tmp_path / "candidates.jsonl", records)
+    result = report.analyze(cfg, rows, tmp_path)
+
+    assert result["recommended"] == "llm_small"
+    suitable = {name: scorer["suitable"] for name, scorer in result["scorers"].items()}
+    assert suitable == {"cos_plain": False, "rerank_default": True, "llm_small": True}
+    pool = result["scorers"]["llm_small"]["no_false_hit"]["pool"]
+    assert (pool["false_hits"], pool["traps"]) == (0, 2 * GROUPS)
+    assert (pool["paraphrase_hits"], pool["paraphrases"]) == (GROUPS, GROUPS)
+    assert pool["hits_by_variant"]["ascii"] == {"pairs": 1, "accepted": 1}
+    assert pool["paraphrase_hit_rate"] == {"value": 1.0, "low": 1.0, "high": 1.0}
+    assert pool["false_hits_by_category"] == {
+        "entity": {"pairs": GROUPS, "accepted": 0},
+        "negation": {"pairs": GROUPS, "accepted": 0},
+    }
+    outside = result["scorers"]["llm_small"]["untuned"]["outside"]["human"]
+    assert (outside["paraphrase_hits"], outside["false_hits"]) == (1, 0)
+    assert result["retrieval"]["cos_plain"]["yakin"]["1"] == 1.0
+    trial = result["end_to_end"]["llm_small"]["no_false_hit"]
+    assert trial["paraphrase_hits"] == trial["paraphrases"] == GROUPS
+    assert (trial["false_hits_on_traps"], trial["wrong_topic_served"]) == (1, 1)
+    latency = result["latency"]["llm_small"]
+    assert latency["p50_ms"] == 302
+    assert latency["list_price_cr"] == pytest.approx((100 * 0.378 + 1.285) / 1e6)
+    assert latency["with_minimum_charge_cr"] == 0.0001
+
+
+def test_command_writes_a_new_file_only(tmp_path: Path) -> None:
+    out = tmp_path / "size.json"
+    assert report.main(["size", "--out", str(out)]) == 0
+    assert [row["traps"] for row in json.loads(out.read_text("utf-8"))] == list(report.SIZES)
+    assert report.main(["size", "--out", str(out)]) == 1

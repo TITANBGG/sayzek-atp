@@ -112,7 +112,9 @@ def test_blind_sheet_hides_ids_and_labels(tmp_path: Path) -> None:
     assert len(sheet) == len(key) == 80
     assert not any("cdp1" in line or "negation" in line for line in sheet)
     assert sheet[0].split("\t")[0] == "1"
-    assert list(key) != sorted(key)
+    drafted = [p.pair_id for p in pairs if p.category != "ascii_mixed"]
+    assert key != drafted
+    assert sorted(key) == sorted(drafted)
     assert not any(pair_id.endswith("-ascii") for pair_id in key)
 
 
@@ -162,7 +164,9 @@ async def test_generation_retries_with_the_reason_and_resumes(
     async with EvrenCaller("http://e.test/v1", "k", transport=transport, concurrency=1) as caller:
         await pool.draft_topics(caller, cfg, topics, journal)
         assert len(sent) == 3
-        assert "uzak" in sent[1]["messages"][-1]["content"].rsplit("\n", 1)[-1]
+        assert sent[1]["messages"][-1]["content"].endswith(
+            "kullanılamadı: uzak is missing or empty"
+        )
         await pool.draft_topics(caller, cfg, topics, journal)
     assert len(sent) == 3
     assert pool.load_drafts(journal) == {t.topic_id: FAMILY for t in topics}
