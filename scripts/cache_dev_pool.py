@@ -325,6 +325,10 @@ def _read_answers(path: Path, key: Sequence[str]) -> dict[str, str]:
     return answers
 
 
+def _json_line(row: Mapping[str, Any]) -> str:
+    return json.dumps(row, ensure_ascii=False) + "\n"
+
+
 def _write_new(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8", newline="\n") as handle:
@@ -342,12 +346,20 @@ def _build(args: argparse.Namespace, cfg: PoolConfig) -> None:
     pairs, counts = _drafted_pairs(cfg, args.drafts)
     answers = _read_answers(args.answers, json.loads(args.key.read_text(encoding="utf-8")))
     kept, report = apply_answers(pairs, answers)
-    text = "".join(
-        json.dumps(pair.model_dump(exclude_none=True, exclude={"independent"}), ensure_ascii=False)
-        + "\n"
-        for pair in kept
-    )
+    rows = {
+        pair.pair_id: pair.model_dump(exclude_none=True, exclude={"independent"}) for pair in pairs
+    }
+    kept_ids = {pair.pair_id for pair in kept}
+    text = "".join(_json_line(rows[pair.pair_id]) for pair in kept)
     _write_new(args.out, text)
+    _write_new(
+        args.out.with_suffix(".dropped.jsonl"),
+        "".join(
+            _json_line({**row, "blind_answer": answers[pair_id]})
+            for pair_id, row in rows.items()
+            if pair_id not in kept_ids
+        ),
+    )
     meta = {
         "pool_id": cfg.pool_id,
         "generator": cfg.model,

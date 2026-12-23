@@ -196,14 +196,18 @@ def test_build_writes_the_pool_once(tmp_path: Path, cfg: pool.PoolConfig) -> Non
     assert pool.main(["sheet", *run, "--sheet", str(sheet), "--key", str(key)]) == 0
     order = json.loads(key.read_text("utf-8"))
     yes = [str(i) for i, pair_id in enumerate(order, 1) if "tuzak" not in pair_id]
+    unsure = yes.pop()
     answers = tmp_path / "answers.json"
-    answers.write_text(json.dumps({"evet": yes, "belirsiz": []}), "utf-8")
+    answers.write_text(json.dumps({"evet": yes, "belirsiz": [unsure]}), "utf-8")
     out = tmp_path / "pool.jsonl"
     build = ["build", *run, "--key", str(key), "--answers", str(answers), "--out", str(out)]
     assert pool.main(build) == 0
-    assert len(load_cache_pairs(out)) == 10
+    assert len(load_cache_pairs(out)) == 9
     meta = json.loads(out.with_suffix(".meta.json").read_text("utf-8"))
-    assert (meta["pairs"], meta["topics_drafted"]) == (10, 2)
+    assert (meta["pairs"], meta["topics_drafted"]) == (9, 2)
+    (dropped,) = out.with_suffix(".dropped.jsonl").read_text("utf-8").splitlines()
+    assert json.loads(dropped)["pair_id"] == order[int(unsure) - 1]
+    assert json.loads(dropped)["blind_answer"] == "belirsiz"
     before = out.read_bytes()
     assert pool.main(build) == 1
     assert out.read_bytes() == before
