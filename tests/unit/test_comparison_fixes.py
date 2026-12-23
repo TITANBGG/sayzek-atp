@@ -14,6 +14,7 @@ from scripts.comparison_fixes import (
     corrected_gold,
     corrected_rubric,
     main,
+    read_fixes,
 )
 
 from sayzek.sim.b0_b1 import RouteItem
@@ -143,6 +144,14 @@ def test_old_text_must_still_be_the_text_of_the_data(fix: Fix) -> None:
 
     with pytest.raises(ValueError, match="old text"):
         check_fixes({"q1": _item("q1", 2)}, [_record("gy", "yanlis")], fixes)
+
+
+def test_a_checkout_with_windows_line_ends_reads_the_same_texts(tmp_path: Path) -> None:
+    """Git on Windows turns the line breaks inside a cell into CRLF; the dataset keeps LF."""
+    path = tmp_path / "fixes.csv"
+    rows = 'item_id,islem,madde_no,sorun,eski,yeni\nq1,altin,,yanlis_altin,"- A\n- B","- A\n- C"\n'
+    path.write_bytes(rows.replace("\n", "\r\n").encode())
+    assert read_fixes(path) == [Fix("q1", "altin", None, "yanlis_altin", "- A\n- B", "- A\n- C")]
 
 
 def test_committed_proposals_close_every_open_problem(tmp_path: Path) -> None:
