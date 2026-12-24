@@ -74,4 +74,4 @@ Pilotun eşikleri [15 numaralı dosyada](../../proje-sahibi/15-t09-pilot.md) pro
 
 - Benzetim gecikmeyi ölçmez.
 - Yanlış isabet ve parafraz isabeti varsayılan oranlardır; soruya göre değişmezler.
-- Ağ geçidi bugün yönlendiriciyi önbellekle ya da cascade ile birlikte çalıştırmayı reddediyor (`gateway/app.py`: *"Routing cannot run with cascade or cache"*). RQ3 çevrimiçi koşulacaksa bu birleşim önce yazılmalıdır.
+- Ağ geçidi bugün yönlendiriciyi önbellekle ya da cascade ile birlikte çalıştırmayı reddediyor (`gateway/app.py`: *"Routing cannot run with cascade or cache"*). RQ3 çevrimiçi koşulacaksa bu birleşim önce yazılmalıdır. *(24 Aralık 2026: önbellek ile yönlendirici birleşimi yazıldı. Yönlendirici ile cascade hâlâ birlikte çalışmaz.)*

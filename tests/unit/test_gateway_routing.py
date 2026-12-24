@@ -11,6 +11,7 @@ import respx
 from scripts.export_finalist import read_finalist
 from scripts.faz1_val_analysis import build_parser, load_embedding_cache, load_trainval_items
 
+from sayzek.cache.semantic import CacheConfig
 from sayzek.cascade import CascadeConfig
 from sayzek.gateway import ApiKeyPolicy, GatewayRuntimeConfig, create_app
 from sayzek.gateway.app import load_runtime_config
@@ -220,6 +221,150 @@ async def test_the_task_type_rule_is_served_as_well(tmp_path: Path) -> None:
     assert [(row.tier, row.route_decision) for row in read_records(cfg.telemetry_path)] == [
         (tier, f"router:task_type_rule_predicted:{tier}") for tier in ("small", "large")
     ]
+
+
+def cached_config(tmp_path: Path) -> GatewayRuntimeConfig:
+    cfg = config(tmp_path)
+    cfg.cache = CacheConfig(
+        enabled=True,
+        similarity_threshold=0.95,
+        store_timeout_ms=5000,
+        db_path=tmp_path / "cache.sqlite3",
+    )
+    return cfg
+
+
+def finished(text: str = "ok") -> dict[str, Any]:
+    message = {"role": "assistant", "content": text}
+    return {**ANSWER, "choices": [{"message": message, "finish_reason": "stop"}]}
+
+
+def ask(text: str, **extra: Any) -> dict[str, Any]:
+    return {**BODY, "messages": [{"role": "user", "content": text}], **extra}
+
+
+@pytest.mark.parametrize(
+    ("values", "tier", "written"),
+    [([1.0, 0.0], "small", False), ([-1.0, 0.0], "medium", True), ([0.0, 1.0], "large", True)],
+)
+async def test_the_cache_answers_before_the_router(
+    tmp_path: Path, values: list[float], tier: str, written: bool
+) -> None:
+    """RQ3 cell "both on": cache first; rule 4 looks at the tier that really answered."""
+    cfg = cached_config(tmp_path)
+    with respx.mock() as mock:
+        embed = mock.post(EMBED).mock(return_value=vector(values))
+        chat = mock.post(CHAT).respond(200, json=finished())
+        async with client(cfg) as c:
+            first = await c.post("/v1/chat/completions", json=BODY)
+            second = await c.post("/v1/chat/completions", json=BODY)
+        assert first.status_code == second.status_code == 200
+        assert chat.call_count == (1 if written else 2)
+        assert embed.call_count == (3 if written else 4)  # a hit never reaches the router
+    miss, repeat = read_records(cfg.telemetry_path)
+    assert (miss.tier, miss.route_decision) == (tier, f"router:two_stage:{tier}")
+    assert miss.cache_decision == "miss" and miss.scores
+    if written:
+        assert miss.cache_reason == "written"
+        assert second.headers["x-sayzek-cache"] == "hit"
+        assert (repeat.cache_decision, repeat.route_decision) == ("hit", "cache_hit")
+        assert repeat.stage_ms.route is None and repeat.cost.usd == 0.0
+    else:
+        assert miss.cache_reason == "not_written:small_tier_without_cascade"
+        assert (repeat.cache_decision, repeat.tier) == ("miss", "small")
+
+
+async def test_embedding_time_of_a_miss_counts_the_cache_and_the_router(tmp_path: Path) -> None:
+    cfg = cached_config(tmp_path)
+
+    async def slow(_request: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(0.05)
+        return vector([0.0, 1.0])
+
+    with respx.mock() as mock:
+        mock.post(EMBED).mock(side_effect=slow)
+        mock.post(CHAT).respond(200, json=finished())
+        async with client(cfg) as c:
+            await c.post("/v1/chat/completions", json=BODY)
+    (row,) = read_records(cfg.telemetry_path)
+    assert row.stage_ms.embed is not None and row.stage_ms.embed >= 90
+
+
+async def test_simultaneous_routed_requests_share_one_answer(tmp_path: Path) -> None:
+    cfg = cached_config(tmp_path)
+
+    async def slow(_request: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(0.1)
+        return httpx.Response(200, json=finished())
+
+    with respx.mock() as mock:
+        mock.post(EMBED).mock(return_value=vector([0.0, 1.0]))
+        chat = mock.post(CHAT).mock(side_effect=slow)
+        async with client(cfg) as c:
+            await asyncio.gather(*(c.post("/v1/chat/completions", json=BODY) for _ in range(3)))
+        assert chat.call_count == 1
+    rows = read_records(cfg.telemetry_path)
+    assert sorted(str(row.cache_decision) for row in rows) == ["miss", "shared", "shared"]
+
+
+async def test_named_model_and_automatic_requests_do_not_share_answers(tmp_path: Path) -> None:
+    cfg = cached_config(tmp_path)
+    with respx.mock() as mock:
+        mock.post(EMBED).mock(return_value=vector([0.0, 1.0]))
+        chat = mock.post(CHAT).respond(200, json=finished())
+        async with client(cfg) as c:
+            await c.post("/v1/chat/completions", json=BODY)
+            await c.post("/v1/chat/completions", json={**BODY, "model": cfg.models[2].id})
+        assert chat.call_count == 2
+
+
+@pytest.mark.parametrize("change", ["nothing", "router", "revision", "settings"])
+async def test_a_new_router_or_tier_setting_does_not_reuse_old_answers(
+    tmp_path: Path, change: str
+) -> None:
+    cfg = cached_config(tmp_path)
+    with respx.mock() as mock:
+        mock.post(EMBED).mock(return_value=vector([0.0, 1.0]))
+        chat = mock.post(CHAT).respond(200, json=finished())
+        async with client(cfg) as c:
+            await c.post("/v1/chat/completions", json=BODY)
+        if change == "router":
+            path = cfg.routing.router_path
+            path.write_text(path.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+        elif change == "revision":  # of a tier that did not write the answer
+            cfg.models[0].revision += "-new"
+        elif change == "settings":
+            cfg.models[1].extra_body = {"chat_template_kwargs": {"enable_thinking": True}}
+        async with client(cfg) as c:
+            await c.post("/v1/chat/completions", json=BODY)
+        assert chat.call_count == (1 if change == "nothing" else 2)
+
+
+async def test_requests_with_tools_skip_the_cache_and_are_routed(tmp_path: Path) -> None:
+    cfg = cached_config(tmp_path)
+    body = ask("Selam!", tools=[{"type": "function", "function": {"name": "lookup"}}])
+    with respx.mock() as mock:
+        mock.post(EMBED).mock(return_value=vector([0.0, 1.0]))
+        chat = mock.post(CHAT).respond(200, json=finished())
+        async with client(cfg) as c:
+            for _ in range(2):
+                assert (await c.post("/v1/chat/completions", json=body)).status_code == 200
+        assert chat.call_count == 2
+    for row in read_records(cfg.telemetry_path):
+        assert (row.cache_decision, row.cache_reason) == ("bypass", "tools")
+        assert row.route_decision == "router:two_stage:large"
+
+
+async def test_failed_embeddings_stop_neither_the_cache_nor_the_router(tmp_path: Path) -> None:
+    cfg = cached_config(tmp_path)
+    with respx.mock() as mock:
+        mock.post(EMBED).respond(503)
+        mock.post(CHAT).respond(200, json=finished())
+        async with client(cfg) as c:
+            assert (await c.post("/v1/chat/completions", json=BODY)).status_code == 200
+    (row,) = read_records(cfg.telemetry_path)
+    assert (row.cache_decision, row.cache_reason) == ("error", "embed_error")
+    assert (row.tier, row.route_decision) == ("large", "router:fallback:embedding")
 
 
 def test_config_conflicts(tmp_path: Path) -> None:

@@ -95,7 +95,7 @@ Hepsi `PREREG.md` §7'ye deneyden önce yazılmalı. Karar [21 numaralı dosyada
 5. **Önbelleğin masrafı** önbellekli hücrelerin maliyetine yazılsın. `PREREG.md` §1 yardımcı modelleri zaten maliyete katıyor. Sabit bakış ücreti, zaten ucuz olan yönlendiricili hücrede daha çok yer tuttuğu için oransal etkileşim yaklaşık +1 puana kayar, ±2 sınırını yine aşmaz.
 6. **Parafrazlar RouteBench sorularına yazılsın** (yaklaşık 150 eğitim sorusu, [7. aşamadaki](../2026-12-23-2.4-onbellek-parafraz/README.md) kör denetimle). Böylece parafraz isteklerinin de altın cevabı olur. Bu soruların yanıtları üç modelden toplanmalı: yaklaşık 1.350 çağrı, bir günlük kotadan az.
 
-Ağ geçidi bugün yönlendiriciyi önbellekle birlikte çalıştırmayı reddediyor (`src/sayzek/gateway/app.py`). Canlı akış için bu birleşimin Faz 3'ün başında yazılması gerekiyor.
+Bu prova yapılırken ağ geçidi yönlendiriciyi önbellekle birlikte çalıştırmayı reddediyordu. Birleşim 24 Aralık'ta yazıldı ([ADR-006](../../../adr/0006-cache-key-eligibility-lifecycle.md), Uygulama bölümü), ama gerçek modellerle henüz denenmedi.
 
 ## 7. Ajan pilotunun eşikleri (T09)
 
