@@ -1,6 +1,6 @@
 # Orta katman düşünen küçük model olursa
 
-23 Aralık 2026 · Proje sahibinin [12. kararı](../../proje-sahibi/21-ertelenen-kararlar.md) için hazırlık. Kurallar, gereken yanıtlar toplanmadan yazıldı. A seçilirse uygulanır, B ya da C seçilirse yalnızca kayıt olarak kalır.
+23 Aralık 2026 · Proje sahibinin [12. kararı](../../proje-sahibi/21-ertelenen-kararlar.md) için hazırlık. Kurallar, gereken yanıtlar toplanmadan yazıldı. **24 Aralık: A uygulanıyor.** 3. adım (ön kayıt notu) 2. adımdan önce yapıldı ki not sonuçları görmeden yazılmış olsun.
 
 ## Katmanlar
 

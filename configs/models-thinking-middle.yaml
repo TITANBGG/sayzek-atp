@@ -1,5 +1,5 @@
-# Proposed tier registry: the middle tier is `gemma-4-31b` with thinking (owner decision 12,
-# option A, docs/proje-sahibi/21-ertelenen-kararlar.md). Not in use until the owner chooses it.
+# Tier registry of RQ1 since 2026-12-24: the middle tier is `gemma-4-31b` with thinking (decision
+# 12, option A, docs/proje-sahibi/21-ertelenen-kararlar.md). `models.yaml` stays for old runs.
 # The small and the large tier are those of `models.yaml`; its header explains the fields.
 # `id` is the name that clients use, `name` the one that EVREN knows: two tiers share a model.
 schema_version: 1

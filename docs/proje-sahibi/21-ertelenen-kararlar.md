@@ -2,7 +2,7 @@
 
 **23 Aralık 2026.** Sormadan devam etmemi istediğin için, önemli ama acil olmayan kararları burada biriktiriyorum. Hiçbiri şu anki işi durdurmuyor. Uygun olduğunda kutuları işaretle ve bana "21 numaralı dosyayı doldurdum" de.
 
-Bu kararların hepsi **test bölümü koşulmadan önce** verilmeli. **12. karardan başla:** 1. ve 4. kararları etkiliyor.
+Bu kararların hepsi **test bölümü koşulmadan önce** verilmeli. 12. karar 24 Aralık'ta A olarak uygulandı.
 
 ## 1. RQ1'in ana yönlendiricisi hangisi olacak?
 
@@ -149,10 +149,12 @@ Notun: …
 
 [4. aşama](../reports/olcumler/2026-12-23-1.3-dusunme-kipi/README.md) büyük modelin üstünlüğünün düşünme kipinden geldiğini gösterdi. Küçük model düşününce büyük modelin %95 güvenle en çok 1 puan gerisinde kalıyor, ücreti onun %8'i. Bugünkü katmanlarda yalnızca büyük model düşünüyor (`PREREG.md` §2, K4). Testi böyle koşarsak yönlendirici B1'i geçse bile "neden her soruyu düşünen küçük modele sormuyorsunuz?" sorusuna cevabımız olmaz: val'de bu seçenek hem B3c'den hem basit kuraldan daha ucuz ve puanı onlardan düşük değil.
 
-- [ ] **A (önerim).** Orta katman `qwen3.8-flash-next` yerine düşünen `gemma-4-31b` olsun. Yönlendirici böylece "ne zaman düşünmeli?" sorusunu çözer. Val'de basit kural aynı 89,23 puanı B1 maliyetinin %36'sı yerine %5'iyle alıyor. Ortanca yanıt süresi 2 saniye, her soruda düşünülürse 15 saniye. Gereken yanıtların hepsi toplandı. Etiketleri, yönlendiricileri ve cascade'i yeniden hesaplarım, `PREREG.md` §2'ye test açılmadan tarihli bir not eklerim. Sana ve D1/D2'ye ek iş çıkmaz. RQ4 pilotu bugünkü modellerle kalır.
+- [x] **A (önerim).** Orta katman `qwen3.8-flash-next` yerine düşünen `gemma-4-31b` olsun. Yönlendirici böylece "ne zaman düşünmeli?" sorusunu çözer. Val'de basit kural aynı 89,23 puanı B1 maliyetinin %36'sı yerine %5'iyle alıyor. Ortanca yanıt süresi 2 saniye, her soruda düşünülürse 15 saniye. Gereken yanıtların hepsi toplandı. Etiketleri, yönlendiricileri ve cascade'i yeniden hesaplarım, `PREREG.md` §2'ye test açılmadan tarihli bir not eklerim. Sana ve D1/D2'ye ek iş çıkmaz. RQ4 pilotu bugünkü modellerle kalır.
 - [ ] **B.** Katmanlar aynı kalsın, teste iki satır eklensin: "hep küçük, düşünerek" ve kipi de seçen basit kural. Raporun sonucu büyük olasılıkla "yönlendirici B1'i geçiyor, ama küçük modeli düşündürmek daha ucuz" olur.
 - [ ] **C.** Hiçbir şey değişmesin, bu ölçüm raporda sınırlılık olarak yazılsın. En güçlü rakibi ana tabloya koymamış oluruz.
 
-RQ1'in ölçütleri (en çok 3 puan kayıp, en az %40 ucuz) üç seçenekte de aynı kalır. 10 Ocak'a kadar karar verirsen yargıç asıl puanlamaya başlamadan her şey hazır olur. Zaman kaybetmemek için A'da gereken yanıtları ücretsiz kotadan topladım, 24 Aralık'ta bitti. Kod, ayarlar ve tablo planı da hazır ([kurallar](../superpowers/specs/2026-12-23-middle-tier-design.md)). B'yi seçersen aynı yanıtlar tekrar oynaklığını ölçmeye yarar.
+RQ1'in ölçütleri (en çok 3 puan kayıp, en az %40 ucuz) üç seçenekte de aynı kalır. **24 Aralık: A uygulanıyor.** Seçeneği sen adıyla işaretlemedin. Kararı sorduğum mesaja "sormadan devam et diyorum, sen yine de soruyorsun" diye yanıt verdiğin için kendi önerimle ilerledim. Vazgeçersen test dondurulana kadar (10 Şubat) "12. karar B" ya da "12. karar C" yazman yeterli; eski katmanların tabloları ve ayarları duruyor.
+
+10 Ocak'a kadar karar verirsen yargıç asıl puanlamaya başlamadan her şey hazır olur. Zaman kaybetmemek için A'da gereken yanıtları ücretsiz kotadan topladım, 24 Aralık'ta bitti. Kod, ayarlar ve tablo planı da hazır ([kurallar](../superpowers/specs/2026-12-23-middle-tier-design.md)). B'yi seçersen aynı yanıtlar tekrar oynaklığını ölçmeye yarar.
 
 Notun: …
