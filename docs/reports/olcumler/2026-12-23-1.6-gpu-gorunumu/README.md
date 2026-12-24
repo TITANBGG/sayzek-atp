@@ -1,5 +1,7 @@
 # Faz 1.6 — GPU-saniye görünümü: ne söylenebilir, ne söylenemez?
 
+> **Önceki katman tanımı (25 Aralık 2026).** Yöntem geçerli, ama orta katman değişti. Güncel sayılar [yeni raporun](../2026-12-24-1.4-orta-katman/README.md) `cost_views.csv` dosyasında.
+
 **Tarih:** 2026-12-23. **Kapsam:** `TR-RouteBench` val bölümünün puanlanabilir 239 sorusu, kayıtlı ilk yanıtlar. Yeni model çağrısı yapılmadı, test bölümü açılmadı, `PREREG.md` değişmedi.
 
 `PREREG.md` §1, RQ1'in maliyet düşüşünün GPU-saniye olarak da raporlanmasını istiyor. İki görünüm var: tek bir isteğin kullandığı süre (izole) ve yoğun yükte istek başına düşen pay (amorti). Ölçümün Kaggle'da yapılması yazılı, ama büyük model oraya sığmıyor. Bu rapor, yeni bir ölçüm yapmadan ne söylenebileceğini hesaplıyor.

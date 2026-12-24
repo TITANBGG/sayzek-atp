@@ -2,7 +2,7 @@
 
 **23 Aralık 2026.** Sormadan devam etmemi istediğin için, önemli ama acil olmayan kararları burada biriktiriyorum. Hiçbiri şu anki işi durdurmuyor. Uygun olduğunda kutuları işaretle ve bana "21 numaralı dosyayı doldurdum" de.
 
-Bu kararların hepsi **test bölümü koşulmadan önce** verilmeli. 12. karar 24 Aralık'ta A olarak uygulandı.
+Bu kararların hepsi **test bölümü koşulmadan önce** verilmeli. 12. karar 24 Aralık'ta A olarak uygulandı. 13. karar 25 Aralık'ta eklendi.
 
 ## 1. RQ1'in ana yönlendiricisi hangisi olacak?
 
@@ -18,6 +18,8 @@ Altınlar düzeltilince yönlendiricinin (B3c) "kalite kaybı en fazla 3 puan" i
 **6. aşamadan sonra (23 Aralık):** Önerim A'dan D'ye döndü. Kuralın türü etiketten bilmesi gerekmiyor: istekten tahmin eden sürüm val'deki bütün sorularda aynı kararı verdi. B3c'nin rastgeleye göre kazancının çoğu da görev türünü bilmekten geliyor. [Rapor](../reports/olcumler/2026-12-23-1.4-temel-cizgiler/README.md) Planda RQ1 "en iyi yönlendirici" için yazılı ve val'de en iyisi basit kural, yani D plana da uyuyor.
 
 **4. aşamadan sonra (23 Aralık):** Önerim yine D. 12. kararda A'yı seçersen basit kural sayısal soruları büyük model yerine düşünen küçük modele gönderir, B3c de yeni etiketlerle yeniden eğitilir.
+
+**Yeni katmanlardan sonra (25 Aralık):** Önerim yine D, ama iki sayı değişti. Basit kural iki ölçütü de karşılıyor ve her soruyu düşünen küçük modele göndermekten %37 ucuz. B3c ise ondan 2,3 kat pahalı ve puanı 1,05 düşük, yani bu hâliyle işe yaramıyor. Testte geçme olasılıkları, politikalar B1 ile eşitse, kuralda %68, B3c'de %75 ([rapor](../reports/olcumler/2026-12-24-1.4-orta-katman/README.md)). Gerçek fark train ve val'deki kadarsa kuralınki %90 dolayında.
 
 Notun: …
 
@@ -54,6 +56,8 @@ Altınlar temizlenince çıkarım, sınıflandırma ve ajan sorularında küçü
 `AUROC ≥ 0,80` hedefini, soruya hiç bakmadan yalnızca görev türünü bilen bir puan da geçiyor (0,89). Hedefi değiştirmiyorum, ama ana tabloda bu taban değeri de yanında vereceğim.
 
 **4. aşamadan sonra (23 Aralık):** Sayısal sorulardaki fark da modelden değil, düşünmekten geliyormuş. Küçük model düşününce 95,5 puan alıyor, büyük model 93,3 ([rapor](../reports/olcumler/2026-12-23-1.3-dusunme-kipi/README.md)). Yani soru seti iki modeli hiçbir pakette ayırmıyor. A'daki denemede büyük model, düşünen küçük modelle karşılaştırılmalı ve 10 puanlık koşul bu fark için aranmalı. Deneme böylece 720 yerine 1.080 çağrı olur.
+
+**Yeni katmanlardan sonra (25 Aralık):** Val'de büyük modelin gerçekten gerektiği soru 239'da 7. A önerim güçlendi: soru seti böyle kalırsa RQ1 fiilen "küçük model ne zaman düşünmeli?" sorusuna iner ([rapor](../reports/olcumler/2026-12-24-1.4-orta-katman/README.md)).
 
 Notun: …
 
@@ -156,5 +160,21 @@ Notun: …
 RQ1'in ölçütleri (en çok 3 puan kayıp, en az %40 ucuz) üç seçenekte de aynı kalır. **24 Aralık: A uygulanıyor.** Seçeneği sen adıyla işaretlemedin. Kararı sorduğum mesaja "sormadan devam et diyorum, sen yine de soruyorsun" diye yanıt verdiğin için kendi önerimle ilerledim. Vazgeçersen test dondurulana kadar (10 Şubat) "12. karar B" ya da "12. karar C" yazman yeterli; eski katmanların tabloları ve ayarları duruyor.
 
 10 Ocak'a kadar karar verirsen yargıç asıl puanlamaya başlamadan her şey hazır olur. Zaman kaybetmemek için A'da gereken yanıtları ücretsiz kotadan topladım, 24 Aralık'ta bitti. Kod, ayarlar ve tablo planı da hazır ([kurallar](../superpowers/specs/2026-12-23-middle-tier-design.md)). B'yi seçersen aynı yanıtlar tekrar oynaklığını ölçmeye yarar.
+
+Notun: …
+
+## 13. Testte soru başına bir yanıt mı, üç yanıtın ortalaması mı puanlansın?
+
+Testte her soru üç kez sorulacak, ama tablolar yalnızca ilk yanıtı puanlıyor. Test tasarımının kuralı, üç yanıtın ortalaması gücü en az 5 puan artırırsa bunu önermekti. Önceki katmanlarda artış 3,5–4,4 puandı. Yeni katmanlarda sınırı geçti ([rapor, bölüm 4](../reports/olcumler/2026-12-24-1.4-orta-katman/README.md)):
+
+| Politika B1 ile eşitse testte geçme olasılığı | İlk yanıt | Üç yanıtın ortalaması |
+| :--- | ---: | ---: |
+| Basit görev türü kuralı | %68 | %76 |
+| B3c | %75 | %83 |
+
+- [ ] **A (önerim).** Üç yanıtın ortalaması puanlansın, ilk yanıtın sonucu da yanında verilsin. Ek model çağrısı yok. Yanlış geçme riski aynı kalıyor (%3 dolayında). Tablo kodunu değiştirir, train ve val'de denerim. `PREREG.md`'ye test açılmadan tarihli bir not eklerim.
+- [ ] **B.** İlk yanıt kalsın. Ön kayıt değişmez, ama testin sonuçsuz kalma olasılığı daha yüksek.
+
+31 Ocak'a kadar karar verirsen test dondurulmadan yetişir. Karar gelmezse kayıtlı kural (B) geçerli kalır.
 
 Notun: …

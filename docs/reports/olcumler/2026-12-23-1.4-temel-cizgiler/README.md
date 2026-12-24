@@ -1,5 +1,7 @@
 # Faz 1.4 — Temel çizgiler ve tek komutla yeniden üretim
 
+> **Önceki katman tanımı (25 Aralık 2026).** Buradaki orta katman düşünmeyen `qwen3.8-flash-next`. RQ1'in orta katmanı artık düşünen `gemma-4-31b`; güncel tablolar [yeni raporda](../2026-12-24-1.4-orta-katman/README.md).
+
 **Tarih:** 2026-12-23. **Kapsam:** `TR-RouteBench` train ve val. Test bölümü açılmadı, `PREREG.md` değişmedi. Bütün puanlar kayıtlı yanıtlardan hesaplandı; yalnızca embedding fiyatını görmek için altı kısa deneme çağrısı yapıldı. Düşünen küçük ve orta model ile düşünmeyen büyük modelin yanıtları 4. aşamada toplandı. Politikalar ve okuma kuralları, sayılar görülmeden [protokolde](../../../superpowers/specs/2026-12-23-baselines-reproduce-design.md) sabitlendi.
 
 **En güçlü rakip bir yönlendirici değil: her soruyu düşünen küçük modele göndermek.** Bu satır 4. aşamada eklendi. 89,40 puan alıyor, B1'den %91,5 ucuz ve iki ölçütü de karşılıyor. Bugünkü yönlendiricilerden puanı bundan yüksek olan yok, bundan ucuz olan tek yönlendirici ise 11,7 puan geride. Ne anlama geldiği [1.3 raporunda](../2026-12-23-1.3-dusunme-kipi/README.md).

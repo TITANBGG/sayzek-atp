@@ -1,5 +1,7 @@
 # Faz 1 — Sonuçların düzeltilmiş altınlarla yeniden hesabı (1.1, 1.4–1.7)
 
+> **Önceki katman tanımı (25 Aralık 2026).** Orta katman değişti; güncel tablolar [yeni raporda](../2026-12-24-1.4-orta-katman/README.md).
+
 **Tarih:** 2026-12-23. **Kapsam:** `TR-RouteBench` train ve val. Test bölümü açılmadı, yeni model çağrısı yapılmadı, `PREREG.md` değişmedi.
 
 17–20 Aralık sonuçları, 55 yanlış sayısal altın içeren `v1_draft4` ile hesaplanmıştı. Aynı hesaplar [düzeltilmiş sürümle](../2026-12-23-1.3-sayisal-altin-duzeltme/README.md) (`numfix2`) yinelendi. Adımlar ve ölçütler, sayılar görülmeden [protokolde](../../../superpowers/specs/2026-12-23-numfix2-recompute-design.md) sabitlendi.

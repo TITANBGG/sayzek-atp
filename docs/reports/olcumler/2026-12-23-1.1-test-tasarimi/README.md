@@ -1,5 +1,7 @@
 # Faz 1 — Test tasarımı: güç, boyut ve güven aralığı (1.1)
 
+> **Önceki katman tanımı (25 Aralık 2026).** Orta katman değişince test aynı protokolle yeniden benzetildi. Güç düştü (kuralda %80'den %68'e, B3c'de %79'dan %75'e) ve soru başına üç yanıt artık öneriliyor: [yeni rapor, bölüm 4](../2026-12-24-1.4-orta-katman/README.md).
+
 **Tarih:** 2026-12-23. **Kapsam:** `TR-RouteBench` train ve val. Test bölümü açılmadı, model çağrısı yapılmadı, `PREREG.md` değişmedi.
 
 Test bölümü tek kez koşulacak, bu yüzden tasarımının yeterli olup olmadığı önceden bilinmeli. Test koşusu, train ve val'in puanlanan 1.358 sorusundan şablon grupları çekilerek 20.000 kez benzetildi. Kurallar simülasyondan önce [protokole](../../../superpowers/specs/2026-12-23-test-design-design.md) yazıldı.
