@@ -136,7 +136,7 @@ uv run python -m scripts.power_simulation simulate @ortak --out-of-fold "$t-guc/
 
 ## Doğrulayamadıklarım
 
-- Yönlendiricinin yeni katmanlarla gerçek ağ geçidindeki davranışı. [Kayıtlı canlı koşu](../../../superpowers/specs/2026-12-17-t02-design.md) sürüyor, sonucu ayrı raporda.
+- Simülatörle canlı ağ geçidinin uyumu. [Kayıtlı canlı koşuda](../2026-12-25-1.7-t02-orta-katman/README.md) yönlendirme doğru çalıştı, ama ±3 ölçütü 0,18 puanla tutmadı.
 - Test bölümündeki gerçek yayılım. Benzetim yalnızca T03 raporundaki şablon grubu sayılarını kullanıyor.
 - Düzeltilmiş altınlarla (T senaryosu) yeni katmanların gücü. Bu hesap yalnızca resmî altınlarla yapıldı.
 

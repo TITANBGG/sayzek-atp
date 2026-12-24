@@ -79,7 +79,7 @@ A seçilirse, bu sırayla:
 7. Ağ geçidinin varsayılan katman kaydını yeni dosyaya çevir, yönlendiriciyi yeniden dışa aktar. `configs/models.yaml` eski deneyler için durur.
 8. T02'yi yalnızca B3c için, yeni katmanlarla bir kez yinele: 239 val sorusu gerçek ağ geçidinden geçer. T02 simülatörün doğru hesapladığını bugünkü katmanlarla gösterdi, ama düşünen orta katman ağ geçidinde gerçek yanıtlarla hiç denenmedi. `t02_online.py` buna hazır: aynı modeli kullanan iki katmanı isteğin düşünme ayarından ayırıyor. 244 val sorusunda, üç politikayla ve sahte sunucuya karşı denendi, 732 isteğin hepsi beklenen gövdeyle gitti. Canlı koşudan önce betikteki sabitler yenilenmeli: yönlendirici dosyası ve özeti, soru sayısı (239), cascade eşiği ve sıcaklıkları, yeni katman kaydı, çıktı klasörü.
 
-**Durum (25 Aralık).** 1–7. adımlar yapıldı. Tablolar ve güç hesabı [raporda](../../reports/olcumler/2026-12-24-1.4-orta-katman/README.md). Yargıcın sayfası 3.528 yanıtla hazır, yargıca çağrı yapılmadı. Test günü provası val sorularıyla yinelendi: yedi CSV dosyası yayımlanan tablolarla bayt bayt aynı, toplayıcı 2.763 yanıtın hepsini depoda buldu. 8. adımın canlı koşusu sürüyor.
+**Durum (25 Aralık).** Adımların hepsi yapıldı. Tablolar ve güç hesabı [raporda](../../reports/olcumler/2026-12-24-1.4-orta-katman/README.md). Yargıcın sayfası 3.528 yanıtla hazır, yargıca çağrı yapılmadı. Test günü provası val sorularıyla yinelendi: yedi CSV dosyası yayımlanan tablolarla bayt bayt aynı, toplayıcı 2.763 yanıtın hepsini depoda buldu. 8. adım da bitti: yönlendirme doğru çalıştı, ama ±3 uyum ölçütü 0,18 puanla tutmadı ([rapor](../../reports/olcumler/2026-12-25-1.7-t02-orta-katman/README.md)).
 
 ## Bu belge yazılırken bilinenler
 
