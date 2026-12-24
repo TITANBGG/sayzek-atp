@@ -128,6 +128,19 @@ Val, 239 soru, ilk yanıt; maliyet bu soruların toplamı. Ölçütler `PREREG.m
 - **Aralıklar.** 295 bağımsız bileşen 10.000 kez yeniden örneklendi.
 - **Yeniden üretim.** `uv run python scripts/reproduce.py --out-dir runs/<yeni-klasör>` bu sayıları da üretir: [kollar](../2026-12-23-1.4-temel-cizgiler/tablolar/thinking_arms.csv), [farklar](../2026-12-23-1.4-temel-cizgiler/tablolar/thinking_contrasts.csv), [politikalar](../2026-12-23-1.4-temel-cizgiler/tablolar/policies.csv).
 
+## 8. Karşılaştırma paketinin yanıtları (24 Aralık eki)
+
+Karşılaştırma paketinin 392 train ve val sorusunda öteki kipin yanıtları da tamamlandı. **Puanları henüz yok**, yargıcı bekliyorlar (dosya [17](../../../proje-sahibi/17-comparison-yargic-kararlari.md)). Yukarıdaki sonuçların hiçbiri bu yanıtlarla değişmedi.
+
+| Kol | Yanıt | Token sınırı | Sınırda kesilen | Boş | Ortalama çıktı token |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Küçük, düşünerek | 392 / 392 | 4.096 | 0 | 0 | 461 |
+| Orta, düşünerek | 392 / 392 | 4.096 | 2 | 1 | 588 |
+| Büyük, düşünmeden | 392 / 392 | 1.024 | 1 | 0 | 298 |
+
+- **1.024 token sınırı yetti.** 256 token sınırıyla ilk 116 yanıtın 56'sı kesilmişti, yeni sınırla 392 yanıtın 1'i kesildi.
+- **Yargıç adımı bu yanıtlarla çevrimdışı denendi.** Kör sayfalar eksiksiz çıktı: büyük model için 392, küçük ve orta için 784 satır. Büyük modelin sayfasını Mistral Large 4'e puanlatmanın tek denemelik üst sınırı 1,31 $. Yargıca çağrı yapılmadı.
+
 ## Uyarılar
 
 - **Bu sonuç bu soru setine ait.** Dört paketin cevapları kısa ve denetlenebilir. Karşılaştırma paketi (trafik ağırlığının %22'si) hesapta yok, puanlarını yargıç verecek. Büyük model orada ya da daha zor sorularda öne geçebilir.
@@ -139,7 +152,7 @@ Val, 239 soru, ilk yanıt; maliyet bu soruların toplamı. Ölçütler `PREREG.m
 ## Doğrulayamadıklarım
 
 - Yeni kolların tekrar oynaklığı. Soru başına tek yanıt var; aralıklar bunu içeriyor ama ayrı ölçülmedi.
-- Düşünen küçük modelin karşılaştırma paketindeki başarısı. Yanıtlar toplanıyor, puanlar yargıcı bekliyor.
+- Düşünen küçük modelin karşılaştırma paketindeki başarısı. Yanıtlar toplandı (8. bölüm), puanlar yargıcı bekliyor.
 
 ## Test edilmeyen varsayımlar
 
