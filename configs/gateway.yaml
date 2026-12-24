@@ -23,6 +23,7 @@ routing:
   router_path: "runs/router-numfix2-20261223/router.json"
   fallback_tier: "large"
   embed_timeout_ms: 730
+  max_embed_tokens: 4096 # longer text is not embedded; it goes to fallback_tier
 
 api_keys:
   - key_env: "SAYZEK_DEMO_API_KEY"

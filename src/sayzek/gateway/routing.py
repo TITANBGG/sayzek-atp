@@ -21,7 +21,7 @@ from sayzek.router import (
 )
 from sayzek.router.types import DEFAULT_TIER_ORDER
 from sayzek.telemetry import StageTimer
-from sayzek.tokens import estimate_request_input_tokens
+from sayzek.tokens import estimate_request_input_tokens, upper_token_estimate
 
 AUTO_MODEL = "sayzek-auto"
 logger = logging.getLogger(__name__)
@@ -34,6 +34,29 @@ class RoutingConfig(BaseModel):
     router_path: Path = Path("runs/router-numfix2-20261223/router.json")
     fallback_tier: Literal["small", "medium", "large"] = "large"
     embed_timeout_ms: int = Field(default=730, gt=0)
+    # Upper estimate. The call is not charged to the key, so its size is bounded. The longest
+    # train/val prompt is 1,459 tokens; the router was never measured on longer text.
+    max_embed_tokens: int = Field(default=4096, gt=0)
+
+
+def last_user_text(messages: list[Any]) -> str | None:
+    """Return the text of the last user message; None when it has none or is not text only."""
+    last = next(
+        (m for m in reversed(messages) if isinstance(m, dict) and m.get("role") == "user"), {}
+    )
+    content = last.get("content")
+    if isinstance(content, str):
+        return content
+    if not isinstance(content, list) or not content:
+        return None
+    texts: list[str] = []
+    for part in content:
+        if not isinstance(part, dict) or part.get("type") != "text":
+            return None
+        if not isinstance(part.get("text"), str):
+            return None
+        texts.append(part["text"])
+    return "\n".join(texts)
 
 
 class AutomaticRouter:
@@ -92,17 +115,16 @@ class AutomaticRouter:
         fallback: str = self.config.fallback_tier
         if fallback not in eligible:
             fallback = eligible[-1]
-        reason = "load"
-        if self.router is not None:
+        query = last_user_text(payload["messages"])
+        if self.router is None:
+            reason = "load"
+        elif query is None:
+            reason = "content"
+        elif upper_token_estimate(query) > self.config.max_embed_tokens:
+            reason = "too_long"
+        else:
             reason = "embedding"
             try:
-                query = next(
-                    m["content"]
-                    for m in reversed(payload["messages"])
-                    if isinstance(m, dict)
-                    and m.get("role") == "user"
-                    and isinstance(m.get("content"), str)
-                )
                 with timer.stage("embed"):
                     async with asyncio.timeout(self.config.embed_timeout_ms / 1000):
                         vector = await self.embedder.embed(query)
