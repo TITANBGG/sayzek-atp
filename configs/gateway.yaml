@@ -16,7 +16,8 @@ telemetry_path: "runs/gateway-telemetry.jsonl"
 # (glm-5.3, 524288 tokens) x <=4 chars/token x <=2 UTF-8 bytes per Turkish char; see ADR-001.
 max_request_bytes: 4194304
 
-# Local alias only. Incompatible with cascade and cache. No upstream auto model.
+# Local alias only. Incompatible with cascade. With the cache on, the cache is asked first and only
+# its misses are routed. No upstream auto model.
 routing:
   enabled: false
   router_path: "runs/router-numfix2-20261223/router.json"

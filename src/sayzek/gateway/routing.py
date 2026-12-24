@@ -1,6 +1,7 @@
 """Opt-in, capability-aware selection for the local OpenAI model alias."""
 
 import asyncio
+import hashlib
 import json
 import logging
 from pathlib import Path
@@ -46,8 +47,11 @@ class AutomaticRouter:
         self.embedder = embedder
         self.router: BaseRouter | None = None
         self.label = ""
+        self.digest = ""  # of the router file; part of the cache scope of routed requests
         try:
-            raw = json.loads(config.router_path.read_bytes())
+            content = config.router_path.read_bytes()
+            self.digest = hashlib.sha256(content).hexdigest()
+            raw = json.loads(content)
             features = raw.get("feature_mode", "embedding")
             if tuple(raw["tier_order"]) != DEFAULT_TIER_ORDER or features != "embedding":
                 raise ValueError("Incompatible model")

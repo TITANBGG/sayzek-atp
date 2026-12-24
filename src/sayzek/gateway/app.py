@@ -526,7 +526,8 @@ class _CacheHook:
     def fill_timings(self, timings: StageTimings) -> None:
         """Copy embedding and search latency into the stage timings."""
         if self.lookup is not None:
-            timings.embed = self.lookup.embed_ms
+            if self.lookup.embed_ms is not None:  # a routed miss has embedded once more
+                timings.embed = (timings.embed or 0.0) + self.lookup.embed_ms
             timings.search = self.lookup.search_ms
 
     def skip_write(self, why: str) -> None:
@@ -618,6 +619,24 @@ def _open_cache_store(runtime: GatewayRuntimeConfig) -> VectorStore | None:
     return store
 
 
+def _routed_revision(runtime: GatewayRuntimeConfig, router_digest: str) -> str:
+    """Stand-in for the model revision in the cache scope of `sayzek-auto` requests.
+
+    The tier is unknown at lookup time, so everything that decides which tier answers and how is
+    hashed: a new router, tier model or tier setting only causes misses, never an old answer.
+    """
+    parts = [
+        router_digest,
+        runtime.routing.fallback_tier,
+        runtime.default_body,
+        [
+            [m.tier, m.id, m.revision, m.upstream_model, m.extra_body, m.max_output_tokens]
+            for m in runtime.models
+        ],
+    ]
+    return hash_text(json.dumps(parts, ensure_ascii=False, sort_keys=True))
+
+
 def create_app(
     config: GatewayRuntimeConfig | None = None,
     upstream_client: UpstreamClient | None = None,
@@ -629,8 +648,8 @@ def create_app(
     runtime = config or load_runtime_config()
     by_tier = {m.tier: m for m in runtime.models}
     if runtime.routing.enabled:
-        if runtime.cascade.enabled or runtime.cache.enabled:
-            raise ValueError("Routing cannot run with cascade or cache")
+        if runtime.cascade.enabled:
+            raise ValueError("Routing cannot run with cascade")
         if (
             set(by_tier) != set(DEFAULT_TIER_ORDER)
             or len(runtime.models) != 3
@@ -665,6 +684,7 @@ def create_app(
             },
             embedder or UpstreamEmbedder(upstream, model="qwen3-embedding-8b"),
         )
+    routed_revision = _routed_revision(runtime, router.digest) if router else ""
     cascade_engine: CascadeEngine | None = None
     if runtime.cascade.enabled:
         tier_models = {m.tier: m for m in runtime.models}
@@ -785,17 +805,7 @@ def create_app(
         is_stream = bool(raw_body.get("stream", False))
         route_hint = f"passthrough:{agent_step}" if agent_step else "passthrough"
         timer = StageTimer(clock=now)
-        route_scores = None
-        if router and model_id == AUTO_MODEL:
-            tier, route_hint, route_scores = await router.select(raw_body, timer, agent_step)
-            model_info = by_tier[tier]
-            raw_body["model"] = model_info.id
-            if (
-                not any(raw_body.get(k) for k in _TOKEN_LIMIT_FIELDS)
-                and model_info.max_output_tokens
-            ):
-                raw_body["max_tokens"] = model_info.max_output_tokens
-        assert model_info is not None
+        route_scores: dict[str, float] | None = None
         hook = _CacheHook()
 
         async def _serve_cache_hit(
@@ -823,6 +833,17 @@ def create_app(
             return _cached_response(response_json, stream=is_stream)
 
         async def _dispatch(payload: dict[str, Any]) -> JSONResponse | StreamingResponse:
+            nonlocal model_info, route_hint, route_scores
+            if model_info is None:  # `sayzek-auto`: route only what the cache did not answer
+                assert router is not None
+                tier, route_hint, route_scores = await router.select(payload, timer, agent_step)
+                model_info = by_tier[tier]
+                payload = {**payload, "model": model_info.id}
+                if (
+                    not any(payload.get(k) for k in _TOKEN_LIMIT_FIELDS)
+                    and model_info.max_output_tokens
+                ):
+                    payload["max_tokens"] = model_info.max_output_tokens
             if cascade_engine is not None:
                 return await _handle_cascade_completion(
                     request=request,
@@ -984,8 +1005,8 @@ def create_app(
                 tenant=policy.tenant,
                 user_hash=hash_text(policy.key),
                 role=policy.role,
-                model_id=model_info.id,
-                model_revision=model_info.revision,
+                model_id=model_id,
+                model_revision=model_info.revision if model_info else routed_revision,
             )
             if hook.request.eligible:
                 async with semantic_cache.flight(hook.request) as flight:
