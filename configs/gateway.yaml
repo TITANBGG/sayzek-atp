@@ -20,7 +20,7 @@ max_request_bytes: 4194304
 # its misses are routed. No upstream auto model.
 routing:
   enabled: false
-  router_path: "runs/router-numfix2-20261223/router.json"
+  router_path: "runs/router-orta-katman-20261225/router.json"
   fallback_tier: "large"
   embed_timeout_ms: 730
   max_embed_tokens: 4096 # longer text is not embedded; it goes to fallback_tier

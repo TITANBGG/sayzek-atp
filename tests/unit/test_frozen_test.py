@@ -53,7 +53,7 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.mark.parametrize(
     ("test_run", "known_run", "tiers"),
     [
-        ("test-think", "draft4-trainval-think", ("small", "medium", "large")),
+        ("test-think", "draft4-thinking-middle", ("small", "medium", "large")),
         ("test-large-off", "draft4-numfix2-thinking-flip-comparison-1024", ("large",)),
     ],
 )
@@ -65,7 +65,8 @@ def test_the_test_is_asked_like_train_and_validation(
 
     def keys(name: str) -> list[str]:
         path = ROOT / "configs" / "experiments" / f"routebench-v1-{name}.yaml"
-        run = build_store_context(path, ROOT / "configs" / "models.yaml", Path("unused"))
+        models = ROOT / load_yaml_config(path)["models_config"]
+        run = build_store_context(path, models, Path("unused"))
         return [
             resolve_output_key(
                 item=question,
@@ -86,6 +87,20 @@ def test_the_test_is_asked_like_train_and_validation(
     assert config["data_path"] == TEST.as_posix()
     assert config["experiment_id"] == f"routebench-v1-{test_run}"
     assert config["collect"] == known["collect"]
+
+
+def test_the_test_plan_uses_the_tiers_of_the_registered_test_run() -> None:
+    """Decision 12: prices, labels and answers must all belong to the same middle tier."""
+    plan = load_yaml_config(ROOT / "configs" / "reproduce" / "faz1-test.yaml")
+    run = load_yaml_config(ROOT / "configs" / "experiments" / "routebench-v1-test-think.yaml")
+    models = run["models_config"]
+    assert models == "configs/models-thinking-middle.yaml"
+    assert plan["store"]["models"] == models
+    assert f"--models {models}" in plan["variables"]["routing"]
+    assert f"--models {models}" in plan["steps"]["inputs"]["run"]
+    train = "configs/experiments/routebench-v1-draft4-thinking-middle.yaml"
+    assert plan["store"]["experiments"][train]["repeats"] == 3
+    assert not [path for path in plan["inputs"] if "numfix2-20261223/oracle" in path]
 
 
 # --- freeze ------------------------------------------------------------------------

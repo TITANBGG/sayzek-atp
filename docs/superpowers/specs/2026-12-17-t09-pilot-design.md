@@ -67,7 +67,7 @@ uv sync --all-groups --extra pilot --extra t09 --frozen
 uv run pytest tests/unit/test_t09_tasks.py tests/unit/test_t09_pilot.py tests/unit/test_t09_labels.py --no-cov -q
 ```
 
-İlk terminalde maskeleme açıkken `uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000` çalıştırılır. Ayrı akışlar için ayrı telemetri yolları kullanılır. İkinci terminalde yalnız yerel istemci anahtarı gerekir. Aşağıdaki asıl pilot komutları **yalnız yazılı onaydan sonra** uygulanır. Her iki rol için de `medium` kullanan iki görevlik duman kipi varsayılandır.
+İlk terminalde maskeleme açıkken `uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000` çalıştırılır. Ağ geçidi 25 Aralık'tan beri varsayılan olarak yeni orta katmanla açılıyor, pilot ise eski katmanlarla kayıtlı. Bu yüzden aynı terminalde önce `$env:SAYZEK_GATEWAY_MODELS = 'configs/models.yaml'` yazılır. Ayrı akışlar için ayrı telemetri yolları kullanılır. İkinci terminalde yalnız yerel istemci anahtarı gerekir. Aşağıdaki asıl pilot komutları **yalnız yazılı onaydan sonra** uygulanır. Her iki rol için de `medium` kullanan iki görevlik duman kipi varsayılandır.
 
 ```powershell
 $ms = "runs/t09-ms-20270108"

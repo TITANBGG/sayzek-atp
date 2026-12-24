@@ -10,7 +10,7 @@ Zincirin tamamı 23 Aralık'ta denendi: val soruları test yerine geçti ve ayn�
 
 | Son gün | Ne bitmiş olmalı | Kim |
 | :--- | :--- | :--- |
-| 10 Ocak | D1 ve D2'nin dolu dosyaları gelmiş. Orta katmanın modeli seçilmiş ([12. karar](../proje-sahibi/21-ertelenen-kararlar.md)) | Sen |
+| 10 Ocak | D1 ve D2'nin dolu dosyaları gelmiş | Sen |
 | 31 Ocak | [21 numaralı dosyadaki](../proje-sahibi/21-ertelenen-kararlar.md) 1–4., 10. ve 11. kararlar, [19](../proje-sahibi/19-test-boyutu-karsilastirma-karari.md) ve [16](../proje-sahibi/16-test-boyutu-karari.md), yargıç kararları ([17](../proje-sahibi/17-comparison-yargic-kararlari.md)) | Sen |
 | 7 Şubat | Train ve val karşılaştırma puanları, son veri sürümü, test altınlarının denetimi (2. karar) | Ben, denetimi ayrı bir oturum |
 | 10 Şubat Çarşamba | Dondurma, ön kayıt notu, etiket (1–3. adımlar) | Notu ben yazarım, onay ve etiket senden |
@@ -19,7 +19,7 @@ Zincirin tamamı 23 Aralık'ta denendi: val soruları test yerine geçti ve ayn�
 | 17 Şubat | Açılış ve tablolar (6. adım) | Ben |
 | 26 Şubat | Rapor | Birlikte |
 
-Toplama, etiketin ertesi günü başlar ve gece gündüz sürer. 10.584 çağrının tahmini süresi tek sırada 43,6 saat, iki sırada bunun yaklaşık yarısı. Dört gün yetmezse açılışla rapor arasındaki dokuz günlük pay kullanılır.
+Toplama, etiketin ertesi günü başlar ve gece gündüz sürer. 10.584 çağrının tahmini süresi tek sırada yaklaşık 61, iki sırada 31 saat (orta katman 24 Aralık'tan beri düşünen `gemma-4-31b`). Dört gün yetmezse açılışla rapor arasındaki dokuz günlük pay kullanılır.
 
 ## Başlamadan önce
 
@@ -38,7 +38,7 @@ $tablo = 'runs/<tabloların çıktı klasörü>'
 $karar = "$tablo/decisions/finalist.json"
 $ozet = (Get-FileHash $karar).Hash.ToLower()
 
-uv run python -m scripts.export_finalist --data <son veri> --split-manifest <son bölünme dosyası> --labels <son etiketler> --release-items-dir "$tablo/inputs/items" --embeddings "$tablo/inputs/embeddings.jsonl" --embedding-manifest "$tablo/inputs/embedding_manifest.json" --finalist $karar --finalist-sha256 $ozet --out-dir runs/router-<sürüm>
+uv run python -m scripts.export_finalist --data <son veri> --split-manifest <son bölünme dosyası> --labels <son etiketler> --release-items-dir "$tablo/inputs/items" --embeddings "$tablo/inputs/embeddings.jsonl" --embedding-manifest "$tablo/inputs/embedding_manifest.json" --finalist $karar --finalist-sha256 $ozet --config configs/experiments/routebench-v1-draft4-thinking-middle.yaml --models configs/models-thinking-middle.yaml --out-dir runs/router-<sürüm>
 ```
 
 ## 1. Test dosyasını dondur
@@ -85,7 +85,7 @@ Etiketten sonra kod değişirse açılış reddedilir. Bu yüzden koşu, etiketi
 git worktree add ..\SayzekProje-rq1 -b docs/rq1-test-sonucu prereg-rq1-2027-02-10
 Set-Location ..\SayzekProje-rq1
 $ana = '..\SayzekProje'
-foreach ($k in 'store-v1', 'release', 'oracle-labels-v1draft4-numfix2-20261223') {
+foreach ($k in 'store-v1', 'release', 'oracle-labels-v1draft4-orta-katman-20261224') {
     robocopy "$ana\runs\$k" "runs\$k" /E /R:1 /W:1 /NFL /NDL /NP
 }
 uv run python -m scripts.frozen_test check --tag prereg-rq1-2027-02-10
@@ -98,7 +98,7 @@ uv run python scripts/collect_resilient.py configs/experiments/routebench-v1-tes
 uv run python scripts/collect_resilient.py configs/experiments/routebench-v1-test-large-off.yaml --env-file "$ana\.env" --tiers large --wait-for-quota-reset
 ```
 
-İlki soru başına 9 yanıt toplar (1.176 soruda 10.584 çağrı, yaklaşık 5,4 milyon ağırlıklı token). İkincisi ön kaydın istediği "düşünmesi kapalı B1" satırı için soru başına tek yanıt. Kesilirse aynı komut kaldığı yerden sürer.
+İlki soru başına 9 yanıt toplar (1.176 soruda 10.584 çağrı, yaklaşık 6,7 milyon ağırlıklı token). İkincisi ön kaydın istediği "düşünmesi kapalı B1" satırı için soru başına tek yanıt. Kesilirse aynı komut kaldığı yerden sürer.
 
 ## 5. Puan için gerekenleri hazırla
 

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 import yaml
 from scripts import reproduce
 from scripts.faz1_val_analysis import build_store_context
 from scripts.rq1_table import thinking_small
 
+from sayzek.gateway.app import load_runtime_config
 from sayzek.sim import RouteItem
 from sayzek.sim.b0_b1 import load_tier_pricing, resolve_output_key
 
@@ -71,6 +73,19 @@ def test_only_the_middle_tier_differs_from_todays_registry() -> None:
 def test_tables_know_which_policy_is_the_thinking_small_model() -> None:
     assert thinking_small(load_tier_pricing(_TODAY[1])) == "B0_small_thinking_on"
     assert thinking_small(load_tier_pricing(_PROPOSED[1])) == "always_medium"
+
+
+def test_gateway_serves_the_new_tiers_unless_told_otherwise(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.chdir(_ROOT)
+    monkeypatch.delenv("SAYZEK_GATEWAY_MODELS", raising=False)
+    ids = [model.id for model in load_runtime_config().models]
+    assert ids == ["gemma-4-31b", "gemma-4-31b-thinking", "glm-5.3"]
+    # The RQ4 pilot was registered with the old middle tier.
+    monkeypatch.setenv("SAYZEK_GATEWAY_MODELS", "configs/models.yaml")
+    ids = [model.id for model in load_runtime_config().models]
+    assert ids == ["gemma-4-31b", "qwen3.8-flash-next", "glm-5.3"]
 
 
 def test_plan_reads_only_train_and_validation_and_builds_its_own_labels() -> None:
