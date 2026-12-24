@@ -14,7 +14,8 @@ Değişmeyenler: sorular, altınlar, puanlayıcı, trafik ağırlıkları, `PRER
 
 ## Yanıtlar
 
-- Gereken yeni yanıt: düşünen küçük modelin 1.750 train ve val sorusunda soru başına üç yanıtı. İlki toplandı ya da toplanıyor, kalan ikisi `configs/experiments/routebench-v1-draft4-numfix2-thinking-small-r3.yaml` ile alınır.
+- Gereken yeni yanıt: düşünen küçük modelin 1.750 train ve val sorusunda soru başına üç yanıtı. İlk yanıtlardan sonraki ikisi `configs/experiments/routebench-v1-draft4-numfix2-thinking-small-r3.yaml` ile alındı.
+- **Toplama 24 Aralık'ta bitti.** 5.250 yanıtın hepsi depoda. `l1_inputs check-store` tablo planının istediği 13.580 yanıtı da buldu, ortak özetleri `551ac1ea82630da47302f617ee06d2f8c2674e0df8e006e2d8b354df6c349c75`. Plandaki `TODO` değerleri karardan sonra bununla dolar. Puan ve etiket hesaplanmadı.
 - Depo anahtarı isteğin içeriğinden hesaplandığı için aynı yanıtlar `medium` katmanının yanıtı olarak da bulunur. Tekrar toplamak gerekmez. Bir test üç tekrarın anahtarlarını karşılaştırıyor, 272 gerçek soruda da denendi.
 
 ## Etiketler
@@ -34,7 +35,7 @@ Ayarların hiçbiri val'e bakılarak seçilmez. Her politika bugünkü yöntemiy
 | B4, cascade | Sıcaklıklar ve eşik train'de aynı yöntemle yeniden bulunur. Orta basamağın güveni yalnızca cevabın token'larından hesaplanır |
 | Oracle, rastgele karşılıklar | Tanımları aynı |
 
-**Cascade'in güveni.** Kayıtlı olasılıklar düşünme token'larını da içeriyor. Cevap, düşünmeyi kapatan son işaretten sonra başlıyor: `gemma-4-31b` için `<channel|>`, `glm-5.3` için `</think>`. Güven bu işaretten sonraki token'lardan hesaplanır, işaret yoksa hepsinden. Düşünürken kesilen yanıtın cevabı yoktur, güveni 0 sayılır ve soru bir üst katmana gider. Toplanan ilk yanıtlarda bu ayrım eksiksiz: kesilen 11 yanıtın hepsi boş, öteki 1.347 yanıtın hepsinde tam bir işaret var. Kural simülatörde ve ağ geçidinde aynı fonksiyonda (`extract_logprob_confidence`); bugünkü katmanlarda hiçbir sayıyı değiştirmedi.
+**Cascade'in güveni.** Kayıtlı olasılıklar düşünme token'larını da içeriyor. Cevap, düşünmeyi kapatan son işaretten sonra başlıyor: `gemma-4-31b` için `<channel|>`, `glm-5.3` için `</think>`. Güven bu işaretten sonraki token'lardan hesaplanır, işaret yoksa hepsinden. Düşünürken kesilen yanıtın cevabı yoktur, güveni 0 sayılır ve soru bir üst katmana gider. Toplanan ilk yanıtlarda bu ayrım eksiksiz: kesilen 11 yanıtın hepsi boş, öteki 1.347 yanıtın hepsinde tam bir işaret var. Üç tekrarda ve karşılaştırma sorularında da öyle: kesilen 35 yanıt boş, öteki 5.215 yanıtta tam bir işaret var. Kural simülatörde ve ağ geçidinde aynı fonksiyonda (`extract_logprob_confidence`); bugünkü katmanlarda hiçbir sayıyı değiştirmedi.
 
 ## Okuma
 

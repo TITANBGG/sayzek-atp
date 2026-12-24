@@ -8,7 +8,6 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 
 | Ne zaman | İş | Dosya |
 | :--- | :--- | :--- |
-| Bu hafta | Yalnızca **#94**'ü birleştir, düğme **Create a merge commit** olsun. #78–#93'ün hepsi onun içinde, GitHub onları da birleştirilmiş sayar ([kural](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges)). *Squash* ya da *rebase* seçilirse bu çalışmaz. Tek tek incelemek istersen sıra numara sırası: önce #79, en son #94 | GitHub |
 | Bu hafta | D1 ve D2'ye altın kontrol kitini ve kalibrasyon sayfalarını ayrı ayrı gönder. İkisi birlikte kişi başına yaklaşık 9–14,5 saat | [22](22-altin-kontrol-kiti.md), [18](18-comparison-kalibrasyon-gonderimi.md) |
 | Bu hafta | `runs/` klasörünü harici diske kopyala. Model yanıtlarının başka kopyası yok | [24](24-yedek.md) |
 | 4 Ocak 2027 | T09 pilotunun eşiklerini, bütçesini ve kör etiketleyicisini belirle | [15](15-t09-pilot.md) |
