@@ -39,6 +39,8 @@ Resmî puanlayıcı doğru bilgiyi veren çıkarım yanıtlarının %11'ini redd
 - [ ] **B.** Belirsiz ve yanlış sorular çıkarılsın. Train ve val'de 1.358 soru 1.151'e iner, test de benzer oranda küçülür. Daha basit, ama geriye daha kolay sorular kalır.
 - [ ] **C.** Hiçbir şey değişmesin, gürültü raporda yazılsın. Bu hâliyle kalite iddiası kurulamaz.
 
+**24 Aralık:** Yanlış sayılan 50 eğitim yanıtını okudum. Ağırlıklandırınca yaklaşık üçte biri model hatası değil, puanlayıcı ya da soru kusuru ([rapor](../reports/olcumler/2026-12-24-3.2-hata-taksonomisi/README.md)). Önerim değişmedi.
+
 Notun: …
 
 ## 4. Soru seti yalnızca sayısal sorularda ayrıştırıyor, ne yapalım?
