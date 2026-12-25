@@ -178,3 +178,15 @@ Testte her soru üç kez sorulacak, ama tablolar yalnızca ilk yanıtı puanlıy
 31 Ocak'a kadar karar verirsen test dondurulmadan yetişir. Karar gelmezse kayıtlı kural (B) geçerli kalır.
 
 Notun: …
+
+## 14. Gecikme nasıl ölçülsün?
+
+Plan, 5–10 eşzamanlı istekle vLLM üzerinde ölçüm istiyor. Eldeki sunucularla yapılamıyor: büyük model Kaggle'a sığmıyor, EVREN en çok iki eşzamanlı istek kabul ediyor. Kayıtlı yanıtlardan hesaplanan sürelerde ölçüt tutuyor ([rapor](../reports/olcumler/2026-12-25-3.3-kayitli-gecikme/README.md)), ama katmanların yanıtları farklı günlerde toplandı.
+
+- [ ] **A (önerim).** Ağ geçidi üzerinden, görev türü kuralı ile büyük model aynı gün sırayla ölçülsün: 1 ve 2 eşzamanlı istek, 20 soru, 5 tekrar, 410 çağrı. Gün farkı ortadan kalkar. 5–10 eşzamanlı yük raporda "ölçülemedi" diye yazılır. Senden iş gerekmez.
+- [ ] **B.** Yalnızca kayıtlı süreler verilsin.
+- [ ] **C.** Kaggle'a sığan başka modellerle 5–10 eşzamanlı ölçüm. Sayılar bizim modellerimize ait olmaz. Hazırlığı benden, çalıştırması senden.
+
+9 Ocak'a kadar yeter.
+
+Notun: …
