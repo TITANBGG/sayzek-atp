@@ -30,6 +30,8 @@ Türkçe sorgular ve çok adımlı ajan hatları için zorluk temelli yönlendir
    uv run sayzek eval collect configs/experiments/pilot-b0-b1-think.yaml --quota-used-today <EVREN_GUNLUK_KULLANILAN_TOKEN>
    ```
 
+Tarayıcıda çalışan demo sayfası: [docs/runbooks/demo.md](docs/runbooks/demo.md).
+
 ## Donmuş Test Kümeleri (SHA-256)
 
 | Veri Kümesi | Sürüm | Dondurma Tarihi | SHA-256 | İlgili Faz |
