@@ -38,6 +38,9 @@ Türkçe sorgular ve çok adımlı ajan hatları için kaliteyi korurken maliyet
 - **RQ3 2×2 Faktöriyel:** Önbellek+Guard `{açık, kapalı}` × Yönlendirici `{açık, kapalı}`, Cascade sabit; parametrik iş yükü üreteciyle 3 tekrar oranında.
 
 ## 5. Faz Zaman Çizelgesi ve SAYZEK Kontrol Noktaları
+
+> **Takvim değişti (25 Aralık 2026).** Süreç 15 Ocak 2027'de bitiyor. Aşağıdaki tarihlerin yerine [25 numaralı dosyadaki](proje-sahibi/25-ocak-takvimi.md) günler geçerli.
+
 | Faz | Tarih Aralığı | SAYZEK Teslimi | Ana Çıktı ve Kapı | Faz Dosyası |
 | :--- | :--- | :--- | :--- | :--- |
 | **Faz 0** | 29 Kas – 18 Ara 2026 | **1. Rapor (18 Ara 2026)** | Kapsam yazılı, katmanlar kilitli, B0/B1 `make reproduce`, RQ2 pilotu, PREREG etiketi | [faz-0.md](phases/faz-0.md) |
