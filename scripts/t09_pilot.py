@@ -26,6 +26,9 @@ type Record = Callable[[Object], Awaitable[None]]
 PILOT = Path("data/t09/pilot_tasks_v1.jsonl")
 SHA256 = "ed60d1fa0ff2219342c22a61d6b40022b4d6aa7246fc21c54a15f5749fc158fb"
 URL = "http://127.0.0.1:8000/v1"
+# The pilot was registered with these tiers. Start its gateway with the same file:
+# `SAYZEK_GATEWAY_MODELS=configs/models.yaml`.
+MODELS = Path("configs/models.yaml")
 
 
 def load_tasks() -> list[Object]:
@@ -233,7 +236,7 @@ async def run(args: argparse.Namespace) -> None:
         raise ValueError("Disable external tracing")
     import_module("langgraph.graph")
     sdk = import_module("openai")
-    config = load_runtime_config()
+    config = load_runtime_config(models_yaml=MODELS)
     if config.cascade.enabled or config.cache.enabled or not config.redact_payloads:
         raise ValueError("Require pass-through and payload redaction")
     key = os.environ["SAYZEK_DEMO_API_KEY"]

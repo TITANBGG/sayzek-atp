@@ -182,8 +182,10 @@ def _comparison(
     }
 
 
-def _validate_rows(rows: Sequence[Obj], items: Mapping[str, RouteItem]) -> dict[str, list[Obj]]:
-    by_policy: dict[str, list[Obj]] = {p: [] for p in POLICIES}
+def _validate_rows(
+    rows: Sequence[Obj], items: Mapping[str, RouteItem], policies: Sequence[str]
+) -> dict[str, list[Obj]]:
+    by_policy: dict[str, list[Obj]] = {p: [] for p in policies}
     seen: set[tuple[str, str]] = set()
     for row in rows:
         policy, item_id = str(row["policy"]), str(row["item_id"])
@@ -357,10 +359,11 @@ def analyze(
     prices: Mapping[str, TierPricing],
     run_summary: Mapping[str, Any],
     n_resamples: int = N_RESAMPLES,
+    policies: Sequence[str] = POLICIES,
 ) -> Obj:
     """Run comparisons 1-6 of the T02 protocol on successful, matched requests only."""
     by_id = {it.item_id: it for it in items}
-    by_policy = _validate_rows(rows, by_id)
+    by_policy = _validate_rows(rows, by_id, policies)
     stopped = run_summary.get("stop") is not None
     return {
         "scorer_version": SCORER_VERSION,
@@ -388,7 +391,7 @@ def analyze(
                 stopped=stopped,
                 n_resamples=n_resamples,
             )
-            for policy in POLICIES
+            for policy in policies
         },
     }
 
@@ -482,10 +485,11 @@ def _read_jsonl(path: Path) -> list[Obj]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    from scripts.t02_online import ROOT, load_inputs
+    from scripts.t02_online import RUNS, load_inputs
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-dir", type=Path, default=ROOT)
+    parser.add_argument("--run", choices=RUNS, default="r2")
+    parser.add_argument("--run-dir", type=Path, help="Default: the folder of the live run")
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument(
         "--corrected-data",
@@ -495,8 +499,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.out_dir.exists():
         parser.error(f"Refusing to reuse existing output directory: {args.out_dir}")
+    args.run_dir = args.run_dir or RUNS[args.run].root
     responses = args.run_dir / "responses.jsonl"
-    data = load_inputs()
+    data = load_inputs(RUNS[args.run])
     items, rows = data.items, _read_jsonl(responses)
     if args.corrected_data is not None:
         items, rows = with_corrected_golds(items, rows, load_route_items(args.corrected_data))
@@ -508,6 +513,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         components=data.components,
         prices=data.ctx.tiers,
         run_summary=json.loads((args.run_dir / "summary.json").read_text(encoding="utf-8")),
+        policies=data.policies,
     )
     result["inputs"] = {
         "run_dir": args.run_dir.as_posix(),

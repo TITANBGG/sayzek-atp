@@ -122,10 +122,11 @@ class GatewayRuntimeConfig(BaseModel):
 
 def load_runtime_config(
     gateway_yaml: Path = Path("configs/gateway.yaml"),
-    models_yaml: Path = Path("configs/models.yaml"),
+    models_yaml: Path | None = None,
 ) -> GatewayRuntimeConfig:
     """Build GatewayRuntimeConfig from GatewaySettings and repository YAML configs."""
     settings = GatewaySettings()
+    models_yaml = models_yaml or settings.gateway_models
     host = settings.gateway_host
     port = settings.gateway_port
     upstream_timeout_s = settings.upstream_timeout_s

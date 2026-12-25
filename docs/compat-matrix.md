@@ -9,7 +9,7 @@ Bu belge, SAYZEK-ATP ağ geçidinin (`src/sayzek/gateway/`) OpenAI uyumlu uç no
 | Uç Nokta | Yöntem | Durum | Not |
 | :--- | :--- | :--- | :--- |
 | `/v1/chat/completions` | `POST` | **Desteklenir** | Akışsız JSON ve SSE streaming (`stream: true`), `tools` / `tool_calls` delta geçişi |
-| `/v1/models` | `GET` | **Desteklenir** | `configs/models.yaml` katman/model kaydını OpenAI `list` formatında döner (`Authorization` zorunlu) |
+| `/v1/models` | `GET` | **Desteklenir** | `configs/models-thinking-middle.yaml` katman/model kaydını (`SAYZEK_GATEWAY_MODELS` ile değişir) OpenAI `list` formatında döner (`Authorization` zorunlu) |
 | `/healthz` | `GET` | **Desteklenir** | Ağ geçidi durumu, `redact_payloads` ve kayıtlı model sayısını döner |
 
 ## İstek Parametreleri ve Başlıklar (`/v1/chat/completions`)
@@ -22,7 +22,7 @@ Bu belge, SAYZEK-ATP ağ geçidinin (`src/sayzek/gateway/`) OpenAI uyumlu uç no
 | `stream_options` | **Gateway tarafından zorlanır** | Akışlı isteklerde `include_usage` her zaman `true` yapılır (istemci `false` gönderse bile), çünkü maliyet ve bütçe `usage` olmadan hesaplanamaz. İstemci, sonda `choices: []` ve `usage` içeren bir chunk alır |
 | `tools`, `tool_choice` | **Desteklenir (pass-through)** | Upstream'e aynen iletilir; SSE `tool_calls` delta parçaları `openai` SDK tarafından eksiksiz birleştirilir |
 | `temperature`, `top_p`, `max_tokens`, `stop`, `seed` | **Desteklenir (pass-through)** | Upstream model sunucusuna iletilir. `max_tokens` / `max_completion_tokens` pozitif tam sayı değilse `400 invalid_value` döner (S4 bütçe rezervasyonu bu değeri kullanır) |
-| `chat_template_kwargs` | **Varsayılan eklenir** | İstemci göndermezse `configs/models.yaml` → `defaults.extra_body` değeri eklenir (EVREN için `enable_thinking: false`); istemcinin değeri asla ezilmez |
+| `chat_template_kwargs` | **Varsayılan eklenir** | İstemci göndermezse katman kaydındaki değer eklenir (EVREN için `enable_thinking: false`, düşünen katmanlarda `true`); istemcinin değeri asla ezilmez |
 | `response_format`, `logprobs`, `top_logprobs` | **Pass-through (modele bağlı)** | Saf geçişte upstream'e aynen iletilir. Cascade açıkken istemci vermemişse `logprobs: true` ve `top_logprobs: 5` eklenir (güven sinyali, ADR-007). Otomatik seçimde `CapabilityFilter` araç, logprob, yapısal çıktı ve bağlam gereksinimlerini denetler. |
 | `Authorization: Bearer <key>` | **Zorunlu** | Eksik/geçersiz anahtarda `401 authentication_error`; kiracı, RPM ve günlük bütçe eşlemesi uygulanır |
 | `X-Agent-Step` | **İsteğe bağlı ipucu** | Zorunlu değildir; gönderilirse telemetride `route_decision` alanına ipucu olarak işlenir. `^[A-Za-z0-9_-]{1,64}$` dışındaki değer yok sayılır (yalnız uzunluğu loglanır, `400` dönülmez; ADR-001) |

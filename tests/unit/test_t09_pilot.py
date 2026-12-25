@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from scripts.t09_pilot import Budget, gateway_chat, load_tasks, run, run_episode
+from scripts.t09_pilot import MODELS, Budget, gateway_chat, load_tasks, run, run_episode
 
 from sayzek.sim.agent_tools import reference_call
 
@@ -134,7 +134,7 @@ async def test_client_uses_loopback_and_stops_on_drift() -> None:
             },
         )
 
-    config = load_runtime_config()
+    config = load_runtime_config(models_yaml=MODELS)
     budget = Budget(5000)
     async with AsyncOpenAI(
         api_key="test",
@@ -156,8 +156,8 @@ async def test_smoke_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     import scripts.t09_pilot as pilot
 
     monkeypatch.setattr(pilot, "PILOT", pilot.PILOT.resolve())
-    config = pilot.load_runtime_config()
-    monkeypatch.setattr(pilot, "load_runtime_config", lambda: config)
+    config = pilot.load_runtime_config(models_yaml=MODELS)
+    monkeypatch.setattr(pilot, "load_runtime_config", lambda models_yaml: config)
     monkeypatch.setenv("SAYZEK_DEMO_API_KEY", "test-local")
     monkeypatch.chdir(tmp_path)
     root = Path("runs/test")

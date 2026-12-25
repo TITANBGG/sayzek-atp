@@ -1,0 +1,13 @@
+policy,gpu_s_per_question,gpu_saving_vs_b1_pct,on_gpu_frontier,needed_ratio_output_only,needed_ratio_price_list,needed_ratio_equal,max_saving_pct
+B0_small,2.76,98.83,yes,0.05,0.30,0.64,100.00
+always_medium,45.61,80.66,yes,1.94,1.85,1.73,100.00
+B1_large,235.78,0.00,no,,,,0.00
+B1_large_thinking_off,21.38,90.93,no,0.00,0.00,0.00,77.54
+B3b_knn_embedding,8.78,96.28,yes,0.34,0.84,1.51,100.00
+B3c_rule_router,36.65,84.45,no,1.50,1.49,1.48,100.00
+B3c_embedding_lr,2.76,98.83,no,0.05,0.60,1.34,100.00
+B3c_two_stage,50.35,78.65,no,1.28,1.75,2.38,84.99
+task_type_rule,25.06,89.37,yes,1.07,1.14,1.23,100.00
+task_type_rule_predicted,25.06,89.37,no,1.07,1.44,1.93,100.00
+B4_cascade,21.60,90.84,yes,0.52,0.72,0.98,94.16
+B6_oracle,65.85,72.07,,0.95,1.09,1.26,77.79

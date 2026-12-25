@@ -55,22 +55,25 @@ Prova yargıcın doğru puanladığını göstermez. Onu D1 ve D2'nin kalibrasyo
 
 ```powershell
 $veri = 'data/routebench/train_val_1750_v1_draft4_numfix2.jsonl'
-$kosu = 'configs/experiments/routebench-v1-draft4-trainval-think.yaml'
-$eski = 'runs/oracle-labels-v1draft4-numfix2-20261223/oracle_labels.jsonl'
+$kosu = 'configs/experiments/routebench-v1-draft4-thinking-middle.yaml'
+$katman = 'configs/models-thinking-middle.yaml'   # 12. karar
+$eski = 'runs/oracle-labels-v1draft4-orta-katman-20261224/oracle_labels.jsonl'
 $cikti = 'runs/comparison-scores'          # yeni klasör
 $surum = '<judge_version>'                 # configs/judge.yaml içindeki, kalibrasyondan geçen sürüm
 
-uv run python -m scripts.export_comparison_labeling_sheet --calibration $veri --config $kosu --require-complete --out "$cikti/sayfa.csv" --key-out "$cikti/sayfa_key.csv"
+uv run python -m scripts.export_comparison_labeling_sheet --calibration $veri --config $kosu --models $katman --require-complete --out "$cikti/sayfa.csv" --key-out "$cikti/sayfa_key.csv"
 
 # Anahtarı yalnızca proje sahibi girer, bkz. docs/proje-sahibi/17
 uv run python -m scripts.run_comparison_judge run --sheet "$cikti/sayfa.csv" --out-root "$cikti/yargic"
 
-uv run python -m scripts.rubric_scores --data $veri --config $kosu --sheet "$cikti/sayfa.csv" --key "$cikti/sayfa_key.csv" --judge-dir "$cikti/yargic/$surum" --out "$cikti/puanlar.json" --labels $eski --labels-out "$cikti/oracle_labels.jsonl"
+uv run python -m scripts.rubric_scores --data $veri --config $kosu --models $katman --sheet "$cikti/sayfa.csv" --key "$cikti/sayfa_key.csv" --judge-dir "$cikti/yargic/$surum" --out "$cikti/puanlar.json" --labels $eski --labels-out "$cikti/oracle_labels.jsonl"
 ```
 
 Yargıç ayarları kalibrasyondakiyle aynı kalmalı. Bu yüzden sayfaları `judge_version` değil `--out-root` ayırır. `budget_usd_cap` her sayfa için ayrı sayılır.
 
-Sonra `configs/reproduce/faz1-trainval.yaml` dosyasında şunlar değişir: etiket dosyasının yolu ve özeti, ana deneyin `packages` listesi (`comparison` eklenir), kayıt sayısı ve `l1_inputs check-store` komutunun yazdığı ortak özet. Tabloları `make reproduce` üretir.
+Bugünkü soru sürümü için sayfa ve anahtarı 25 Aralık'ta hazırlandı: `runs/comparison-scores-orta-katman-20261225/`. 10. karar soruları değiştirirse sayfa yeniden üretilir.
+
+Sonra `configs/reproduce/faz1-trainval-thinking-middle.yaml` dosyasında şunlar değişir: etiket dosyasının yolu ve özeti, ana deneyin `packages` listesi (`comparison` eklenir), kayıt sayısı ve `l1_inputs check-store` komutunun yazdığı ortak özet. Tabloları `make reproduce` üretir.
 
 ### Düşünmesi kapalı B1 satırı
 

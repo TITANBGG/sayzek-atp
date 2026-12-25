@@ -13,6 +13,7 @@ from scripts.t02_online import (
     CAPACITY_MAX_WAIT_S,
     CAPACITY_WAIT_S,
     ROOT,
+    RUNS,
     Budget,
     ObservedUpstream,
     RunInput,
@@ -381,6 +382,36 @@ async def test_only_one_large_call_runs_at_a_time(tmp_path: Path) -> None:
     finally:
         await upstream.aclose()
     assert peak == {"small": 2, "large": 1}
+
+
+async def test_a_run_measures_only_its_policies(tmp_path: Path) -> None:
+    data = fixture(tmp_path, THINKING_MIDDLE)
+    data.policies = ("B3c",)
+
+    def mock(request: httpx.Request) -> httpx.Response:
+        payload = json.loads(request.content)
+        if request.url.path.endswith("/embeddings"):
+            usage = {"prompt_tokens": 2, "total_tokens": 2}
+            body = {"data": [{"embedding": [1.0, 0.0]}], "usage": usage}
+            return httpx.Response(200, json=body)
+        return httpx.Response(200, json=ok_body(data, payload))
+
+    summary = await measure(data, tmp_path / "mock", transport=httpx.MockTransport(mock))
+    assert summary["finished"] == 1 and summary["stop"] is None
+    # The three tiers are still probed, through the gateway without a router.
+    assert [hop["tier"] for hop in summary["probes"]] == ["small", "medium", "large"]
+    lines = (tmp_path / "mock" / "responses.jsonl").read_text("utf-8").splitlines()
+    assert [json.loads(line)["policy"] for line in lines] == ["B3c"]
+
+
+def test_the_run_with_the_new_tiers_is_registered() -> None:
+    old, new = RUNS["r2"], RUNS["orta-katman"]
+    assert old.root == ROOT != new.root
+    assert old.policies == ("B1", "B3c", "B4") and new.policies == ("B3c",)
+    # 239 validation questions have a score today, 244 had one before the corrected golds.
+    assert (old.questions, new.questions) == (244, 239)
+    assert "configs/models-thinking-middle.yaml" in new.inputs
+    assert new.router != old.router and new.router_sha256 != old.router_sha256
 
 
 def test_live_records_go_to_a_new_directory() -> None:

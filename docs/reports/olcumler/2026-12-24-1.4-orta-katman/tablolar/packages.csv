@@ -1,0 +1,6 @@
+package,questions,components,small,medium,large,unsolvable
+extraction,84,21,76,2,0,6
+numeric,67,9,35,28,2,2
+classification,52,13,40,4,1,7
+agent,36,9,30,0,4,2
+all,239,52,181,34,7,17

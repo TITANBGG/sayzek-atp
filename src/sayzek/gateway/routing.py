@@ -31,7 +31,7 @@ class RoutingConfig(BaseModel):
     """Routing stays dormant unless explicitly enabled."""
 
     enabled: bool = False
-    router_path: Path = Path("runs/router-numfix2-20261223/router.json")
+    router_path: Path = Path("runs/router-orta-katman-20261225/router.json")
     fallback_tier: Literal["small", "medium", "large"] = "large"
     embed_timeout_ms: int = Field(default=730, gt=0)
     # Upper estimate. The call is not charged to the key, so its size is bounded. The longest

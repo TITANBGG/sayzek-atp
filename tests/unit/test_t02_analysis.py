@@ -304,6 +304,15 @@ def test_rejects_duplicate_rows_and_prompt_mismatch() -> None:
         run(items, [bad, *rows[1:]])
 
 
+def test_a_run_of_one_policy_reports_only_that_policy() -> None:
+    its = make_items()
+    rows = [r for r in all_rows(its) if r["policy"] == "B3c"]
+    result = run(its, rows, policies=("B3c",))
+    assert list(result["policies"]) == ["B3c"]
+    assert result["policies"]["B3c"]["n_missing"] == 0
+    assert "| B1 |" not in "\n".join(render_markdown(result))
+
+
 def test_markdown_has_one_row_per_policy() -> None:
     items = make_items()
     lines = render_markdown(run(items, all_rows(items)))

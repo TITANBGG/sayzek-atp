@@ -11,10 +11,9 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | Bu hafta | D1 ve D2'ye altın kontrol kitini ve kalibrasyon sayfalarını ayrı ayrı gönder. İkisi birlikte kişi başına yaklaşık 9–14,5 saat | [22](22-altin-kontrol-kiti.md), [18](18-comparison-kalibrasyon-gonderimi.md) |
 | Bu hafta | `runs/` klasörünü harici diske kopyala. Model yanıtlarının başka kopyası yok | [24](24-yedek.md) |
 | 4 Ocak 2027 | T09 pilotunun eşiklerini, bütçesini ve kör etiketleyicisini belirle | [15](15-t09-pilot.md) |
-| 10 Ocak | Orta katmanın modelini seç (12. karar). Öteki kararlardan önce bunu ver, birkaçını etkiliyor | [21](21-ertelenen-kararlar.md) |
 | 10 Ocak | D1 ve D2'den dolu dosyaları al | [22](22-altin-kontrol-kiti.md), [18](18-comparison-kalibrasyon-gonderimi.md) |
 | Ocak, yargıç asıl puanlamaya başlamadan | Yargıcın κ kapısı, sağlayıcısı ve bütçesi. Karşılaştırma maddeleri (10. karar) | [17](17-comparison-yargic-kararlari.md), [21](21-ertelenen-kararlar.md) |
-| 31 Ocak, test dondurulmadan | 1–4. ve 11. kararlar, test boyutu | [21](21-ertelenen-kararlar.md), [16](16-test-boyutu-karari.md), [19](19-test-boyutu-karsilastirma-karari.md) |
+| 31 Ocak, test dondurulmadan | 1–4., 11. ve 13. kararlar, test boyutu | [21](21-ertelenen-kararlar.md), [16](16-test-boyutu-karari.md), [19](19-test-boyutu-karsilastirma-karari.md) |
 | 10 Şubat'tan önce | RouteLLM'i Kaggle'da bir kez çalıştır | [23](23-routellm-kaggle.md) |
 | 10 Şubat | Test dosyasının dondurulmasına izin ver, ön kayıt notunu onayla, git etiketini koy | [Test koşusu kılavuzu](../runbooks/rq1-test-kosusu.md) |
 | 16 Şubat | RouteLLM'i test istemleriyle ikinci kez çalıştır | [Test koşusu kılavuzu](../runbooks/rq1-test-kosusu.md) |

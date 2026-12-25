@@ -1,9 +1,8 @@
-# Plan of the RQ1 tables on train/val if the middle tier becomes `gemma-4-31b` with thinking
-# (owner decision 12, option A). It is a template: the TODO values follow when the owner has
-# chosen it and three answers per question are stored. The tables of `faz1-trainval.yaml` stay.
+# Plan of the RQ1 tables on train/val with `gemma-4-31b` with thinking as the middle tier
+# (decision 12, option A, 2026-12-24). The tables of `faz1-trainval.yaml` (old tiers) stay.
 # Rules: docs/superpowers/specs/2026-12-23-middle-tier-design.md
 
-published_tables: docs/reports/olcumler/TODO-1.4-orta-katman/tablolar
+published_tables: docs/reports/olcumler/2026-12-24-1.4-orta-katman/tablolar
 produced_tables: "{out}/tables"
 
 environment:
@@ -38,8 +37,8 @@ store:
       repeats: 1
       tiers: [large]
       packages: [extraction, numeric, classification, agent]
-  records: TODO
-  sha256: TODO
+  records: 13580
+  sha256: 551ac1ea82630da47302f617ee06d2f8c2674e0df8e006e2d8b354df6c349c75
 
 variables:
   split: >-

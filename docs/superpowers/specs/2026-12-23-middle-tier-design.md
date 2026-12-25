@@ -1,6 +1,6 @@
 # Orta katman düşünen küçük model olursa
 
-23 Aralık 2026 · Proje sahibinin [12. kararı](../../proje-sahibi/21-ertelenen-kararlar.md) için hazırlık. Kurallar, gereken yanıtlar toplanmadan yazıldı. A seçilirse uygulanır, B ya da C seçilirse yalnızca kayıt olarak kalır.
+23 Aralık 2026 · Proje sahibinin [12. kararı](../../proje-sahibi/21-ertelenen-kararlar.md) için hazırlık. Kurallar, gereken yanıtlar toplanmadan yazıldı. **24 Aralık: A uygulanıyor.** 3. adım (ön kayıt notu) 2. adımdan önce yapıldı ki not sonuçları görmeden yazılmış olsun.
 
 ## Katmanlar
 
@@ -78,6 +78,8 @@ A seçilirse, bu sırayla:
 6. Test günü dosyalarını değiştir: `routebench-v1-test-think.yaml` (katman kaydı ve `medium` ayarı), `faz1-test.yaml` (katman kaydı, train yanıtlarının deneyi, etiket dosyası, `--models`), [kılavuzdaki](../../runbooks/rq1-test-kosusu.md) süreler ve kopyalanan etiket klasörü. Val'in test yerine geçtiği provayı bu dosyalarla yinele.
 7. Ağ geçidinin varsayılan katman kaydını yeni dosyaya çevir, yönlendiriciyi yeniden dışa aktar. `configs/models.yaml` eski deneyler için durur.
 8. T02'yi yalnızca B3c için, yeni katmanlarla bir kez yinele: 239 val sorusu gerçek ağ geçidinden geçer. T02 simülatörün doğru hesapladığını bugünkü katmanlarla gösterdi, ama düşünen orta katman ağ geçidinde gerçek yanıtlarla hiç denenmedi. `t02_online.py` buna hazır: aynı modeli kullanan iki katmanı isteğin düşünme ayarından ayırıyor. 244 val sorusunda, üç politikayla ve sahte sunucuya karşı denendi, 732 isteğin hepsi beklenen gövdeyle gitti. Canlı koşudan önce betikteki sabitler yenilenmeli: yönlendirici dosyası ve özeti, soru sayısı (239), cascade eşiği ve sıcaklıkları, yeni katman kaydı, çıktı klasörü.
+
+**Durum (25 Aralık).** 1–7. adımlar yapıldı. Tablolar ve güç hesabı [raporda](../../reports/olcumler/2026-12-24-1.4-orta-katman/README.md). Yargıcın sayfası 3.528 yanıtla hazır, yargıca çağrı yapılmadı. Test günü provası val sorularıyla yinelendi: yedi CSV dosyası yayımlanan tablolarla bayt bayt aynı, toplayıcı 2.763 yanıtın hepsini depoda buldu. 8. adımın canlı koşusu sürüyor.
 
 ## Bu belge yazılırken bilinenler
 

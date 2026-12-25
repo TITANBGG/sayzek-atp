@@ -1,7 +1,7 @@
 # Plan of the RQ1 tables on the opened test split (task 1.11). It is a template: every TODO gets
 # its value on the day of the run, see docs/runbooks/rq1-test-kosusu.md. The test questions take
-# the place of validation, the steps are those of `faz1-trainval.yaml`, and nothing is selected
-# on the test. The `inputs` step refuses a test file without a recorded opening.
+# the place of validation, the steps are those of `faz1-trainval-thinking-middle.yaml`, and nothing
+# is selected on the test. The `inputs` step refuses a test file without a recorded opening.
 
 published_tables: docs/reports/olcumler/TODO-1.11-rq1-test/tablolar
 produced_tables: "{out}/tables"
@@ -18,7 +18,7 @@ inputs:
   data/routebench/split_manifest_v1_draft4.json: 76197130f1b14b33fed2df13fa70bb2a8bdb577885ea7c278c77de0d1f4069fb
   runs/release/tr-routebench-v1-draft4-trainval/items/train.jsonl: e32a0843255edd56b85727d6cd9bd45ce0a26c15cc20f148107cd6f41f72a710
   runs/release/tr-routebench-v1-draft4-trainval/items/validation.jsonl: 808e7f503565e34bb42b70f13d8f70f932c8bade679916c1acebf017433912bf
-  runs/oracle-labels-v1draft4-numfix2-20261223/oracle_labels.jsonl: c6418f3e99c8a1dc83b72610a8eb542dd16f93cb61bf159b935ad1173a416a8b
+  runs/oracle-labels-v1draft4-orta-katman-20261224/oracle_labels.jsonl: e186bffcca83a08b3d18aae57f0a1104e650da73dc56c4eaac190b394a015ac6
   runs/rq1-test/embeddings/embeddings.jsonl: TODO
   runs/rq1-test/embeddings/embedding_manifest.json: TODO
   runs/rq1-test/puanlar.json: TODO
@@ -34,9 +34,9 @@ inputs_note: >-
 store:
   root: runs/store-v1
   data: data/routebench/test/v1.jsonl
-  models: configs/models.yaml
+  models: configs/models-thinking-middle.yaml
   experiments:
-    configs/experiments/routebench-v1-draft4-trainval-think.yaml:
+    configs/experiments/routebench-v1-draft4-thinking-middle.yaml:
       repeats: 3
       data: data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
     configs/experiments/routebench-v1-test-think.yaml: 3
@@ -53,6 +53,7 @@ variables:
     --embeddings {out}/inputs/embeddings.jsonl
     --embedding-manifest {out}/inputs/embedding_manifest.json
     --config configs/experiments/routebench-v1-test-think.yaml
+    --models configs/models-thinking-middle.yaml
 
 steps:
   store:
@@ -63,10 +64,11 @@ steps:
       --train-val data/routebench/train_val_1750_v1_draft4_numfix2.jsonl
       --release-items-dir runs/release/tr-routebench-v1-draft4-trainval/items
       --split-manifest data/routebench/split_manifest_v1_draft4.json
-      --labels runs/oracle-labels-v1draft4-numfix2-20261223/oracle_labels.jsonl
+      --labels runs/oracle-labels-v1draft4-orta-katman-20261224/oracle_labels.jsonl
       --embeddings runs/rq1-test/embeddings/embeddings.jsonl
       --embedding-manifest runs/rq1-test/embeddings/embedding_manifest.json
       --config configs/experiments/routebench-v1-test-think.yaml
+      --models configs/models-thinking-middle.yaml
       --judge-scores runs/rq1-test/puanlar.json
       --out-dir {out}/inputs
   # Test decisions of the router chosen on train (candidate 26).

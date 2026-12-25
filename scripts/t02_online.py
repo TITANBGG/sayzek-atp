@@ -1,4 +1,7 @@
-"""Frozen T02 validation benchmark through three local ASGI gateways."""
+"""Frozen T02 validation benchmark through local ASGI gateways, one for every policy.
+
+`RUNS` lists the registered live runs. Each one is measured once, into its own fixed folder.
+"""
 
 import argparse
 import asyncio
@@ -17,7 +20,7 @@ from typing import Any
 
 import httpx
 import numpy as np
-from scripts.export_finalist import read_finalist
+from scripts.export_finalist import FINALIST, PIN, read_finalist
 from scripts.faz1_val_analysis import (
     StoreContext,
     build_parser,
@@ -46,6 +49,7 @@ MODEL_SHA = "bc13255f59a1db46a229d0a5e57901ea075d16a89edb1df9fe9ad492da34e41b"
 # Protocol amendment 2026-12-19: the first live run (runs/t02-online-20261217) stopped on
 # large-tier HTTP 503s; the amended run writes to a fresh directory.
 ROOT = Path("runs/t02-online-r2-20261219")
+TABLES = "runs/rq1-orta-katman-20261225"
 LIMIT = 3_000_000
 MIN_ERROR_DENOMINATOR = 20
 # Capacity responses (HTTP 503/429) are retried inside the same request with bounded waits;
@@ -55,6 +59,51 @@ CAPACITY_WAIT_S = 15.0
 CAPACITY_MAX_WAIT_S = 120.0
 CAPACITY_MAX_TOTAL_WAIT_S = 1800.0
 TIER_CONCURRENCY = {"large": 1}
+
+
+@dataclass(frozen=True)
+class Run:
+    """Pinned inputs, policies and output folder of one live run."""
+
+    root: Path
+    router: Path
+    router_sha256: str
+    questions: int
+    policies: tuple[str, ...] = POLICIES
+    finalist: Path = FINALIST
+    finalist_sha256: str = PIN
+    inputs: tuple[str, ...] = ()  # options of `faz1_val_analysis routing`; empty: its defaults
+
+
+RUNS = {
+    "r2": Run(ROOT, ROUTER, MODEL_SHA, 244),
+    # Decision 12: the thinking middle tier had never answered through the real gateway.
+    "orta-katman": Run(
+        root=Path("runs/t02-orta-katman-20261225"),
+        router=Path("runs/router-orta-katman-20261225/router.json"),
+        router_sha256="fd06df1793badb43b2b3ff893451a10f6d93f1b9262cca7799007e874687cf32",
+        questions=239,
+        policies=("B3c",),
+        finalist=Path(TABLES) / "decisions/finalist.json",
+        finalist_sha256="2a4f20d747b78c928556c0ec8c1660b69cf7fbd12b12e3700427a76be375145a",
+        inputs=(
+            "--data",
+            "data/routebench/train_val_1750_v1_draft4_numfix2.jsonl",
+            "--split-manifest",
+            "data/routebench/split_manifest_v1_draft4_numfix2.json",
+            "--release-items-dir",
+            f"{TABLES}/inputs/items",
+            "--embeddings",
+            f"{TABLES}/inputs/embeddings.jsonl",
+            "--embedding-manifest",
+            f"{TABLES}/inputs/embedding_manifest.json",
+            "--config",
+            "configs/experiments/routebench-v1-draft4-thinking-middle.yaml",
+            "--models",
+            "configs/models-thinking-middle.yaml",
+        ),
+    ),
+}
 
 
 def capacity_delay(attempt: int, retry_after: str | None) -> float:
@@ -76,22 +125,25 @@ class RunInput:
     ctx: StoreContext
     router: Path
     models: Path = Path("configs/models.yaml")
+    policies: tuple[str, ...] = POLICIES
 
 
-def load_inputs() -> RunInput:
+def load_inputs(run: Run = RUNS["r2"]) -> RunInput:
     """Load only the pinned train/validation release, excluding rubric questions."""
-    args = build_parser().parse_args(["routing", "--out-dir", "unused"])
+    args = build_parser().parse_args(["routing", "--out-dir", "unused", *run.inputs])
     train, val = load_trainval_items(args.data, args.release_items_dir, args.split_manifest)
     items = [item for item in val if item.scorer_type != "rubric"]
-    decisions = read_finalist()["decisions"]
-    if len(items) != 244 or set(decisions) != {it.item_id for it in items}:
+    decisions = read_finalist(run.finalist, run.finalist_sha256)["decisions"]
+    if len(items) != run.questions or set(decisions) != {it.item_id for it in items}:
         raise ValueError("Validation membership drift")
-    if hashlib.sha256(ROUTER.read_bytes()).hexdigest() != MODEL_SHA:
+    if hashlib.sha256(run.router.read_bytes()).hexdigest() != run.router_sha256:
         raise ValueError("Router drift")
     vectors, _ = load_embedding_cache(args.embeddings, args.embedding_manifest, [*train, *val])
     ctx = build_store_context(args.config, args.models, args.store)
     components = connected_component_ids(val)
-    return RunInput(items, components, vectors, decisions, ctx, ROUTER, args.models)
+    return RunInput(
+        items, components, vectors, decisions, ctx, run.router, args.models, run.policies
+    )
 
 
 def canonical(item: RouteItem, tier: str, ctx: StoreContext) -> Obj:
@@ -366,7 +418,7 @@ async def measure(
         async with AsyncExitStack() as stack:
             clients = {
                 p: await stack.enter_async_context(client_for(p, data, root, upstream))
-                for p in POLICIES
+                for p in dict.fromkeys(("B1", *data.policies))  # the probes go through B1
             }
             token = current.set(probes)
             try:
@@ -432,7 +484,7 @@ async def measure(
                         return
                     await one(policy, item)
 
-            await asyncio.gather(*(worker(p, i) for p in POLICIES for i in (0, 1)))
+            await asyncio.gather(*(worker(p, i) for p in data.policies for i in (0, 1)))
     except RevisionDriftError:
         budget.stop = "revision"
     finally:
@@ -479,7 +531,11 @@ async def preflight(data: RunInput, root: Path) -> None:
             if actual != {k: v for k, v in body.items() if k not in ("messages", "model")}:
                 raise ValueError("Stored parameters differ")
     summary = await measure(data, root, transport=httpx.MockTransport(mock))
-    if summary["stop"] or summary["errors"] or summary["finished"] != 3 * len(data.items):
+    if (
+        summary["stop"]
+        or summary["errors"]
+        or summary["finished"] != len(data.policies) * len(data.items)
+    ):
         raise ValueError("Mock gateway preflight failed")
     for line in (root / "responses.jsonl").read_bytes().splitlines():
         row = json.loads(line)
@@ -491,19 +547,21 @@ async def preflight(data: RunInput, root: Path) -> None:
         }[policy]
         if [hop["tier"] for hop in row["hops"]] != expected:
             raise ValueError("Gateway path mismatch")
-    logging.info("Verified collector bodies and all three policies for %d items", len(data.items))
+    logging.info("Verified collector bodies and %s for %d items", data.policies, len(data.items))
 
 
 async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", choices=RUNS, default="r2")
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--out-dir", type=Path)
     args = parser.parse_args()
-    data = await asyncio.to_thread(load_inputs)
+    run = RUNS[args.run]
+    data = await asyncio.to_thread(load_inputs, run)
     if args.live:
         if args.out_dir is not None:
             parser.error("The live directory is fixed")
-        summary = await measure(data, ROOT)
+        summary = await measure(data, run.root)
         logging.info(
             "finished=%d weighted=%.2f stop=%s",
             summary["finished"],
