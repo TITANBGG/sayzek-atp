@@ -81,7 +81,7 @@ Bugünkü plan, iki mesajın ekleri farklıysa (morfoloji imzası) isabeti redde
 - [ ] **B.** İmza zorunlu kalsın. %60 parafraz isabeti hedefi büyük olasılıkla tutmaz.
 - [ ] **C.** Önce planda yazan çok dilli NLI modelini Kaggle'da dene, sonra karar ver.
 
-Faz 2 başlamadan (27 Şubat 2027) yeter.
+31 Aralık'a kadar yeter.
 
 Notun: …
 
@@ -117,13 +117,13 @@ Notun: …
 
 ## 9. RQ3 deneyi kayıtlı hâliyle mi koşulsun?
 
-RQ3, önbellek ile yönlendiricinin birlikte kazancını ölçecek (Faz 3, 29 Mart). [Prova](../reports/olcumler/2026-12-23-3.1-rq3-provasi/README.md) kayıtlı tasarımın hipotezin açıklamasını sınayamadığını gösterdi: sonuç "etki var" çıkar ama bu yalnızca aritmetikten gelir. Değişiklik `PREREG.md` §7'yi etkiliyor, deneyden önce yazılması gerekiyor.
+RQ3, önbellek ile yönlendiricinin birlikte kazancını ölçecek (9–12 Ocak). [Prova](../reports/olcumler/2026-12-23-3.1-rq3-provasi/README.md) kayıtlı tasarımın hipotezin açıklamasını sınayamadığını gösterdi: sonuç "etki var" çıkar ama bu yalnızca aritmetikten gelir. Değişiklik `PREREG.md` §7'yi etkiliyor, deneyden önce yazılması gerekiyor.
 
 - [ ] **A (önerim).** Altı değişikliğin hepsi: ana ölçü oransal kazanç, kolay soruların daha popüler olduğu durum da denensin, tek akış yerine saklanan yanıtlarla 200 akış, cascade kapalı ana düzen, önbelleğin masrafı maliyete dahil, 150 eğitim sorusuna parafraz yazılsın. Ek maliyeti, parafrazlanan sorular için yaklaşık 1.350 model çağrısı, yani bir günlük kotadan az. Parafrazları yazıp kör denetlemem yarım saatten kısa sürer.
 - [ ] **B.** Yalnızca ek veri istemeyen beşi. Akıştaki isteklerin %28–44'ünde doğruluk ölçülemez.
 - [ ] **C.** Kayıtlı tasarım aynen koşulsun, sınırları raporda yazılsın.
 
-Kabul edersen `PREREG.md`'ye tarihli bir not olarak ben eklerim. Faz 3 başlamadan (29 Mart 2027) yeter.
+Kabul edersen `PREREG.md`'ye tarihli bir not olarak ben eklerim. 8 Ocak'a kadar yeter.
 
 Notun: …
 
@@ -175,7 +175,7 @@ Testte her soru üç kez sorulacak, ama tablolar yalnızca ilk yanıtı puanlıy
 - [ ] **A (önerim).** Üç yanıtın ortalaması puanlansın, ilk yanıtın sonucu da yanında verilsin. Ek model çağrısı yok. Yanlış geçme riski aynı kalıyor (%3 dolayında). Tablo kodu hazır ve val'de denendi: ölçütü geçen politikalar değişmedi ([rapor](../reports/olcumler/2026-12-25-1.4-uc-yanit/README.md)). `PREREG.md`'ye test açılmadan tarihli bir not eklerim.
 - [ ] **B.** İlk yanıt kalsın. Ön kayıt değişmez, ama testin sonuçsuz kalma olasılığı daha yüksek.
 
-31 Ocak'a kadar karar verirsen test dondurulmadan yetişir. Karar gelmezse kayıtlı kural (B) geçerli kalır.
+3 Ocak'a kadar karar verirsen test dondurulmadan yetişir. Karar gelmezse kayıtlı kural (B) geçerli kalır.
 
 Notun: …
 

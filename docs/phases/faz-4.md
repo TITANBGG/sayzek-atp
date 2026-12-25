@@ -11,7 +11,7 @@ Tüm deney çıktılarının temiz bir makinede hem L1 (`make reproduce`, ≤ 15
 | :--- | :--- | :--- | :--- | :--- |
 | 4.1 | Temiz makinede L1 ve L2 provası (`make reproduce` ≤ 15 dk bayt eşleşmesi; `make regenerate` GPU'da GA içinde) | Yabancı biri README ile L1'i ≤ 15 dk'da çalıştırıp tabloları birebir üretiyor | Faz 3 | [ ] |
 | 4.2 | `v1.0` sürümü (imaj + PyPI, Trivy + SBOM sürüm etiketinde), `README.md` ve tüm ADR'lerin finali | CI sürüm etiketi yeşil, tüm 10 ADR güncel ve tutarlı | 4.1 | [ ] |
-| 4.3 | Tez (kapı raporları + hata taksonomisi) ve konferans bildirisi (SIU/ASYU; hedef ACL/EMNLP atölyesi) finali | Tez ve bildiri son kontrollerden geçmiş, tüm sayılar analiz kodundan üretilmiş | 4.1, 4.2 | [ ] |
+| 4.3 | Tez (kapı raporları + hata taksonomisi) ve konferans bildirisi (SIU/ASYU; hedef ACL/EMNLP atölyesi) finali *(`2026-12-25` ön adım: [nihai rapor taslağı](../reports/nihai-rapor-taslak.md) train/val sonuçlarıyla yazıldı, testten gelecek yerler `TODO(ölçülecek)`)* | Tez ve bildiri son kontrollerden geçmiş, tüm sayılar analiz kodundan üretilmiş | 4.1, 4.2 | [ ] |
 
 ## Kapı (11 Haz 2027)
 - Temiz makinede `make reproduce` ≤ 15 dakikada tüm tez tablolarını yeniden üretiyor.
