@@ -11,7 +11,8 @@
 | RQ2, önbellek | Geliştirme havuzu ve ön ölçümler hazır. Guard kodu D1 ve D2'nin tuzaklarını bekliyor (Sert Kapı 6) |
 | RQ3, birleşik sistem | Ağ geçidinde yazıldı, gerçek modellerle denenmedi |
 | RQ4, ajan | 20 görevlik pilot hazır, onay bekliyor |
-| Gecikme ve yük | Ölçüm aracı hazır, ölçüm yok |
+| Gecikme ve yük | Kayıtlı yanıtlardan süreler hesaplandı, canlı ölçüm yok |
+| Rapor | [Taslak](../reports/nihai-rapor-taslak.md) yazıldı, test sonuçlarının yeri açık |
 
 ## Takvim
 
