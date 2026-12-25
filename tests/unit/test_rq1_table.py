@@ -544,6 +544,53 @@ def test_table_covers_every_policy_and_matches_the_router_report(tmp_path: Path)
     assert 0.0 <= table["predicted_rule_agreement_pct"]["val"] <= 100.0
 
 
+def test_three_answer_tables_are_written_only_on_request(tmp_path: Path) -> None:
+    from scripts.faz1_val_analysis import main as routing_main
+    from scripts.rq1_table import main
+
+    fx = _build(tmp_path)
+    _with_repeat_scores(fx)
+    routing = tmp_path / "routing"
+    assert routing_main(fx.routing_args(routing)) == 0
+    # Only the later answers of large on validation get worse, so the first answers do not change.
+    val = {it.item_id for it in fx.val}
+    rows = [json.loads(line) for line in fx.labels.read_text("utf-8").splitlines()]
+    for row in rows:
+        if row["item_id"] in val and row["status"] == "labeled":
+            row["repeat_scores_by_tier"]["large"] = [100.0, 0.0, 100.0]
+    fx.labels.write_text("".join(json.dumps(r) + "\n" for r in rows), "utf-8")
+
+    outs = {name: tmp_path / name for name in ("first", "both")}
+    for name, extra in (("first", []), ("both", ["--three-answers"])):
+        args = [*fx.routing_args(outs[name])[1:], "--routing-dir", str(routing), *extra]
+        assert main(args) == 0
+
+    # The registered tables stay the same to the byte; the new ones come next to them.
+    registered = {path.name for path in outs["first"].iterdir()}
+    added = {path.name for path in outs["both"].iterdir()} - registered
+    assert added == {"policies_three_answers.csv", "differences_three_answers.csv"}
+    for name in registered - {"rq1_table.json"}:
+        assert (outs["both"] / name).read_bytes() == (outs["first"] / name).read_bytes()
+
+    policies = {row["policy"]: row for row in _cells(outs["both"] / "policies_three_answers.csv")}
+    assert policies["B1_large"]["macro"] == "66.67"
+    # The path of the cascade depends on the text of the first answer.
+    assert "B4_cascade" not in policies
+    # The stored answers all have the same tokens, so the mean cost is the first cost.
+    first = {row["policy"]: row for row in _cells(outs["both"] / "policies.csv")}
+    assert set(policies) == set(first) - {"B4_cascade"}
+    for name, row in policies.items():
+        assert row["saving_vs_b1_pct"] == first[name]["saving_vs_b1_pct"]
+    differences = _cells(outs["both"] / "differences_three_answers.csv")
+    small = next(
+        row
+        for row in differences
+        if (row["policy"], row["comparison"]) == ("B0_small", "b1_minus_policy")
+    )
+    expected = 200.0 / 3.0 - float(policies["B0_small"]["macro"])
+    assert float(small["mean"]) == pytest.approx(expected, abs=0.011)
+
+
 def test_judged_comparison_questions_get_their_own_column(tmp_path: Path) -> None:
     from scripts.faz1_val_analysis import main as routing_main
     from scripts.rq1_table import main

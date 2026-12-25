@@ -38,6 +38,8 @@ from scripts.faz1_package_baseline import (
 from scripts.faz1_router_auroc import GRID
 from scripts.faz1_val_analysis import (
     MARGIN_POINTS,
+    REPEATS,
+    StoreContext,
     _create_out_dirs,
     _write_json,
     add_routing_inputs,
@@ -78,6 +80,7 @@ type Paths = Mapping[str, Sequence[str]]
 type Answers = Mapping[tuple[str, str], OutputRecord]
 
 B1 = "B1_large"
+CASCADE = "B4_cascade"
 B1_OFF = "B1_large_thinking_off"  # second reference of PREREG section 2 (K4)
 SMALL_ON = "B0_small_thinking_on"  # if this is good enough, no router is needed
 # Every tier alone in the thinking mode it does not have today; arms named as in `thinking_modes`.
@@ -106,14 +109,14 @@ ORDER = (
     RULE,
     PREDICTED,
     RULE_WITH_MODES,
-    "B4_cascade",
+    CASCADE,
     "B6_oracle",
 )
 # These policies embed every prompt before they choose a tier. EVREN price list, 2026-12-23,
 # off-peak: CR per million tokens of `qwen3-embedding-8b`.
 USES_EMBEDDING = ("B3b_knn_embedding", "B3c_embedding_lr", "B3c_two_stage", PREDICTED)
 EMBEDDING_PRICE = 0.037
-CURVE_POLICIES = ("B0_small", "B3c_two_stage", "B4_cascade", "B6_oracle")
+CURVE_POLICIES = ("B0_small", "B3c_two_stage", CASCADE, "B6_oracle")
 SAVING_TARGET = 0.40  # of the cost of B1, PREREG section 1
 # Cost of an input token as a share of an output token of the same model. Only the written tokens
 # take time in a single request; the EVREN price list says 0.3; the last one is the worst case.
@@ -488,6 +491,37 @@ def compare(
     return result
 
 
+def three_answer_view(
+    items: Sequence[RouteItem],
+    policies: Mapping[str, Paths],
+    repeats: Mapping[str, Mapping[str, Sequence[float]]],
+    ctx: StoreContext,
+) -> tuple[dict[str, dict[str, Any]], Any]:
+    """Policy rows and differences with the mean score and cost of the three stored answers.
+
+    Not the registered rule, which scores the first answer. Policies are left out if their path
+    depends on the text of the first answer (the cascade) or if they use an arm without three
+    labelled answers. A question counts as cut off if any of its three answers was.
+    """
+    kept = {
+        name: paths
+        for name, paths in policies.items()
+        if name != CASCADE and all(set(path) <= set(DEFAULT_TIER_ORDER) for path in paths.values())
+    }
+    keys = [(it.item_id, tier) for it in items for tier in DEFAULT_TIER_ORDER]
+    scores = {(item_id, tier): fmean(repeats[item_id][tier]) for item_id, tier in keys}
+    by_repeat = [_tier_costs(items, ctx, repeat) for repeat in REPEATS]
+    costs = {key: fmean(cost[key] for cost in by_repeat) for key in keys}
+    truncated = {
+        (it.item_id, tier)
+        for it in items
+        for tier in DEFAULT_TIER_ORDER
+        if any(ctx.record(it, tier, repeat).finish_reason == "length" for repeat in REPEATS)
+    }
+    rows = {name: summarise(items, paths, scores, costs) for name, paths in kept.items()}
+    return rows, compare(items, kept, scores, truncated, thinking_small(ctx.tiers))
+
+
 # --- Tables ------------------------------------------------------------------------
 
 
@@ -584,8 +618,43 @@ def thinking_rows(
     return arms, contrasts
 
 
+def _write_differences(path: Path, found: Mapping[str, Mapping[str, Mapping[str, Any]]]) -> None:
+    bounds = ("mean", "ci_low", "ci_high", "t_low", "t_high", "holds")
+    write_csv(
+        path,
+        ["policy", "comparison", *bounds],
+        [
+            [name, key, *(diff[bound] for bound in bounds)]
+            for name, comparisons in found.items()
+            for key, diff in comparisons.items()
+        ],
+    )
+
+
+def _write_three_answer_tables(
+    out_dir: Path, rows: Mapping[str, Mapping[str, Any]], differences: Any
+) -> None:
+    packages = list(rows[B1]["packages"])
+    write_csv(
+        out_dir / "policies_three_answers.csv",
+        ["policy", "macro", *packages, "cost_cr", "embedding_cr", "saving_vs_b1_pct"],
+        [
+            [
+                name,
+                row["macro"],
+                *(row["packages"][package] for package in packages),
+                _number(row["cost_cr"], 4),
+                _number(row["embedding_cr"], 4),
+                100.0 * (1.0 - (row["cost_cr"] + row["embedding_cr"]) / rows[B1]["cost_cr"]),
+            ]
+            for name, row in rows.items()
+        ],
+    )
+    _write_differences(out_dir / "differences_three_answers.csv", differences)
+
+
 def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
-    rows, differences = [], []
+    rows = []
     references = [table["policies"].get(name) for name in (B1, B1_OFF)]
     judged = COMPARISON in table["policies"][B1]["packages"]
     packages = (*PACKAGES, COMPARISON) if judged else PACKAGES
@@ -605,9 +674,6 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
                 None if name == ORACLE_REFERENCE_NAME else name in table["frontier"],
             ]
         )
-        for key, diff in table["differences"][name].items():
-            bounds = ("mean", "ci_low", "ci_high", "t_low", "t_high", "holds")
-            differences.append([name, key, *(diff[bound] for bound in bounds)])
     write_csv(
         out_dir / "policies.csv",
         ["policy", "macro", *packages, "cost_cr", "embedding_cr"]
@@ -630,11 +696,7 @@ def _write_policy_tables(out_dir: Path, table: Mapping[str, Any]) -> None:
             ["predicted_rule_agreement_pct", table["predicted_rule_agreement_pct"]["val"]],
         ],
     )
-    write_csv(
-        out_dir / "differences.csv",
-        ["policy", "comparison", "mean", "ci_low", "ci_high", "t_low", "t_high", "holds"],
-        differences,
-    )
+    _write_differences(out_dir / "differences.csv", table["differences"])
 
 
 def _write_step_tables(args: argparse.Namespace) -> None:
@@ -756,6 +818,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--flip-scores", type=Path, help="Judge scores of that experiment (`rubric_scores`)"
     )
     parser.add_argument("--thinking-report", type=Path, help="Output of `thinking_modes analyze`")
+    parser.add_argument(
+        "--three-answers",
+        action="store_true",
+        help="Also write tables with the mean of the three answers (not the registered rule)",
+    )
     return parser
 
 
@@ -879,9 +946,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     table["differences"] = compare(val, policies, scores, truncated, thinking_small(ctx.tiers))
 
+    three = three_answer_view(val, policies, repeats, ctx) if args.three_answers else None
+    if three is not None:
+        for name, row in three[0].items():
+            row["embedding_cr"] = embedding_cost(name, len(val), embedding_manifest)
+        table["three_answers"] = {"policies": three[0], "differences": three[1]}
+
     _create_out_dirs(args.out_dir, ("",))
     _write_json(args.out_dir / "rq1_table.json", table)
     _write_policy_tables(args.out_dir, table)
+    if three is not None:
+        _write_three_answer_tables(args.out_dir, *three)
     _write_step_tables(args)
     logger.info(
         "RQ1 table done: %d policies on %d questions, rule=%s, predicted rule agrees on %.1f%%",

@@ -172,7 +172,7 @@ Testte her soru üç kez sorulacak, ama tablolar yalnızca ilk yanıtı puanlıy
 | Basit görev türü kuralı | %68 | %76 |
 | B3c | %75 | %83 |
 
-- [ ] **A (önerim).** Üç yanıtın ortalaması puanlansın, ilk yanıtın sonucu da yanında verilsin. Ek model çağrısı yok. Yanlış geçme riski aynı kalıyor (%3 dolayında). Tablo kodunu değiştirir, train ve val'de denerim. `PREREG.md`'ye test açılmadan tarihli bir not eklerim.
+- [ ] **A (önerim).** Üç yanıtın ortalaması puanlansın, ilk yanıtın sonucu da yanında verilsin. Ek model çağrısı yok. Yanlış geçme riski aynı kalıyor (%3 dolayında). Tablo kodu hazır ve val'de denendi: ölçütü geçen politikalar değişmedi ([rapor](../reports/olcumler/2026-12-25-1.4-uc-yanit/README.md)). `PREREG.md`'ye test açılmadan tarihli bir not eklerim.
 - [ ] **B.** İlk yanıt kalsın. Ön kayıt değişmez, ama testin sonuçsuz kalma olasılığı daha yüksek.
 
 31 Ocak'a kadar karar verirsen test dondurulmadan yetişir. Karar gelmezse kayıtlı kural (B) geçerli kalır.
