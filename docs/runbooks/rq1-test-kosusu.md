@@ -6,6 +6,8 @@ Zincirin tamamı 23 Aralık'ta, yeni orta katmanla da 25 Aralık'ta denendi: val
 
 ## Takvim
 
+> **Takvim değişti (25 Aralık 2026).** Süreç 15 Ocak 2027'de bitiyor. Aşağıdaki tarihlerin yerine [25 numaralı dosyadaki](../proje-sahibi/25-ocak-takvimi.md) günler geçerli.
+
 2. rapor 26 Şubat 2027'de. Geriye doğru sayınca:
 
 | Son gün | Ne bitmiş olmalı | Kim |

@@ -1,0 +1,49 @@
+# 25 — 15 Ocak takvimi: nerede olduğumuz ve sıradaki işler
+
+**25 Aralık 2026.** Proje sahibi bütün sürecin **15 Ocak 2027**'de biteceğini bildirdi. Bu dosya öteki belgelerdeki tarihlerin yerine geçer. İşlerin içeriği, sırası, ölçütler ve sert kapılar değişmedi, yalnızca günler öne geldi. Günler benim tahminim.
+
+## Neredeyiz?
+
+| Bölüm | Durum |
+| :--- | :--- |
+| RQ1, yönlendirme | Train ve val ölçümleri bitti, #103'e kadar bütün PR'lar birleşti. Val'de en iyi yönlendirici görev türü kuralı: 89,23 puan, B1'den %95 ucuz |
+| RQ1 testi | Yolu prova edildi, test bölümü kapalı. Sahip kararlarını, insan kontrolünü ve yargıcı bekliyor |
+| RQ2, önbellek | Geliştirme havuzu ve ön ölçümler hazır. Guard kodu D1 ve D2'nin tuzaklarını bekliyor (Sert Kapı 6) |
+| RQ3, birleşik sistem | Ağ geçidinde yazıldı, gerçek modellerle denenmedi |
+| RQ4, ajan | 20 görevlik pilot hazır, onay bekliyor |
+| Gecikme ve yük | Ölçüm aracı hazır, ölçüm yok |
+
+## Takvim
+
+| Gün | Proje sahibi, D1 ve D2 | Claude ve ajanlar |
+| :--- | :--- | :--- |
+| 25–26 Aralık | Kararlar; 22 ve 18'deki paketlerin gönderilmesi; yedek; pilot onayı; RouteLLM | Tuzak yazma kılavuzunu ve şablonunu karara göre güncelle |
+| 27–30 Aralık | D1/D2: kitin ilk dört sekmesi (28), tuzaklar (29). Sahip: tuzakları sabitle (30) | Ajan pilotu; test altınlarının kör denetimi (izin gelirse); RouteLLM satırı |
+| 31 Aralık | D1/D2: kalibrasyon sayfaları. Pilotun kör etiketleri | Uyum (κ) hesabı, yeni puanlayıcı, guard kodu |
+| 1–3 Ocak | Yargıç komutları; çelişen test altınları; 200 kör önbellek çifti ve kitin beşinci sekmesi; RQ4 kapsam kararı | Yargıç analizi, son train/val tabloları, önbellek eşikleri |
+| 4 Ocak | Dondurma izni, ön kayıt notunun onayı, etiket | Ön kayıt notu, dondurma |
+| 4–7 Ocak | RouteLLM'in ikinci koşusu ve yargıcın test koşusu (7) | RQ1 test yanıtları: iki sırada 31, tek sırada 61 saat |
+| 8–9 Ocak | – | RQ1 açılışı ve tablolar; CacheBench dondurma ve RQ2 testi |
+| 9–12 Ocak | Kaggle'da gecikme ölçümü (10) | RQ3, kalan ablasyonlar, yük testi, pilot geçerse RQ4, demo |
+| 13–14 Ocak | Başka bir bilgisayarda yeniden üretim; raporun okunması | Rapor ve tez metni, `v1.0` |
+| 15 Ocak | Teslim | Son kontroller |
+
+## Ajanlar neyi yapamaz?
+
+- **D1 ve D2'nin yerine geçemez.** Kör etiketler ve bağımsız tuzaklar insandan gelmeli. Ajan yaparsa κ ve yargıç kalibrasyonu insan uyumunu ölçmez.
+- **Test izni, ön kayıt onayı ve ücretli anahtar** proje sahibinde.
+- **Test toplama süresini kısaltamaz.** EVREN aynı anda en çok iki istek kabul ediyor.
+
+## En büyük risk
+
+D1 ve D2'nin yükü 3 Ocak'a kadar kişi başına yaklaşık 13–20 saat. Gecikirse sırayla şunlar kesilir ve raporda eksik olarak yazılır: RQ4, demo, gecikme ölçümü, kitin beşinci sekmesi, karşılaştırma paketi. Test yalnızca bir kez koşulur, κ sınırı düşürülmez.
+
+4. kararda (daha zor sorular) önerim bu takvimle A'dan **B**'ye döndü: yeni soruların üretimi, kontrolü ve etiketlenmesi 4 Ocak'a yetişmez.
+
+## Durum
+
+- [ ] Kararlar geldi
+- [ ] 22 ve 18 gönderildi
+- [ ] Tuzaklar sabitlendi
+- [ ] Test donduruldu
+- [ ] Teslim edildi

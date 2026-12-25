@@ -4,6 +4,8 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 
 ## Şu an sıradaki işlerin
 
+> **Takvim değişti (25 Aralık 2026).** Süreç 15 Ocak 2027'de bitiyor. Aşağıdaki tarihlerin yerine [25 numaralı dosyadaki](25-ocak-takvimi.md) günler geçerli.
+
 23 Aralık 2026 itibarıyla. Tarihler, sonraki işi bekletmemek için gereken son günler.
 
 | Ne zaman | İş | Dosya |
@@ -48,5 +50,6 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 22 | [22-altin-kontrol-kiti.md](22-altin-kontrol-kiti.md) | 200 soruluk kör altın kontrol kitini D1 ve D2'ye ayrı ayrı gönder, dolu hâllerini geri al | 10 dk (+ kişi başına ~5–7 saat) | [ ] |
 | 23 | [23-routellm-kaggle.md](23-routellm-kaggle.md) | Hazır RouteLLM yönlendiricisini Kaggle'da bir kez çalıştır, çıkan dosyayı geri getir *(acil değil)* | ~15 dk | [ ] |
 | 24 | [24-yedek.md](24-yedek.md) | Model yanıtlarının bulunduğu `runs/` klasörünü bilgisayarın dışına kopyala | 5 dk | [ ] |
+| 25 | [25-ocak-takvimi.md](25-ocak-takvimi.md) | 15 Ocak takvimi, projenin durumu ve sıradaki işler | 5 dk okuma | [ ] |
 
 Bunlar bitince Faz 0'ı benim tarafımda nasıl kapatacağımı [04-faz0-kapanis-plani.md](04-faz0-kapanis-plani.md) dosyasında yazdım; orada senden ayrıca bir şey istemiyorum, yalnızca takip için.
