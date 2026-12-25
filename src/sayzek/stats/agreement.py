@@ -114,3 +114,22 @@ def spearman_correlation(x: Sequence[float | int], y: Sequence[float | int]) -> 
     if denom <= 0.0:
         return None
     return num / denom
+
+
+def krippendorff_alpha_nominal(units: Sequence[Sequence[Hashable]]) -> float | None:
+    """Krippendorff's alpha for nominal labels; the number of raters may differ per unit.
+
+    Units with fewer than two labels say nothing about agreement and are skipped. Returns ``None``
+    when all remaining labels are the same, because alpha is then undefined.
+    """
+    counts = [Counter(unit) for unit in units if len(unit) >= 2]
+    totals: Counter[Hashable] = sum(counts, Counter())
+    n = totals.total()
+    expected = n * n - sum(count * count for count in totals.values())
+    if expected == 0:
+        return None
+    observed = sum(
+        (unit.total() ** 2 - sum(count * count for count in unit.values())) / (unit.total() - 1)
+        for unit in counts
+    )
+    return 1.0 - (n - 1) * observed / expected
