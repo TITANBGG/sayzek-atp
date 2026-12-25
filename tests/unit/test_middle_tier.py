@@ -88,6 +88,15 @@ def test_gateway_serves_the_new_tiers_unless_told_otherwise(
     assert ids == ["gemma-4-31b", "qwen3.8-flash-next", "glm-5.3"]
 
 
+def test_gateway_waits_long_enough_for_a_thinking_tier(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(_ROOT)
+    monkeypatch.delenv("SAYZEK_UPSTREAM_TIMEOUT_S", raising=False)
+    config = load_runtime_config()
+    # The slowest of the 12,222 stored answers took 557 s; the collector waits as long.
+    assert config.upstream_timeout_s == 600
+    assert config.upstream_pool_timeout_s == 60  # a busy pool still fails early
+
+
 def test_plan_reads_only_train_and_validation_and_builds_its_own_labels() -> None:
     plan = yaml.safe_load(_PLAN.read_text("utf-8"))
     published = yaml.safe_load((_PLAN.parent / "faz1-trainval.yaml").read_text("utf-8"))

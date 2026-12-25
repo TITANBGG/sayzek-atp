@@ -5,12 +5,14 @@ host: "127.0.0.1"
 port: 8000
 redact_payloads: true
 retention_days: 30
-upstream_timeout_s: 60.0
+# A tier with thinking needs minutes: 4 % (medium) and 11 % (large) of the stored answers took more
+# than 60 s, the slowest one 557 s. The collector waits 600 s too.
+upstream_timeout_s: 600.0
 # Upstream connection pool (audit Y6). A request that finds every connection busy waits at most
 # upstream_pool_timeout_s (null = upstream_timeout_s) and then fails as 503 gateway_pool_exhausted,
 # not as 504 upstream_timeout.
 upstream_max_connections: 100
-upstream_pool_timeout_s: null
+upstream_pool_timeout_s: 60.0
 telemetry_path: "runs/gateway-telemetry.jsonl"
 # Request body cap (413 request_too_large, AUD-SEC-03). 4 MiB = largest context window
 # (glm-5.3, 524288 tokens) x <=4 chars/token x <=2 UTF-8 bytes per Turkish char; see ADR-001.
