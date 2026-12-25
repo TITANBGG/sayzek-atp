@@ -50,6 +50,11 @@ pilot = [
   "setuptools>=68,<81",
 ]
 
+demo = [
+  # Draw the single-file demo page that the plan asks for (Faz 3.6, scripts/demo.py only).
+  "streamlit>=1.40",
+]
+
 [dependency-groups]
 dev = [
   "pytest>=8.3",
@@ -104,7 +109,7 @@ module = [
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["pyarrow.*"]
+module = ["pyarrow.*", "streamlit.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
