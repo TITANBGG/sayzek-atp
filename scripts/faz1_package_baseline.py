@@ -142,9 +142,11 @@ def size_by_policy(
     }
 
 
-def _tier_costs(items: Sequence[RouteItem], ctx: StoreContext) -> dict[tuple[str, str], float]:
+def _tier_costs(
+    items: Sequence[RouteItem], ctx: StoreContext, repeat_idx: int = FIRST_REPEAT
+) -> dict[tuple[str, str], float]:
     return {
-        (it.item_id, tier): _record_cost_usd(ctx.record(it, tier, FIRST_REPEAT), ctx.tiers[tier])
+        (it.item_id, tier): _record_cost_usd(ctx.record(it, tier, repeat_idx), ctx.tiers[tier])
         for it in items
         for tier in DEFAULT_TIER_ORDER
     }
