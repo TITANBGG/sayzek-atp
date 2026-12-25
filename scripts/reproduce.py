@@ -1,7 +1,8 @@
 """Reproduce the published tables from saved outputs, without a GPU (L1, `make reproduce`).
 
-The plan (`configs/reproduce/faz1-trainval.yaml`) lists the inputs with their SHA-256, the steps
-with their dependencies, and the folder of the published tables. The command ends with an error
+The plan (`configs/reproduce/faz1-trainval-thinking-middle.yaml`) lists the inputs with their
+SHA-256, the steps with their dependencies, and the folder of the published tables; `--plan`
+chooses another one, such as the older `faz1-trainval.yaml`. The command ends with an error
 when an input is missing or changed, a step fails, or a single table cell differs. No model is
 called and the test split is not read.
 
@@ -31,7 +32,7 @@ import yaml
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_PLAN = Path("configs/reproduce/faz1-trainval.yaml")
+DEFAULT_PLAN = Path("configs/reproduce/faz1-trainval-thinking-middle.yaml")
 TIME_LIMIT_S = 15 * 60
 _STRUCT_SCORE_RE = re.compile(r"\bscore\b", re.IGNORECASE)
 

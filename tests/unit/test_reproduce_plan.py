@@ -152,3 +152,9 @@ def test_published_plan_matches_the_tracked_inputs() -> None:
     assert tracked
     for path in tracked:
         assert reproduce.input_sha256(REPO_ROOT / path) == plan["inputs"][path], path
+
+
+def test_default_plan_makes_the_tables_that_the_readme_links_to() -> None:
+    plan = yaml.safe_load((REPO_ROOT / reproduce.DEFAULT_PLAN).read_text("utf-8"))
+    report = Path(plan["published_tables"]).parent / "README.md"
+    assert f"[RQ1 tabloları]({report.as_posix()})" in (REPO_ROOT / "README.md").read_text("utf-8")

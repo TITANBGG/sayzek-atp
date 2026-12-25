@@ -21,7 +21,7 @@ Türkçe sorgular ve çok adımlı ajan hatları için zorluk temelli yönlendir
    ```bash
    make dev
    ```
-4. RQ1 tablolarını kayıtlı yanıtlardan yeniden üretin (GPU ve model çağrısı yok, ≤ 15 dk). Kayıtlı yanıtlar ve embedding'ler Git'te değildir; proje sahibinden alınan girdi paketi önce depo köküne açılır. Komut girdilerin SHA-256 özetini denetler, tabloları yayımlanmış sürümle karşılaştırır ve fark varsa hata verir:
+4. RQ1 tablolarını kayıtlı yanıtlardan yeniden üretin (GPU ve model çağrısı yok, ≤ 15 dk). Kayıtlı yanıtlar ve embedding'ler Git'te değildir; proje sahibinden alınan girdi paketi önce depo köküne açılır ([adım adım kılavuz](docs/runbooks/yeniden-uretim.md)). Komut girdilerin SHA-256 özetini denetler, tabloları yayımlanmış sürümle karşılaştırır ve fark varsa hata verir:
    ```bash
    make reproduce
    ```

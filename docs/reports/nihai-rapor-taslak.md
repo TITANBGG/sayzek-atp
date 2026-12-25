@@ -189,7 +189,7 @@ Eğitim bölümünde yanlış sayılan 724 yanıttan 50'si, hangi modelin yazdı
 
 ## 13. Yeniden üretim
 
-Model yanıtları değişmez bir depoda tutuluyor. RQ1 tabloları bu depodan GPU ve model çağrısı olmadan 309 saniyede birebir üretildi. Komutlar [README'de](../../README.md) ve her raporun sonunda. Başka birinin başka bir bilgisayarda yapacağı deneme: `TODO(ölçülecek)`.
+Model yanıtları değişmez bir depoda tutuluyor. RQ1 tabloları bu depodan GPU ve model çağrısı olmadan, yeni indirilen bir kopyada 265 saniyede birebir üretildi. Adımlar [kılavuzda](../runbooks/yeniden-uretim.md). Başka birinin başka bir bilgisayarda yapacağı deneme: `TODO(ölçülecek)`.
 
 ## 14. Sonuç
 
