@@ -21,7 +21,7 @@ Formları dağıtman, [21 numaralı dosyadaki](21-ertelenen-kararlar.md) 8. kara
 
 1. Aynı projede `etiketleriDisaAktar` işlevini çalıştır. Drive'ında oluşan `etiketler.csv` dosyasını `runs/rater_forms-20261225/gelen/` klasörüne koy.
 2. `tuzaklariDisaAktar` işlevini çalıştır. `D1.csv` … `D6.csv` dosyalarını **bana gösterme**, [06 numaralı dosyadaki](06-bagimsiz-negatifler.md) gibi içe aktar ve sabitle. Bu dosyaları proje klasörünün dışında tut.
-3. Bana "26 numaralı dosyayı tamamladım" de.
+3. Bana "26 numaralı dosyayı tamamladım" de. Dikkatsiz yanıtları eler, uyumu hesaplar ve insanların onaylamadığı çiftleri havuzdan çıkarırım; araç hazır.
 
 Değerlendirme kuralları [yanıtlardan önce yazıldı](../superpowers/specs/2026-12-25-rater-forms-design.md).
 

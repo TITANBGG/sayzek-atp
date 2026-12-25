@@ -24,3 +24,17 @@ Bu ölçüm geliştirme havuzu içindir. RQ2 testinin çiftleri ayrıca etiketle
 - 6 kişi, kişi başına 20 çift. Kişiler `D1`–`D12` kodlarından birini kullanır. Ad ve e-posta sorulmaz.
 - Yanıtları yalnızca proje sahibi görür (Sert Kapı 6). Betiğin dışa aktardığı `D1.csv` gibi dosyalar `independent_negatives.py import-csv` komutunun biçimindedir.
 - Tuzak yazan kişi etiketleme formunu da doldurabilir, çünkü orada kendi çiftleri yoktur.
+
+## Beklenti (25 Aralık, yanıtlardan önce)
+
+Değerlendirme `scripts/rater_analysis.py` ile yapılır. Araç uydurma yanıtlarla, form başına 5 kişiyle 200'er kez denendi. Kişilerin her çiftte aynı olasılıkla ve birbirinden bağımsız yanıldığı varsayıldı:
+
+| Bir kişinin doğruluğu | Ortalama α | α ≥ 0,80 olma sıklığı | Çoğunluğun yanlış ya da belirsiz kaldığı çift (200'de) |
+| ---: | ---: | ---: | ---: |
+| %85 | 0,49 | %0 | 5,6 |
+| %90 | 0,64 | %0 | 1,9 |
+| %93 | 0,74 | %2 | 0,6 |
+| %95 | 0,81 | %71 | 0,2 |
+| %97 | 0,88 | %100 | 0,0 |
+
+α tek tek kişilerin uyumunu ölçer, çoğunluğun doğruluğunu değil. Bu yüzden α 0,80'in altında kalırken çoğunluk etiketleri yine güvenilir olabilir. Hedef ve kurallar değişmedi; raporda α'nın yanında bu tablo da verilir.
