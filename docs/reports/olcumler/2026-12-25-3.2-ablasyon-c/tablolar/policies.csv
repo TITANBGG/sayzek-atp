@@ -1,0 +1,6 @@
+policy,macro,agent,classification,extraction,numeric,cost_cr,saving_vs_b1_pct
+B1_large,87.75,78.12,79.92,91.20,94.14,9.4224,0.00
+always_medium,88.23,70.00,79.92,94.48,95.77,0.7351,92.20
+task_type_rule,87.96,66.88,81.15,94.23,95.77,1.3615,85.55
+B4_cascade,85.33,73.12,81.15,94.53,83.06,0.5298,94.38
+C_rule_cascade,88.42,66.88,81.15,94.23,97.39,1.6737,82.24
