@@ -1,0 +1,265 @@
+item_id,cevap,savunulabilir_diger,not
+rb1-num-001-01,2100,,
+rb1-num-001-02,500,,
+rb1-num-001-03,4950,,
+rb1-num-001-04,2250,,
+rb1-num-001-05,3400,,
+rb1-num-001-06,5696,5776.1,KDV matrahına sigorta primi girer mi belirsiz
+rb1-num-001-07,5473.5,5513.55,KDV matrahına sigorta primi girer mi belirsiz
+rb1-num-001-08,4987.5,5088.75,KDV matrahına sigorta primi girer mi belirsiz
+rb1-num-003-01,280,,
+rb1-num-003-02,405,,
+rb1-num-003-03,450,,
+rb1-num-003-04,828,,
+rb1-num-003-05,2040,,
+rb1-num-003-06,5415,,
+rb1-num-003-07,2998.8,2999 || 2998,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-003-08,3974.4,3974,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-005-01,132,72 || 120 || 33,"Hacim mi geometrik yerleşim mi, raf başı mı toplam mı belirsiz"
+rb1-num-005-02,306,308 || 288 || 51,"Hacim mi geometrik yerleşim mi, raf başı mı toplam mı belirsiz"
+rb1-num-005-03,65,67,Raf başına mı toplam hacimden mi aşağı yuvarlanacağı belirsiz
+rb1-num-005-04,40,,
+rb1-num-005-05,10,13,Raf başına mı toplam hacimden mi aşağı yuvarlanacağı belirsiz
+rb1-num-005-06,232,238,Raf başına mı toplam hacimden mi aşağı yuvarlanacağı belirsiz
+rb1-num-005-07,128,134,Raf başına mı toplam hacimden mi aşağı yuvarlanacağı belirsiz
+rb1-num-005-08,195,196,Raf başına mı toplam hacimden mi aşağı yuvarlanacağı belirsiz
+rb1-num-006-01,42,,
+rb1-num-006-02,42,,
+rb1-num-006-03,16:00,,Soru saat biçimi istiyor; ondalık saat 16
+rb1-num-006-04,19:30,,Soru saat biçimi istiyor; ondalık saat 19.5
+rb1-num-006-05,13:30,,Soru saat biçimi istiyor; ondalık saat 13.5
+rb1-num-006-06,17.5,,
+rb1-num-006-07,12,,
+rb1-num-006-08,47,,
+rb1-num-009-01,5440,,
+rb1-num-009-02,2660,,
+rb1-num-009-03,382,,
+rb1-num-009-04,198,,
+rb1-num-009-05,225.6,,
+rb1-num-009-06,2452,2192 || 2205,Ek siparişteki eksiklerin toplama etkisi belirsiz
+rb1-num-009-07,5446,5246 || 5256,Ek siparişteki eksiklerin toplama etkisi belirsiz
+rb1-num-009-08,1602.8,1603 || 1602 || 1442.8 || 1450.8,Ek siparişteki eksiklerin toplama etkisi belirsiz
+rb1-num-011-01,9,,
+rb1-num-011-02,8,,
+rb1-num-011-03,40,,
+rb1-num-011-04,75,,
+rb1-num-011-05,20,,
+rb1-num-011-06,25,,
+rb1-num-011-07,20,,
+rb1-num-011-08,6,,
+rb1-num-012-01,35,,
+rb1-num-012-02,5.5,6 || 5,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-012-03,197.6,198 || 197,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-012-04,154.7,155 || 154,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-012-05,217.6,218 || 217,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-012-06,160,,
+rb1-num-012-07,29.7,30 || 29,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-012-08,147.9,148 || 147,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-013-01,297,,
+rb1-num-013-02,1122,,
+rb1-num-013-03,2124.375,,
+rb1-num-013-04,3888,,
+rb1-num-013-05,2908.125,,
+rb1-num-013-06,4730,,
+rb1-num-013-07,6050,,
+rb1-num-013-08,5940,,
+rb1-num-015-01,297.5,298 || 297,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-015-02,170,,
+rb1-num-015-03,1478.4,1478,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-015-04,648,,
+rb1-num-015-05,950,,
+rb1-num-015-06,432,423.36 || 423 || 431.04 || 431,Hatalı oranı fire edilenlere mi kalanlara mı uygulanıyor belirsiz
+rb1-num-015-07,5400,5076 || 5364,Hatalı oranı fire edilenlere mi kalanlara mı uygulanıyor belirsiz
+rb1-num-015-08,4250,4080 || 4220,Hatalı oranı fire edilenlere mi kalanlara mı uygulanıyor belirsiz
+rb1-num-017-01,47500,,
+rb1-num-017-02,18000,,
+rb1-num-017-03,8880,,
+rb1-num-017-04,16992,,
+rb1-num-017-05,9331.2,,
+rb1-num-017-06,61560,,
+rb1-num-017-07,37367.65,,
+rb1-num-017-08,27086.4,,
+rb1-num-020-01,22.5,22,"Tam bölünmüyor, yuvarlama belirtilmemiş"
+rb1-num-020-02,32.5,32,"Tam bölünmüyor, yuvarlama belirtilmemiş"
+rb1-num-020-03,110,,
+rb1-num-020-04,51.75,51,"Tam bölünmüyor, yuvarlama belirtilmemiş"
+rb1-num-020-05,78,,
+rb1-num-020-06,18,,
+rb1-num-020-07,16.75,16,"Tam bölünmüyor, yuvarlama belirtilmemiş"
+rb1-num-020-08,141.5,141,"Tam bölünmüyor, yuvarlama belirtilmemiş"
+rb1-num-021-01,27977.5,24800,Yüzde yirmi toplam kesinti ile iki aşama çelişiyor
+rb1-num-021-02,11732.5,10400,Yüzde yirmi toplam kesinti ile iki aşama çelişiyor
+rb1-num-021-03,20250,,
+rb1-num-021-04,42075,,
+rb1-num-021-05,20187.5,,
+rb1-num-021-06,120770,,
+rb1-num-021-07,140800,,
+rb1-num-021-08,44375,,
+rb1-num-025-01,7125,,
+rb1-num-025-02,11475,,
+rb1-num-025-03,57600,,
+rb1-num-025-04,20400,,
+rb1-num-025-05,13500,,
+rb1-num-025-06,38114,,
+rb1-num-025-07,16394.625,,
+rb1-num-025-08,6726,,
+rb1-num-028-01,581,,
+rb1-num-028-02,857,,
+rb1-num-028-03,315,,
+rb1-num-028-04,485,,
+rb1-num-028-05,563,,
+rb1-num-028-06,742,,
+rb1-num-028-07,521,,
+rb1-num-028-08,294,,
+rb1-num-030-01,2300,,
+rb1-num-030-02,5900,,
+rb1-num-030-03,3935,4185,Ek kesinti tutarı azaltır mı maliyete eklenir mi belirsiz
+rb1-num-030-04,3185,3815,Ek kesinti tutarı azaltır mı maliyete eklenir mi belirsiz
+rb1-num-030-05,4710,4890,Ek kesinti tutarı azaltır mı maliyete eklenir mi belirsiz
+rb1-num-030-06,7464,,
+rb1-num-030-07,8696,,
+rb1-num-030-08,8672,,
+rb1-num-031-01,105,,
+rb1-num-031-02,108,,
+rb1-num-031-03,1215,,
+rb1-num-031-04,855,,
+rb1-num-031-05,612,,
+rb1-num-031-06,1154.25,1154,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-031-07,3431.875,3432 || 3431,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-031-08,2581.875,2582 || 2581,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-032-01,12000,300,İki sonuç isteniyor; son istenen (maliyet) yazıldı
+rb1-num-032-02,18493,411,İki sonuç isteniyor; son istenen (maliyet) yazıldı
+rb1-num-032-03,516,136,İki sonuç isteniyor; son istenen (ROP) yazıldı
+rb1-num-032-04,1269,249,İki sonuç isteniyor; son istenen (ROP) yazıldı
+rb1-num-032-05,1243,943,İki sonuç isteniyor; son istenen (ROP) yazıldı
+rb1-num-032-06,33210,33203 || 872 || 655 || 235,Birden çok sonuç isteniyor; ara yuvarlama da maliyeti değiştiriyor
+rb1-num-032-07,101355,101332 || 148 || 1540 || 865,Birden çok sonuç isteniyor; ara yuvarlama da maliyeti değiştiriyor
+rb1-num-032-08,61527,61515 || 593 || 2067 || 637,Birden çok sonuç isteniyor; ara yuvarlama da maliyeti değiştiriyor
+rb1-num-040-01,50,,
+rb1-num-040-02,225,,
+rb1-num-040-03,352,,
+rb1-num-040-04,285,,
+rb1-num-040-05,237.5,238 || 237,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-040-06,416,,
+rb1-num-040-07,1460,,
+rb1-num-040-08,680,,
+rb1-num-044-01,19300,,
+rb1-num-044-02,17850,,
+rb1-num-044-03,3500,,
+rb1-num-044-04,7200,,
+rb1-num-044-05,17325,,
+rb1-num-044-06,12053.125,,Grup içi dağılım verilmemiş; malzemeler eşit miktarda varsayıldı
+rb1-num-044-07,16531.25,,Grup içi dağılım verilmemiş; malzemeler eşit miktarda varsayıldı
+rb1-num-044-08,8078.125,,Grup içi dağılım verilmemiş; malzemeler eşit miktarda varsayıldı
+rb1-num-047-01,0,,
+rb1-num-047-02,0,,
+rb1-num-047-03,56254.5,,
+rb1-num-047-04,0,,
+rb1-num-047-05,76000,,
+rb1-num-047-06,19203,19328 || 19078 || 19200 || 16296 || 16421,Yuvarlama yeri ve palet ücretinin tek/tüm paletlere uygulanması belirsiz
+rb1-num-047-07,8000,,
+rb1-num-047-08,9504,9510 || 792,Yuvarlama yeri ve palet ücretinin tek/tüm paletlere uygulanması belirsiz
+rb1-num-055-01,180.5,181 || 180,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-055-02,237.5,238 || 237,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-055-03,38,,
+rb1-num-055-04,60,,
+rb1-num-055-05,24,,
+rb1-num-055-06,68400,,
+rb1-num-055-07,108375,108450 || 108300,"Randevu sayısı kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-055-08,153900,,
+rb1-num-058-01,3100,,
+rb1-num-058-02,2700,,
+rb1-num-058-03,9550,,
+rb1-num-058-04,6600,,
+rb1-num-058-05,8350,,
+rb1-num-058-06,8350,,
+rb1-num-058-07,6650,,
+rb1-num-058-08,13150,,
+rb1-num-059-01,475,,
+rb1-num-059-02,427.5,428 || 427,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-059-03,528,,
+rb1-num-059-04,1472,,
+rb1-num-059-05,1728,,
+rb1-num-059-06,2835,,
+rb1-num-059-07,833,,
+rb1-num-059-08,2880,,
+rb1-num-060-01,10937.5,,
+rb1-num-060-02,2750,,
+rb1-num-060-03,57040,,
+rb1-num-060-04,82440,,
+rb1-num-060-05,33700,,
+rb1-num-060-06,65637,,
+rb1-num-060-07,41065.5,,
+rb1-num-060-08,25326,,
+rb1-num-064-01,120,,
+rb1-num-064-02,100,,
+rb1-num-064-03,140,,
+rb1-num-064-04,105,,
+rb1-num-064-05,245,,
+rb1-num-064-06,100,,
+rb1-num-064-07,175,,
+rb1-num-064-08,255,,
+rb1-num-069-01,13.333333,,
+rb1-num-069-02,11.666667,,
+rb1-num-069-03,1292,,
+rb1-num-069-04,2945,,
+rb1-num-069-05,1616,,
+rb1-num-069-06,3740,,
+rb1-num-069-07,3360,,
+rb1-num-069-08,1925,,
+rb1-num-070-01,37.5,37,"Tam bölünmüyor, yuvarlama belirtilmemiş"
+rb1-num-070-02,90,,
+rb1-num-070-03,216,,
+rb1-num-070-04,672,,
+rb1-num-070-05,1400,,
+rb1-num-070-06,2,,
+rb1-num-070-07,1,,
+rb1-num-070-08,1,,
+rb1-num-071-01,475,,
+rb1-num-071-02,612,,
+rb1-num-071-03,27,,
+rb1-num-071-04,36,,
+rb1-num-071-05,24,,
+rb1-num-071-06,148.25,148,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-071-07,164,,
+rb1-num-071-08,25.2,25,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-072-01,72,,
+rb1-num-072-02,45,,
+rb1-num-072-03,17.28,17,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-072-04,12.6,13 || 12,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-072-05,33.6,34 || 33,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-072-06,112,48,Aşamalarda başarısız olanların sayısı verilmemiş
+rb1-num-072-07,40,60,Aşamalarda başarısız olanların sayısı verilmemiş
+rb1-num-072-08,140,60,Aşamalarda başarısız olanların sayısı verilmemiş
+rb1-num-075-01,332.5,333 || 332,"Adet kesirli çıkıyor, yuvarlama belirtilmemiş"
+rb1-num-075-02,320,,
+rb1-num-075-03,54,,
+rb1-num-075-04,200,,
+rb1-num-075-05,320,,
+rb1-num-075-06,108,,
+rb1-num-075-07,144,,
+rb1-num-075-08,160,,
+rb1-num-077-01,160,,
+rb1-num-077-02,1800,,
+rb1-num-077-03,3820,-3820,Netin işareti (kimin ödeyeceği) belirsiz
+rb1-num-077-04,630,-630,Netin işareti (kimin ödeyeceği) belirsiz
+rb1-num-077-05,650,-650,Netin işareti (kimin ödeyeceği) belirsiz
+rb1-num-077-06,100,-100,Netin işareti (kimin ödeyeceği) belirsiz
+rb1-num-077-07,7800,-7800,Netin işareti (kimin ödeyeceği) belirsiz
+rb1-num-077-08,17800,-17800,Netin işareti (kimin ödeyeceği) belirsiz
+rb1-num-079-01,10,7,Net yük sınırına palet darası dahil mi belirsiz
+rb1-num-079-02,10,6,Net yük sınırına palet darası dahil mi belirsiz
+rb1-num-079-03,30,,
+rb1-num-079-04,26,,
+rb1-num-079-05,32,,
+rb1-num-079-06,800,,
+rb1-num-079-07,1200,,Toplam ağırlık araç sınırını aşıyor; ücret konteyner başına hesaplandı
+rb1-num-079-08,1200,,
+rb1-num-081-01,2700,,
+rb1-num-081-02,15300,,
+rb1-num-081-03,10089,,
+rb1-num-081-04,6018,,
+rb1-num-081-05,64192,,
+rb1-num-081-06,34625,,
+rb1-num-081-07,70137.5,,
+rb1-num-081-08,131718.75,,
