@@ -9,7 +9,7 @@ seed: 42
 key_version: "v1"
 data_version: "tr-routebench-v1-test"
 data_path: "data/routebench/test/v1.jsonl"
-models_config: "configs/models.yaml"
+models_config: "configs/models-2026-12-28.yaml"
 output_store_dir: "runs/store-v1"
 runs_dir: "runs"
 baselines:
@@ -41,5 +41,5 @@ collect:
   top_logprobs: 5
   daily_token_quota: 10000000
   cached_input_weight: 0.03
-  per_item_token_cap: 1906
+  per_item_token_cap: 20000  # the daily quota is the only limit (owner, 2026-12-28)
   wrapper_wait_s: 300.0

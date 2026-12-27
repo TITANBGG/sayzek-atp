@@ -53,8 +53,8 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.mark.parametrize(
     ("test_run", "known_run", "tiers"),
     [
-        ("test-think", "draft4-thinking-middle", ("small", "medium", "large")),
-        ("test-large-off", "draft4-numfix2-thinking-flip-comparison-1024", ("large",)),
+        ("test-think", "trainval-models-20261228", ("small", "medium", "large")),
+        ("test-large-off", "trainval-large-off-20261228", ("large",)),
     ],
 )
 def test_the_test_is_asked_like_train_and_validation(
@@ -94,13 +94,17 @@ def test_the_test_plan_uses_the_tiers_of_the_registered_test_run() -> None:
     plan = load_yaml_config(ROOT / "configs" / "reproduce" / "faz1-test.yaml")
     run = load_yaml_config(ROOT / "configs" / "experiments" / "routebench-v1-test-think.yaml")
     models = run["models_config"]
-    assert models == "configs/models-thinking-middle.yaml"
+    assert models == "configs/models-2026-12-28.yaml"
     assert plan["store"]["models"] == models
     assert f"--models {models}" in plan["variables"]["routing"]
     assert f"--models {models}" in plan["steps"]["inputs"]["run"]
-    train = "configs/experiments/routebench-v1-draft4-thinking-middle.yaml"
+    train = "configs/experiments/routebench-v1-trainval-models-20261228.yaml"
     assert plan["store"]["experiments"][train]["repeats"] == 3
-    assert not [path for path in plan["inputs"] if "numfix2-20261223/oracle" in path]
+    assert not [
+        path
+        for path in plan["inputs"]
+        if "numfix2-20261223/oracle" in path or "orta-katman" in path
+    ]
 
 
 # --- freeze ------------------------------------------------------------------------

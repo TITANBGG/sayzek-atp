@@ -6,7 +6,7 @@ Zincirin tamamı 23 Aralık'ta, yeni orta katmanla da 25 Aralık'ta denendi: val
 
 ## Takvim
 
-28 Aralık 2026'da [25 numaralı takvime](../proje-sahibi/25-ocak-takvimi.md) göre yenilendi. Teslim 15 Ocak 2027'de. Geriye doğru sayınca:
+28 Aralık 2026'da [25 numaralı takvime](../proje-sahibi/25-ocak-takvimi.md) göre yenilendi. Teslim 15 Ocak 2027'de. Modeller aynı gün değişti (`PREREG.md` §8, 12. not). Aşağıdaki süre ve token tahminleri eski modellerle yapılmıştı, train ve val toplaması bitince yenilenecek. Geriye doğru sayınca:
 
 | Son gün | Ne bitmiş olmalı | Kim |
 | :--- | :--- | :--- |
@@ -38,7 +38,7 @@ $tablo = 'runs/<tabloların çıktı klasörü>'
 $karar = "$tablo/decisions/finalist.json"
 $ozet = (Get-FileHash $karar).Hash.ToLower()
 
-uv run python -m scripts.export_finalist --data <son veri> --split-manifest <son bölünme dosyası> --labels <son etiketler> --release-items-dir "$tablo/inputs/items" --embeddings "$tablo/inputs/embeddings.jsonl" --embedding-manifest "$tablo/inputs/embedding_manifest.json" --finalist $karar --finalist-sha256 $ozet --config configs/experiments/routebench-v1-draft4-thinking-middle.yaml --models configs/models-thinking-middle.yaml --out-dir runs/router-<sürüm>
+uv run python -m scripts.export_finalist --data <son veri> --split-manifest <son bölünme dosyası> --labels <son etiketler> --release-items-dir "$tablo/inputs/items" --embeddings "$tablo/inputs/embeddings.jsonl" --embedding-manifest "$tablo/inputs/embedding_manifest.json" --finalist $karar --finalist-sha256 $ozet --config configs/experiments/routebench-v1-trainval-models-20261228.yaml --models configs/models-2026-12-28.yaml --out-dir runs/router-<sürüm>
 ```
 
 ## 1. Test dosyasını dondur
@@ -63,7 +63,7 @@ Araç kaç sorunun düştüğünü, kaçının isteminin ve kaçının altının
 3. Test boyutu ve nasıl seçildiği (19 ve 16 numaralı kararlar).
 4. Train/val ve test dosyalarının özetleri, puanlayıcı sürümü, karşılaştırma maddelerinin ağırlıkları.
 5. Yargıcın sağlayıcısı, sabit sürümü ve kalibrasyon sonucu.
-6. Yönlendirici adayı (26) ve yeniden eğitim kuralı: yalnızca train, ayar değişmeden.
+6. Yeni modellerin yanıtlarıyla seçilen yönlendirici adayı ve yeniden eğitim kuralı: yalnızca train, ayar değişmeden.
 
 ## 3. Etiketi koy
 
@@ -85,7 +85,7 @@ Etiketten sonra kod değişirse açılış reddedilir. Bu yüzden koşu, etiketi
 git worktree add ..\SayzekProje-rq1 -b docs/rq1-test-sonucu prereg-rq1-2027-01-04
 Set-Location ..\SayzekProje-rq1
 $ana = '..\SayzekProje'
-foreach ($k in 'store-v1', 'release', 'oracle-labels-v1draft4-orta-katman-20261224') {
+foreach ($k in 'store-v1', 'release', 'oracle-labels-modeller-20261228') {
     robocopy "$ana\runs\$k" "runs\$k" /E /R:1 /W:1 /NFL /NDL /NP
 }
 uv run python -m scripts.frozen_test check --tag prereg-rq1-2027-01-04
