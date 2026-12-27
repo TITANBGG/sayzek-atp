@@ -3,7 +3,7 @@
 import copy
 import csv
 import logging
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Literal, cast
 
@@ -28,6 +28,9 @@ from sayzek.scoring import (
     state_match_score,
     turkish_token_f1,
 )
+from sayzek.scoring.content_rule import content_match, split_extraction_prompt
+from sayzek.scoring.oracle import threshold_for_scorer
+from sayzek.scoring.state_match import first_step_accepts, gold_trace, parse_step
 from sayzek.store import (
     ImmutableParquetStore,
     KeyVersion,
@@ -59,6 +62,10 @@ class RouteItem(BaseModel):
     sampling_params: dict[str, Any] = Field(default_factory=dict)
     repeat_idx: int = Field(default=0, ge=0)
     rubric: list[str] | None = None
+    # Left out of dumps when absent, so that data files written before `draft5` keep their bytes.
+    accepted_answers: list[str] | None = Field(
+        default=None, min_length=1, exclude_if=lambda value: value is None
+    )
     agent_spec: dict[str, Any] | None = None
     generator_model: str | None = None
     review_status: Literal["draft", "verified", "rejected"] | None = None
@@ -238,6 +245,33 @@ def load_sampling_config(
     return base, per_tier
 
 
+def _accepts(
+    item: RouteItem, accepted: Sequence[str], prediction: str, tool_calls_json: str | None
+) -> bool:
+    """Whether the prediction is one of the accepted answers of its package."""
+    if item.scorer_type == "em_f1":
+        passage, question = split_extraction_prompt(item.prompt)
+        return any(
+            turkish_token_f1(prediction, gold) >= threshold_for_scorer("em_f1")
+            or content_match(passage=passage, question=question, gold=gold, answer=prediction)
+            for gold in accepted
+        )
+    if item.scorer_type == "numeric":
+        return any(numeric_tolerance_score(prediction, gold) == 100.0 for gold in accepted)
+    if item.scorer_type == "label":
+        options = numbered_options_from_prompt(item.prompt)
+        return any(exact_label_score(prediction, gold, options=options) == 100 for gold in accepted)
+    if item.scorer_type == "state_match":
+        return first_step_accepts(
+            tool_calls_json,
+            accepted=[parse_step(step) for step in accepted],
+            trace=gold_trace(item.gold_answer),
+            tools=extract_item_tools(item) or [],
+        )
+    msg = f"accepted_answers does not apply to {item.scorer_type!r}"
+    raise ValueError(msg)
+
+
 def score_item(
     item: RouteItem,
     prediction: str,
@@ -245,7 +279,14 @@ def score_item(
     tool_calls_json: str | None = None,
     agent_scoring: AgentScoringMode = "full_trace",
 ) -> float:
-    """Score a prediction against `item.gold_answer` on a 0–100 scale."""
+    """Score a prediction on a 0–100 scale.
+
+    Questions with `accepted_answers` (data version `draft5`) are right or wrong: any listed answer
+    counts, extraction follows the content rule and agent calls the tolerant first-step rule.
+    """
+    if item.accepted_answers is not None:
+        right = _accepts(item, item.accepted_answers, prediction, tool_calls_json)
+        return 100.0 if right else 0.0
     if item.scorer_type == "em_f1":
         return turkish_token_f1(prediction, item.gold_answer)
     if item.scorer_type == "numeric":

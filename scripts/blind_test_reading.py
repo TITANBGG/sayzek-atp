@@ -21,10 +21,10 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Literal
 
-from scripts.gold_scenarios import Step, format_step, numeric_accepts, parse_step
+from scripts.gold_scenarios import format_step, numeric_accepts
 
 from sayzek.scoring.metrics import exact_label_score, numbered_options_from_prompt
-from sayzek.scoring.state_match import _json_exact_equal
+from sayzek.scoring.state_match import Step, _json_exact_equal, gold_trace, parse_step
 
 logger = logging.getLogger(__name__)
 
@@ -62,11 +62,6 @@ def blind_row(row: Mapping[str, Any]) -> dict[str, Any]:
     return blind
 
 
-def _first_step(row: Mapping[str, Any]) -> Step:
-    step = json.loads(row["gold_answer"])["expected_tool_trace"][0]
-    return step["name"], step["arguments"]
-
-
 def _same_step(first: Step, second: Step) -> bool:
     return first[0] == second[0] and _json_exact_equal(first[1], second[1])
 
@@ -79,7 +74,7 @@ def _matcher(row: Mapping[str, Any]) -> Callable[[str], bool]:
     if row["package"] == "classification":
         options = numbered_options_from_prompt(str(row["prompt"]))
         return lambda answer: exact_label_score(gold, options[int(answer) - 1]) == 100.0
-    return lambda answer: _same_step(parse_step(answer), _first_step(row))
+    return lambda answer: _same_step(parse_step(answer), gold_trace(row["gold_answer"])[0])
 
 
 def compare_row(row: Mapping[str, Any], reading: Mapping[str, str]) -> dict[str, Any]:
@@ -95,7 +90,7 @@ def compare_row(row: Mapping[str, Any], reading: Mapping[str, str]) -> dict[str,
         "package": row["package"],
         "verdict": verdict,
         "main_is_gold": main_is_gold,
-        "gold": format_step(_first_step(row)) if agent else row["gold_answer"],
+        "gold": format_step(gold_trace(row["gold_answer"])[0]) if agent else row["gold_answer"],
         "reading": reading["cevap"],
         "other_readings": others,
         "note": reading["not"],

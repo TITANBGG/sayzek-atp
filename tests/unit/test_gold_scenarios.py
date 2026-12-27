@@ -14,13 +14,13 @@ from scripts.gold_scenarios import (
     audit_classification,
     audit_numeric,
     extraction_accepts,
-    first_step_accepts,
     label_accepts,
     numeric_accepts,
-    parse_step,
     scenario_rows,
     tier_gaps,
 )
+
+from sayzek.scoring.state_match import first_step_accepts, parse_step
 
 
 def _tool(name: str, required: list[str], optional: tuple[str, ...] = ()) -> dict[str, Any]:

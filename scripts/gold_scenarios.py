@@ -25,7 +25,6 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Literal
 
-from sayzek.cascade.tools import validate_tool_calls_against_schema
 from sayzek.router.types import DEFAULT_TIER_ORDER
 from sayzek.scoring.metrics import (
     _clean_for_em_f1,
@@ -35,7 +34,13 @@ from sayzek.scoring.metrics import (
     turkish_token_f1,
 )
 from sayzek.scoring.oracle import is_sufficient, oracle_label, threshold_for_scorer
-from sayzek.scoring.state_match import _extract_actual_trace, _json_exact_equal
+from sayzek.scoring.state_match import (
+    Step,
+    _json_exact_equal,
+    first_step_accepts,
+    gold_trace,
+    parse_step,
+)
 from sayzek.sim.b0_b1 import RouteItem, extract_item_tools, score_item
 from sayzek.stats.tests import paired_bootstrap_ci
 
@@ -43,20 +48,11 @@ logger = logging.getLogger(__name__)
 
 Status = Literal["verified", "ambiguous", "wrong", "unchecked"]
 Scenario = Literal["T", "K"]
-Step = tuple[str, dict[str, Any]]
 Verdict = Callable[[str, str, int], bool]
 
 DEFECTIVE: tuple[Status, ...] = ("ambiguous", "wrong")
 SEEN_BEFORE = "Altınını önceden görmüştüm"
 SEEN_MARKS = (SEEN_BEFORE, "kör değil")
-# Free text cannot be matched word for word; no task mentions include_history.
-IGNORED_ARGUMENTS = frozenset(
-    {
-        *("aciklama", "body", "description", "gerekce", "iade_nedeni", "iptal_nedeni"),
-        *("issue_description", "mesaj", "message", "neden", "note", "notes", "reason"),
-        *("resolution_note", "scope", "subject", "include_history"),
-    }
-)
 
 
 @dataclass(frozen=True)
@@ -91,16 +87,6 @@ class GoldAudit:
 # --- Answers that count under the audited golds ------------------------------------
 
 
-def parse_step(text: str) -> Step:
-    """Split `tool {json arguments}`."""
-    name, _, arguments = text.partition(" ")
-    parsed = json.loads(arguments)
-    if not isinstance(parsed, dict):
-        msg = f"Not a tool step: {text}"
-        raise ValueError(msg)
-    return name, parsed
-
-
 def format_step(step: Step) -> str:
     return f"{step[0]} {json.dumps(step[1], ensure_ascii=False, separators=(',', ':'))}"
 
@@ -124,51 +110,6 @@ def extraction_accepts(
         return True
     msg = f"No verdict for the answer {answer!r} (gold {gold!r})"
     raise ValueError(msg)
-
-
-def _step_matches(call: Step, expected: Step) -> bool:
-    """Compare a schema-valid call: an argument given by one side only is optional or not given."""
-    if call[0] != expected[0]:
-        return False
-    return all(
-        _json_exact_equal(call[1][name], value)
-        for name, value in expected[1].items()
-        if name in call[1] and name not in IGNORED_ARGUMENTS
-    )
-
-
-def _take(pool: list[Step], call: Step) -> bool:
-    """Remove the first gold step this call matches."""
-    for index, step in enumerate(pool):
-        if _step_matches(call, step):
-            del pool[index]
-            return True
-    return False
-
-
-def first_step_accepts(
-    tool_calls_json: str | None,
-    *,
-    accepted: Sequence[Step],
-    trace: Sequence[Step],
-    tools: Sequence[Mapping[str, Any]],
-) -> bool:
-    """Accept a defensible first call followed only by distinct gold steps, in any order."""
-    try:
-        calls = json.loads(tool_calls_json) if tool_calls_json else []
-    except ValueError:
-        return False
-    if not isinstance(calls, list) or not calls:
-        return False
-    response = {"choices": [{"message": {"tool_calls": calls}}]}
-    if not validate_tool_calls_against_schema(response, tools).valid:
-        return False
-    steps = _extract_actual_trace(calls)
-    if not steps or not any(_step_matches(steps[0], step) for step in accepted):
-        return False
-    pool = list(trace)
-    _take(pool, steps[0])
-    return all(_take(pool, step) for step in steps[1:])
 
 
 # --- Audit record ------------------------------------------------------------------
@@ -331,13 +272,6 @@ def _load_items(path: Path) -> dict[str, RouteItem]:
     return {row["item_id"]: RouteItem.model_validate(row) for row in _read_jsonl(path)}
 
 
-def _trace(item: RouteItem) -> list[Step]:
-    return [
-        (step["name"], step["arguments"])
-        for step in json.loads(item.gold_answer)["expected_tool_trace"]
-    ]
-
-
 def load_answers(paths: Sequence[Path], alternatives: Path) -> dict[str, Answer]:
     """Read the frozen answers; agent notes of the first file have their own structured list."""
     extra = {row["item_id"]: row["savunulabilir_diger"] for row in _read_csv(alternatives)}
@@ -382,7 +316,9 @@ def cmd_audit(args: argparse.Namespace) -> None:
                 audit_classification(item_id, item.gold_answer, options, answers[item_id], look)
             )
         elif item.package == "agent":
-            audits.append(audit_agent(item_id, _trace(item)[0], answers[item_id], look))
+            audits.append(
+                audit_agent(item_id, gold_trace(item.gold_answer)[0], answers[item_id], look)
+            )
         elif item.package == "numeric":
             audits.append(audit_numeric(numeric[item_id]))
         elif item.package == "extraction":
@@ -413,7 +349,7 @@ def _item_accepts(
     return first_step_accepts(
         row["tool_calls_json"],
         accepted=[parse_step(step) for step in audit.accepted],
-        trace=_trace(item),
+        trace=gold_trace(item.gold_answer),
         tools=extract_item_tools(item) or [],
     )
 
