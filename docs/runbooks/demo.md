@@ -19,7 +19,7 @@ Gerekenler: EVREN anahtarı ve `runs/router-orta-katman-20261225/router.json`.
 
    ```powershell
    $env:SAYZEK_DEMO_API_KEY = '<seçtiğin değer>'
-   $env:SAYZEK_GATEWAY_MODELS = 'configs/models-thinking-middle.yaml'
+   $env:SAYZEK_GATEWAY_MODELS = 'configs/models-2026-12-28.yaml'
    uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000
    ```
 

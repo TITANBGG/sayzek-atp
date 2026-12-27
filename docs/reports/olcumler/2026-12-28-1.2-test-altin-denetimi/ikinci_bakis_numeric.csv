@@ -1,0 +1,32 @@
+item_id,karar,dogru_cevap,gerekce
+rb1-num-005-02,yanlis,306 || 308 || 288 || 51,Altın kolileri verimsiz tek yönde diziyor; aynı rafa daha fazla koli sığıyor.
+rb1-num-006-03,yanlis,16:00 || 16,Altın gece yarısını aşan saati 24 saatlik dilime çevirmemiş; geçerli bir saat değil.
+rb1-num-006-04,belirsiz,,Altın aynı anın ondalık saat yazımı; soru hem saat biçimi hem sayı istiyor.
+rb1-num-006-05,belirsiz,,Altın aynı anın ondalık saat yazımı; soru hem saat biçimi hem sayı istiyor.
+rb1-num-009-03,yanlis,382,Metin toplam uzunluğu veriyor; altın bunu her partinin uzunluğu sayıp parti sayısıyla çarpmış.
+rb1-num-009-04,yanlis,198,Metin toplam uzunluğu veriyor; altın bunu her partinin uzunluğu sayıp parti sayısıyla çarpmış.
+rb1-num-009-05,yanlis,225.6,Metin toplam uzunluğu veriyor; altın bunu her partinin uzunluğu sayıp parti sayısıyla çarpmış.
+rb1-num-012-07,yanlis,29.7 || 30 || 29,Altın her depoyu ayrı ayrı aşağı kesmiş; toplamın ne yuvarlanmışı ne tam kısmı.
+rb1-num-021-01,yanlis,27977.5 || 24800,"Yüzde yirmi, aşamalı kesintinin kendisi; altın onu iki aşamaya ek ayrı kesinti saymış."
+rb1-num-021-02,yanlis,11732.5 || 10400,"Yüzde yirmi, aşamalı kesintinin kendisi; altın onu iki aşamaya ek ayrı kesinti saymış."
+rb1-num-028-05,belirsiz,,Altın yalnızca dolan her tam 100 kg için artış sayıyor; doğrusal okuma daha olağan.
+rb1-num-028-06,yanlis,742 || 752,Eğim artışı toplam oran olarak verilmiş; altın oranı derece sayısıyla çarpmış.
+rb1-num-028-07,yanlis,521 || 523,Eğim artışı toplam oran olarak verilmiş; altın oranı derece sayısıyla çarpmış.
+rb1-num-028-08,yanlis,294 || 296,Eğim artışı toplam oran olarak verilmiş; altın oranı derece sayısıyla çarpmış.
+rb1-num-032-03,yanlis,516 || 136,Altın emniyet stoğu ile sipariş noktasını toplamış; soru böyle bir toplam istemiyor.
+rb1-num-032-04,yanlis,1269 || 249,Altın emniyet stoğu ile sipariş noktasını toplamış; soru böyle bir toplam istemiyor.
+rb1-num-032-05,yanlis,1243 || 943,Altın emniyet stoğu ile sipariş noktasını toplamış; soru böyle bir toplam istemiyor.
+rb1-num-032-06,yanlis,33210 || 33203 || 872 || 655 || 235,"Altın maliyeti EOQ ve sipariş noktasıyla toplamış; birimleri farklı, soru toplam istemiyor."
+rb1-num-032-07,yanlis,101355 || 101332 || 148 || 1540 || 865,"Altın maliyeti EOQ ve sipariş noktasıyla toplamış; birimleri farklı, soru toplam istemiyor."
+rb1-num-032-08,yanlis,61527 || 61515 || 593 || 2067 || 637,"Altın maliyeti EOQ ve sipariş noktasıyla toplamış; birimleri farklı, soru toplam istemiyor."
+rb1-num-044-06,yanlis,12053.125,Altın her malzemeye grup ağırlığının tamamını vermiş; hiçbir grup içi dağılımla bu tutara ulaşılamaz.
+rb1-num-044-07,yanlis,16531.25,Altın her malzemeye grup ağırlığının tamamını vermiş; hiçbir grup içi dağılımla bu tutara ulaşılamaz.
+rb1-num-044-08,yanlis,8078.125,Altın her malzemeye grup ağırlığının tamamını vermiş; hiçbir grup içi dağılımla bu tutara ulaşılamaz.
+rb1-num-077-01,yanlis,160,Prim günlük tutar; altın primi toplam adam-gün sayısıyla da çarpmış.
+rb1-num-077-02,yanlis,1800,Prim günlük tutar; altın primi toplam adam-gün sayısıyla da çarpmış.
+rb1-num-077-03,yanlis,3820 || -3820,"Prim günlük tutar; altın yalnızca primi adam-gün sayısıyla çarpmış, cezayı çarpmamış."
+rb1-num-077-04,yanlis,630 || -630,"Prim günlük tutar; altın yalnızca primi adam-gün sayısıyla çarpmış, cezayı çarpmamış."
+rb1-num-077-05,yanlis,650 || -650,"Prim günlük tutar; altın yalnızca primi adam-gün sayısıyla çarpmış, cezayı çarpmamış."
+rb1-num-077-06,yanlis,100 || -100,"Prim günlük tutar; altın yalnızca primi adam-gün sayısıyla çarpmış, cezayı çarpmamış."
+rb1-num-077-07,yanlis,7800 || -7800,"Prim günlük tutar; altın yalnızca primi adam-gün sayısıyla çarpmış, cezayı çarpmamış."
+rb1-num-077-08,yanlis,17800 || -17800,"Prim günlük tutar; altın yalnızca primi adam-gün sayısıyla çarpmış, cezayı çarpmamış."

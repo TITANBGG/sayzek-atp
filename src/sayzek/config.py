@@ -29,8 +29,8 @@ class GatewaySettings(BaseSettings):
     env: str = "dev"
     gateway_host: str = Field(default="127.0.0.1")
     gateway_port: int = Field(default=8000, ge=1, le=65535)
-    # Tier registry; `configs/models.yaml` holds the middle tier of the runs before 2026-12-24.
-    gateway_models: Path = Path("configs/models-thinking-middle.yaml")
+    # Tier registry; the older ones name models that EVREN withdrew on 2026-12-25.
+    gateway_models: Path = Path("configs/models-2026-12-28.yaml")
     upstream_base_url: str = "http://127.0.0.1:11434/v1"
     upstream_api_key: SecretStr | None = None
     redact_payloads: bool = True

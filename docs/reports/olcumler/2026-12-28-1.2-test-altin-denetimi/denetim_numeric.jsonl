@@ -1,0 +1,264 @@
+{"item_id": "rb1-num-001-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2100", "reading": "2100", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-001-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "500", "reading": "500", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-001-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "4950", "reading": "4950", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-001-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2250", "reading": "2250", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-001-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "3400", "reading": "3400", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-001-06", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "5696", "reading": "5696", "other_readings": ["5776.1"], "note": "KDV matrahına sigorta primi girer mi belirsiz"}
+{"item_id": "rb1-num-001-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "5473.50", "reading": "5473.5", "other_readings": ["5513.55"], "note": "KDV matrahına sigorta primi girer mi belirsiz"}
+{"item_id": "rb1-num-001-08", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "4987.50", "reading": "4987.5", "other_readings": ["5088.75"], "note": "KDV matrahına sigorta primi girer mi belirsiz"}
+{"item_id": "rb1-num-003-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "280", "reading": "280", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-003-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "405", "reading": "405", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-003-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "450", "reading": "450", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-003-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "828", "reading": "828", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-003-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2040", "reading": "2040", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-003-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "5415", "reading": "5415", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-003-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2998", "reading": "2998.8", "other_readings": ["2999", "2998"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-003-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "3974", "reading": "3974.4", "other_readings": ["3974"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-005-01", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "72", "reading": "132", "other_readings": ["72", "120", "33"], "note": "Hacim mi geometrik yerleşim mi, raf başı mı toplam mı belirsiz"}
+{"item_id": "rb1-num-005-02", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "216", "reading": "306", "other_readings": ["308", "288", "51"], "note": "Hacim mi geometrik yerleşim mi, raf başı mı toplam mı belirsiz"}
+{"item_id": "rb1-num-005-03", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "65", "reading": "65", "other_readings": ["67"], "note": "Raf başına mı toplam hacimden mi aşağı yuvarlanacağı belirsiz"}
+{"item_id": "rb1-num-005-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "40", "reading": "40", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-005-05", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "10", "reading": "10", "other_readings": ["13"], "note": "Raf başına mı toplam hacimden mi aşağı yuvarlanacağı belirsiz"}
+{"item_id": "rb1-num-005-06", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "232", "reading": "232", "other_readings": ["238"], "note": "Raf başına mı toplam hacimden mi aşağı yuvarlanacağı belirsiz"}
+{"item_id": "rb1-num-005-07", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "128", "reading": "128", "other_readings": ["134"], "note": "Raf başına mı toplam hacimden mi aşağı yuvarlanacağı belirsiz"}
+{"item_id": "rb1-num-005-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "195", "reading": "195", "other_readings": ["196"], "note": "Raf başına mı toplam hacimden mi aşağı yuvarlanacağı belirsiz"}
+{"item_id": "rb1-num-006-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "42", "reading": "42", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-006-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "42", "reading": "42", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-006-03", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "64", "reading": "16:00", "other_readings": [], "note": "Soru saat biçimi istiyor; ondalık saat 16"}
+{"item_id": "rb1-num-006-04", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "19.50", "reading": "19:30", "other_readings": [], "note": "Soru saat biçimi istiyor; ondalık saat 19.5"}
+{"item_id": "rb1-num-006-05", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "13.50", "reading": "13:30", "other_readings": [], "note": "Soru saat biçimi istiyor; ondalık saat 13.5"}
+{"item_id": "rb1-num-006-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "17.50", "reading": "17.5", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-006-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "12", "reading": "12", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-006-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "47", "reading": "47", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-009-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "5440", "reading": "5440", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-009-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2660", "reading": "2660", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-009-03", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "1570", "reading": "382", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-009-04", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "1716", "reading": "198", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-009-05", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "860", "reading": "225.6", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-009-06", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "2452", "reading": "2452", "other_readings": ["2192", "2205"], "note": "Ek siparişteki eksiklerin toplama etkisi belirsiz"}
+{"item_id": "rb1-num-009-07", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "5446", "reading": "5446", "other_readings": ["5246", "5256"], "note": "Ek siparişteki eksiklerin toplama etkisi belirsiz"}
+{"item_id": "rb1-num-009-08", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "1603", "reading": "1602.8", "other_readings": ["1603", "1602", "1442.8", "1450.8"], "note": "Ek siparişteki eksiklerin toplama etkisi belirsiz"}
+{"item_id": "rb1-num-011-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "9", "reading": "9", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-011-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "8", "reading": "8", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-011-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "40", "reading": "40", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-011-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "75", "reading": "75", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-011-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "20", "reading": "20", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-011-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "25", "reading": "25", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-011-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "20", "reading": "20", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-011-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "6", "reading": "6", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-012-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "35", "reading": "35", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-012-02", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "5", "reading": "5.5", "other_readings": ["6", "5"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-012-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "197", "reading": "197.6", "other_readings": ["198", "197"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-012-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "154", "reading": "154.7", "other_readings": ["155", "154"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-012-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "217", "reading": "217.6", "other_readings": ["218", "217"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-012-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "160", "reading": "160", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-012-07", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "28", "reading": "29.7", "other_readings": ["30", "29"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-012-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "147", "reading": "147.9", "other_readings": ["148", "147"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-013-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "297", "reading": "297", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-013-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1122", "reading": "1122", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-013-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2124.38", "reading": "2124.375", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-013-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "3888", "reading": "3888", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-013-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2908.13", "reading": "2908.125", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-013-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "4730", "reading": "4730", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-013-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "6050", "reading": "6050", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-013-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "5940", "reading": "5940", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-015-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "297", "reading": "297.5", "other_readings": ["298", "297"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-015-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "170", "reading": "170", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-015-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1478", "reading": "1478.4", "other_readings": ["1478"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-015-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "648", "reading": "648", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-015-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "950", "reading": "950", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-015-06", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "423", "reading": "432", "other_readings": ["423.36", "423", "431.04", "431"], "note": "Hatalı oranı fire edilenlere mi kalanlara mı uygulanıyor belirsiz"}
+{"item_id": "rb1-num-015-07", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "5076", "reading": "5400", "other_readings": ["5076", "5364"], "note": "Hatalı oranı fire edilenlere mi kalanlara mı uygulanıyor belirsiz"}
+{"item_id": "rb1-num-015-08", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "4080", "reading": "4250", "other_readings": ["4080", "4220"], "note": "Hatalı oranı fire edilenlere mi kalanlara mı uygulanıyor belirsiz"}
+{"item_id": "rb1-num-017-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "47500", "reading": "47500", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-017-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "18000", "reading": "18000", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-017-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "8880", "reading": "8880", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-017-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "16992", "reading": "16992", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-017-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "9331.20", "reading": "9331.2", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-017-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "61560", "reading": "61560", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-017-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "37367.65", "reading": "37367.65", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-017-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "27086.40", "reading": "27086.4", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-020-01", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "22", "reading": "22.5", "other_readings": ["22"], "note": "Tam bölünmüyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-020-02", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "32", "reading": "32.5", "other_readings": ["32"], "note": "Tam bölünmüyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-020-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "110", "reading": "110", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-020-04", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "51", "reading": "51.75", "other_readings": ["51"], "note": "Tam bölünmüyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-020-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "78", "reading": "78", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-020-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "18", "reading": "18", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-020-07", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "16", "reading": "16.75", "other_readings": ["16"], "note": "Tam bölünmüyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-020-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "141", "reading": "141.5", "other_readings": ["141"], "note": "Tam bölünmüyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-021-01", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "22382", "reading": "27977.5", "other_readings": ["24800"], "note": "Yüzde yirmi toplam kesinti ile iki aşama çelişiyor"}
+{"item_id": "rb1-num-021-02", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "9386", "reading": "11732.5", "other_readings": ["10400"], "note": "Yüzde yirmi toplam kesinti ile iki aşama çelişiyor"}
+{"item_id": "rb1-num-021-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "20250", "reading": "20250", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-021-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "42075", "reading": "42075", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-021-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "20187.50", "reading": "20187.5", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-021-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "120770", "reading": "120770", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-021-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "140800", "reading": "140800", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-021-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "44375", "reading": "44375", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-025-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "7125", "reading": "7125", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-025-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "11475", "reading": "11475", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-025-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "57600", "reading": "57600", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-025-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "20400", "reading": "20400", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-025-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "13500", "reading": "13500", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-025-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "38114", "reading": "38114", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-025-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "16394.62", "reading": "16394.625", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-025-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "6726", "reading": "6726", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-028-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "581", "reading": "581", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-028-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "857", "reading": "857", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-028-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "317", "reading": "315", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-028-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "485", "reading": "485", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-028-05", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "571", "reading": "563", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-028-06", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "718", "reading": "742", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-028-07", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "411", "reading": "521", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-028-08", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "271", "reading": "294", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-030-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2300", "reading": "2300", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-030-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "5900", "reading": "5900", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-030-03", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "4185", "reading": "3935", "other_readings": ["4185"], "note": "Ek kesinti tutarı azaltır mı maliyete eklenir mi belirsiz"}
+{"item_id": "rb1-num-030-04", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "3815", "reading": "3185", "other_readings": ["3815"], "note": "Ek kesinti tutarı azaltır mı maliyete eklenir mi belirsiz"}
+{"item_id": "rb1-num-030-05", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "4890", "reading": "4710", "other_readings": ["4890"], "note": "Ek kesinti tutarı azaltır mı maliyete eklenir mi belirsiz"}
+{"item_id": "rb1-num-030-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "7464", "reading": "7464", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-030-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "8696", "reading": "8696", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-030-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "8672", "reading": "8672", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-031-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "105", "reading": "105", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-031-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "108", "reading": "108", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-031-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1215", "reading": "1215", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-031-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "855", "reading": "855", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-031-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "612", "reading": "612", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-031-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1155", "reading": "1154.25", "other_readings": ["1154"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-031-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "3433", "reading": "3431.875", "other_readings": ["3432", "3431"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-031-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2583", "reading": "2581.875", "other_readings": ["2582", "2581"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-032-01", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "300", "reading": "12000", "other_readings": ["300"], "note": "İki sonuç isteniyor; son istenen (maliyet) yazıldı"}
+{"item_id": "rb1-num-032-02", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "411", "reading": "18493", "other_readings": ["411"], "note": "İki sonuç isteniyor; son istenen (maliyet) yazıldı"}
+{"item_id": "rb1-num-032-03", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "652", "reading": "516", "other_readings": ["136"], "note": "İki sonuç isteniyor; son istenen (ROP) yazıldı"}
+{"item_id": "rb1-num-032-04", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "1518", "reading": "1269", "other_readings": ["249"], "note": "İki sonuç isteniyor; son istenen (ROP) yazıldı"}
+{"item_id": "rb1-num-032-05", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "2186", "reading": "1243", "other_readings": ["943"], "note": "İki sonuç isteniyor; son istenen (ROP) yazıldı"}
+{"item_id": "rb1-num-032-06", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "34737", "reading": "33210", "other_readings": ["33203", "872", "655", "235"], "note": "Birden çok sonuç isteniyor; ara yuvarlama da maliyeti değiştiriyor"}
+{"item_id": "rb1-num-032-07", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "103043", "reading": "101355", "other_readings": ["101332", "148", "1540", "865"], "note": "Birden çok sonuç isteniyor; ara yuvarlama da maliyeti değiştiriyor"}
+{"item_id": "rb1-num-032-08", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "64187", "reading": "61527", "other_readings": ["61515", "593", "2067", "637"], "note": "Birden çok sonuç isteniyor; ara yuvarlama da maliyeti değiştiriyor"}
+{"item_id": "rb1-num-040-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "50", "reading": "50", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-040-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "225", "reading": "225", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-040-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "352", "reading": "352", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-040-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "285", "reading": "285", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-040-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "237", "reading": "237.5", "other_readings": ["238", "237"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-040-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "416", "reading": "416", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-040-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1460", "reading": "1460", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-040-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "680", "reading": "680", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-044-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "19300", "reading": "19300", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-044-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "17850", "reading": "17850", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-044-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "3500", "reading": "3500", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-044-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "7200", "reading": "7200", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-044-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "17325", "reading": "17325", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-044-06", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "48212.50", "reading": "12053.125", "other_readings": [], "note": "Grup içi dağılım verilmemiş; malzemeler eşit miktarda varsayıldı"}
+{"item_id": "rb1-num-044-07", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "66125", "reading": "16531.25", "other_readings": [], "note": "Grup içi dağılım verilmemiş; malzemeler eşit miktarda varsayıldı"}
+{"item_id": "rb1-num-044-08", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "32312.50", "reading": "8078.125", "other_readings": [], "note": "Grup içi dağılım verilmemiş; malzemeler eşit miktarda varsayıldı"}
+{"item_id": "rb1-num-047-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "0", "reading": "0", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-047-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "0", "reading": "0", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-047-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "56241", "reading": "56254.5", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-047-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "0", "reading": "0", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-047-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "76000", "reading": "76000", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-047-06", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "19301", "reading": "19203", "other_readings": ["19328", "19078", "19200", "16296", "16421"], "note": "Yuvarlama yeri ve palet ücretinin tek/tüm paletlere uygulanması belirsiz"}
+{"item_id": "rb1-num-047-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "8000", "reading": "8000", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-047-08", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "9504", "reading": "9504", "other_readings": ["9510", "792"], "note": "Yuvarlama yeri ve palet ücretinin tek/tüm paletlere uygulanması belirsiz"}
+{"item_id": "rb1-num-055-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "180.50", "reading": "180.5", "other_readings": ["181", "180"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-055-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "237.50", "reading": "237.5", "other_readings": ["238", "237"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-055-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "38", "reading": "38", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-055-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "60", "reading": "60", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-055-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "24", "reading": "24", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-055-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "68400", "reading": "68400", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-055-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "108375", "reading": "108375", "other_readings": ["108450", "108300"], "note": "Randevu sayısı kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-055-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "153900", "reading": "153900", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-058-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "3100", "reading": "3100", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-058-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2700", "reading": "2700", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-058-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "9550", "reading": "9550", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-058-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "6600", "reading": "6600", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-058-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "8350", "reading": "8350", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-058-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "8350", "reading": "8350", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-058-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "6650", "reading": "6650", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-058-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "13150", "reading": "13150", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-059-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "475", "reading": "475", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-059-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "427", "reading": "427.5", "other_readings": ["428", "427"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-059-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "528", "reading": "528", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-059-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1472", "reading": "1472", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-059-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1728", "reading": "1728", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-059-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2835", "reading": "2835", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-059-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "833", "reading": "833", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-059-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2880", "reading": "2880", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-060-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "10937.50", "reading": "10937.5", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-060-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2750", "reading": "2750", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-060-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "57040", "reading": "57040", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-060-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "82440", "reading": "82440", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-060-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "33700", "reading": "33700", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-060-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "65637", "reading": "65637", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-060-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "41065.50", "reading": "41065.5", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-060-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "25326", "reading": "25326", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-064-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "120", "reading": "120", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-064-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "100", "reading": "100", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-064-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "140", "reading": "140", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-064-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "105", "reading": "105", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-064-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "245", "reading": "245", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-064-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "100", "reading": "100", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-064-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "175", "reading": "175", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-064-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "255", "reading": "255", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-069-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "13.33", "reading": "13.333333", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-069-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "11.67", "reading": "11.666667", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-069-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1292", "reading": "1292", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-069-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2945", "reading": "2945", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-069-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1616", "reading": "1616", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-069-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "3740", "reading": "3740", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-069-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "3360", "reading": "3360", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-069-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1925", "reading": "1925", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-070-01", "package": "numeric", "verdict": "belirsiz", "main_is_gold": false, "gold": "37", "reading": "37.5", "other_readings": ["37"], "note": "Tam bölünmüyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-070-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "90", "reading": "90", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-070-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "216", "reading": "216", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-070-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "672", "reading": "672", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-070-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1400", "reading": "1400", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-070-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-070-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-070-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-071-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "475", "reading": "475", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-071-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "612", "reading": "612", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-071-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "27", "reading": "27", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-071-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "36", "reading": "36", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-071-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "24", "reading": "24", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-071-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "148.25", "reading": "148.25", "other_readings": ["148"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-071-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "164", "reading": "164", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-071-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "25.20", "reading": "25.2", "other_readings": ["25"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-072-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "72", "reading": "72", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-072-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "45", "reading": "45", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-072-03", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "17.28", "reading": "17.28", "other_readings": ["17"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-072-04", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "12.60", "reading": "12.6", "other_readings": ["13", "12"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-072-05", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "33.60", "reading": "33.6", "other_readings": ["34", "33"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-072-06", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "112", "reading": "112", "other_readings": ["48"], "note": "Aşamalarda başarısız olanların sayısı verilmemiş"}
+{"item_id": "rb1-num-072-07", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "40", "reading": "40", "other_readings": ["60"], "note": "Aşamalarda başarısız olanların sayısı verilmemiş"}
+{"item_id": "rb1-num-072-08", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "140", "reading": "140", "other_readings": ["60"], "note": "Aşamalarda başarısız olanların sayısı verilmemiş"}
+{"item_id": "rb1-num-075-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "332", "reading": "332.5", "other_readings": ["333", "332"], "note": "Adet kesirli çıkıyor, yuvarlama belirtilmemiş"}
+{"item_id": "rb1-num-075-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "320", "reading": "320", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-075-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "54", "reading": "54", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-075-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "200", "reading": "200", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-075-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "320", "reading": "320", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-075-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "108", "reading": "108", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-075-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "144", "reading": "144", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-075-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "160", "reading": "160", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-077-01", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "27200", "reading": "160", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-077-02", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "846000", "reading": "1800", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-077-03", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "859100", "reading": "3820", "other_readings": ["-3820"], "note": "Netin işareti (kimin ödeyeceği) belirsiz"}
+{"item_id": "rb1-num-077-04", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "427500", "reading": "630", "other_readings": ["-630"], "note": "Netin işareti (kimin ödeyeceği) belirsiz"}
+{"item_id": "rb1-num-077-05", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "214900", "reading": "650", "other_readings": ["-650"], "note": "Netin işareti (kimin ödeyeceği) belirsiz"}
+{"item_id": "rb1-num-077-06", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "1872600", "reading": "100", "other_readings": ["-100"], "note": "Netin işareti (kimin ödeyeceği) belirsiz"}
+{"item_id": "rb1-num-077-07", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "951000", "reading": "7800", "other_readings": ["-7800"], "note": "Netin işareti (kimin ödeyeceği) belirsiz"}
+{"item_id": "rb1-num-077-08", "package": "numeric", "verdict": "farkli", "main_is_gold": false, "gold": "132000", "reading": "17800", "other_readings": ["-17800"], "note": "Netin işareti (kimin ödeyeceği) belirsiz"}
+{"item_id": "rb1-num-079-01", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "10", "reading": "10", "other_readings": ["7"], "note": "Net yük sınırına palet darası dahil mi belirsiz"}
+{"item_id": "rb1-num-079-02", "package": "numeric", "verdict": "belirsiz", "main_is_gold": true, "gold": "10", "reading": "10", "other_readings": ["6"], "note": "Net yük sınırına palet darası dahil mi belirsiz"}
+{"item_id": "rb1-num-079-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "30", "reading": "30", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-079-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "26", "reading": "26", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-079-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "32", "reading": "32", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-079-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "800", "reading": "800", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-079-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1200", "reading": "1200", "other_readings": [], "note": "Toplam ağırlık araç sınırını aşıyor; ücret konteyner başına hesaplandı"}
+{"item_id": "rb1-num-079-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "1200", "reading": "1200", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-081-01", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "2700", "reading": "2700", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-081-02", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "15300", "reading": "15300", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-081-03", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "10089", "reading": "10089", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-081-04", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "6018", "reading": "6018", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-081-05", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "64192", "reading": "64192", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-081-06", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "34625", "reading": "34625", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-081-07", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "70137.50", "reading": "70137.5", "other_readings": [], "note": ""}
+{"item_id": "rb1-num-081-08", "package": "numeric", "verdict": "ayni", "main_is_gold": true, "gold": "131718.75", "reading": "131718.75", "other_readings": [], "note": ""}

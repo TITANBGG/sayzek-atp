@@ -49,6 +49,11 @@ Taban URL: `https://evren-llmapi.ssyz.org.tr/v1` (anahtarsız istek OpenAI biçi
 - **Katmanlar:** `small` = `gemma-4-31b`, `medium` = `qwen3.8-flash-next`, `large` = `glm-5.3` (büyük/küçük çıktı fiyatı oranı ≈ 13×). EVREN'de 3B/8B sınıfı küçük model yoktur; "küçük" katman burada "en ucuz" anlamındadır ve bu sapma raporda açıkça belirtilir.
 - **Düşünme modu:** `small` ve `medium` katmanlarında `enable_thinking: false` (`max_tokens: 256`), `large` katmanında `enable_thinking: true` (`max_tokens: 4096`) sabitlenir (`PREREG.md` §2). Pilot bulgularında `gemma-4-31b` soruların %93+'ünü çözdüğünden `TR-RouteBench v1` üretiminde katman ayrımını büyütecek daha yüksek zorluklu sorular eklenecektir. Düşünme modunun yalnız `large` katmanda açık olması B1 çıktı tokenını (~37×) ve gecikmesini (`P95 = 140.283 ms`) yükselttiği için RQ1 raporlamasında ikincil B1 (düşünme kapalı) duyarlılık karşılaştırması ve yukarıdaki `503`/`429` kayıp takibi birlikte tutulur.
 
+### Katalog değişikliği (`2026-12-28`)
+EVREN `gemma-4-31b` ve `glm-5.3` modellerini katalogdan çıkardı (kayıtlarımızda son görülme `2026-12-25`). Eski adlara gelen istek hata vermiyor, başka modele gidiyor: `gemma-4-31b` → `google/gemma-4-26b-moe`, `glm-5.3` → `deepseek/deepseek-v4.1-flash`. Bunu `usage.evren.routed_model` alanı gösterdi ve ajan pilotunun revizyon denetimi koşuyu durdurdu. **Ağ geçidinin kendisi bu alanı denetlemiyor**, yani eski kayıtla çalıştırılırsa yanlış modeli sessizce sunar.
+
+Yeni katmanlar `configs/models-2026-12-28.yaml` dosyasında: `small` = `gemma-4-26b-moe`, `medium` = aynı model düşünerek, `large` = `deepseek-v4.1-flash` düşünerek. Yazı üreten başka aday yalnızca `qwen3.8-flash-next` idi (`clef` ve `laya` metin üretmiyor). Gerekçe ve bilinen sorunlar: `PREREG.md` §8, 12. not.
+
 ### Revizyon sabitleme kuralı (`2026-12-03`, Faz 0.3)
 - **Beklenen revizyonlar `configs/models.yaml`'da yazılı.** Bu değerler 2 Aralık pilot koşularının hepsinde gözlendi:
   - `small`: `gemma-4-31b@google/gemma-4-31b`

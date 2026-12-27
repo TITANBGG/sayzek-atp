@@ -1,0 +1,196 @@
+{"item_id": "rb1-cls-001-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Olumlu", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-001-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Değişim Talebi", "reading": "3", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-001-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Garanti Talebi", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-001-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Olumsuz", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-002-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Destek", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-002-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Bilgi", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-002-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "Destek", "reading": "3", "other_readings": ["2", "1"], "note": "Karma ifade: bilgilendirme eksikliği var ama şikayet reddediliyor"}
+{"item_id": "rb1-cls-002-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Eleştiri", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-003-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "kalibrasyon", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-003-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "rapor", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-003-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "yönlendirme", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-003-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "duyuru", "reading": "4", "other_readings": ["1"], "note": ""}
+{"item_id": "rb1-cls-005-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Şikayet", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-005-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Talep", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-005-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Öneri", "reading": "4", "other_readings": ["1", "2"], "note": ""}
+{"item_id": "rb1-cls-005-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Memnuniyet", "reading": "3", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-006-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "fatura_itirazi", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-006-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "islem_talebi", "reading": "3", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-006-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "bilgi_talebi", "reading": "4", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-006-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "parca_talebi", "reading": "4", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-007-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Laboratuvar", "reading": "2", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-007-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Randevu", "reading": "1", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-007-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Enerji Verimliliği", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-007-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Laboratuvar", "reading": "2", "other_readings": ["1", "4"], "note": ""}
+{"item_id": "rb1-cls-008-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Uygun", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-008-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Kısmen Uygun", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-008-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Belirsiz", "reading": "4", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-008-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Uygunsuz", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-011-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Enerji Verimliliği", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-011-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "Enerji Verimliliği", "reading": "2", "other_readings": ["3", "1"], "note": ""}
+{"item_id": "rb1-cls-011-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Gıda Güvenliği", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-011-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "Maliyet", "reading": "1", "other_readings": ["3"], "note": ""}
+{"item_id": "rb1-cls-013-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "yenileme", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-013-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "yenileme", "reading": "1", "other_readings": ["3", "4"], "note": ""}
+{"item_id": "rb1-cls-013-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "fesih", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-013-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "fesih", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-014-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Sertifikalı", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-014-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Eğitimde", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-014-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Sertifikasız", "reading": "2", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-014-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Belirsiz", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-016-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Uygun", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-016-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Şartlı Uygun", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-016-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Uygun Değil", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-016-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "Belirsiz", "reading": "2", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-017-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Bütçe Artışı", "reading": "1", "other_readings": ["5", "4"], "note": ""}
+{"item_id": "rb1-cls-017-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Bütçe Kesintisi", "reading": "2", "other_readings": ["3", "6"], "note": ""}
+{"item_id": "rb1-cls-017-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Memnuniyetsizlik", "reading": "6", "other_readings": ["1"], "note": ""}
+{"item_id": "rb1-cls-017-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Hizmet Azaltma", "reading": "3", "other_readings": ["6"], "note": ""}
+{"item_id": "rb1-cls-018-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "stok_yeterli", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-018-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "takip_gerekli", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-018-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "raf_ömrü_geçmiş", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-018-04", "package": "classification", "verdict": "farkli", "main_is_gold": false, "gold": "stok_kritik", "reading": "1", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-019-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "verimlilik", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-019-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "tüketim", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-019-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "belirsiz", "reading": "3", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-019-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "tüketim", "reading": "2", "other_readings": ["1"], "note": ""}
+{"item_id": "rb1-cls-022-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "karşı", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-022-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "destek", "reading": "1", "other_readings": ["3"], "note": ""}
+{"item_id": "rb1-cls-022-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "karşı", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-022-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "karşı", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-028-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "uygun", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-028-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "riskli", "reading": "3", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-028-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "riskli", "reading": "3", "other_readings": ["4", "2"], "note": ""}
+{"item_id": "rb1-cls-028-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "belirsiz", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-032-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Uygun", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-032-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Kısmen Uygun", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-032-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Uygun Değil", "reading": "3", "other_readings": ["2"], "note": "Tek ağır eksik: kısmen mi, uygun değil mi belirsiz"}
+{"item_id": "rb1-cls-032-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Uygun Değil", "reading": "3", "other_readings": ["2"], "note": "Kayıt eksikliğinin ağırlığı tanımlanmamış"}
+{"item_id": "rb1-cls-035-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "sözleşme yenileme", "reading": "1", "other_readings": ["3"], "note": ""}
+{"item_id": "rb1-cls-035-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "fesih", "reading": "2", "other_readings": ["3"], "note": ""}
+{"item_id": "rb1-cls-035-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "fesih", "reading": "3", "other_readings": ["2", "1"], "note": ""}
+{"item_id": "rb1-cls-035-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "yönlendirme", "reading": "4", "other_readings": ["2", "3"], "note": "Üç etiketin de unsurları var"}
+{"item_id": "rb1-cls-037-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "yenileme", "reading": "1", "other_readings": ["3"], "note": ""}
+{"item_id": "rb1-cls-037-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "müzakere", "reading": "3", "other_readings": ["1"], "note": ""}
+{"item_id": "rb1-cls-037-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "müzakere", "reading": "2", "other_readings": ["3"], "note": "Çift olumsuzluk fesih niyeti, koşul ise müzakere bildiriyor"}
+{"item_id": "rb1-cls-037-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "belirsiz", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-038-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Fatura hesaplama hatası", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-038-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Hizmet kalitesi ve gecikme", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-038-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Sözleşme dışı ücretlendirme", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-038-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Tazminat talebi", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-040-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "uygun", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-040-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "uygunsuz", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-040-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "uygunsuz", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-040-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "belirsiz", "reading": "3", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-042-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Kiralama", "reading": "1", "other_readings": ["3"], "note": "Kiralama eylemi, bakım amacı"}
+{"item_id": "rb1-cls-042-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Bakım", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-042-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Sigorta", "reading": "2", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-042-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "İptal", "reading": "1", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-045-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "teslimat_gecikmesi", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-045-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "ihale_süreci", "reading": "2", "other_readings": ["5"], "note": "Karma içerik; baskın sınıf açık değil"}
+{"item_id": "rb1-cls-045-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "kalite_sorunu", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-045-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "olumlu_geri_bildirim", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-051-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "sıcaklık_uyarısı", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-051-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "vardiya_devir_teslimi", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-051-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "vardiya_devir_teslimi", "reading": "4", "other_readings": ["2", "1"], "note": ""}
+{"item_id": "rb1-cls-051-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "görev_yönlendirmesi", "reading": "4", "other_readings": ["3"], "note": ""}
+{"item_id": "rb1-cls-053-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "övgü", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-053-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "talep", "reading": "3", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-053-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "belirsiz", "reading": "4", "other_readings": ["2", "1"], "note": ""}
+{"item_id": "rb1-cls-053-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "şikayet", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-058-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "İthalatçı Belge Kusuru", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-058-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Gümrük Memuru İşlem Hatası", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-058-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Taşıyıcı Firma Sorumluluğu", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-058-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Laboratuvar Analiz Gecikmesi", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-060-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Otomatik Yeniden Yönlendirme", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-060-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Manuel İnceleme", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-060-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Acil Kargo Geri Çağırma", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-060-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Sistem Sıfırlama", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-062-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "ihale", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-062-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "teslimat", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-062-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "ihale", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-062-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "gecikme", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-066-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Tazminat Talebi", "reading": "1", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-066-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Sınav Süreci Hatası", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-066-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "Sınav Güvenliği İhlali", "reading": "1", "other_readings": ["3", "2"], "note": ""}
+{"item_id": "rb1-cls-066-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Bilgi Talebi", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-067-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Değişim Onayı", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-067-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Garanti Kapsamı Onayı", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-067-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Değişim Talebi Reddi", "reading": "3", "other_readings": ["1"], "note": ""}
+{"item_id": "rb1-cls-067-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "İnceleme Bekletmesi", "reading": "5", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-070-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "mekanik", "reading": "1", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-070-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "elektriksel", "reading": "2", "other_readings": ["3"], "note": "Güncelleme sorunu çözmemiş; kök neden belirsiz"}
+{"item_id": "rb1-cls-070-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "mekanik", "reading": "1", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-070-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "yazılım", "reading": "2", "other_readings": ["3", "4"], "note": "Sensör arızasının türü metinde belirtilmiyor"}
+{"item_id": "rb1-cls-071-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Eğitim", "reading": "2", "other_readings": ["1", "3"], "note": ""}
+{"item_id": "rb1-cls-071-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Yönlendirme", "reading": "4", "other_readings": ["1"], "note": ""}
+{"item_id": "rb1-cls-071-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Duyuru", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-071-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "Sertifika", "reading": "2", "other_readings": ["1"], "note": ""}
+{"item_id": "rb1-cls-075-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "BütçeKesintisi", "reading": "1", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-075-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "Revizyon", "reading": "4", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-075-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "İadeDuyurusu", "reading": "3", "other_readings": ["1", "4"], "note": "Birden çok etiketin unsurları var"}
+{"item_id": "rb1-cls-075-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "Revizyon", "reading": "4", "other_readings": ["2", "1"], "note": ""}
+{"item_id": "rb1-cls-076-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Kalibrasyon Kaydını Kapat", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-076-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Kalibrasyon Kaydını Kapat", "reading": "1", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-076-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Tedarikçiye Bildir", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-076-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Partiyi Karantinaya Al", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-078-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Değişim Talebi", "reading": "2", "other_readings": ["1"], "note": ""}
+{"item_id": "rb1-cls-078-02", "package": "classification", "verdict": "farkli", "main_is_gold": false, "gold": "Garanti Kapsamında", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-078-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Kapsam Dışı", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-078-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Garanti Kapsamında", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-089-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Sertifika Eksikliği", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-089-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Eğitim Kaydı Güncelliği", "reading": "2", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-089-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Yetkinlik Matrisi Uyumsuzluğu", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-089-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Fatura Onay Akışı Gecikmesi", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-092-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Uygun", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-092-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Kısmi Uygun", "reading": "2", "other_readings": ["3"], "note": ""}
+{"item_id": "rb1-cls-092-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Uygun Değil", "reading": "3", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-092-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Belirsiz", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-096-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Uygun", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-096-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Eksik", "reading": "2", "other_readings": ["3"], "note": ""}
+{"item_id": "rb1-cls-096-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "İhlal", "reading": "2", "other_readings": ["4", "3"], "note": ""}
+{"item_id": "rb1-cls-096-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Belirsiz", "reading": "4", "other_readings": ["3", "2"], "note": "Olay kesin, düzeltilip düzeltilmediği belirsiz"}
+{"item_id": "rb1-cls-097-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Verimlilik", "reading": "1", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-097-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Enerji Tüketimi", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-097-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Soğuk Zincir", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-097-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "Verimlilik", "reading": "2", "other_readings": ["1"], "note": ""}
+{"item_id": "rb1-cls-099-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Kritik Arıza Bildirimi", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-099-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Planlı Bakım Duyurusu", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-099-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Yedek Parça Talep Süreci", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-099-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Teknik Servis Yönlendirmesi", "reading": "4", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-102-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Devredildi", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-102-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Kısmi", "reading": "3", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-102-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Belirsiz", "reading": "4", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-102-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "Devredilmedi", "reading": "4", "other_readings": ["3", "2"], "note": ""}
+{"item_id": "rb1-cls-109-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "memnuniyet", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-109-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "bilgi_talebi", "reading": "4", "other_readings": ["2", "3"], "note": ""}
+{"item_id": "rb1-cls-109-03", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "şikayet", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-109-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "değişim_talebi", "reading": "3", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-110-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Belge Eksikliği Tespiti", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-110-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "Gümrük Yönlendirmesi", "reading": "1", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-110-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Belge Eksikliği Tespiti", "reading": "1", "other_readings": ["3"], "note": ""}
+{"item_id": "rb1-cls-110-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Yedek Parça Aciliyeti", "reading": "3", "other_readings": ["1"], "note": ""}
+{"item_id": "rb1-cls-113-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "memnuniyet", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-113-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "talep", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-113-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "şikayet", "reading": "2", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-113-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "şikayet", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-114-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "geçerli", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-114-02", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "kısmi", "reading": "1", "other_readings": ["4", "3"], "note": ""}
+{"item_id": "rb1-cls-114-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": false, "gold": "geçersiz", "reading": "1", "other_readings": ["3", "2"], "note": "Kabul edilme ile süresi dolma çelişiyor"}
+{"item_id": "rb1-cls-114-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "şüpheli", "reading": "3", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-115-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Duyuru", "reading": "1", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-115-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Yönlendirme", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-115-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Uyarı", "reading": "3", "other_readings": ["1", "4"], "note": ""}
+{"item_id": "rb1-cls-115-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Güncelleme", "reading": "5", "other_readings": ["4"], "note": ""}
+{"item_id": "rb1-cls-117-01", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Sertifika Geçerlilik Sorunu", "reading": "2", "other_readings": ["1"], "note": ""}
+{"item_id": "rb1-cls-117-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Eğitim Kaydı Eksikliği", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-117-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Acil Eğitim Müdahalesi Gerekli", "reading": "1", "other_readings": ["2"], "note": ""}
+{"item_id": "rb1-cls-117-04", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Planlı Eğitim Takibi", "reading": "4", "other_readings": ["3"], "note": ""}
+{"item_id": "rb1-cls-118-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "yenileme", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-118-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "belirsiz", "reading": "3", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-118-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "yenileme", "reading": "1", "other_readings": ["3"], "note": ""}
+{"item_id": "rb1-cls-118-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "yenileme", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-120-01", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Eğitim Başvurusu", "reading": "1", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-120-02", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Sınav Başvurusu", "reading": "2", "other_readings": [], "note": ""}
+{"item_id": "rb1-cls-120-03", "package": "classification", "verdict": "belirsiz", "main_is_gold": true, "gold": "Karar Gerekçesi", "reading": "3", "other_readings": ["1", "4"], "note": ""}
+{"item_id": "rb1-cls-120-04", "package": "classification", "verdict": "ayni", "main_is_gold": true, "gold": "Uygunsuzluk Tespiti", "reading": "4", "other_readings": [], "note": ""}

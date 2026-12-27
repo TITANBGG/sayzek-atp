@@ -9,7 +9,7 @@ Bu belge, SAYZEK-ATP ağ geçidinin (`src/sayzek/gateway/`) OpenAI uyumlu uç no
 | Uç Nokta | Yöntem | Durum | Not |
 | :--- | :--- | :--- | :--- |
 | `/v1/chat/completions` | `POST` | **Desteklenir** | Akışsız JSON ve SSE streaming (`stream: true`), `tools` / `tool_calls` delta geçişi |
-| `/v1/models` | `GET` | **Desteklenir** | `configs/models-thinking-middle.yaml` katman/model kaydını (`SAYZEK_GATEWAY_MODELS` ile değişir) OpenAI `list` formatında döner (`Authorization` zorunlu) |
+| `/v1/models` | `GET` | **Desteklenir** | `configs/models-2026-12-28.yaml` katman/model kaydını (`SAYZEK_GATEWAY_MODELS` ile değişir) OpenAI `list` formatında döner (`Authorization` zorunlu) |
 | `/healthz` | `GET` | **Desteklenir** | Ağ geçidi durumu, `redact_payloads` ve kayıtlı model sayısını döner |
 
 ## İstek Parametreleri ve Başlıklar (`/v1/chat/completions`)

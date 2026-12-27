@@ -1,0 +1,20 @@
+item_id,karar,dogru_cevap,gerekce
+rb1-agn-005-04,yanlis,"transfer_stock {""part_code"": ""PRT-4096"", ""from_warehouse"": ""Merkez"", ""to_warehouse"": ""Şube"", ""quantity"": 8}","Stoklar görevde verilmiş, kontrol transferden sonra isteniyor; ilk adım transferdir."
+rb1-agn-014-03,yanlis,"renew_service_contract {""contract_id"": ""AGN-014-CNT-03"", ""renewal_period_months"": 12}",Yeni sözleşme koşulu istenmemiş; isteğe bağlı argümana uydurma koşul yazılmış.
+rb1-agn-014-04,belirsiz,,Zorunlu fesih gerekçesi görevde yok; altındaki metin olası değerlerden yalnızca biri.
+rb1-agn-023-01,belirsiz,,"Zorunlu ekipman kimliği görevde yok; istenmeyen öncelik de eklenmiş, araç doğru."
+rb1-agn-023-02,belirsiz,,"Ekipman kimliği görevde yok; arıza ayrıntısı ve öncelik de tahmin, araç doğru."
+rb1-agn-023-03,belirsiz,,"Zorunlu ekipman kimliği görevde yok; istenmeyen öncelik de eklenmiş, araç doğru."
+rb1-agn-023-04,belirsiz,,"Zorunlu parça kimliği görevde yok; altındaki kimlik görevden çıkarılamaz, araç doğru."
+rb1-agn-024-02,yanlis,"calculate_downtime_penalty {""contract_id"": ""AGN-C-12"", ""downtime_hours"": 3.5}","Yalnızca ceza hesabı isteniyor, gereken sözleşme ve süre verilmiş; faturayı getirmek gereksiz."
+rb1-agn-024-04,belirsiz,,Mutabakat faturayı getirmekle de parça doğrulamayla da başlayabilir; görev hangisi olduğunu söylemiyor.
+rb1-agn-054-01,yanlis,"cancel_reservation {""reservation_id"": ""R-1001"", ""reason"": ""Müşteri talebi""}","İptal doğrudan isteniyor, kimlik ve durum verilmiş; rezervasyonu getirmek istenmemiş."
+rb1-agn-054-02,belirsiz,,Durum aktif ama iptal sonrası deniyor; iade tutarı da yok. Kayda bakmak da uygunluk kontrolü de savunulabilir.
+rb1-agn-054-03,belirsiz,,İade tutarı yalnızca kayıttan öğrenilebilir; önce kayda bakmak da uygunluğu kontrol etmek de savunulabilir.
+rb1-agn-054-04,belirsiz,,"Görev uygunluk kontrolüyle başlıyor, ama iade tutarı için kayda bakmak da gerekli."
+rb1-agn-062-01,belirsiz,,"Araç ve sipariş aynı; iptal nedeni serbest metin, farklı ifadeler eşdeğer."
+rb1-agn-062-03,belirsiz,,"Görev iptalle başlıyor, ama iade tutarı için sipariş bilgisini önce almak da savunulabilir."
+rb1-agn-062-04,yanlis,"cancel_order {""order_id"": ""33445"", ""reason"": ""Müşteri talebi""}",Görev açıkça önce iptali denemeyi istiyor; sipariş durumu da zaten verilmiş.
+rb1-agn-073-02,belirsiz,,"Araç ve kimlikler aynı; hasar açıklaması serbest metin, ifadeler eşdeğer."
+rb1-agn-074-02,yanlis,"initiate_return {""order_id"": ""S-2087"", ""item_id"": ""IT-331""}","İadeyi başlatmak isteniyor; durum, ürün ve tutar verilmiş, durum kontrolü istenmemiş."
+rb1-agn-074-04,yanlis,"initiate_return {""order_id"": ""S-4123"", ""item_id"": ""IT-556""}","İade başlat ilk adım; teslim durumu, ürün ve tutar verilmiş, durum kontrolü istenmemiş."
