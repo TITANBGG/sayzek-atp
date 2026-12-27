@@ -27,8 +27,8 @@ PILOT = Path("data/t09/pilot_tasks_v1.jsonl")
 SHA256 = "ed60d1fa0ff2219342c22a61d6b40022b4d6aa7246fc21c54a15f5749fc158fb"
 URL = "http://127.0.0.1:8000/v1"
 # The pilot was registered with these tiers. Start its gateway with the same file:
-# `SAYZEK_GATEWAY_MODELS=configs/models.yaml`.
-MODELS = Path("configs/models.yaml")
+# `SAYZEK_GATEWAY_MODELS=configs/models-t09-2026-12-28.yaml`.
+MODELS = Path("configs/models-t09-2026-12-28.yaml")
 
 
 def load_tasks() -> list[Object]:

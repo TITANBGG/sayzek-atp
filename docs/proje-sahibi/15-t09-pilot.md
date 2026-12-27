@@ -30,7 +30,7 @@ Pilot %95'lik bir modeli nadiren eliyor, ama %85'lik bir küçük model yaklaş�
 - [x] Eşikler ve karar tablosu: öneri kabul edildi (28 Aralık 2026)
 - [x] Temiz biten görev sayısı da raporlanacak
 - [x] Bütçe: sahip EVREN token sınırını kaldırdı, yalnızca günlük kota geçerli (28 Aralık 2026)
-- [ ] Kör etiketleyici ve yedeği …
+- [ ] Kör etiketleyici ve yedeği … *(28 Aralık: pilot iki düzende de bitti, 20 görev ve 208 çağrı. Etiketlenecek dosya `runs/t09-mm-20261228/blind.csv`)*
 - [x] Onay: 28 Aralık 2026, proje sahibi (proje sohbetindeki toplu onay)
 
 Onayladığın değerleri pilot öncesinde `PREREG.md` dosyasına sen veya sonraki görev eklemeli. ADR-008'in kabulü ayrı bir karar. Etiketleyici sen olacaksan bu aşamadan sonra izleri, sonuçları ve otomatik tahminleri etiketleme bitene kadar açma.

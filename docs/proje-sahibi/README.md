@@ -51,5 +51,6 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 24 | [24-yedek.md](24-yedek.md) | Model yanıtlarının bulunduğu `runs/` klasörünü bilgisayarın dışına kopyala | 5 dk | [ ] |
 | 25 | [25-ocak-takvimi.md](25-ocak-takvimi.md) | 15 Ocak takvimi, projenin durumu ve sıradaki işler | 5 dk okuma | [ ] |
 | 26 | [26-formlar.md](26-formlar.md) | İnsan formlarını Google hesabında oluştur, dağıt, yanıtları getir | 30 dk | [ ] |
+| 27 | [27-test-altin-kararlari.md](27-test-altin-kararlari.md) | Test sorularında şüpheli çıkan 79 altına karar ver, son tarih 3 Ocak | 2–3 saat | [ ] |
 
 Bunlar bitince Faz 0'ı benim tarafımda nasıl kapatacağımı [04-faz0-kapanis-plani.md](04-faz0-kapanis-plani.md) dosyasında yazdım; orada senden ayrıca bir şey istemiyorum, yalnızca takip için.

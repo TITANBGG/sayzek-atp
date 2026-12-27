@@ -88,6 +88,22 @@
       "default": null,
       "description": "Weight of each rubric line in the order of `rubric`, 0 = not scored; all lines count equally without it. The judge does not see it; never part of output store key."
     },
+    "accepted_answers": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Answers that count as right (`draft5` on): label names, numbers, extraction golds or first agent steps as `tool {json}`. With it the item is scored 0 or 100; never part of output store key."
+    },
     "agent_spec": {
       "anyOf": [
         {

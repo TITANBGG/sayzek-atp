@@ -13,6 +13,16 @@ from pydantic import BaseModel, Field
 from sayzek.cascade.tools import validate_tool_calls_against_schema
 
 AgentScoringMode = Literal["first_step", "full_trace"]
+Step = tuple[str, dict[str, Any]]
+
+# Free text cannot be matched word for word; no task mentions include_history.
+IGNORED_ARGUMENTS = frozenset(
+    {
+        *("aciklama", "body", "description", "gerekce", "iade_nedeni", "iptal_nedeni"),
+        *("issue_description", "mesaj", "message", "neden", "note", "notes", "reason"),
+        *("resolution_note", "scope", "subject", "include_history"),
+    }
+)
 
 
 class StateMatchResult(BaseModel):
@@ -388,3 +398,67 @@ def first_step_match_score(
         tools=tools,
         tool_calls_json=tool_calls_json,
     ).score
+
+
+def _step_matches(call: Step, expected: Step) -> bool:
+    """Compare a schema-valid call: an argument given by one side only is optional or not given."""
+    if call[0] != expected[0]:
+        return False
+    return all(
+        _json_exact_equal(call[1][name], value)
+        for name, value in expected[1].items()
+        if name in call[1] and name not in IGNORED_ARGUMENTS
+    )
+
+
+def _take(pool: list[Step], call: Step) -> bool:
+    """Remove the first gold step this call matches."""
+    for index, step in enumerate(pool):
+        if _step_matches(call, step):
+            del pool[index]
+            return True
+    return False
+
+
+def first_step_accepts(
+    tool_calls_json: str | None,
+    *,
+    accepted: Sequence[Step],
+    trace: Sequence[Step],
+    tools: Sequence[Mapping[str, Any]],
+) -> bool:
+    """Accept a defensible first call followed only by distinct gold steps, in any order."""
+    try:
+        calls = json.loads(tool_calls_json) if tool_calls_json else []
+    except ValueError:
+        return False
+    if not isinstance(calls, list) or not calls:
+        return False
+    response = {"choices": [{"message": {"tool_calls": calls}}]}
+    if not validate_tool_calls_against_schema(response, tools).valid:
+        return False
+    steps = _extract_actual_trace(calls)
+    if not steps or not any(_step_matches(steps[0], step) for step in accepted):
+        return False
+    pool = list(trace)
+    _take(pool, steps[0])
+    return all(_take(pool, step) for step in steps[1:])
+
+
+def parse_step(text: str) -> Step:
+    """Split `tool {json arguments}`."""
+    name, _, arguments = text.partition(" ")
+    parsed = json.loads(arguments)
+    if not isinstance(parsed, dict):
+        msg = f"Not a tool step: {text}"
+        raise ValueError(msg)
+    return name, parsed
+
+
+def gold_trace(gold_answer: str) -> list[Step]:
+    """Return the expected tool steps of an `agent` gold."""
+    _, trace = _parse_reference(gold_answer)
+    if not trace:
+        msg = "The gold has no readable tool trace"
+        raise ValueError(msg)
+    return trace

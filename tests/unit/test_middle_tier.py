@@ -81,7 +81,7 @@ def test_gateway_serves_the_new_tiers_unless_told_otherwise(
     monkeypatch.chdir(_ROOT)
     monkeypatch.delenv("SAYZEK_GATEWAY_MODELS", raising=False)
     ids = [model.id for model in load_runtime_config().models]
-    assert ids == ["gemma-4-31b", "gemma-4-31b-thinking", "glm-5.3"]
+    assert ids == ["gemma-4-26b-moe", "gemma-4-26b-moe-thinking", "deepseek-v4.1-flash"]
     # The RQ4 pilot was registered with the old middle tier.
     monkeypatch.setenv("SAYZEK_GATEWAY_MODELS", "configs/models.yaml")
     ids = [model.id for model in load_runtime_config().models]

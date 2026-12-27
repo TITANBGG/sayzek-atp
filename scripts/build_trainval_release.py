@@ -51,7 +51,12 @@ RELEASE_SCHEMA_VERSION = 1
 SPLIT_NAMES: tuple[str, ...] = ("train", "validation")
 # Nested item fields are serialized to JSON strings so every row shares one flat schema
 # (Arrow/`datasets` cannot infer a stable struct type for heterogeneous tool schemas).
-NESTED_ITEM_FIELDS: tuple[str, ...] = ("sampling_params", "rubric", "agent_spec")
+NESTED_ITEM_FIELDS: tuple[str, ...] = (
+    "sampling_params",
+    "rubric",
+    "agent_spec",
+    "accepted_answers",
+)
 OUTPUT_FIELDS: tuple[str, ...] = (
     "item_id",
     "split",

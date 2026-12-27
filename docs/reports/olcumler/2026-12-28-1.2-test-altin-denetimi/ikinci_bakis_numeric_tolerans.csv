@@ -1,0 +1,7 @@
+item_id,karar,dogru_cevap,gerekce
+rb1-num-028-03,belirsiz,,Altın yalnızca dolan her tam 100 kg için artış sayıyor; doğrusal okuma daha olağan.
+rb1-num-031-06,yanlis,1154.25 || 1154,Altın her aşamada fireyi aşağı keserek kalanı şişirmiş; sonuç gerçek değerin yuvarlanmışı değil.
+rb1-num-031-07,yanlis,3431.875 || 3432 || 3431,Altın her aşamada fireyi aşağı keserek kalanı şişirmiş; sonuç gerçek değerin yuvarlanmışı değil.
+rb1-num-031-08,yanlis,2581.875 || 2582 || 2581,Altın her aşamada fireyi aşağı keserek kalanı şişirmiş; sonuç gerçek değerin yuvarlanmışı değil.
+rb1-num-047-03,yanlis,56254.5,Soru aşımın tam sayıya yuvarlanmasını istiyor; altın yuvarlamak yerine ondalığı atmış.
+rb1-num-047-06,yanlis,19203 || 19328 || 19078 || 19200 || 16296 || 16421,"Altın bir adımda yukarı yuvarlamış, ötekinde ondalığı atmış; tutarlı bir yuvarlama kuralı değil."

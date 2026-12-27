@@ -1,0 +1,158 @@
+item_id,islem,madde_no,sorun,eski,yeni
+rb1-cmp-001-03,degistir,3,tek_cevap_kabul_ediyor,Mavi Şube'nin eksiklikleri tamamen kapatmasının güvenlik riskini azalttığı ifade edilmiştir.,Olası bir sonuç yazılır: örneğin Mavi Şube'de sınav güvenliği riskinin azalması ya da Lacivert Şube'de açık kalan eksikliğin risk oluşturması. Kaynaklarla çelişmeyen başka bir sonuç da kabul edilir.
+rb1-cmp-001-03,ekle,,sonuc_sorulmuyor,,Eksiklikleri tamamen kapatan şubenin Mavi Şube olduğu belirtilir.
+rb1-cmp-002-03,degistir,3,tek_cevap_kabul_ediyor,Ege için 12 aylık toplam maliyetin 132.000 TL olduğu hesaplanır.,Ege için 12 aylık kiralama bedelinin 132.000 TL olduğu hesaplanır. 18 aylık sözleşmenin 12. ayda feshedildiğini varsayıp ceza dahil 165.000 TL bulan cevap da kabul edilir.
+rb1-cmp-002-03,degistir,4,tek_cevap_kabul_ediyor,En düşük toplam maliyetin Ege Endüstriyel Kiralama'ya ait olduğu belirtilir.,En düşük toplam maliyet olarak Ege Endüstriyel Kiralama (132.000 TL) gösterilir. Ege'nin erken fesih cezasını hesaba kattığını belirten Anadolu (150.000 TL) cevabı da kabul edilir.
+rb1-cmp-002-04,altin,,eksik_altin,"- Sigorta kapsamı: Marmara en geniş (yangın, hırsızlık, operatör hatası; 400.000 TL).
+- Bakım: Marmara 7/24 destek + iki ayda bir bakım; Anadolu haftalık bakım + acil servis; Ege aylık bakım, acil servis ücretli.
+- Esneklik: Marmara'da genel erken fesih cezası yok (ilk 6 ay 5.000 TL); Anadolu %30 ceza; Ege %50 ceza.
+- Üstünlük: Sigorta ve esneklikte Marmara; düşük maliyette Ege; bakım sıklığında Anadolu öne çıkar.","- Sigorta kapsamı: Marmara en geniş (yangın, hırsızlık, operatör hatası dahil tüm riskler; 400.000 TL); Anadolu yangın ve hırsızlık (250.000 TL; operatör hatası hariç); Ege yalnızca yangın (150.000 TL).
+- Bakım: Marmara 7/24 destek + iki ayda bir bakım; Anadolu haftalık bakım + acil servis; Ege aylık bakım, acil servis ücretli (çağrı başına 750 TL).
+- Esneklik: Marmara'da genel erken fesih cezası yok (ilk 6 ay 5.000 TL); Anadolu kalan ayların %30'u; Ege kalan ayların %50'si.
+- Üstünlük: Sigorta ve fesih esnekliğinde Marmara, bakım sıklığında Anadolu öne çıkar."
+rb1-cmp-013-04,ekle,,sonuc_sorulmuyor,,Kampanya verimliliği ve süreç hızında Güney Şube'nin öne çıktığı belirtilir.
+rb1-cmp-016-01,ekle,,sonuc_sorulmuyor,,"Aradaki fark yazılır: yaklaşık 5 puan (denetim raporlarına göre Lodos %35, Poyraz %30) ya da 35 puan (koordinasyon notuna göre Lodos %35, Poyraz %70)."
+rb1-cmp-016-02,degistir,3,tek_cevap_kabul_ediyor,"Lodos'ta 6, Poyraz'da 15 yer altı konteyner bulunduğu ifade edilir.","Yer altı konteyner durumu karşılaştırılır: Lodos 6, Poyraz 15 (koordinasyon notu) ya da Poyraz'da 9 noktada devrede, Lodos'ta 14 noktada geçilmemiş (denetim raporları)."
+rb1-cmp-016-03,degistir,3,tek_cevap_kabul_ediyor,"Lodos'un ceza, Poyraz'ın teşvik yaklaşımını benimsediği ifade edilir.",Poyraz'ın ceza yerine teşvik önerdiği belirtilir. Lodos için ceza ağırlıklı yaklaşım ya da raporunda açık bir yaptırım önerisi bulunmadığı yazılabilir.
+rb1-cmp-021-01,degistir,3,dogruyu_cezalandiriyor,Cevap yalnızca Merkez Şube'ye atıfta bulunuyor.,Oranın Merkez Şube'ye ait olduğu anlaşılır; başka bir şubenin oranı Merkez Şube'nin oranı gibi verilmez.
+rb1-cmp-023-01,altin,,eksik_altin,"- Eski yönetmelik: 12 ay
+- Yeni yönetmelik: 6 ay
+- Yeni yönetmelikte periyot yarıya inmiştir.","- Eski yönetmelik: 12 ay
+- Yeni yönetmelik: 6 ay
+- Fark: 6 ay; yeni yönetmelikte periyot yarıya inmiştir."
+rb1-cmp-030-03,degistir,3,tek_cevap_kabul_ediyor,Teklif C'de dörtlü ayrıştırma olduğu ancak dijital raporlama olmadığı belirtilir.,"Teklif C'de dörtlü ayrıştırma olduğu, raporların Excel formatında verildiği ya da dijital takip sistemi bulunmadığı belirtilir."
+rb1-cmp-030-03,degistir,4,tek_cevap_kabul_ediyor,Hiçbir teklifin şartnamenin her iki koşulunu birden karşılamadığı ifade edilir.,"Şartnameye uygunluk sonucu gerekçesiyle yazılır: hiçbir teklif iki koşulu birden tam karşılamaz. En yakın teklif olarak C (dörtlü ayrıştırma, Excel raporu) ya da B (dijital raporlama) gösterilmesi de kabul edilir."
+rb1-cmp-030-03,altin,,yanlis_altin,"- Teklif A: Üçlü ayrıştırma var; dijital raporlama yok (manuel).
+- Teklif B: Dijital raporlama var; ayrıştırma iki türlü (organik yok).
+- Teklif C: Dörtlü ayrıştırma var; dijital raporlama yok (Excel).
+- Sonuç: Hiçbiri tam uygun değil; B dijitalde, A ve C ayrıştırmada eksik.","- Teklif A: Üçlü ayrıştırma var; dijital raporlama yok (manuel).
+- Teklif B: Dijital raporlama var; ayrıştırma iki türlü (organik yok).
+- Teklif C: Dörtlü ayrıştırma var; dijital takip sistemi yok (aylık Excel raporu).
+- Sonuç: Hiçbiri tam uygun değil; B ayrıştırmada, A ve C dijital raporlamada eksik."
+rb1-cmp-031-01,altin,,eksik_altin,"Eski yönetmelikte 60 gün önce, yeni yönetmelikte 90 gün öncedir.","Eski yönetmelikte 60 gün önce, yeni yönetmelikte 90 gün öncedir; fark 30 gündür."
+rb1-cmp-031-04,altin,,yanlis_altin,"Eski: olağan fesih 45 gün önceden ihbar, haklı sebeple derhal fesih. Yeni: olağan fesih 60 gün önceden ihbar, haklı sebeple derhal fesih. Geçiş: 60 gün ihbar, daha uzun süreli sözleşme hükümleri saklı, haklı sebeple fesih korunur.","Eski: olağan fesih 45 gün önceden ihbar, haklı sebeple derhal fesih. Yeni: olağan fesih 60 gün önceden ihbar, haklı sebeple derhal fesih. Geçiş: 60 gün ihbar, daha uzun süreli sözleşme hükümleri saklı; haklı sebeple fesih için ayrı bir hüküm belirtilmemiş."
+rb1-cmp-032-03,degistir,4,tek_cevap_kabul_ediyor,Rampa iyileştirmelerinin teslimat uyum oranındaki artışa katkıda bulunmuş olabileceği yorumu yapılır.,"Rampa ile uyum oranı ilişkisi yorumlanır: rampa iyileştirmeleri artışa katkı sağlamış olabilir ya da raporlar doğrudan bir bağ kurmaz, artışı tedarikçi puanlamasıyla açıklar."
+rb1-cmp-042-01,ekle,,sonuc_sorulmuyor,,En hızlı yanıt süresi taahhüdünü B firmasının verdiği belirtilir.
+rb1-cmp-042-02,ekle,,sonuc_sorulmuyor,,En yüksek tazminat korumasını en düşük maliyetle B firmasının sunduğu belirtilir.
+rb1-cmp-042-03,degistir,4,tek_cevap_kabul_ediyor,C firmasını dengeli performans için işaret eder.,"Dengeli seçenek gerekçesiyle söylenir: C firması (en kısa PPAP, 8D, 30 gün ödeme) ya da A ve C firmaları birlikte (ikisi de 8D ve 30 gün ödeme)."
+rb1-cmp-042-04,ekle,,sonuc_sorulmuyor,,Acil müdahale gerektiren durumlar için B firmasının daha uygun olduğu belirtilir.
+rb1-cmp-048-03,degistir,2,tek_cevap_kabul_ediyor,Fazla mesai artış oranlarının (%12 ve %5) bölgesel olarak ayrı ele alınması gerektiği vurgulanıyor.,"Farkın bütçe revizyonuna olası bir etkisi yazılır: örneğin fazla mesai artışlarının bölgelere göre ayrı değerlendirilmesi, bölgelere farklı ödenek ya da kesinti belirlenmesi veya Kuzey'de daha büyük bir düzenleme."
+rb1-cmp-051-04,degistir,3,tek_cevap_kabul_ediyor,Eski yönetmelikte revizyon teklifi kütüphane müdürünün önerisiyle yapılır.,"Eski yönetmelikte önerinin kütüphane müdüründen geldiği belirtilir. Bunun kesinti kararı için yazıldığını, revizyon teklifini hazırlayanın belirtilmediğini söyleyen cevap da kabul edilir."
+rb1-cmp-051-04,degistir,4,tek_cevap_kabul_ediyor,"Yeni yönetmelikte ve kılavuzda teklif, müdür ve mali işler sorumlusunun ortak önerisiyle hazırlanır.","Kılavuzda teklifi müdür ve mali işler sorumlusunun birlikte hazırladığı, yeni yönetmelikte de ortak öneri sundukları belirtilir. Yeni yönetmelikteki ortak önerinin kesinti kararı için olduğunu söyleyen cevap da kabul edilir."
+rb1-cmp-052-01,degistir,3,tek_cevap_kabul_ediyor,Her iki raporda da belge eksikliği veya düzensizliği vurgulanmaktadır.,"Ortak eksiklik olarak belge eksikliği gösterilir. Eksik belgelerin raporlarda farklı olduğunu, bu yüzden birebir aynı eksiklik bulunmadığını söyleyen cevap da kabul edilir."
+rb1-cmp-052-01,altin,,yanlis_altin,"- Soğuk hava deposu sıcaklık kayıtlarının tutulmaması (Kaynak 1'de eksik, Kaynak 2'de düzenli tutulduğu belirtilmiş olsa da ilk raporda eksiklik var).
+- Aslında ortak eksiklik: her iki raporda da belge eksikliği vurgulanmıştır (Kaynak 1: sağlık sertifikası eksik; Kaynak 2: etiket ve izlenebilirlik belgeleri eksik).",- Ortak eksiklik: her iki raporda da belge eksikliği vurgulanmıştır (Kaynak 1: sağlık sertifikası eksik; Kaynak 2: izlenebilirlik belgelerinde parti numaraları eksik).
+rb1-cmp-055-03,altin,,yanlis_altin,"- Raf ömrü uyarısı: Kılavuzda 45 gün, yeni yönetmelikte 60 gün.
+- Randevu: Kılavuzda çevrimiçi opsiyonel, telefon geçerli; yeni yönetmelikte çevrimiçi zorunlu ve sonuçlar dijital.
+- Kılavuz amacı: Eski ve yeni yönetmelik arasındaki geçişi kolaylaştırmak, dijital sisteme geçiş tamamlanana kadar manuel yöntemlere kısmen izin vermek.","- Raf ömrü uyarısı: Kılavuzda 45 gün, yeni yönetmelikte 60 gün.
+- Randevu: Kılavuzda çevrimiçi opsiyonel, telefon geçerli; yeni yönetmelikte hastalar çevrimiçi platformdan randevu alabilir ve sonuçları dijital görüntüleyebilir.
+- Kılavuz amacı: Eski ve yeni yönetmelik arasındaki uyum sürecini açıklamak; dijital sisteme geçiş tamamlanana kadar manuel yöntemlere kısmen izin verir."
+rb1-cmp-056-02,degistir,2,tek_cevap_kabul_ediyor,Lefkara raporunda bu eksikliğe dair risk veya süre belirtilmediği söylenir.,Lefkara raporunun eksikliği nasıl ele aldığı yazılır: genel bulgular için orta risk ve 30 gün verildiği ya da bu eksikliğe özel bir risk veya süre belirtilmediği.
+rb1-cmp-058-04,degistir,4,yanlis_madde,Üç tedarikçi de benzer şekilde kullanıcı hatasını kapsam dışı tutar.,Üç tedarikçi arasında temel bir fark olmadığı belirtilir. Yalnızca sayılan kapsam dışı örneklerin değiştiğini söyleyen cevap da kabul edilir.
+rb1-cmp-058-04,altin,,yanlis_altin,"- Üçü de garanti dışı durumlarda ücretli onarım sunar.
+- Temel fark yoktur; hepsi kullanıcı hatası/sıvı teması gibi durumları kapsam dışı bırakır.","- Üçünde de garanti dışı durumlarda onarım ücretlidir ve ücreti müşteri öder.
+- Temel fark yoktur. Yalnızca verilen örnekler değişir: Lirion kullanıcı hatası ve sıvı temasını, Vektra kullanıcı hatasını sayar, Nova örnek vermez."
+rb1-cmp-060-04,altin,,eksik_altin,"- Rüzgar Santrali depo sıcaklığı 18-22°C; Güneş Santrali 15-19°C.
+- Cıvataların son kullanma tarihi Güneş Santrali'nde daha ileridedir (2025-09-30 > 2025-06-30).","- Rüzgar Santrali depo sıcaklığı 18-22°C; Güneş Santrali 15-19°C.
+- Cıvataların son kullanma tarihi Güneş Santrali'nde daha ileridedir (2025-09-30 > 2025-06-30).
+- Jeneratör fırçalarının son kullanma tarihi: Rüzgar Santrali 2024-12-15, Güneş Santrali 2025-01-20."
+rb1-cmp-065-04,degistir,4,tek_cevap_kabul_ediyor,Operasyonel verimlilik değerlendirmesinde Güney'in daha başarılı olduğu (hız ve memnuniyet üstünlüğü nedeniyle) ifade edilir.,"Operasyonel verimlilikte daha başarılı şube, sorulan ölçütlerle gerekçelendirilerek seçilir: Güney (daha kısa ve sabit yanıt süresi) ya da Kuzey (daha yüksek kiralama ve poliçe artışı)."
+rb1-cmp-066-03,ekle,,sonuc_sorulmuyor,,"En esnek teklifin B olduğu, en katı teklifin C olduğu belirtilir. Hasar tespitinde fotoğraf zorunluluğu nedeniyle A'yı, karantinada C'yi en katı sayan cevap da kabul edilir."
+rb1-cmp-066-04,ekle,,sonuc_sorulmuyor,,İade kabulünde en kısıtlayıcı teklifin C olduğu belirtilir. Yanında A'yı da kısıtlayıcı sayan cevap kabul edilir.
+rb1-cmp-072-03,degistir,2,tek_cevap_kabul_ediyor,Mart raporunda yedek parça stok yetersizliği vurgulanmıştır.,"Mart raporundan ilişkili bir bulgu yazılır: 12 makineden 5'inin arızalı olması, yedek parça stoklarının yetersizliği ya da yedek parçanın ortalama 18 günde karşılanması."
+rb1-cmp-082-03,degistir,1,tek_cevap_kabul_ediyor,Mavi Lojistik indirimli fiyatı 1.080 TL'dir.,"Mavi Lojistik'in kişi başı fiyatı yazılır: 1.200 TL (tam 50 kişi ""50 kişi üzeri"" sayılmaz, indirim yok) ya da 1.080 TL (indirim uygulanır)."
+rb1-cmp-082-03,degistir,4,tek_cevap_kabul_ediyor,50 kişide üç teklif de indirim uygular.,"İndirim uygulayan teklifler sayılır: KargoAkademi ve EğitimPro. ""50 kişi üzeri"" koşulunu 50 kişiyi kapsar sayıp Mavi Lojistik'i de ekleyen cevap kabul edilir."
+rb1-cmp-082-04,degistir,5,tek_cevap_kabul_ediyor,Hem uygulamalı içerik hem iki aşamalı değerlendirme KargoAkademi'dedir.,"Sonuç yazılır: ikisini birlikte KargoAkademi sunar (iki aşamalı değerlendirme, vaka analizi) ya da hiçbiri tam sunmaz (uygulamalı içerik EğitimPro'da, iki aşamalı değerlendirme KargoAkademi'de)."
+rb1-cmp-083-01,degistir,3,dogruyu_cezalandiriyor,"Cevap yalnızca bu iki ayı içerir, başka ay eklenmez.",Aylar doğru yönetmelikle eşleştirilir; ihale açılışı için başka bir ay verilmez.
+rb1-cmp-085-03,degistir,4,tek_cevap_kabul_ediyor,Kuzey'de eğitmen başına katılımcı sayısının daha az olduğu (12'ye karşı 13) ifade edilir.,En az bir olası neden yazılır: örneğin eğitmen başına daha az katılımcı (12'ye karşı 13) ya da eğitim içeriği ve uygulama süresi farkı.
+rb1-cmp-085-04,ekle,,sonuc_sorulmuyor,,"Güney için en az iki uygun önlem önerilir: örneğin pratik uygulama saatlerini artırmak, eğitmen başına katılımcıyı azaltmak ya da müşteri hizmetleri modülünü güçlendirmek."
+rb1-cmp-085-04,ekle,,sonuc_sorulmuyor,,"Önerilen önlemlerden en az biri kaynaklardaki bir veriyle gerekçelendirilir: örneğin modül puanları (74,3 ve 84,2), eğitmen başına 13 katılımcı ya da şube yönetiminin önerisi."
+rb1-cmp-086-02,degistir,2,tek_cevap_kabul_ediyor,B Teklifi toplamı 21.200 TL/ay (veya ilk 6 ay 20.400 TL) olarak hesaplanır.,"B Teklifi'nin toplamı, hangi kalemlerin sayıldığı belli olacak biçimde hesaplanır. Raf kirası dahil ilk 6 ay 19.500 TL, sonra 20.300 TL (ortalama 19.900 TL) kabul edilir. 900 TL sigortayı ayrıca ekleyen (20.400 ve 21.200 TL) ya da raf kirasını saymayan (17.500 ve 18.300 TL) hesap da kabul edilir."
+rb1-cmp-086-02,degistir,4,tek_cevap_kabul_ediyor,En düşük maliyetin A Teklifi olduğu belirtilir.,En düşük teklif kendi hesabına uygun olarak söylenir: A Teklifi ya da raf kirasını saymadığını belirten cevapta B Teklifi.
+rb1-cmp-086-04,degistir,3,tek_cevap_kabul_ediyor,A Teklifi'nin en düşük aylık maliyete sahip olduğu belirtilir.,Aylık maliyet karşılaştırılır: en düşük maliyet A Teklifi'ndedir (19.200 TL). Raf kirasını saymadığını belirten cevapta B Teklifi de kabul edilir.
+rb1-cmp-086-04,ekle,,sonuc_sorulmuyor,,"Daha avantajlı teklif gerekçesiyle söylenir: B (en kısa fesih süresi, A'ya yakın maliyet) ya da A (en düşük maliyet, orta fesih süresi). Seçimi önceliğe bağlayan cevap da kabul edilir."
+rb1-cmp-093-04,ekle,,sonuc_sorulmuyor,,"Gece tatbikatlarına daha fazla önem veren şube olarak Kuzey Limanı gösterilir (3 gece tatbikatı ya da %21,4 oran). Oranlar çok yakın olduğu için belirgin fark olmadığını söyleyen cevap da kabul edilir."
+rb1-cmp-093-04,ekle,,sonuc_sorulmuyor,,Olası bir sonuç yazılır: örneğin gece vardiyasındaki acil durumlara daha hazırlıklı ya da daha deneyimli olunması.
+rb1-cmp-094-04,ekle,,sonuc_sorulmuyor,,"En dengeli teklif sorudaki ölçütlerle gerekçelendirilerek seçilir: Alfa (süre ve kapasite orta, ceza en yüksek), Gama (en yüksek kapasite, 500 adedi süresinde üretebilir) ya da Beta (en kısa teslimat, en düşük ceza)."
+rb1-cmp-096-01,degistir,3,dogruyu_cezalandiriyor,Hasarlı paket sayısından bağımsız olarak ortak nokta verilmeli,Ortak bulgu olarak yalnızca hasarlı paket sayısı verilmez.
+rb1-cmp-096-03,altin,,eksik_altin,"- Kaynak 1: Vardiya başında imzalı kontrol listesi öneriyor.
+- Kaynak 2: Vardiya devir formuna onay kutusu eklenmesini öneriyor.
+- İkisi de kontrol mekanizması; biri başlangıçta imza, diğeri devirde onay.","- Kaynak 1: Vardiya başında imzalı kontrol listesi öneriyor.
+- Kaynak 2: Vardiya devir formuna onay kutusu eklenmesini öneriyor.
+- İkisi de kontrol mekanizması; biri başlangıçta imza, diğeri devirde onay.
+- Olası etki: imzalı liste vardiya başında kişisel sorumluluğu artırır, onay kutusu eksik görevin devir anında görülmesini sağlar."
+rb1-cmp-098-03,degistir,4,tek_cevap_kabul_ediyor,SağlıkNet'in üst sınır olmaması nedeniyle avantajlı olduğu vurgulanmalı.,"En avantajlı teklif gerekçesiyle söylenir: SağlıkNet (%75 iade, üst sınır yok) ya da MediTakip (%100 iade, yıllık 20.000 TL sınırı aşılmadıkça)."
+rb1-cmp-098-04,degistir,4,tek_cevap_kabul_ediyor,MediTakip ve SağlıkNet'in ölçülebilir taahhütler sunduğu vurgulanmalı.,Daha ölçülebilir taahhüt sunan teklif gerekçesiyle söylenir: MediTakip (%90'ını 72 saatte çözme hedefi) ya da MediTakip ve SağlıkNet birlikte (ikisinin de sayısal hedefi var).
+rb1-cmp-101-03,degistir,3,yanlis_madde,"Kullanıcı hatası nedeniyle reddedilen değişim sayısının Mavi'de 12, Yeşil'de 7 olduğu belirtilir.","Yeşil Şube'de reddedilen değişimlerin nedenleri yazılır: 7 kullanıcı hatası, 4 süre aşımı."
+rb1-cmp-101-03,degistir,4,yanlis_madde,Mavi Şube'nin kullanıcı hatasından daha fazla değişim reddettiği ifade edilir.,Mavi Şube'nin değişim reddi nedenleri raporda verilmediği için hangi şubenin kullanıcı hatasından daha fazla değişim reddettiğinin belirlenemeyeceği belirtilir.
+rb1-cmp-101-03,altin,,yanlis_altin,"- Değişim kabul oranı: Mavi %73,2 (41/56), Yeşil %75 (33/44); Yeşil daha yüksek.
+- Kullanıcı hatası reddi: Mavi 12, Yeşil 7; Mavi daha fazla.
+- Süre aşımı reddi: Mavi 9, Yeşil 4; Mavi daha fazla.","- Değişim kabul oranı: Mavi %73,2 (41/56), Yeşil %75 (33/44); Yeşil daha yüksek.
+- Yeşil'de reddedilen 11 değişimin 7'si kullanıcı hatası, 4'ü süre aşımı.
+- Mavi'nin 12 kullanıcı hatası ve 9 süre aşımı reddi (toplam 21) garanti başvurularına aittir; reddedilen 15 değişimin nedeni verilmemiştir.
+- Bu yüzden hangi şubenin kullanıcı hatasından daha fazla değişim reddettiği belirlenemez."
+rb1-cmp-106-04,ekle,,sonuc_sorulmuyor,,En dengeli seçeneğin Teklif B olduğu belirtilir.
+rb1-cmp-107-03,degistir,4,tek_cevap_kabul_ediyor,Sektör temsilcileri bu yükümlülüğün operasyonel maliyeti artırdığını belirtmektedir.,Sektöre olası bir etki yazılır: örneğin ayrıştırma yükümlülüğüyle operasyonel maliyetin artması ya da iade ürünlerin yakma yerine yeniden kullanım ve geri dönüşüme yönelmesi.
+rb1-cmp-118-04,degistir,2,tek_cevap_kabul_ediyor,Teklif A ve B'de çevrimdışı çalışma kısıtından söz edilmediği belirtilir.,Çevrimdışı çalışma açısından diğer tekliflerle karşılaştırma yapılır: A ve B'de böyle bir kısıt belirtilmediği ya da B'nin basılı formunun bağlantı gerektirmediği yazılır.
+rb1-cmp-118-04,altin,,eksik_altin,"- Teklif C çevrimdışı çalışmayı desteklemez; A ve B'de böyle bir kısıt belirtilmemiştir.
+- C'nin arşiv süresi 18 aydır; A 12 ay, B 6 aydır.","- Teklif C çevrimdışı çalışmayı desteklemez; A ve B'de böyle bir kısıt belirtilmemiştir.
+- C'nin arşiv süresi 18 aydır; A 12 ay, B 6 aydır.
+- Yorum: C en uzun arşivi sunar, ancak bağlantı yokken devir ve kayıtlara erişim aksayabilir; B'nin basılı formu bağlantı gerektirmez ama en kısa süre saklanır."
+rb1-cmp-120-02,degistir,3,yanlis_madde,Müşteri bilgilendirmesinin yetersiz olduğu ifade edilir.,Müşteri bilgilendirmesi sorununun MaviTek'in denetim raporunda da geçtiği söylenmez.
+rb1-cmp-120-02,altin,,yanlis_altin,"- Parça kodu eksikliği (MaviTek %22, Kargoİade %15).
+- Yedek parça takibinde dijitalleşme ihtiyacı.
+- Müşteri bilgilendirmesinin yetersizliği (Kargoİade'de vurgulanmış, komisyonca genel öneri).","- Ortak sorun: arıza kayıtlarında parça kodu eksikliği (MaviTek %22, Kargoİade %15).
+- Yedek parça takibinin dijitalleşmesi MaviTek raporunda ve iki firma için komisyon raporunda geçer.
+- Müşteri bilgilendirmesinin yetersizliği yalnızca Kargoİade raporunda geçer, komisyon da iyileştirilmesini önerir."
+rb1-cmp-126-03,ekle,,sonuc_sorulmuyor,,Daha avantajlı tedarikçi gerekçesiyle söylenir: SağlıkSoft (40. günde ücretsiz değişim) ya da LabTeknik (en geniş garanti kapsamı). Seçimi önceliğe bağlayan cevap da kabul edilir.
+rb1-cmp-126-04,ekle,,sonuc_sorulmuyor,,"Daha ekonomik olabilecek tedarikçi gerekçesiyle söylenir: LabTeknik (daha düşük yıllık bakım bedeli) ya da SağlıkSoft (daha uzun ücretsiz değişim süresi, daha düşük değişim ücreti). Seçimi değişim sıklığına bağlayan cevap da kabul edilir."
+rb1-cmp-134-02,degistir,2,tek_cevap_kabul_ediyor,Marmara Liman Hizmetleri otomatik karantina sunmaz,Marmara Liman Hizmetleri'nin teklifinde otomatik karantinadan söz edilmediği ya da bu özelliği sunmadığı belirtilir.
+rb1-cmp-138-02,altin,,eksik_altin,"- Mavi Konak: %22 zam, %30 ön ödeme, 7 gün öncesine kadar tam iade.
+- Lale Suites: %18 zam, %20 ön ödeme, 48 saat öncesine kadar tam iade.
+- Lale Suites iptalde daha esnek (48 saat > 7 gün değil; 48 saat daha kısa süre avantajı).","- Mavi Konak: %22 zam, %30 ön ödeme, 7 gün öncesine kadar tam iade, sonrasında ilk gece bedeli kesintisi.
+- Lale Suites: %18 zam, %20 ön ödeme, 48 saat öncesine kadar tam iade, sonrasında ilk iki gece bedeli kesintisi.
+- Lale Suites iptalde daha esnektir: tam iade için son tarih girişe daha yakındır (7 gün yerine 48 saat)."
+rb1-cmp-138-04,ekle,,sonuc_sorulmuyor,,"Daha uygun teklif salon ve iptal koşullarıyla gerekçelendirilerek seçilir: Lale Suites (48 saat öncesine kadar tam iade), Papatya Resort (aylık 20 saat ücretsiz salon) ya da Mavi Konak (ilk 10 etkinlik ücretsiz, geç iptalde yalnızca bir gece kesinti)."
+rb1-cmp-138-04,altin,,yanlis_altin,"- Papatya Resort: aylık 20 saat ücretsiz salon, aşan saat 500 TL; iptalde 14 gün öncesine kadar tam iade.
+- Lale Suites: ilk 5 etkinlik ücretsiz, sonrası 600 TL/saat; iptalde 48 saat öncesine kadar tam iade.
+- Mavi Konak: ilk 10 etkinlik ücretsiz, sonrası 750 TL/saat; iptalde 7 gün öncesine kadar tam iade.
+- Yoğun etkinlik ve iptal riski için Papatya (ücretsiz saat fazlalığı ve uzun iptal süresi) veya Lale (kısa iptal süresi) öne çıkar; Mavi Konak saat ücreti yüksek ve iptal süresi kısa.","- Papatya Resort: aylık 20 saat ücretsiz salon, aşan saat 500 TL; iptalde 14 gün öncesine kadar tam iade.
+- Lale Suites: ilk 5 etkinlik ücretsiz, sonrası 600 TL/saat; iptalde 48 saat öncesine kadar tam iade.
+- Mavi Konak: ilk 10 etkinlik ücretsiz, sonrası 750 TL/saat; iptalde 7 gün öncesine kadar tam iade.
+- İptal riski ağır basıyorsa Lale (en geç tarihe kadar tam iade), salon kullanımı ağır basıyorsa Papatya (en çok ücretsiz saat, en düşük saat ücreti) öne çıkar; Papatya'da iptal için en erken davranmak gerekir."
+rb1-cmp-140-03,degistir,1,yanlis_madde,Ortak eksiklik olarak tehlikeli atık yönetimi belirtiliyor.,Tehlikeli atık yönetiminin iki raporda da geçen ortak bir eksiklik olduğu söylenmez.
+rb1-cmp-140-03,ekle,,sonuc_sorulmuyor,,Raporlarda aynı eksikliğin geçmediği belirtilir. Ortaklığı genel düzeyde kuran cevap da kabul edilir: iki otelde de atıkların ayrı toplanması ya da depolanması için altyapı eksiktir.
+rb1-cmp-140-03,altin,,yanlis_altin,"- Evet, ortak eksiklik tehlikeli atık yönetimidir.
+- Mavi Koy Otel'de atık ayrıştırma genel olarak yetersizken, Yeşil Vadi Resort'ta tehlikeli atıklar için ayrı depolama alanı yoktur.","- Hayır, iki raporda aynı eksiklik geçmiyor.
+- Mavi Koy Otel'de atık ayrıştırma, geri dönüşüm kutuları, personel eğitimi ve güncel plan eksiktir.
+- Yeşil Vadi Resort'ta yalnızca tehlikeli atıklar için ayrı depolama alanı yoktur."
+rb1-cmp-147-01,degistir,3,dogruyu_cezalandiriyor,Başka bir oran (%100 gibi) verilmez.,2020 yönetmeliğinin sınırı olarak %80 dışında bir oran verilmez.
+rb1-cmp-148-03,altin,,eksik_altin,"- Rapor A: 5 istasyon uygun, %25 tasarruf.
+- Rapor B: 3 istasyon için fizibilite, %20 verimlilik artışı.
+- Rapor C: 4 istasyon uygun, %15 tasarruf.
+- En yüksek tasarruf potansiyeli Rapor A'da, en düşük Rapor C'de.","- Rapor A: 5 istasyon uygun, %25 tasarruf.
+- Rapor B: 3 istasyon için fizibilite, %20 verimlilik artışı.
+- Rapor C: 4 istasyon uygun, %15 tasarruf.
+- En yüksek tasarruf potansiyeli Rapor A'da, en düşük Rapor C'de.
+- Doğrudan bir ilişki yoktur: istasyon sayısı ile tasarruf yüzdesi aynı sırayı izlemez; yüzdeler güneş panelinden değil soğutma, enerji yönetimi, aydınlatma ve güç kaynağı iyileştirmelerinden gelir."
+rb1-cmp-151-02,degistir,3,yanlis_madde,2020 yönetmeliğinde bilgilendirme eksikliğinde ek tazminat olmadığı belirtilir.,2020 yönetmeliğinde müşteri bilgilendirilmezse ek tazminat hakkı doğduğu belirtilir.
+rb1-cmp-151-02,altin,,yanlis_altin,"- 2024: Bakım öncesi ve sonrası yazılı bilgilendirme zorunlu; eksiklikte tazminat %20 artırılır.
+- 2020: Bilgilendirme zorunlu ancak ek tazminat öngörülmez.","- 2024: Bakım öncesi ve sonrası yazılı bilgilendirme zorunlu; eksiklikte tazminat %20 artırılır.
+- 2020: Müşteri bakım sürecinde bilgilendirilmezse ek tazminat hakkı doğar; oran belirtilmemiştir."
+rb1-cmp-151-04,degistir,4,tek_cevap_kabul_ediyor,2022 kılavuzunun 2024 değişikliklerini kapsamadığı ve çelişki yarattığı ifade edilir.,Düzenlemeler arasındaki olası bir çelişki yazılır: 2022 kılavuzu 2024 değişikliklerini kapsamaz ya da 2020 yönetmeliğinin tanıdığı ek tazminat hakkını bilgilendirme eksikliğinde öngörmez.
+rb1-cmp-151-04,altin,,eksik_altin,"- Genel eğilim: Başvuru ve itiraz süreleri uzamış, ödeme süresi kısalmış, bilgilendirme yaptırımı güçlenmiştir.
+- Çelişki: 2022 kılavuzu 2020'yi esas alır ve 2024 değişikliklerini kapsamaz; bu nedenle güncel uygulamada belirsizlik yaratabilir.","- Genel eğilim: Başvuru ve itiraz süreleri uzamış, ödeme süresi kısalmış, bilgilendirme yaptırımı güçlenmiştir.
+- Çelişki: 2022 kılavuzu 2020'yi esas alır ve 2024 değişikliklerini kapsamaz; bu nedenle güncel uygulamada belirsizlik yaratabilir.
+- Çelişki: 2020 yönetmeliği bilgilendirilmeyen müşteriye ek tazminat hakkı tanır, ona göre hazırlanan 2022 kılavuzu ise bunu öngörmez."
+rb1-cmp-153-04,degistir,4,yanlis_madde,"Fark, kabul edilen dosya başına ödenen tutar veya şikâyet türü dağılımıyla ilişkilendirilmiştir.","Sonuç verilerle çelişmeyen biçimde yorumlanır: örneğin Güney'de şikâyetlerin daha büyük bölümü kabul edilen tazminata dönüşmüştür (11/57, Kuzey'de 7/42). Kabul edilen dosya başına ödemenin Güney'de daha yüksek olduğu söylenmez."
+rb1-cmp-153-04,altin,,yanlis_altin,"- Kuzey: 86.500 / 42 ≈ 2.059 TL
+- Güney: 132.000 / 57 ≈ 2.316 TL
+- Güney'de şikâyet başına ortalama tazminat daha yüksektir; bu, Güney'de kabul edilen dosya başına ödenen tutarın veya şikâyet kompozisyonunun farklı olmasıyla ilişkilendirilebilir.","- Kuzey: 86.500 / 42 ≈ 2.060 TL
+- Güney: 132.000 / 57 ≈ 2.316 TL
+- Güney'de şikâyet başına ortalama tazminat daha yüksektir. Bu, şikâyetlerin daha büyük bölümünün kabul edilen tazminata dönüşmesiyle açıklanabilir (Güney 11/57 ≈ %19, Kuzey 7/42 ≈ %17); kabul edilen dosya başına ödeme Güney'de daha düşüktür (12.000 TL, Kuzey ≈ 12.357 TL)."
+rb1-cmp-162-03,degistir,4,yanlis_madde,En erken iade Teklif B'dir.,En erken iadeyi Teklif A'nın sağladığı belirtilir (son kullanma tarihine 6 ay kala).
+rb1-cmp-162-03,altin,,yanlis_altin,"- İade süreleri: A 6 ay, B 3 ay, C 4 ay → en erken iade B.
+- İzleme: A sıcaklık+nem, B sadece sıcaklık, C sıcaklık+nem → en kapsamlı A ve C.
+- En erken iade B; en kapsamlı izleme A ve C'dir (eşit).","- İade süreleri: A 6 ay, B 3 ay, C 4 ay kala → en erken iade A.
+- İzleme: A sıcaklık+nem, B sadece sıcaklık, C sıcaklık+nem → en kapsamlı A ve C.
+- En erken iade A; en kapsamlı izleme A ve C'dir (eşit). İkisini birlikte sağlayan A'dır."

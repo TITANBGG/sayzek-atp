@@ -1,7 +1,9 @@
 """Tests for the proposed content rule of the extraction package."""
 
 import pytest
-from scripts.extraction_rule import content_match, sibling_answers
+from scripts.extraction_rule import sibling_answers
+
+from sayzek.scoring.content_rule import content_match
 
 PASSAGE = (
     "Uzman Yardımcısı Emre Yalçın, soğutma ünitesindeki basınç sensörünün 14 Mart 2025'te "

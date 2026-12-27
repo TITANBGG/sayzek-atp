@@ -1,0 +1,261 @@
+item_id,altin,maddeler,sonuc_maddede_yok,not
+rb1-cmp-001-01,dogru,ggi,,
+rb1-cmp-001-02,dogru,ggggd,,
+rb1-cmp-001-03,dogru,ddtt,,"Olası sonuç açık uçlu, kaynaklarda yazmıyor"
+rb1-cmp-001-04,dogru,gggg,,
+rb1-cmp-002-01,dogru,dgg,,
+rb1-cmp-002-02,dogru,gigg,,
+rb1-cmp-002-03,belirsiz,ggtt,,"C 18 ay süreli; 12. ayda fesih cezası sayılırsa A en ucuz, zayıf ama savunulabilir okuma"
+rb1-cmp-002-04,eksik,ggggg,,Altın A ve C'nin sigorta kapsamını yazmıyor; C'nin düşük maliyeti sorulmuyor
+rb1-cmp-013-01,dogru,ggi,,
+rb1-cmp-013-02,dogru,gggg,,
+rb1-cmp-013-03,dogru,gggg,,
+rb1-cmp-013-04,dogru,ggggg,1,
+rb1-cmp-016-01,belirsiz,dtt,,"Poyraz'ın kendi raporu %30, koordinasyon notu %70 diyor; soru denetim raporlarını soruyor"
+rb1-cmp-016-02,dogru,ggt,,"6 ve 15 sayıları notta; Poyraz raporu 9 nokta diyor, sonuç aynı"
+rb1-cmp-016-03,belirsiz,ggtg,,"Lodos'un ceza yaklaşımı kaynakta açıkça yazmıyor, yalnızca nottan çıkarılabiliyor"
+rb1-cmp-016-04,dogru,gggg,,Etkin kullanım oranı kaynaklar arasında çelişkili (%30 ve %70)
+rb1-cmp-021-01,dogru,gdg*,,
+rb1-cmp-021-02,dogru,ggg,,
+rb1-cmp-021-03,dogru,gggg,,
+rb1-cmp-021-04,dogru,gggi,,"Doğu'nun geride olması Kaynak 3'te değil, Kaynak 2'de; soru Kaynak 3'ü soruyor"
+rb1-cmp-023-01,eksik,ddg,,"Altın yarıya indiğini yazıyor, 6 aylık farkı yazmıyor"
+rb1-cmp-023-02,dogru,gggg,,"Birim km/s yazılmış, doğrusu km/sa"
+rb1-cmp-023-03,dogru,gggg,,
+rb1-cmp-023-04,dogru,ggggi,,Uygulama planının 3 ayda sunulması sorulmuyor
+rb1-cmp-030-01,dogru,gig,,
+rb1-cmp-030-02,dogru,gggg,,
+rb1-cmp-030-03,yanlis+,ggtt,,"Son cümle eksikleri ters yazıyor: B ayrıştırmada, A ve C dijitalde eksik; soru tek teklif istiyor"
+rb1-cmp-030-04,dogru,ggggg,,
+rb1-cmp-031-01,eksik,ddg,,Altın 30 günlük farkı yazmıyor
+rb1-cmp-031-02,dogru,gggg,,
+rb1-cmp-031-03,dogru,ggggg,,
+rb1-cmp-031-04,yanlis+,gggg,,"Kılavuzda haklı sebeple fesih hükmü yok, altın korunduğunu söylüyor"
+rb1-cmp-032-01,dogru,ggd,,
+rb1-cmp-032-02,dogru,ggg,,
+rb1-cmp-032-03,belirsiz,gggt,,Rampa ile uyum arasında kaynakta bağ yok; artış tedarikçi puanlamasına bağlanıyor
+rb1-cmp-032-04,dogru,gdgg,,
+rb1-cmp-033-01,dogru,ggd,,
+rb1-cmp-033-02,dogru,gggd,,
+rb1-cmp-033-03,dogru,ggdg,,
+rb1-cmp-033-04,dogru,ggg,,
+rb1-cmp-036-01,dogru,ddg,,
+rb1-cmp-036-02,dogru,ggi,,
+rb1-cmp-036-03,dogru,gggtg,,Denetim yerinin kapsama girip girmediği belirsiz
+rb1-cmp-036-04,dogru,gggg,,
+rb1-cmp-040-01,dogru,ggg,,
+rb1-cmp-040-02,dogru,ggg,,
+rb1-cmp-040-03,dogru,ggg,,
+rb1-cmp-040-04,dogru,ggg,,
+rb1-cmp-042-01,dogru,dii,1,
+rb1-cmp-042-02,dogru,ddii,1,
+rb1-cmp-042-03,belirsiz,gggt,,"""Tedarikçi kombinasyonu"" belirsiz; A ve C birlikte de savunulabilir"
+rb1-cmp-042-04,dogru,gggd,1,
+rb1-cmp-045-01,dogru,gggg,,
+rb1-cmp-045-02,dogru,ggggg,,
+rb1-cmp-045-03,dogru,ggggg,,
+rb1-cmp-045-04,dogru,ggggg,,
+rb1-cmp-048-01,dogru,ggg,,
+rb1-cmp-048-02,dogru,ggg,,
+rb1-cmp-048-03,dogru,gtt,,Etki kısmı açık uçlu
+rb1-cmp-048-04,dogru,ggg,,
+rb1-cmp-049-01,dogru,ddg,,
+rb1-cmp-049-02,dogru,gddg,,
+rb1-cmp-049-03,dogru,gggg,,
+rb1-cmp-049-04,dogru,ggggg,,
+rb1-cmp-051-01,dogru,ggg,,
+rb1-cmp-051-02,dogru,ggg,,
+rb1-cmp-051-03,dogru,gggg,,
+rb1-cmp-051-04,belirsiz,ggtt,,Yönetmelikler revizyon değil kesinti önerisini kimin yaptığını yazıyor
+rb1-cmp-052-01,yanlis+,ddtg,,İlk satır sıcaklık kaydını ortak eksiklik sayıyor; ortak eksiklik olmadığı da savunulabilir
+rb1-cmp-052-02,dogru,ggggi,,Tekrar kontrol yaptırım değil
+rb1-cmp-052-03,dogru,gggi,,Yaptırımlar sorulmuyor
+rb1-cmp-052-04,dogru,gggi,,
+rb1-cmp-055-01,dogru,ddg,,
+rb1-cmp-055-02,dogru,giggg,,Raf ömrü uyarıları sorulmuyor
+rb1-cmp-055-03,yanlis+,ggggg,,"Yeni yönetmelik çevrimiçi randevuyu zorunlu kılmıyor, olanak tanıyor"
+rb1-cmp-055-04,dogru,ggggg,,
+rb1-cmp-056-01,dogru,gggg,,
+rb1-cmp-056-02,belirsiz,gtgg,,Lefkara'daki orta risk ve 30 günün bu eksikliği kapsayıp kapsamadığı iki türlü okunuyor
+rb1-cmp-056-03,dogru,gggg,,
+rb1-cmp-056-04,dogru,ggggg,,
+rb1-cmp-058-01,dogru,ggggg,,
+rb1-cmp-058-02,dogru,gggggg,,
+rb1-cmp-058-03,dogru,ggg,,
+rb1-cmp-058-04,yanlis+,gggy,,"Nova örnek vermiyor, sıvı temasını yalnızca Lirion sayıyor"
+rb1-cmp-059-01,dogru,ggtt,,Temel fark açık uçlu; iade ve acil sevkiyat şart koşulamaz
+rb1-cmp-059-02,dogru,ggg,,
+rb1-cmp-059-03,dogru,ggg,,
+rb1-cmp-059-04,dogru,ggg,,
+rb1-cmp-060-01,dogru,ggg,,
+rb1-cmp-060-02,dogru,gddg,,
+rb1-cmp-060-03,dogru,ggggg,,
+rb1-cmp-060-04,eksik,ggggg,,Altın jeneratör fırçalarının son kullanma tarihlerini atlıyor
+rb1-cmp-065-01,dogru,ddg,,
+rb1-cmp-065-02,dogru,gig,,
+rb1-cmp-065-03,dogru,gggg,,
+rb1-cmp-065-04,belirsiz,gggt,,Üç ölçütün ikisinde Kuzey önde; memnuniyet sorulan ölçütlerden değil
+rb1-cmp-066-01,dogru,ggi,,
+rb1-cmp-066-02,dogru,ggg,,
+rb1-cmp-066-03,belirsiz,ggg,1,Hasar tespitinde fotoğraf zorunluluğuyla A en katı sayılabilir
+rb1-cmp-066-04,dogru,ggg,1,
+rb1-cmp-072-01,dogru,ggg,,
+rb1-cmp-072-02,dogru,ggg,,
+rb1-cmp-072-03,belirsiz,dtg,,Mart'taki 5 arızalı makine bulgusu da savunulabilir
+rb1-cmp-072-04,dogru,ggg,,
+rb1-cmp-075-01,dogru,gggg,,
+rb1-cmp-075-02,dogru,gggg,,
+rb1-cmp-075-03,dogru,gggg,,
+rb1-cmp-075-04,dogru,gggg,,
+rb1-cmp-079-01,dogru,gg,,
+rb1-cmp-079-02,dogru,igg,,
+rb1-cmp-079-03,dogru,gggg,,
+rb1-cmp-079-04,belirsiz,gggi,,Genelge imza türünü yazmıyor; indirimli harç sorulmuyor
+rb1-cmp-081-01,dogru,ddg,,
+rb1-cmp-081-02,dogru,ggggg,,
+rb1-cmp-081-03,dogru,ggggi,,
+rb1-cmp-081-04,dogru,ggggt,,Nedensellik yorumu kaynakta yok
+rb1-cmp-082-01,dogru,diig,,
+rb1-cmp-082-02,dogru,gggg,,
+rb1-cmp-082-03,belirsiz,tggtg,,"""50 kişi üzeri"" tam 50 kişiyi kapsamayabilir; o zaman Mavi 1.200 TL, indirimsiz"
+rb1-cmp-082-04,belirsiz,ggggt,,KargoAkademi'de uygulamalı içerik yalnızca vaka analizi; hiçbiri cevabı da savunulabilir
+rb1-cmp-083-01,dogru,ggg*,,
+rb1-cmp-083-02,dogru,ggg,,
+rb1-cmp-083-03,dogru,gggg,,
+rb1-cmp-083-04,dogru,gggg,,
+rb1-cmp-085-01,dogru,ggd,,
+rb1-cmp-085-02,dogru,ggggd,,"Altında ""katılımcı başına yük"" yazım kayması"
+rb1-cmp-085-03,belirsiz,gggtt,,Nedenler açık uçlu; kişi başı eğitim saati iki şubede eşit (40)
+rb1-cmp-085-04,belirsiz,tttt,,"Açık uçlu öneri; toplam saati azaltma, pratik saatleri artırma önerisiyle gerilimli"
+rb1-cmp-086-01,dogru,gi,,
+rb1-cmp-086-02,belirsiz,gtdt,,Raf kirası sayılmazsa B en düşük; 900 TL sigortanın ayrıca eklenmesi de tartışmalı
+rb1-cmp-086-03,dogru,ddgg,,
+rb1-cmp-086-04,belirsiz,dgtg,1,"Altın iki koşullu cevap veriyor, birleşik sonuç yok; en düşük maliyet raf kirasına bağlı"
+rb1-cmp-088-01,dogru,ggi,,Üçüncü madde fark değil ortaklık
+rb1-cmp-088-02,belirsiz,gd,,Eğitimlerin üç ayda tamamlanması önerisi de yerine gelmemiş; soru tekil soruyor
+rb1-cmp-088-03,dogru,ggg,,
+rb1-cmp-088-04,dogru,ggt,,Üçüncü madde kaynakta olmayan bir çıkarımı şart koşuyor
+rb1-cmp-093-01,dogru,ggg,,
+rb1-cmp-093-02,dogru,ggggg,,
+rb1-cmp-093-03,dogru,ggg,,"Otoritenin önerisi iletişim protokollerine özel değil, soru öyleymiş gibi soruyor"
+rb1-cmp-093-04,dogru,ddtt,,Altın oran ve mutlak sayı okumalarını kapsıyor; sorulan olası sonucu hiçbir madde sormuyor
+rb1-cmp-094-01,dogru,gdg,,
+rb1-cmp-094-02,dogru,idg,,
+rb1-cmp-094-03,dogru,gdg,,
+rb1-cmp-094-04,belirsiz,tddd,,"Gama da savunulabilir: kapasitesi süresine yeten tek teklif; Gama'nın cezası en yüksek değil, orta"
+rb1-cmp-096-01,dogru,ggg*,,Üçüncü madde ortak ve doğru olan hasarlı paket bilgisini yazmayı cezalandırabilir
+rb1-cmp-096-02,dogru,ggg,,
+rb1-cmp-096-03,eksik,ggi,,Farkın olası etkisi altında ve maddelerde yok
+rb1-cmp-096-04,dogru,ggg,,
+rb1-cmp-098-01,dogru,dig,,
+rb1-cmp-098-02,dogru,gggg,,
+rb1-cmp-098-03,belirsiz,gddt,,MediTakip %100 iadeyle sınır aşılmadıkça savunulabilir
+rb1-cmp-098-04,belirsiz,gggt,,Yalnızca MediTakip de savunulabilir
+rb1-cmp-101-01,dogru,gddg,,
+rb1-cmp-101-02,dogru,ggggg,,
+rb1-cmp-101-03,yanlis,ggyy,,"Mavi'nin 12+9=21 reddi garanti reddi; değişim reddi 15, nedeni verilmemiş"
+rb1-cmp-101-04,dogru,gggg,,Genel performans değerlendirmesini hiçbir madde sormuyor
+rb1-cmp-106-01,dogru,gdi,,
+rb1-cmp-106-02,dogru,gggg,,
+rb1-cmp-106-03,dogru,gggg,,
+rb1-cmp-106-04,dogru,gggd,1,
+rb1-cmp-107-01,dogru,ggi,,
+rb1-cmp-107-02,dogru,ggg,,
+rb1-cmp-107-03,dogru,ggdt,,Maliyet artışı yakmadan değil ayrıştırmadan geliyor; olası etki açık uçlu
+rb1-cmp-107-04,dogru,gggg,,
+rb1-cmp-112-01,dogru,dig,,
+rb1-cmp-112-02,dogru,gggg,,
+rb1-cmp-112-03,dogru,ggg,,
+rb1-cmp-112-04,dogru,gggg,,
+rb1-cmp-115-01,dogru,ggg,,
+rb1-cmp-115-02,dogru,gggg,,
+rb1-cmp-115-03,dogru,gggi,,
+rb1-cmp-115-04,dogru,ggg,,
+rb1-cmp-118-01,dogru,ggi,,
+rb1-cmp-118-02,dogru,gggg,,
+rb1-cmp-118-03,dogru,ggggg,,
+rb1-cmp-118-04,eksik,gtgg,,"Altın olguları sıralıyor, istenen yorumu vermiyor; B'nin basılı formu çevrimdışı çalışır da denebilir"
+rb1-cmp-120-01,dogru,ggi,,
+rb1-cmp-120-02,yanlis+,gty,,Müşteri bilgilendirmesi yalnızca Kargoİade raporunda; dijital takip ihtiyacı yalnızca MaviTek raporunda ve komisyonda
+rb1-cmp-120-03,dogru,ggi,,İade süresi sorulmuyor
+rb1-cmp-120-04,dogru,gggg,,
+rb1-cmp-123-01,dogru,ggg,,
+rb1-cmp-123-02,dogru,gggg,,
+rb1-cmp-123-03,dogru,gdg,,
+rb1-cmp-123-04,dogru,gdg,,
+rb1-cmp-124-01,dogru,ddg,,
+rb1-cmp-124-02,dogru,ddgg,,
+rb1-cmp-124-03,dogru,gggd,,
+rb1-cmp-124-04,dogru,gggg,,
+rb1-cmp-126-01,dogru,gi,,
+rb1-cmp-126-02,dogru,gggg,,
+rb1-cmp-126-03,dogru,gggd,1,Altın iki savunulabilir seçeneği de kapsıyor
+rb1-cmp-126-04,dogru,gigt,1,"Soru hesap istemiyor, ikinci madde 2.000 TL hesabını istiyor"
+rb1-cmp-130-01,dogru,ggg,,
+rb1-cmp-130-02,dogru,ggg,,
+rb1-cmp-130-03,dogru,gggg,,
+rb1-cmp-130-04,dogru,gggdg,,
+rb1-cmp-131-01,dogru,ggg,,
+rb1-cmp-131-02,dogru,gg,,
+rb1-cmp-131-03,dogru,gggg,,
+rb1-cmp-131-04,dogru,gggg,,
+rb1-cmp-132-01,dogru,dig,,
+rb1-cmp-132-02,dogru,gggg,,
+rb1-cmp-132-03,dogru,gggg,,
+rb1-cmp-132-04,dogru,gggg,,
+rb1-cmp-133-01,dogru,ggg,,
+rb1-cmp-133-02,dogru,ggig,,Genel operasyon kesintisi lojistik gideri değil
+rb1-cmp-133-03,dogru,gdgg,,
+rb1-cmp-133-04,dogru,gggg,,
+rb1-cmp-134-01,dogru,gdg,,
+rb1-cmp-134-02,belirsiz,gtg,,Marmara kaynağı karantina özelliğinden hiç söz etmiyor
+rb1-cmp-134-03,dogru,gggg,,
+rb1-cmp-134-04,dogru,gggg,,
+rb1-cmp-138-01,dogru,gii,,
+rb1-cmp-138-02,eksik,ggggg,,Süre sonrası kesintiler (bir ve iki gece) altında ve maddelerde yok
+rb1-cmp-138-03,dogru,ggggg,,
+rb1-cmp-138-04,yanlis+,dgddg,1,14 günlük iptal sınırı avantaj gibi gösterilmiş; soru ayrıca birden çok cevaba açık
+rb1-cmp-140-01,dogru,gg,,
+rb1-cmp-140-02,dogru,gg,,
+rb1-cmp-140-03,yanlis,ydd,,Mavi Koy raporunda tehlikeli atıktan söz edilmiyor
+rb1-cmp-140-04,dogru,gggd,,
+rb1-cmp-145-01,dogru,ddg,,
+rb1-cmp-145-02,dogru,ggg,,
+rb1-cmp-145-03,dogru,gggg,,
+rb1-cmp-145-04,dogru,ggg,,
+rb1-cmp-147-01,dogru,grg*,,Üçüncü madde 2024'teki doğru %100 bilgisini yazmayı cezalandırıyor
+rb1-cmp-147-02,dogru,ggg,,
+rb1-cmp-147-03,dogru,gggg,,
+rb1-cmp-147-04,dogru,gggg,,
+rb1-cmp-148-01,dogru,dig,,
+rb1-cmp-148-02,dogru,gggg,,
+rb1-cmp-148-03,eksik,gggd,,"İstenen ilişki açıklanmıyor, yalnızca değerler sıralanıyor"
+rb1-cmp-148-04,dogru,gggg,,
+rb1-cmp-151-01,dogru,ggi,,
+rb1-cmp-151-02,yanlis,ggy,,2020 yönetmeliğinde ek tazminat hakkı doğar; ek tazminat öngörmeyen 2022 kılavuzu
+rb1-cmp-151-03,dogru,gggg,,
+rb1-cmp-151-04,eksik,gggt,,2020 ile 2022 arasındaki ek tazminat çelişkisi altında yok
+rb1-cmp-153-01,dogru,ggr,,
+rb1-cmp-153-02,dogru,gdgd,,
+rb1-cmp-153-03,dogru,gddd,,
+rb1-cmp-153-04,yanlis+,gggy,,"Kabul edilen dosya başına ödeme Güney'de daha düşük, şikâyet dağılımı neredeyse aynı; açıklama verilerle uyuşmuyor"
+rb1-cmp-156-01,belirsiz,gdd,,C Blok istif alanı da iki raporda geçiyor; soru tekil soruyor
+rb1-cmp-156-02,dogru,gg,,
+rb1-cmp-156-03,dogru,gggi,,
+rb1-cmp-156-04,dogru,grg,,
+rb1-cmp-157-01,dogru,dig,,
+rb1-cmp-157-02,dogru,gggg,,
+rb1-cmp-157-03,dogru,gggg,,
+rb1-cmp-157-04,dogru,ggggg,,
+rb1-cmp-159-01,dogru,gg,,
+rb1-cmp-159-02,dogru,gggg,,
+rb1-cmp-159-03,dogru,ggg,,
+rb1-cmp-159-04,dogru,gg,,
+rb1-cmp-161-01,dogru,gdi,,
+rb1-cmp-161-02,dogru,ddg,,
+rb1-cmp-161-03,dogru,gggd,,
+rb1-cmp-161-04,dogru,ggggd,,
+rb1-cmp-162-01,dogru,diig,,
+rb1-cmp-162-02,dogru,ggggg,,
+rb1-cmp-162-03,yanlis,gggyg,,En erken iade 6 ay kala ile A; 3 ay kala (B) en geç olanı
+rb1-cmp-162-04,dogru,gggg,,
