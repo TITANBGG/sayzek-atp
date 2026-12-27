@@ -1,0 +1,65 @@
+# Tier registry since 2026-12-28. EVREN withdrew `gemma-4-31b` and `glm-5.3` (last seen on
+# 2026-12-25) and answers these names with other models, so `models.yaml` and
+# `models-thinking-middle.yaml` can no longer be run. They stay for the stored answers.
+# Owner decision of 2026-12-28: PREREG.md section 8, note 12. A new experiment (Hard Gate 8).
+# Prices: list prices of `GET /v1/models` on 2026-12-28, in CR per 1M tokens.
+# `deepseek-v4.1-flash` also wrote the questions of TR-RouteBench; every report has to say so.
+schema_version: 1
+
+defaults:
+  extra_body:
+    chat_template_kwargs:
+      enable_thinking: false
+
+tiers:
+  small:
+    name: "gemma-4-26b-moe"
+    source_model: "google/gemma-4-26b-moe"
+    revision: "gemma-4-26b-moe@google/gemma-4-26b-moe"
+    quantization: "provider-managed"
+    server: "evren"
+    base_url: "https://evren-llmapi.ssyz.org.tr/v1"
+    context_window: 262144
+    supports_tools: true
+    supports_logprobs: true
+    supports_structured_output: true
+    price_per_1m_in_usd: 0.378
+    price_per_1m_out_usd: 1.285
+    max_output_tokens: 256
+
+  medium:
+    id: "gemma-4-26b-moe-thinking"
+    name: "gemma-4-26b-moe"
+    source_model: "google/gemma-4-26b-moe"
+    revision: "gemma-4-26b-moe@google/gemma-4-26b-moe"
+    quantization: "provider-managed"
+    server: "evren"
+    base_url: "https://evren-llmapi.ssyz.org.tr/v1"
+    context_window: 262144
+    supports_tools: true
+    supports_logprobs: true
+    supports_structured_output: true
+    price_per_1m_in_usd: 0.378
+    price_per_1m_out_usd: 1.285
+    max_output_tokens: 4096
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: true
+
+  large:
+    name: "deepseek-v4.1-flash"
+    source_model: "deepseek/deepseek-v4.1-flash"
+    revision: "deepseek-v4.1-flash@deepseek/deepseek-v4.1-flash"
+    quantization: "provider-managed"
+    server: "evren"
+    base_url: "https://evren-llmapi.ssyz.org.tr/v1"
+    context_window: 1048576
+    supports_tools: true
+    supports_logprobs: true
+    supports_structured_output: true
+    price_per_1m_in_usd: 0.567
+    price_per_1m_out_usd: 2.268
+    max_output_tokens: 4096
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: true

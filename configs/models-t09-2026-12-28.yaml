@@ -1,0 +1,58 @@
+# Tiers of the agent feasibility pilot (T09): those of `models.yaml` with the withdrawn models
+# replaced as in `models-2026-12-28.yaml` (PREREG.md section 8, notes 11 and 12).
+schema_version: 1
+
+defaults:
+  extra_body:
+    chat_template_kwargs:
+      enable_thinking: false
+
+tiers:
+  small:
+    name: "gemma-4-26b-moe"
+    source_model: "google/gemma-4-26b-moe"
+    revision: "gemma-4-26b-moe@google/gemma-4-26b-moe"
+    quantization: "provider-managed"
+    server: "evren"
+    base_url: "https://evren-llmapi.ssyz.org.tr/v1"
+    context_window: 262144
+    supports_tools: true
+    supports_logprobs: true
+    supports_structured_output: true
+    price_per_1m_in_usd: 0.378
+    price_per_1m_out_usd: 1.285
+    max_output_tokens: 256
+
+  medium:
+    name: "qwen3.8-flash-next"
+    source_model: "qwen/qwen3.8-flash-next"
+    revision: "qwen3.8-flash-next@qwen/qwen3.8-flash-next"
+    quantization: "provider-managed"
+    server: "evren"
+    base_url: "https://evren-llmapi.ssyz.org.tr/v1"
+    context_window: 262144
+    supports_tools: true
+    supports_logprobs: true
+    supports_structured_output: true
+    price_per_1m_in_usd: 0.567
+    price_per_1m_out_usd: 1.776
+    # S4 reservation output cap when the client omits max_tokens (ADR-004 / PREREG §2).
+    max_output_tokens: 256
+
+  large:
+    name: "deepseek-v4.1-flash"
+    source_model: "deepseek/deepseek-v4.1-flash"
+    revision: "deepseek-v4.1-flash@deepseek/deepseek-v4.1-flash"
+    quantization: "provider-managed"
+    server: "evren"
+    base_url: "https://evren-llmapi.ssyz.org.tr/v1"
+    context_window: 1048576
+    supports_tools: true
+    supports_logprobs: true
+    supports_structured_output: true
+    price_per_1m_in_usd: 0.567
+    price_per_1m_out_usd: 2.268
+    max_output_tokens: 4096
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: true
