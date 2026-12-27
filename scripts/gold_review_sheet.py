@@ -23,8 +23,17 @@ from scripts.gold_scenarios import _read_csv, _read_jsonl
 
 logger = logging.getLogger(__name__)
 
-HEADERS: tuple[str, ...] = ("No", "Paket", "Soru", "Şu anki altın", "Önerilen cevap", "Gerekçe", "Kararın")
-HEADERS += ("Doğrusu (gerekirse)", "Notun")
+HEADERS: tuple[str, ...] = (
+    "No",
+    "Paket",
+    "Soru",
+    "Şu anki altın",
+    "Önerilen cevap",
+    "Gerekçe",
+    "Kararın",
+    "Doğrusu (gerekirse)",
+    "Notun",
+)
 WIDTHS: tuple[int, ...] = (6, 14, 80, 40, 40, 40, 16, 30, 30)
 DECISIONS = ("altın doğru", "öneri doğru", "ikisi de olur", "hiçbiri")
 SECOND_LOOKS = ("numeric", "numeric_tolerans", "classification", "agent")
