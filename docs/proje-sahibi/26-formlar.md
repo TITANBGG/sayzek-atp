@@ -5,7 +5,7 @@
 | Form | Kime? | Kişi başına | Son gün |
 | :--- | :--- | :--- | :--- |
 | **Mesaj karşılaştırma** | Yaklaşık 20 gönüllü, hepsine aynı bağlantı | 20–25 dk | 30 Aralık |
-| **Tuzak yazma** | Daha çok vakti olan 6 kişi, her birine ayrı kod (`D1`–`D6`) | 45–60 dk, 20 çift | 29 Aralık |
+| **Tuzak yazma** | Daha çok vakti olan 6 kişi, her birine ayrı kod (`D3`–`D8`) | 45–60 dk, 20 çift | 30 Aralık |
 
 İki formu aynı kişi doldurabilir. Formu dağıtman, [21 numaralı dosyadaki](21-ertelenen-kararlar.md) 8. kararda A'yı kabul ettiğin anlamına gelir, çünkü sorular o kurala göre yazıldı.
 
@@ -30,9 +30,13 @@
 
 İkinci formu isteyen kişiye özelden gönder:
 
-> Çok teşekkürler! Form: [TUZAK FORMU BAĞLANTISI]. Kodun: **D1**. Son gün 29 Aralık Salı. Yazdığın çiftleri lütfen kimseyle paylaşma.
+> Çok teşekkürler! Form: [TUZAK FORMU BAĞLANTISI]. Kodun: **D3**. Son gün 30 Aralık Çarşamba. Yazdığın çiftleri lütfen kimseyle paylaşma.
 
-Her kişiye sıradaki kodu ver. Aynı kodu iki kişiye verme.
+Her kişiye sıradaki kodu ver (`D3`, `D4`, … `D8`). Aynı kodu iki kişiye verme. `D1` ve `D2` önceki işlerdeki iki değerlendiricinin kodu: onlar da yazarsa kendi kodlarını kullanır.
+
+## Kim doldurabilir?
+
+Türkçesi ana dili düzeyinde, 18 yaşından büyük herkes. Projede kod yazan ya da soru setini, geliştirme havuzunu veya cevap anahtarını gören biri dolduramaz, sen de doldurma.
 
 ## Yanıtları izle
 
@@ -41,7 +45,7 @@ Projede `durum` işlevini çalıştırınca her gruptan kaç yanıt geldiği yaz
 ## Yanıtları getir
 
 1. Aynı projede `etiketleriDisaAktar` işlevini çalıştır. Drive'ında oluşan `etiketler.csv` dosyasını `runs/rater_forms-20261227/gelen/` klasörüne koy.
-2. `tuzaklariDisaAktar` işlevini çalıştır. `D1.csv` … `D6.csv` dosyalarını **bana gösterme**, [06 numaralı dosyadaki](06-bagimsiz-negatifler.md) gibi içe aktar ve sabitle. Bu dosyaları proje klasörünün dışında tut.
+2. `tuzaklariDisaAktar` işlevini çalıştır. Kişi koduyla adlandırılan dosyaları (`D3.csv` … `D8.csv`) **bana gösterme**, [06 numaralı dosyadaki](06-bagimsiz-negatifler.md) gibi içe aktar ve sabitle. Bu dosyaları proje klasörünün dışında tut.
 3. Bana "26 numaralı dosyayı tamamladım" de. Dikkatsiz yanıtları eler, uyumu hesaplar ve insanların onaylamadığı çiftleri havuzdan çıkarırım; araç hazır.
 
 Değerlendirme kuralları [yanıtlardan önce yazıldı](../superpowers/specs/2026-12-25-rater-forms-design.md).

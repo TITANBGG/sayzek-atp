@@ -1,6 +1,6 @@
 # T09 · RQ4 fizibilite pilotunun tasarımı
 
-17 Aralık 2026 · [Faz 1.9](../../phases/faz-1.md) · [ADR-008](../../adr/0008-agent-plan-and-execute-step-inference.md) taslak · **Sahip onayı bekleniyor**
+17 Aralık 2026 · [Faz 1.9](../../phases/faz-1.md) · [ADR-008](../../adr/0008-agent-plan-and-execute-step-inference.md) taslak · **Eşikler ve bütçe 28 Aralık 2026'da onaylandı, `PREREG.md` §8**
 
 20 görevlik asıl pilot ve kapsam kararı Ocak 2027'ye aittir. Eşikler ve bütçe önerileri [15 numaralı sahip görevinde](../../proje-sahibi/15-t09-pilot.md). Onaylı eşikler ve karar kuralı asıl pilot başlamadan önce yazılı olarak sabitlenmeli. Bu hazırlıkta `PREREG.md` korunur. Adım sınıflandırıcısı yalnız ölçüm içindir. Ağ geçidi saf geçişte kalır ve `agent/` kapısı açılmaz.
 

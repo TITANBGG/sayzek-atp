@@ -14,7 +14,7 @@
 | `qwen3.8-flash-next` doğrulayıcı | 1 | %86 |
 
 ## Karar
-**Öneri, proje sahibinin onayını bekliyor.** Kabul edilirse ADR-006 kural 6'nın yerine geçer.
+**Proje sahibi 28 Aralık 2026'da kabul etti** (21 numaralı dosya, 6. karar). ADR-006 kural 6'nın yerine geçer.
 
 1. **Aday:** Embedding araması yalnızca aday bulur, karar vermez. Yalnızca en yakın aday sorulur: üç aday sormak isabeti %83'ten %84'e çıkarıyor ama çağrıyı ikiye katlıyor. Bu sayı dev'de yeniden seçilebilir.
 2. **Karar:** Adayı `qwen3.8-flash-next` (düşünme kapalı) doğrular. İstem `configs/experiments/cache-verifiers-1.yaml` içindeki sabit metindir, yanıt tek sözcüktür, eşik yalnızca dev'de seçilir.
@@ -39,10 +39,10 @@
 - `src/sayzek/guard/` Sert Kapı 6'ya bağlı olarak kapalı kalır. Bu ADR bir guard kuralı değildir.
 
 ## Durum
-Önerilen
+Kabul Edildi
 
 ## Tarih
-2026-12-23
+2026-12-23 (öneri), 2026-12-28 (kabul)
 
 ## Bağlantılar
 - [docs/phases/faz-2.md](../phases/faz-2.md) (Görev 2.4, 2.5)

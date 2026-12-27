@@ -821,7 +821,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--three-answers",
         action="store_true",
-        help="Also write tables with the mean of the three answers (not the registered rule)",
+        help="Also write tables with the mean of the three answers (the main result, PREREG §8)",
     )
     return parser
 

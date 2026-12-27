@@ -14,4 +14,4 @@ Her önemli mimari veya deneysel karar burada belgelenir. Yeni ADR açmak için 
 | [ADR-008](0008-agent-plan-and-execute-step-inference.md) | Ajan mimarisi (plan-and-execute) ve adım çıkarım kuralları | Taslak | 2026-12-02 | T09 Ocak kapısı |
 | [ADR-009](0009-morphological-analyzer.md) | Türkçe morfolojik analizör seçimi | Kabul Edildi (`lightweight_rule`, imza v2) | 2026-12-03 | Faz 0 RQ2 pilotu |
 | [ADR-010](0010-llm-judge-calibration.md) | LLM yargıç modeli, kalibrasyon ve uzunluk yanlılığı | Önerilen | 2026-12-02 | Faz 1 çok kaynaklı görev |
-| [ADR-011](0011-cache-verifier.md) | Önbellek adayının doğrulanması | Önerilen | 2026-12-23 | ADR-006 kural 6, Faz 2.4 |
+| [ADR-011](0011-cache-verifier.md) | Önbellek adayının doğrulanması | Kabul Edildi | 2026-12-28 | ADR-006 kural 6, Faz 2.4 |

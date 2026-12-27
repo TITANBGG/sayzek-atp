@@ -1,6 +1,6 @@
 # 06 — Faz 1.10: Bağımsız Önbellek Test Negatifleri
 
-> **Güncel yol (`2026-12-28`):** Tuzakları artık [26 numaralı dosyadaki](26-formlar.md) form topluyor: 6 kişi, kişi başına 20 çift. Kılavuz ve şablon göndermen gerekmiyor. Bu dosyadan sana kalan, form yanıtlarını içe aktarıp sabitlemek (6.3). Son gün 30 Aralık. Guard kodu bundan önce yazılamaz (Sert Kapı 6, `make test` denetliyor).
+> **Güncel yol (`2026-12-28`):** Tuzakları artık [26 numaralı dosyadaki](26-formlar.md) form topluyor: 6 kişi, kişi başına 20 çift. Kılavuz ve şablon göndermen gerekmiyor. Bu dosyadan sana kalan, form yanıtlarını içe aktarıp sabitlemek (6.3). Son gün 31 Aralık. Guard kodu bundan önce yazılamaz (Sert Kapı 6, `make test` denetliyor).
 
 ## Neden ben yazmıyorum
 Guard kurallarını (Faz 2.4) muhtemelen ben yazacağım. Kuralların yakalayacağı örnekleri de ben yazarsam ölçüm iyimser çıkar; ADR-009'un ilk kararı bu yüzden geri çekilmişti. Bu yüzden bu çiftleri başka insanlar yazmalı, dosyayı da **ben açmadan** sen sabitlemelisin.
@@ -13,7 +13,7 @@ TTL kararını (zamana duyarlı: önbellek yok · belgeli: 7 gün · genel: 30 g
 - [x] ADR-006 kabul edildi (`2026-12-04`)
 
 ### 6.2 Tuzakları topla
-[26 numaralı dosyadaki](26-formlar.md) tuzak formunu 6 kişiye ayrı kodlarla (`D1`–`D6`) gönder. 6 × 20 = 120 çift, 390 tuzaklık bir testin %30'undan fazlası ([7. kararda](21-ertelenen-kararlar.md) önerdiğim boyut). Daha az çift gelirse testin büyüklüğünü gelen sayıya göre yeniden hesaplarım. En az 60 çift gerekir.
+[26 numaralı dosyadaki](26-formlar.md) tuzak formunu 6 kişiye ayrı kodlarla (`D3`–`D8`) gönder. 6 × 20 = 120 çift, 390 tuzaklık bir testin %30'undan fazlası ([7. kararda](21-ertelenen-kararlar.md) önerdiğim boyut). Daha az çift gelirse testin büyüklüğünü gelen sayıya göre yeniden hesaplarım. En az 60 çift gerekir.
 
 - [ ] Yanıtlar geldi, `tuzaklariDisaAktar` çalıştı
 
@@ -21,7 +21,7 @@ TTL kararını (zamana duyarlı: önbellek yok · belgeli: 7 gün · genel: 30 g
 Dosyaları **bana göstermeden** depo kökünde şu iki komutu çalıştır (klasörü kendi klasörünle değiştir, yanıt vermeyen kişinin kodunu çıkar):
 
 ```powershell
-uv run python scripts/independent_negatives.py import-csv --csv D1=C:\yol\D1.csv --csv D2=C:\yol\D2.csv --csv D3=C:\yol\D3.csv --csv D4=C:\yol\D4.csv --csv D5=C:\yol\D5.csv --csv D6=C:\yol\D6.csv
+uv run python scripts/independent_negatives.py import-csv --csv D3=C:\yol\D3.csv --csv D4=C:\yol\D4.csv --csv D5=C:\yol\D5.csv --csv D6=C:\yol\D6.csv --csv D7=C:\yol\D7.csv --csv D8=C:\yol\D8.csv
 uv run python scripts/independent_negatives.py pin
 ```
 

@@ -19,8 +19,8 @@
 | Gün | Proje sahibi, D1 ve D2 | Claude ve ajanlar |
 | :--- | :--- | :--- |
 | 25–26 Aralık | Kararlar; [formlar](26-formlar.md); 22 ve 18'deki paketlerin gönderilmesi; yedek; pilot onayı; RouteLLM | Tuzak yazma formu ve kılavuzu *(28 Aralık'ta bitti)* |
-| 27–30 Aralık | D1/D2: kitin ilk dört sekmesi (28). Form gönüllüleri: tuzaklar (29), mesaj karşılaştırma (30). Sahip: tuzakları sabitle (30) | Ajan pilotu; test altınlarının kör denetimi (izin gelirse); RouteLLM satırı |
-| 31 Aralık | D1/D2: kalibrasyon sayfaları. Pilotun kör etiketleri | Uyum (κ) hesabı, yeni puanlayıcı, guard kodu |
+| 27–30 Aralık | D1/D2: kitin ilk dört sekmesi (28). Form gönüllüleri: tuzaklar ve mesaj karşılaştırma (30) | Ajan pilotu; test altınlarının kör denetimi (izin gelirse); RouteLLM satırı |
+| 31 Aralık | Sahip: tuzakları sabitle. D1/D2: kalibrasyon sayfaları. Pilotun kör etiketleri | Uyum (κ) hesabı, yeni puanlayıcı, guard kodu |
 | 1–3 Ocak | Yargıç komutları; çelişen test altınları; 200 kör önbellek çifti ve kitin beşinci sekmesi; RQ4 kapsam kararı | Yargıç analizi, son train/val tabloları, önbellek eşikleri |
 | 4 Ocak | Dondurma izni, ön kayıt notunun onayı, etiket | Ön kayıt notu, dondurma |
 | 4–7 Ocak | RouteLLM'in ikinci koşusu ve yargıcın test koşusu (7) | RQ1 test yanıtları: iki sırada 31, tek sırada 61 saat |
@@ -43,7 +43,7 @@ D1 ve D2'nin yükü 3 Ocak'a kadar kişi başına yaklaşık 13–20 saat. Gecik
 
 ## Durum
 
-- [ ] Kararlar geldi
+- [x] Kararlar geldi *(28 Aralık'ta toplu onay; yargıç (17), test boyutu (16, 19), dondurma ve pilotun kör etiketleyicisi açık)*
 - [ ] Formlar dağıtıldı
 - [ ] 22 ve 18 gönderildi
 - [ ] Tuzaklar sabitlendi

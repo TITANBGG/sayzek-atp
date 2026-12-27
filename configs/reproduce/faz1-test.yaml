@@ -87,6 +87,7 @@ steps:
       --flip-config configs/experiments/routebench-v1-test-large-off.yaml
       --flip-scores runs/rq1-test/puanlar_kapali.json
       --routellm-scores runs/rq1-test/routellm_train_val.jsonl runs/rq1-test/routellm_test.jsonl
+      --three-answers
       --out-dir {out}/tables
   # The quality-cost curve of each cost view, drawn from the tables.
   figures:

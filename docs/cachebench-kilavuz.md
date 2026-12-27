@@ -74,7 +74,7 @@ Tek soru sorulur: birinci mesaja verilen yanıt, **tek kelimesi değişmeden** i
 
 Guard kurallarını yazan kişi veya ajan, kuralların yakalayacağı örnekleri de yazarsa ölçüm iyimser çıkar. ADR-009'un ilk kararı bu yüzden geri çekildi. Bu nedenle:
 
-1. Test negatiflerinin en az `%30`'unu bağımsız kişiler yazar. Çiftler Google formuyla toplanır: 6 kişi (`D1`–`D6`), kişi başına 20 çift. Plan boyutunda (`500 × 0,40 = 200` test negatifi) en az `60`, 21 numaralı dosyadaki 7. kararda önerilen boyutta (`390`) en az `117` çift gerekir; oran Faz 2.10'da yeniden kontrol edilir.
+1. Test negatiflerinin en az `%30`'unu bağımsız kişiler yazar. Çiftler Google formuyla toplanır: 6 kişi (`D3`–`D8`), kişi başına 20 çift. Plan boyutunda (`500 × 0,40 = 200` test negatifi) en az `60`, 21 numaralı dosyadaki 7. kararda önerilen boyutta (`390`) en az `117` çift gerekir; oran Faz 2.10'da yeniden kontrol edilir.
 2. Yazarlar guard kodunu ve bu ajanın ürettiği taslakları görmez; yalnızca formdaki yönergeyi ya da bu kılavuzu kullanır.
 3. Küme kural kategorilerinin dışında kalan örnekler de içerir (`category = other`, en az bir tane; hedef `%20`).
 4. Dosya `data/cachebench/independent_negatives_v1.jsonl` olarak eklenir, `uv run python scripts/independent_negatives.py pin` ile doğrulanır ve hash'i `data/cachebench/independent_negatives_v1.sha256`'ya yazılır. Bu dosya, `src/sayzek/guard/` altındaki ilk commit'ten **önceki** bir commit'te depoya girer. `make test` bunu her koşuda denetler.
