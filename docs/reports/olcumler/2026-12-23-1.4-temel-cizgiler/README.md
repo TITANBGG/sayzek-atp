@@ -112,7 +112,7 @@ Bu sonucu gerçek trafiğe genellemeyin. Setteki paketler birbirinden çok farkl
 ## 6. Yeniden üretim
 
 ```powershell
-uv run python scripts/reproduce.py --out-dir runs/<yeni-klasör>
+uv run python scripts/reproduce.py --plan configs/reproduce/faz1-trainval.yaml --out-dir runs/<yeni-klasör>
 ```
 
 `runs/` altındaki girdiler Git'te değil. Elinde kod varsa ama girdiler yoksa, proje sahibinden girdi paketini alıp depo köküne açman gerekir. Paketi üreten komut:

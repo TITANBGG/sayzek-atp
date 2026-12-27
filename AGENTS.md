@@ -15,7 +15,7 @@ istek → normalleştirici → [önbellek + guard] → yönlendirici → model k
 - `make test-leakage`: T03 bölünme ve sızıntı denetimi (pilot + `TR-RouteBench v1` taslağı `strict`); herhangi bir sızıntıda çıkış kodu `1`.
 - `make test`: GPU ve ağ gerektirmeyen tüm birim, özellik, altın ve güvenlik testlerini çalıştırır (`-m "not contract and not pilot"`); çekirdek modüllerde (`gateway`, `normalize`, `telemetry`, `store`, `stats`, `scoring`, `manifest`) dosya başına dal kapsamı `≥ %85` olmalıdır (`scripts/check_coverage.py`).
 - `make dev`: `uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000` çalıştırır (ağ geçidini `127.0.0.1:8000` üzerinde başlatır; birincil upstream EVREN API'sidir, anahtar `SAYZEK_UPSTREAM_API_KEY` ortam değişkeninden okunur).
-- `make reproduce`: L1 tekrarlanabilirlik — `configs/reproduce/faz1-trainval.yaml` planındaki girdileri doğrular, RQ1 tablolarını değişmez çıktı deposundan GPU'suz üretir ve yayımlanmış tablolarla karşılaştırır (`uv run python scripts/reproduce.py`, ≤ 15 dk; `runs/` altındaki girdiler Git'te değildir, `scripts/l1_inputs.py` paketler).
+- `make reproduce`: L1 tekrarlanabilirlik — `configs/reproduce/faz1-trainval-thinking-middle.yaml` planındaki girdileri doğrular, RQ1 tablolarını değişmez çıktı deposundan GPU'suz üretir ve yayımlanmış tablolarla karşılaştırır (`uv run python scripts/reproduce.py`, ≤ 15 dk; `runs/` altındaki girdiler Git'te değildir, `scripts/l1_inputs.py` paketler).
 - **Windows (PowerShell) kullanıcıları:** Bu ortamda `make` kurulu değildir; doğrulama ve geliştirme için her zaman doğrudan şu `uv run` eşdeğerlerini kullanın:
   - `uv run ruff check src tests scripts`
   - `uv run ruff format --check src tests scripts`

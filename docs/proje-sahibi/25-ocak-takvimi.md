@@ -26,7 +26,7 @@
 | 4–7 Ocak | RouteLLM'in ikinci koşusu ve yargıcın test koşusu (7) | RQ1 test yanıtları: iki sırada 31, tek sırada 61 saat |
 | 8–9 Ocak | – | RQ1 açılışı ve tablolar; CacheBench dondurma ve RQ2 testi |
 | 9–12 Ocak | – | RQ3, kalan ablasyonlar, gecikme ölçümü ([14. karar](21-ertelenen-kararlar.md)), pilot geçerse RQ4, demo |
-| 13–14 Ocak | Başka bir bilgisayarda yeniden üretim; raporun okunması | Rapor ve tez metni, `v1.0` |
+| 13–14 Ocak | Başka bir bilgisayarda yeniden üretim ([kılavuz](../runbooks/yeniden-uretim.md)); raporun okunması | Rapor ve tez metni, `v1.0` |
 | 15 Ocak | Teslim | Son kontroller |
 
 ## Ajanlar neyi yapamaz?
