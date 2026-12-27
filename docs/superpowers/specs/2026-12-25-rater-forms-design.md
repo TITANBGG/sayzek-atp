@@ -2,12 +2,14 @@
 
 25 Aralık 2026'da, hiçbir yanıt gelmeden yazıldı. Amaç, geliştirme havuzundaki etiketleri insanlara doğrulatmak ve bağımsız tuzakları daha çok kişiye dağıtmak.
 
-## Etiketleme formları
+> **Değişiklik (27 Aralık 2026, form dağıtılmadan ve hiçbir yanıt gelmeden).** Formlar yaklaşık 20 kişiye tek duyuruyla gidecek. Beş ayrı form yerine tek bağlantılı, üç gruplu bir form kullanılıyor ve çift sayısı 200'den 120'ye iniyor (60 "aynı", 60 tuzak, tuzak kategorisi başına 6). Değerlendirme kuralları 1–5 aynı kaldı; "form" sözcüğü artık grup anlamına geliyor.
 
-- **Çiftler:** `dev_pool_1.jsonl` içinden 200 çift, tohum 42. 100'ü "aynı" (90 parafraz, 10 ASCII), 100'ü tuzak (on kategoriden onar). Test verisi kullanılmaz.
-- **Dağılım:** 5 form, form başına 40 çift. Bir formda aynı soru ailesinden iki çift bulunmaz.
+## Etiketleme formu
+
+- **Çiftler:** `dev_pool_1.jsonl` içinden 120 çift, tohum 42. 60'ı "aynı" (54 parafraz, 6 ASCII), 60'ı tuzak (on kategoriden altışar). Test verisi kullanılmaz.
+- **Dağılım:** 3 grup, grup başına 40 çift. Bir grupta aynı soru ailesinden iki çift bulunmaz. Kişi, ayın kaçında doğduğuna göre (1–10, 11–20, 21–31) bir gruba gider.
 - **Soru:** "Birinci mesaja verilen yanıt, tek kelimesi değişmeden ikinciye de gönderilebilir mi?" Seçenekler: Evet, Hayır, Emin değilim. Bu, 21 numaralı dosyadaki 8. kararın A seçeneğidir.
-- **Hedef:** form başına 5 geçerli yanıt.
+- **Hedef:** grup başına 5 geçerli yanıt. 3'ün altında kalan grup için yeni kişi davet edilebilir ve ona hangi aralığı seçeceği söylenir. Bu yalnızca yanıt sayısına bakılarak yapılır, uyuma bakılarak yapılmaz.
 
 Değerlendirme kuralları:
 
@@ -38,3 +40,16 @@ Değerlendirme `scripts/rater_analysis.py` ile yapılır. Araç uydurma yanıtla
 | %97 | 0,88 | %100 | 0,0 |
 
 α tek tek kişilerin uyumunu ölçer, çoğunluğun doğruluğunu değil. Bu yüzden α 0,80'in altında kalırken çoğunluk etiketleri yine güvenilir olabilir. Hedef ve kurallar değişmedi; raporda α'nın yanında bu tablo da verilir.
+
+## 20 kişilik düzenin beklentisi (27 Aralık, yanıtlardan önce)
+
+Uydurma yanıtlarla hesaplandı. Grup sayıları için 20.000, uyum için 200 tekrar yapıldı. Kişilerin gruplara doğum günüyle rastgele dağıldığı ve kontrol sorularından kimsenin elenmediği varsayıldı.
+
+| Dolu yanıt | Bir grubun 3 yanıtın altında kalma olasılığı |
+| ---: | ---: |
+| 12 | %52 |
+| 14 | %31 |
+| 16 | %18 |
+| 20 | %6 |
+
+α beklentisi önceki tabloyla aynı: kişi başına doğruluk %90 ise 0,64, %95 ise 0,81, %97 ise 0,88.

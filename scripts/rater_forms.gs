@@ -1,11 +1,17 @@
 /**
  * SAYZEK-ATP insan formları.
- * 1) formlariOlustur : 5 etiketleme formu + 1 tuzak yazma formu oluşturur, bağlantıları günlüğe yazar.
+ * 1) formlariOlustur : etiketleme formunu ve tuzak yazma formunu oluşturur, bağlantıları günlüğe yazar.
+ * durum : hangi gruptan kaç yanıt geldiğini günlüğe yazar.
  * 2) etiketleriDisaAktar : etiketleme yanıtlarını Drive'a etiketler.csv olarak yazar.
  * 3) tuzaklariDisaAktar : tuzakları Drive'a D1.csv, D2.csv ... olarak yazar.
  * Yarıda kalırsa aynı işlevi yeniden çalıştırmak yeterlidir.
  */
 const FORMLAR = __QUESTIONS__;
+
+// Kişiyi gruba ayıran soru: üç aralık hemen hemen eşit olasılıklı ve kişi hakkında bir şey söylemiyor.
+const GRUP_SORUSU = 'Ayın kaçında doğdun?';
+const GRUPLAR = [['A', '1–10'], ['B', '11–20'], ['C', '21–31']];
+const SAYFADAKI_SORU = 11;
 
 const CIFT_SAYISI = 20;
 const SAYFADAKI_CIFT = 5;
@@ -27,11 +33,11 @@ const ONAY = '18 yaşından büyüğüm. Yanıtlarımın, adım geçmeden, açı
   '(CC BY 4.0 lisansıyla) yayımlanmasını kabul ediyorum.';
 
 function formlariOlustur() {
-  FORMLAR.forEach((sorular, i) => olustur_('ETIKET_' + (i + 1), () => etiketFormu_(sorular, i + 1)));
+  olustur_('ETIKET', etiketFormu_);
   olustur_('TUZAK', tuzakFormu_);
   const kayit = PropertiesService.getScriptProperties();
-  FORMLAR.forEach((_, i) => yaz_('Etiketleme formu ' + (i + 1), kayit.getProperty('ETIKET_' + (i + 1))));
-  yaz_('Tuzak yazma formu', kayit.getProperty('TUZAK'));
+  yaz_('Etiketleme formu (herkese bu bağlantı)', kayit.getProperty('ETIKET'));
+  yaz_('Tuzak yazma formu (yalnızca kod verdiğin kişilere)', kayit.getProperty('TUZAK'));
 }
 
 function yaz_(ad, kimlik) {
@@ -48,15 +54,14 @@ function yeniForm_(baslik, aciklama) {
   const form = FormApp.create(baslik, true);
   form.setDescription(aciklama);
   form.setCollectEmail(false);
-  form.setProgressBar(true);
   form.setConfirmationMessage('Teşekkürler, yanıtın kaydedildi.');
   form.addMultipleChoiceItem().setTitle('Onay').setChoiceValues([ONAY]).setRequired(true);
   return form;
 }
 
-function etiketFormu_(sorular, no) {
+function etiketFormu_() {
   const form = yeniForm_(
-    'Mesaj karşılaştırma ' + no,
+    'Mesaj karşılaştırma',
     'Merhaba! Bu form bir tez araştırması için. Yaklaşık 20–25 dakika sürer. Adını ya da e-postanı istemiyoruz.\n\n' +
     'Her soruda bir yapay zekâ asistanına yazılmış iki mesaj var. Kendine şunu sor: birinci mesaja verilecek yanıt, ' +
     'TEK KELİMESİ DEĞİŞMEDEN ikinciye de gönderilebilir mi?\n\n' +
@@ -64,15 +69,29 @@ function etiketFormu_(sorular, no) {
     '• Hayır: istek farklı. Küçük bir ek, sayı ya da isim farkı bile yanıtı değiştirebilir.\n' +
     '• Emin değilim: iki türlü de okunabiliyor.\n\n' +
     'Örnek: "Toplantı kaçta?" / "Toplantı saat kaçta başlıyor?" → Evet. "Dosyayı sil" / "Dosyayı silme" → Hayır.\n\n' +
-    'Lütfen tek başına doldur, yapay zekâ kullanma ve kimseye sorma. Yalnızca bir "Mesaj karşılaştırma" formu doldur.');
-  sorular.forEach((soru, i) => {
-    if (i % 11 === 0) form.addPageBreakItem().setTitle('Bölüm ' + (i / 11 + 1) + ' / ' + Math.ceil(sorular.length / 11));
-    form.addMultipleChoiceItem()
-      .setTitle('Soru ' + (i + 1) + ': Aynı yanıt ikisine de uyar mı?')
-      .setHelpText('1. mesaj: ' + soru.a + '\n2. mesaj: ' + soru.b)
-      .setChoiceValues(['Evet', 'Hayır', 'Emin değilim'])
-      .setRequired(true);
+    'Lütfen tek başına doldur, yapay zekâ kullanma ve kimseye sorma. Formu yalnızca bir kez doldur.');
+  const grupSorusu = form.addMultipleChoiceItem().setTitle(GRUP_SORUSU)
+    .setHelpText('Yalnızca soruları kişiler arasında paylaştırmak için soruyoruz.').setRequired(true);
+  const ilkSayfalar = FORMLAR.map((sorular, g) => {
+    let ilk = null;
+    sorular.forEach((soru, i) => {
+      if (i % SAYFADAKI_SORU === 0) {
+        const sayfa = form.addPageBreakItem()
+          .setTitle('Bölüm ' + (i / SAYFADAKI_SORU + 1) + ' / ' + Math.ceil(sorular.length / SAYFADAKI_SORU))
+          .setHelpText('Birinci mesaja verilecek yanıt, tek kelimesi değişmeden ikinciye de gönderilebilir mi?');
+        ilk = ilk || sayfa;
+      }
+      form.addMultipleChoiceItem()
+        .setTitle('Soru ' + GRUPLAR[g][0] + (i + 1) + ': Aynı yanıt ikisine de uyar mı?')
+        .setHelpText('1. mesaj: ' + soru.a + '\n2. mesaj: ' + soru.b)
+        .setChoiceValues(['Evet', 'Hayır', 'Emin değilim'])
+        .setRequired(true);
+    });
+    return ilk;
   });
+  // Bir sayfa sonundaki ayar, ondan ÖNCEKİ sayfa bitince geçerlidir: grubunu bitiren kişi formu gönderir.
+  ilkSayfalar.slice(1).forEach((sayfa) => sayfa.setGoToPage(FormApp.PageNavigationType.SUBMIT));
+  grupSorusu.setChoices(GRUPLAR.map((grup, g) => grupSorusu.createChoice(grup[1], ilkSayfalar[g])));
   return form;
 }
 
@@ -118,20 +137,34 @@ function dosya_(ad, satirlar) {
   console.log(ad + ' (' + (satirlar.length - 1) + ' satır): ' + dosya.getUrl());
 }
 
+/** Etiketleme yanıtları: kişinin grubu (0, 1, 2) ve cevapları. */
+function etiketYanitlari_() {
+  const form = FormApp.openById(PropertiesService.getScriptProperties().getProperty('ETIKET'));
+  return form.getResponses().map((yanit) => {
+    const cevap = cevaplar_(yanit);
+    return { grup: GRUPLAR.findIndex((grup) => grup[1] === cevap[GRUP_SORUSU]), cevap: cevap };
+  });
+}
+
+function durum() {
+  const yanitlar = etiketYanitlari_();
+  GRUPLAR.forEach((grup, g) => {
+    console.log(grup[1] + ' grubu: ' + yanitlar.filter((y) => y.grup === g).length + ' yanıt (hedef 5, en az 3)');
+  });
+}
+
 function etiketleriDisaAktar() {
-  const kayit = PropertiesService.getScriptProperties();
   const satirlar = ['form;kisi;soru;cevap'];
-  FORMLAR.forEach((_, i) => {
-    const yanitlar = FormApp.openById(kayit.getProperty('ETIKET_' + (i + 1))).getResponses();
-    console.log('Form ' + (i + 1) + ': ' + yanitlar.length + ' yanıt');
-    yanitlar.forEach((yanit, kisi) => {
-      const cevap = cevaplar_(yanit);
-      Object.keys(cevap).forEach((baslik) => {
-        const no = /^Soru (\d+):/.exec(baslik);
-        if (no) satirlar.push([i + 1, kisi + 1, no[1], hucre_(cevap[baslik])].join(';'));
-      });
+  etiketYanitlari_().forEach((yanit, kisi) => {
+    Object.keys(yanit.cevap).forEach((baslik) => {
+      const no = /^Soru ([A-Z])(\d+):/.exec(baslik);
+      // Geri dönüp grubunu değiştiren birinin eski grubundaki cevapları alınmaz.
+      if (no && no[1] === GRUPLAR[yanit.grup][0]) {
+        satirlar.push([yanit.grup + 1, kisi + 1, no[2], hucre_(yanit.cevap[baslik])].join(';'));
+      }
     });
   });
+  durum();
   dosya_('etiketler.csv', satirlar);
 }
 

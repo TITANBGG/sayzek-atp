@@ -60,7 +60,7 @@ def test_a_rater_with_two_wrong_controls_is_left_out(tmp_path: Path) -> None:
     answers = read_answers(path, key)
     kept = careful_raters(answers, key)
     assert (1, 6) not in kept
-    assert len(kept) == 25
+    assert len(kept) == 15
     commas = tmp_path / "commas.csv"
     commas.write_text(path.read_text("utf-8").replace(";", ","), "utf-8-sig")
     assert read_answers(commas, key) == answers
@@ -83,8 +83,8 @@ def test_report_drops_pairs_that_people_label_differently(tmp_path: Path) -> Non
     args = ["--answers", str(path), "--key", str(key_path), "--pool", str(POOL)]
     assert main([*args, "--out-dir", str(out), "--resamples", "200"]) == 0
     report = json.loads((out / "report.json").read_text("utf-8"))
-    assert report["raters"] == {"answered": 26, "left_out": 1, "used": 25}
-    assert report["pairs"] == {"agrees": 199, "differs": 1, "unclear": 0, "too_few": 0}
+    assert report["raters"] == {"answered": 16, "left_out": 1, "used": 15}
+    assert report["pairs"] == {"agrees": 119, "differs": 1, "unclear": 0, "too_few": 0}
     assert report["dropped"] == [changed["pair_id"]]
     assert 0.9 < report["alpha"]["value"] < 1.0
     assert report["alpha"]["ci_low"] <= report["alpha"]["value"] <= report["alpha"]["ci_high"]
