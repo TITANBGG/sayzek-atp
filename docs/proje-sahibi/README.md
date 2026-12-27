@@ -12,7 +12,7 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | Hemen | D1 ve D2'ye altın kontrol kitini ve kalibrasyon sayfalarını ayrı ayrı gönder | [22](22-altin-kontrol-kiti.md), [18](18-comparison-kalibrasyon-gonderimi.md) |
 | Hemen | `runs/` klasörünü harici diske kopyala. Model yanıtlarının başka kopyası yok | [24](24-yedek.md) |
 | 30 Aralık | T09 pilotunun eşikleri, bütçesi ve kör etiketleyicisi | [15](15-t09-pilot.md) |
-| 30 Aralık | Tuzakları içe aktar ve sabitle | [06](06-bagimsiz-negatifler.md) |
+| 31 Aralık | Tuzakları içe aktar ve sabitle | [06](06-bagimsiz-negatifler.md) |
 | 30 Aralık | RouteLLM'i Kaggle'da bir kez çalıştır | [23](23-routellm-kaggle.md) |
 | 31 Aralık | Önbelleğin doğrulayıcısı ve RQ2 testinin boyutu (6. ve 7. kararlar) | [21](21-ertelenen-kararlar.md) |
 | 1 Ocak | Yargıcın κ kapısı, sağlayıcısı, bütçesi. Karşılaştırma maddeleri (10. karar) | [17](17-comparison-yargic-kararlari.md), [21](21-ertelenen-kararlar.md) |

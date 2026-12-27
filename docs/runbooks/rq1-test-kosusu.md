@@ -59,7 +59,7 @@ Araç kaç sorunun düştüğünü, kaçının isteminin ve kaçının altının
 `PREREG.md`'ye tarihli bir not eklenir. İçinde şunlar olmalı:
 
 1. Etiketin adı, ters tırnak içinde: `prereg-rq1-2027-01-04`.
-2. Sınanacak iddianın sırası (1. karar) ve kabul ölçütü: B1 − politika farkının iki yönlü %95 aralığının üst sınırı en fazla 3 puan, maliyet en az %40 düşük.
+2. (PREREG §8'de yazıldı) Sınanacak iddianın sırası (1. karar) ve kabul ölçütü: B1 − politika farkının iki yönlü %95 aralığının üst sınırı en fazla 3 puan, maliyet en az %40 düşük.
 3. Test boyutu ve nasıl seçildiği (19 ve 16 numaralı kararlar).
 4. Train/val ve test dosyalarının özetleri, puanlayıcı sürümü, karşılaştırma maddelerinin ağırlıkları.
 5. Yargıcın sağlayıcısı, sabit sürümü ve kalibrasyon sonucu.

@@ -1,5 +1,7 @@
 # 21 — Ertelediğim önemli kararlar
 
+> **Karar (28 Aralık 2026).** Proje sahibi, açık kararlarda Claude'un önerilerinin topluca uygulanmasını onayladı ("Evet, devam et"). Kutular bu onaya göre Claude tarafından işaretlendi: 1D, 2A, 3A, 4B, 6A, 7A, 8A, 9A, 10A, 11A, 13A, 14A. 4. kararda takvimden sonraki güncel öneri (B) geçerli. Onay, testin dondurulmasını ve ücretli yargıcı (17) kapsamıyor. Ön kayıt notları: `PREREG.md` §8.
+
 **23 Aralık 2026.** Sormadan devam etmemi istediğin için, önemli ama acil olmayan kararları burada biriktiriyorum. Hiçbiri şu anki işi durdurmuyor. Uygun olduğunda kutuları işaretle ve bana "21 numaralı dosyayı doldurdum" de.
 
 Bu kararların hepsi **test bölümü koşulmadan önce** verilmeli. 12. karar 24 Aralık'ta A olarak uygulandı. 13. karar 25 Aralık'ta eklendi.
@@ -11,7 +13,7 @@ Altınlar düzeltilince yönlendiricinin (B3c) "kalite kaybı en fazla 3 puan" i
 - [ ] **A.** B3c ana yönlendirici kalsın, basit kural da aynı tabloda taban çizgisi olarak yayımlansın.
 - [ ] **B.** Ana iddia basit kurala geçsin. Ağ geçidinin görev türünü istekten tahmin etmesi gerekir.
 - [ ] **C.** Önce yönlendirici geliştirilsin, ana iddia sonra seçilsin. Val'e bir kez daha bakmak gerekir.
-- [ ] **D (önerim).** İkisi sırayla sınansın: önce basit kural, o tutarsa B3c. Sıra, test açılmadan `PREREG.md`'ye yazılır. İkinci sınama yalnızca ilki geçerse yapıldığı için yanlış iddia riski artmaz. Politikalar gerçekte B1 ile aynı düzeydeyse ve altınlar bugünkü gibi kalırsa, testte kuralın geçme olasılığı %79–96, B3c'nin %72–79 ([rapor](../reports/olcumler/2026-12-23-1.1-test-tasarimi/README.md)). Bedeli: kural tutmazsa B3c için de kesin bir iddia kurulamaz.
+- [x] **D (önerim).** İkisi sırayla sınansın: önce basit kural, o tutarsa B3c. Sıra, test açılmadan `PREREG.md`'ye yazılır. İkinci sınama yalnızca ilki geçerse yapıldığı için yanlış iddia riski artmaz. Politikalar gerçekte B1 ile aynı düzeydeyse ve altınlar bugünkü gibi kalırsa, testte kuralın geçme olasılığı %79–96, B3c'nin %72–79 ([rapor](../reports/olcumler/2026-12-23-1.1-test-tasarimi/README.md)). Bedeli: kural tutmazsa B3c için de kesin bir iddia kurulamaz.
 
 **Sonradan eklenen bilgi (23 Aralık):** [Altın denetiminde](../reports/olcumler/2026-12-23-1.2-altin-kontrolu/README.md) basit kural iki ölçütü de her hesapta karşıladı. B3c'nin kalite sonucu ise altınların kalitesine göre değişti. 3 ve 4 numaralı kararlar bunu etkiler, istersen önce onları ver.
 
@@ -27,7 +29,7 @@ Notun: …
 
 Train ve val'deki 392 sayısal altının 55'i yanlıştı. Sınıflandırma altınlarının %36'sı, ajan altınlarının %26'sı, karşılaştırma altınlarının %10'u da yanlış ya da tek cevap değil. Test bölümündeki 264 sayısal, 196 sınıflandırma, 132 ajan ve 260 karşılaştırma sorusu aynı hattan geldi ve hiç denetlenmedi. Denetlenmeden dondurulursa test sonucu da aynı hatayı taşır. Denetim için test bölümünün açılması gerekiyor, bu yüzden senin iznin olmadan yapmıyorum.
 
-- [ ] **A (önerim).** Yönlendirici geliştirmeyen ayrı bir oturum, altınları ve model yanıtlarını görmeden bu 852 soruyu cevaplasın, karşılaştırmada puanlama maddelerini de okusun. Farklı çıkan altınlara sen ya da D1/D2 baksın.
+- [x] **A (önerim).** Yönlendirici geliştirmeyen ayrı bir oturum, altınları ve model yanıtlarını görmeden bu 852 soruyu cevaplasın, karşılaştırmada puanlama maddelerini de okusun. Farklı çıkan altınlara sen ya da D1/D2 baksın.
 - [ ] **B.** Denetimi yalnızca insanlar yapsın.
 - [ ] **C.** Denetim yapılmasın, risk raporda yazılsın.
 
@@ -37,7 +39,7 @@ Notun: …
 
 Resmî puanlayıcı doğru bilgiyi veren çıkarım yanıtlarının %11'ini reddediyor. Belirsiz sorularda da savunulabilir birkaç cevaptan yalnızca birini kabul ediyor. 3. aşamanın kalite ve AUROC sonuçları buna bağlı. `PREREG.md` çıkarım eşiğini adıyla yazdığı için değişiklik ön kayda not düşmeyi gerektirir, onu da senin onayınla yaparım.
 
-- [ ] **A (önerim).** Yeni puanlayıcı ve veri sürümü: çıkarımda içerik kuralı, ajanda serbest metin ve sıra aranmaması, belirsiz sorularda birden çok kabul edilen cevap. Koşulu: kitteki ([22](22-altin-kontrol-kiti.md)) sınıflandırma ve ajan sorularında D1 ve D2 benim kararımla en fazla %10 oranında çelişsin. Çelişki, seçtikleri etiketin kabul listemde olmaması ya da kabul ettiğim bir ajan adımına `hatali` demeleridir. Oran, ikisinin bu iki sekmedeki cevapları birlikte sayılarak hesaplanır. Daha yüksek çıkarsa listeyi önce onların cevaplarıyla düzeltirim.
+- [x] **A (önerim).** Yeni puanlayıcı ve veri sürümü: çıkarımda içerik kuralı, ajanda serbest metin ve sıra aranmaması, belirsiz sorularda birden çok kabul edilen cevap. Koşulu: kitteki ([22](22-altin-kontrol-kiti.md)) sınıflandırma ve ajan sorularında D1 ve D2 benim kararımla en fazla %10 oranında çelişsin. Çelişki, seçtikleri etiketin kabul listemde olmaması ya da kabul ettiğim bir ajan adımına `hatali` demeleridir. Oran, ikisinin bu iki sekmedeki cevapları birlikte sayılarak hesaplanır. Daha yüksek çıkarsa listeyi önce onların cevaplarıyla düzeltirim.
 - [ ] **B.** Belirsiz ve yanlış sorular çıkarılsın. Train ve val'de 1.358 soru 1.151'e iner, test de benzer oranda küçülür. Daha basit, ama geriye daha kolay sorular kalır.
 - [ ] **C.** Hiçbir şey değişmesin, gürültü raporda yazılsın. Bu hâliyle kalite iddiası kurulamaz.
 
@@ -50,7 +52,7 @@ Notun: …
 Altınlar temizlenince çıkarım, sınıflandırma ve ajan sorularında küçük model büyük kadar başarılı. Zorluk temelli yönlendirmenin kazandırabileceği tek yer sayısal sorular kalıyor. Bu veriyle öğrenen yönlendiricinin basit kuraldan üstünlüğünü göstermek neredeyse imkânsız.
 
 - [ ] **A (önerim).** Önce küçük bir deneme: bu üç paket için 40'ar yeni zor soru üret, küçük ve büyük modeli koş (720 çağrı, bir günlük kotanın %10'undan az). Küçük model en az bir pakette büyükten 10 puan ya da daha fazla geride kalırsa soru seti test dondurulmadan genişletilsin. Kalmazsa B.
-- [ ] **B.** Soru seti aynı kalsın. RQ1'in sonucu "kazancın tamamı görev türünü bilmekten geliyor" olsun. Beklenenin tersi ama yayımlanabilir bir bulgu.
+- [x] **B.** Soru seti aynı kalsın. RQ1'in sonucu "kazancın tamamı görev türünü bilmekten geliyor" olsun. Beklenenin tersi ama yayımlanabilir bir bulgu.
 - [ ] **C.** RQ1 yalnızca sayısal sorulara daraltılsın.
 
 `AUROC ≥ 0,80` hedefini, soruya hiç bakmadan yalnızca görev türünü bilen bir puan da geçiyor (0,89). Hedefi değiştirmiyorum, ama ana tabloda bu taban değeri de yanında vereceğim.
@@ -77,7 +79,7 @@ Notun: …
 
 Bugünkü plan, iki mesajın ekleri farklıysa (morfoloji imzası) isabeti reddediyor. [Ölçüme](../reports/olcumler/2026-12-23-2.4-onbellek-parafraz/README.md) göre imza, aynı isteğin başka sözcüklerle yazılmış hâllerinin yarısını reddediyor ve %60 hedefi tutmuyor. Embedding eşiği hiç ayıramıyor. Adayı kısa bir `qwen3.8-flash-next` çağrısıyla doğrulamak ise 394 tuzağın 1'ini geçirdi, parafrazların %86'sını yakaladı. Bedeli yaklaşık 1 saniye ve küçük modelin bir yanıtı kadar ücret.
 
-- [ ] **A (önerim).** [ADR-011](../adr/0011-cache-verifier.md)'i kabul et. Kararı doğrulayıcı verir, imza zorunlu olmaktan çıkar. RQ2 deneyinde imza, embedding eşiği ve doğrulayıcı ayrı kollar olarak karşılaştırılır, yani hipotez yine sınanır.
+- [x] **A (önerim).** [ADR-011](../adr/0011-cache-verifier.md)'i kabul et. Kararı doğrulayıcı verir, imza zorunlu olmaktan çıkar. RQ2 deneyinde imza, embedding eşiği ve doğrulayıcı ayrı kollar olarak karşılaştırılır, yani hipotez yine sınanır.
 - [ ] **B.** İmza zorunlu kalsın. %60 parafraz isabeti hedefi büyük olasılıkla tutmaz.
 - [ ] **C.** Önce planda yazan çok dilli NLI modelini Kaggle'da dene, sonra karar ver.
 
@@ -89,7 +91,7 @@ Notun: …
 
 **D1 ve D2 yazmaya başlamadan önce karar ver.** Planlanan 200 tuzakta %2'lik üst sınır yalnızca sıfır hatayla geçiliyor. Yöntem gerçekte tuzakların %0,5'inde yanılıyorsa testi geçme olasılığı %37. Tuzak sayısı ön kayıtta yazmıyor, yani `PREREG.md` değişmez.
 
-- [ ] **A (önerim).** 390 tuzak, geçme olasılığı %87. Kılavuzun %30 kuralıyla D1 ve D2 kişi başına 60 çift yazar (30 yerine, yaklaşık 2–3 saat).
+- [x] **A (önerim).** 390 tuzak, geçme olasılığı %87. Kılavuzun %30 kuralıyla D1 ve D2 kişi başına 60 çift yazar (30 yerine, yaklaşık 2–3 saat).
 - [ ] **B.** 460 tuzak, %92. Kişi başına 70 çift.
 - [ ] **C.** 200'de kal. Kişi başına 30 çift.
 
@@ -107,7 +109,7 @@ Notun: …
 
 Kural olmazsa iki etiketleyici böyle çiftlerde ayrışır, `κ ≥ 0,80` hedefi zorlaşır.
 
-- [ ] **A (önerim).** Tek soru sorulsun: birinci mesaja verilen yanıt, tek kelimesi değişmeden ikinciye de gönderilebilir mi? Evetse çift "aynı", hayırsa "tuzak". Emin olunamıyorsa çift kullanılmaz, sayısı raporda yazılır.
+- [x] **A (önerim).** Tek soru sorulsun: birinci mesaja verilen yanıt, tek kelimesi değişmeden ikinciye de gönderilebilir mi? Evetse çift "aynı", hayırsa "tuzak". Emin olunamıyorsa çift kullanılmaz, sayısı raporda yazılır.
 - [ ] **B.** Emin olunamayan çift tuzak sayılsın. Daha katı, ama doğru bir isabeti hata gibi sayabilir.
 - [ ] **C.** Kural yazılmasın.
 
@@ -119,7 +121,7 @@ Notun: …
 
 RQ3, önbellek ile yönlendiricinin birlikte kazancını ölçecek (9–12 Ocak). [Prova](../reports/olcumler/2026-12-23-3.1-rq3-provasi/README.md) kayıtlı tasarımın hipotezin açıklamasını sınayamadığını gösterdi: sonuç "etki var" çıkar ama bu yalnızca aritmetikten gelir. Değişiklik `PREREG.md` §7'yi etkiliyor, deneyden önce yazılması gerekiyor.
 
-- [ ] **A (önerim).** Altı değişikliğin hepsi: ana ölçü oransal kazanç, kolay soruların daha popüler olduğu durum da denensin, tek akış yerine saklanan yanıtlarla 200 akış, cascade kapalı ana düzen, önbelleğin masrafı maliyete dahil, 150 eğitim sorusuna parafraz yazılsın. Ek maliyeti, parafrazlanan sorular için yaklaşık 1.350 model çağrısı, yani bir günlük kotadan az. Parafrazları yazıp kör denetlemem yarım saatten kısa sürer.
+- [x] **A (önerim).** Altı değişikliğin hepsi: ana ölçü oransal kazanç, kolay soruların daha popüler olduğu durum da denensin, tek akış yerine saklanan yanıtlarla 200 akış, cascade kapalı ana düzen, önbelleğin masrafı maliyete dahil, 150 eğitim sorusuna parafraz yazılsın. Ek maliyeti, parafrazlanan sorular için yaklaşık 1.350 model çağrısı, yani bir günlük kotadan az. Parafrazları yazıp kör denetlemem yarım saatten kısa sürer.
 - [ ] **B.** Yalnızca ek veri istemeyen beşi. Akıştaki isteklerin %28–44'ünde doğruluk ölçülemez.
 - [ ] **C.** Kayıtlı tasarım aynen koşulsun, sınırları raporda yazılsın.
 
@@ -131,7 +133,7 @@ Notun: …
 
 **Yargıç asıl puanlamaya başlamadan önce karar ver.** [Denetime](../reports/olcumler/2026-12-23-1.2-altin-kontrolu/karsilastirma.md) göre doğru ve kısa bir cevap karşılaştırma sorularının %27'sinde geçme sınırının altında kalıyor, çünkü maddeler sorulmayan ayrıntıya puan veriyor. Paket, trafik ağırlığının %22'si.
 
-- [ ] **A (önerim).** Yalnızca sorunun istediği maddeler sayılsın, 60 soruda [yazdığım yeni metinler](../reports/olcumler/2026-12-23-1.2-altin-kontrolu/karsilastirma_oneriler_claude.csv) kullanılsın, 18 altın düzeltilsin. Kit ([22](22-altin-kontrol-kiti.md)) dönünce, D1 ile D2'nin ikisinin de itiraz ettiği maddeleri ayrıca düzeltirim.
+- [x] **A (önerim).** Yalnızca sorunun istediği maddeler sayılsın, 60 soruda [yazdığım yeni metinler](../reports/olcumler/2026-12-23-1.2-altin-kontrolu/karsilastirma_oneriler_claude.csv) kullanılsın, 18 altın düzeltilsin. Kit ([22](22-altin-kontrol-kiti.md)) dönünce, D1 ile D2'nin ikisinin de itiraz ettiği maddeleri ayrıca düzeltirim.
 - [ ] **B.** Yalnızca sorunun istediği maddeler sayılsın, metni değişmesi gereken 60 soru çıkarılsın. Train ve val'de 392 yerine 332 soru kalır, benim yazdığım hiçbir metin kullanılmaz.
 - [ ] **C.** Hiçbir şey değişmesin. Kısa yazan model haksız yere puan kaybeder, bu paketin sonucu yorumlanamaz.
 
@@ -143,7 +145,7 @@ Notun: …
 
 `PREREG.md` §1, maliyet düşüşünün Kaggle'da ölçülen GPU-saniye ile de raporlanmasını yazıyor. Büyük model Kaggle'a sığmıyor, EVREN onu 8 GPU'da sunuyor. [Ölçüm yapmadan ne söylenebileceğini](../reports/olcumler/2026-12-23-1.6-gpu-gorunumu/README.md) hesapladım. Tek istekte düşüş B3c'de %79, basit kuralda %74, cascade'de %87. Yoğun yükte ise yalnızca bir eşik verilebiliyor: büyük modelin token başına GPU süresi küçüğünkinin 1,4 katını (en elverişsiz varsayımla 2,6 katını) aşarsa üçü de %40'ı geçer.
 
-- [ ] **A (önerim).** Raporda bu iki sonuç verilsin, Kaggle ölçümü yapılmasın. `PREREG.md`'ye test açılmadan tarihli bir not eklerim.
+- [x] **A (önerim).** Raporda bu iki sonuç verilsin, Kaggle ölçümü yapılmasın. `PREREG.md`'ye test açılmadan tarihli bir not eklerim.
 - [ ] **B.** A'ya ek olarak Kaggle'a sığan birkaç küçük model ölçülsün. Sayılar bizim modellerimize ait olmaz. Hazırlığı benden, çalıştırması senden.
 - [ ] **C.** Bu görünüm rapordan çıksın, ön kayıttan sapma olarak yazılsın.
 
@@ -172,7 +174,7 @@ Testte her soru üç kez sorulacak, ama tablolar yalnızca ilk yanıtı puanlıy
 | Basit görev türü kuralı | %68 | %76 |
 | B3c | %75 | %83 |
 
-- [ ] **A (önerim).** Üç yanıtın ortalaması puanlansın, ilk yanıtın sonucu da yanında verilsin. Ek model çağrısı yok. Yanlış geçme riski aynı kalıyor (%3 dolayında). Tablo kodu hazır ve val'de denendi: ölçütü geçen politikalar değişmedi ([rapor](../reports/olcumler/2026-12-25-1.4-uc-yanit/README.md)). `PREREG.md`'ye test açılmadan tarihli bir not eklerim.
+- [x] **A (önerim).** Üç yanıtın ortalaması puanlansın, ilk yanıtın sonucu da yanında verilsin. Ek model çağrısı yok. Yanlış geçme riski aynı kalıyor (%3 dolayında). Tablo kodu hazır ve val'de denendi: ölçütü geçen politikalar değişmedi ([rapor](../reports/olcumler/2026-12-25-1.4-uc-yanit/README.md)). `PREREG.md`'ye test açılmadan tarihli bir not eklerim.
 - [ ] **B.** İlk yanıt kalsın. Ön kayıt değişmez, ama testin sonuçsuz kalma olasılığı daha yüksek.
 
 3 Ocak'a kadar karar verirsen test dondurulmadan yetişir. Karar gelmezse kayıtlı kural (B) geçerli kalır.
@@ -183,7 +185,7 @@ Notun: …
 
 Plan, 5–10 eşzamanlı istekle vLLM üzerinde ölçüm istiyor. Eldeki sunucularla yapılamıyor: büyük model Kaggle'a sığmıyor, EVREN en çok iki eşzamanlı istek kabul ediyor. Kayıtlı yanıtlardan hesaplanan sürelerde ölçüt tutuyor ([rapor](../reports/olcumler/2026-12-25-3.3-kayitli-gecikme/README.md)), ama katmanların yanıtları farklı günlerde toplandı.
 
-- [ ] **A (önerim).** Ağ geçidi üzerinden, görev türü kuralı ile büyük model aynı gün sırayla ölçülsün: 1 ve 2 eşzamanlı istek, 20 soru, 5 tekrar, 410 çağrı. Gün farkı ortadan kalkar. 5–10 eşzamanlı yük raporda "ölçülemedi" diye yazılır. Senden iş gerekmez.
+- [x] **A (önerim).** Ağ geçidi üzerinden, görev türü kuralı ile büyük model aynı gün sırayla ölçülsün: 1 ve 2 eşzamanlı istek, 20 soru, 5 tekrar, 410 çağrı. Gün farkı ortadan kalkar. 5–10 eşzamanlı yük raporda "ölçülemedi" diye yazılır. Senden iş gerekmez.
 - [ ] **B.** Yalnızca kayıtlı süreler verilsin.
 - [ ] **C.** Kaggle'a sığan başka modellerle 5–10 eşzamanlı ölçüm. Sayılar bizim modellerimize ait olmaz. Hazırlığı benden, çalıştırması senden.
 
