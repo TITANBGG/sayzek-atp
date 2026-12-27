@@ -6,22 +6,20 @@ Zincirin tamamı 23 Aralık'ta, yeni orta katmanla da 25 Aralık'ta denendi: val
 
 ## Takvim
 
-> **Takvim değişti (25 Aralık 2026).** Süreç 15 Ocak 2027'de bitiyor. Aşağıdaki tarihlerin yerine [25 numaralı dosyadaki](../proje-sahibi/25-ocak-takvimi.md) günler geçerli.
-
-2. rapor 26 Şubat 2027'de. Geriye doğru sayınca:
+28 Aralık 2026'da [25 numaralı takvime](../proje-sahibi/25-ocak-takvimi.md) göre yenilendi. Teslim 15 Ocak 2027'de. Geriye doğru sayınca:
 
 | Son gün | Ne bitmiş olmalı | Kim |
 | :--- | :--- | :--- |
-| 10 Ocak | D1 ve D2'nin dolu dosyaları gelmiş | Sen |
-| 31 Ocak | [21 numaralı dosyadaki](../proje-sahibi/21-ertelenen-kararlar.md) 1–4., 10., 11. ve 13. kararlar, [19](../proje-sahibi/19-test-boyutu-karsilastirma-karari.md) ve [16](../proje-sahibi/16-test-boyutu-karari.md), yargıç kararları ([17](../proje-sahibi/17-comparison-yargic-kararlari.md)) | Sen |
-| 7 Şubat | Train ve val karşılaştırma puanları, son veri sürümü, test altınlarının denetimi (2. karar) | Ben, denetimi ayrı bir oturum |
-| 10 Şubat Çarşamba | Dondurma, ön kayıt notu, etiket (1–3. adımlar) | Notu ben yazarım, onay ve etiket senden |
-| 11 Şubat Perşembe – 14 Şubat Pazar | Yanıtların toplanması (4. adım) | Ben |
-| 16 Şubat | Embedding, yargıç, RouteLLM (5. adım) | Ben, RouteLLM'i sen |
-| 17 Şubat | Açılış ve tablolar (6. adım) | Ben |
-| 26 Şubat | Rapor | Birlikte |
+| 31 Aralık | D1 ve D2'nin dolu dosyaları gelmiş | Sen |
+| 3 Ocak | [21 numaralı dosyadaki](../proje-sahibi/21-ertelenen-kararlar.md) 1–4., 10., 11. ve 13. kararlar, [19](../proje-sahibi/19-test-boyutu-karsilastirma-karari.md) ve [16](../proje-sahibi/16-test-boyutu-karari.md), yargıç kararları ([17](../proje-sahibi/17-comparison-yargic-kararlari.md)) | Sen |
+| 3 Ocak | Train ve val karşılaştırma puanları, son veri sürümü, test altınlarının denetimi (2. karar) | Ben, denetimi ayrı bir oturum |
+| 4 Ocak Pazartesi | Dondurma, ön kayıt notu, etiket (1–3. adımlar) | Notu ben yazarım, onay ve etiket senden |
+| 4–7 Ocak | Yanıtların toplanması (4. adım) | Ben |
+| 7 Ocak Perşembe | Embedding, yargıç, RouteLLM (5. adım) | Ben, RouteLLM'i ve yargıcı sen |
+| 8–9 Ocak | Açılış ve tablolar (6. adım) | Ben |
+| 13–14 Ocak | Rapor | Birlikte |
 
-Toplama, etiketin ertesi günü başlar ve gece gündüz sürer. 10.584 çağrının tahmini süresi tek sırada yaklaşık 61, iki sırada 31 saat (orta katman 24 Aralık'tan beri düşünen `gemma-4-31b`). Dört gün yetmezse açılışla rapor arasındaki dokuz günlük pay kullanılır.
+Toplama, etiket konur konmaz başlar ve gece gündüz sürer. 10.584 çağrının tahmini süresi tek sırada yaklaşık 61, iki sırada 31 saat (orta katman 24 Aralık'tan beri düşünen `gemma-4-31b`). Gecikirse açılış kayar ve 9–12 Ocak'ın işleri (RQ3, RQ4, gecikme) kısalır.
 
 ## Başlamadan önce
 
@@ -60,7 +58,7 @@ Araç kaç sorunun düştüğünü, kaçının isteminin ve kaçının altının
 
 `PREREG.md`'ye tarihli bir not eklenir. İçinde şunlar olmalı:
 
-1. Etiketin adı, ters tırnak içinde: `prereg-rq1-2027-02-10`.
+1. Etiketin adı, ters tırnak içinde: `prereg-rq1-2027-01-04`.
 2. Sınanacak iddianın sırası (1. karar) ve kabul ölçütü: B1 − politika farkının iki yönlü %95 aralığının üst sınırı en fazla 3 puan, maliyet en az %40 düşük.
 3. Test boyutu ve nasıl seçildiği (19 ve 16 numaralı kararlar).
 4. Train/val ve test dosyalarının özetleri, puanlayıcı sürümü, karşılaştırma maddelerinin ağırlıkları.
@@ -72,9 +70,9 @@ Araç kaç sorunun düştüğünü, kaçının isteminin ve kaçının altının
 Not birleştikten sonra, proje sahibi:
 
 ```powershell
-git tag -a prereg-rq1-2027-02-10 -m "RQ1 test koşusunun ön kaydı"
-git push origin prereg-rq1-2027-02-10
-uv run python -m scripts.frozen_test check --tag prereg-rq1-2027-02-10
+git tag -a prereg-rq1-2027-01-04 -m "RQ1 test koşusunun ön kaydı"
+git push origin prereg-rq1-2027-01-04
+uv run python -m scripts.frozen_test check --tag prereg-rq1-2027-01-04
 ```
 
 Son komut `may be used` yazmalı. `stays closed` yazarsa üstündeki satırlar neyin eksik olduğunu söyler. Bu etiket, 16 numaralı dosyada önerilen test boyutu etiketinin de yerini tutar.
@@ -84,13 +82,13 @@ Son komut `may be used` yazmalı. `stays closed` yazarsa üstündeki satırlar n
 Etiketten sonra kod değişirse açılış reddedilir. Bu yüzden koşu, etiketin sürümünden açılan ayrı bir klasörde yapılır. Ana klasörde bir kez:
 
 ```powershell
-git worktree add ..\SayzekProje-rq1 -b docs/rq1-test-sonucu prereg-rq1-2027-02-10
+git worktree add ..\SayzekProje-rq1 -b docs/rq1-test-sonucu prereg-rq1-2027-01-04
 Set-Location ..\SayzekProje-rq1
 $ana = '..\SayzekProje'
 foreach ($k in 'store-v1', 'release', 'oracle-labels-v1draft4-orta-katman-20261224') {
     robocopy "$ana\runs\$k" "runs\$k" /E /R:1 /W:1 /NFL /NDL /NP
 }
-uv run python -m scripts.frozen_test check --tag prereg-rq1-2027-02-10
+uv run python -m scripts.frozen_test check --tag prereg-rq1-2027-01-04
 ```
 
 Sonra toplama. Bu adım puan hesaplamaz ve yazdırmaz. Aynı anda başka EVREN işi çalışmamalı.
@@ -134,7 +132,7 @@ uv run python -m scripts.l1_inputs check-store --plan configs/reproduce/faz1-tes
 Sonra, **bir kez**:
 
 ```powershell
-uv run python -m scripts.frozen_test open --tag prereg-rq1-2027-02-10
+uv run python -m scripts.frozen_test open --tag prereg-rq1-2027-01-04
 uv run python scripts/reproduce.py --plan configs/reproduce/faz1-test.yaml --out-dir runs/rq1-test/tablolar
 ```
 

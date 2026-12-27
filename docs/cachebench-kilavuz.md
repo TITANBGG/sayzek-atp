@@ -55,9 +55,13 @@ Sayılar pilot sonrası ölçülen etiketleme hızına göre kalibre edilebilir;
 | `category`, `label` | evet | §2; `label` = `positive` veya `hard_negative` |
 | `query_a`, `query_b` | evet | İki sorgu |
 | `template_id`, `source_group_id` | evet | Şablon ve kaynak grubu |
-| `author` | bağımsızlarda evet | Anonim değerlendirici kodu (`D1`, `D2`); gerçek ad yazılmaz |
+| `author` | bağımsızlarda evet | Anonim değerlendirici kodu (`D1`, `D2`, …); gerçek ad yazılmaz |
 | `provenance` | bağımsızlarda evet | `insan_yazimi` veya `llm_taslak` |
 | `independent` | bağımsızlarda evet | Bağımsız test negatifi ise `true` |
+
+### Sınır durumlar
+
+Tek soru sorulur: birinci mesaja verilen yanıt, **tek kelimesi değişmeden** ikinciye de gönderilebilir mi? Evetse çift pozitif, hayırsa negatiftir. Emin olunamayan çift kullanılmaz, sayısı raporda yazılır. `time_sensitive` bunun dışındadır, tanımı §2'dedir. Formlar (`docs/proje-sahibi/26-formlar.md`) bu kurala göre hazırlandı; kural, proje sahibi formları dağıttığında kesinleşir (`21-ertelenen-kararlar.md`, 8. karar).
 
 ## 4. Etiketleme ve Bölünme
 
@@ -70,8 +74,8 @@ Sayılar pilot sonrası ölçülen etiketleme hızına göre kalibre edilebilir;
 
 Guard kurallarını yazan kişi veya ajan, kuralların yakalayacağı örnekleri de yazarsa ölçüm iyimser çıkar. ADR-009'un ilk kararı bu yüzden geri çekildi. Bu nedenle:
 
-1. Test negatiflerinin en az `%30`'unu `D1` ve `D2` yazar. Plan boyutuyla test negatifi yaklaşık `500 × 0,40 = 200` olduğundan bu en az `60` çifttir; nihai test boyutu değişirse oran Faz 2.10'da yeniden kontrol edilir.
-2. Yazarlar guard kodunu ve bu ajanın ürettiği taslakları görmez; yalnızca bu kılavuzu kullanır.
+1. Test negatiflerinin en az `%30`'unu bağımsız kişiler yazar. Çiftler Google formuyla toplanır: 6 kişi (`D1`–`D6`), kişi başına 20 çift. Plan boyutunda (`500 × 0,40 = 200` test negatifi) en az `60`, 21 numaralı dosyadaki 7. kararda önerilen boyutta (`390`) en az `117` çift gerekir; oran Faz 2.10'da yeniden kontrol edilir.
+2. Yazarlar guard kodunu ve bu ajanın ürettiği taslakları görmez; yalnızca formdaki yönergeyi ya da bu kılavuzu kullanır.
 3. Küme kural kategorilerinin dışında kalan örnekler de içerir (`category = other`, en az bir tane; hedef `%20`).
 4. Dosya `data/cachebench/independent_negatives_v1.jsonl` olarak eklenir, `uv run python scripts/independent_negatives.py pin` ile doğrulanır ve hash'i `data/cachebench/independent_negatives_v1.sha256`'ya yazılır. Bu dosya, `src/sayzek/guard/` altındaki ilk commit'ten **önceki** bir commit'te depoya girer. `make test` bunu her koşuda denetler.
 5. Bu çiftler yalnızca test kümesine girer (aynı `template_id`/`source_group_id` dev'de kullanılmaz); guard eşikleri bu çiftlere bakılarak seçilmez.

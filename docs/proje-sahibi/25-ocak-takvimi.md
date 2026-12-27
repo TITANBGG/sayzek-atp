@@ -8,7 +8,7 @@
 | :--- | :--- |
 | RQ1, yönlendirme | Train ve val ölçümleri bitti, #103'e kadar bütün PR'lar birleşti. Val'de en iyi yönlendirici görev türü kuralı: 89,23 puan, B1'den %95 ucuz |
 | RQ1 testi | Yolu prova edildi, test bölümü kapalı. Sahip kararlarını, insan kontrolünü ve yargıcı bekliyor |
-| RQ2, önbellek | Geliştirme havuzu ve ön ölçümler hazır. Guard kodu D1 ve D2'nin tuzaklarını bekliyor (Sert Kapı 6) |
+| RQ2, önbellek | Geliştirme havuzu ve ön ölçümler hazır. Guard kodu formla toplanacak insan tuzaklarını bekliyor (Sert Kapı 6) |
 | RQ3, birleşik sistem | Ağ geçidinde yazıldı, gerçek modellerle denenmedi |
 | RQ4, ajan | 20 görevlik pilot hazır, onay bekliyor |
 | Gecikme ve yük | Kayıtlı yanıtlardan süreler hesaplandı, canlı ölçüm yok |
@@ -18,8 +18,8 @@
 
 | Gün | Proje sahibi, D1 ve D2 | Claude ve ajanlar |
 | :--- | :--- | :--- |
-| 25–26 Aralık | Kararlar; 22 ve 18'deki paketlerin gönderilmesi; yedek; pilot onayı; RouteLLM | Tuzak yazma kılavuzunu ve şablonunu karara göre güncelle |
-| 27–30 Aralık | D1/D2: kitin ilk dört sekmesi (28), tuzaklar (29). Sahip: tuzakları sabitle (30) | Ajan pilotu; test altınlarının kör denetimi (izin gelirse); RouteLLM satırı |
+| 25–26 Aralık | Kararlar; [formlar](26-formlar.md); 22 ve 18'deki paketlerin gönderilmesi; yedek; pilot onayı; RouteLLM | Tuzak yazma formu ve kılavuzu *(28 Aralık'ta bitti)* |
+| 27–30 Aralık | D1/D2: kitin ilk dört sekmesi (28). Form gönüllüleri: tuzaklar (29), mesaj karşılaştırma (30). Sahip: tuzakları sabitle (30) | Ajan pilotu; test altınlarının kör denetimi (izin gelirse); RouteLLM satırı |
 | 31 Aralık | D1/D2: kalibrasyon sayfaları. Pilotun kör etiketleri | Uyum (κ) hesabı, yeni puanlayıcı, guard kodu |
 | 1–3 Ocak | Yargıç komutları; çelişen test altınları; 200 kör önbellek çifti ve kitin beşinci sekmesi; RQ4 kapsam kararı | Yargıç analizi, son train/val tabloları, önbellek eşikleri |
 | 4 Ocak | Dondurma izni, ön kayıt notunun onayı, etiket | Ön kayıt notu, dondurma |
@@ -44,6 +44,7 @@ D1 ve D2'nin yükü 3 Ocak'a kadar kişi başına yaklaşık 13–20 saat. Gecik
 ## Durum
 
 - [ ] Kararlar geldi
+- [ ] Formlar dağıtıldı
 - [ ] 22 ve 18 gönderildi
 - [ ] Tuzaklar sabitlendi
 - [ ] Test donduruldu
