@@ -1,25 +1,46 @@
 # 26 — İnsan formlarını oluştur ve dağıt
 
-> **Senden şunu yapmanı istiyorum:** Hazır betiği Google hesabında bir kez çalıştır, çıkan bağlantıları dağıt, yanıtları geri getir. Senin işin yaklaşık 30 dakika.
+> **Senden şunu yapmanı istiyorum:** Hazır betiği Google hesabında bir kez çalıştır, çıkan bağlantıyı duyuruyla paylaş, yanıtları geri getir.
 
-| Form | Kaç kişi? | Kişi başına | Son gün |
+| Form | Kime? | Kişi başına | Son gün |
 | :--- | :--- | :--- | :--- |
-| Mesaj karşılaştırma 1–5 | Form başına 5 dolu yanıt. Her bağlantıyı 7–8 kişiye yolla, toplam 35–40 | 20–25 dk | 30 Aralık |
-| Tuzak yazma | 6 kişi, her birine ayrı kod (`D1`–`D6`) | 45–60 dk, 20 çift | 29 Aralık |
+| **Mesaj karşılaştırma** | Yaklaşık 20 gönüllü, hepsine aynı bağlantı | 20–25 dk | 30 Aralık |
+| **Tuzak yazma** | Daha çok vakti olan 6 kişi, her birine ayrı kod (`D1`–`D6`) | 45–60 dk, 20 çift | 29 Aralık |
 
-Formları dağıtman, [21 numaralı dosyadaki](21-ertelenen-kararlar.md) 8. kararda A'yı kabul ettiğin anlamına gelir, çünkü sorular o kurala göre yazıldı.
+İki formu aynı kişi doldurabilir. Formu dağıtman, [21 numaralı dosyadaki](21-ertelenen-kararlar.md) 8. kararda A'yı kabul ettiğin anlamına gelir, çünkü sorular o kurala göre yazıldı.
 
 ## Oluştur
 
-1. `runs/rater_forms-20261225/formlar.gs.txt` dosyasını aç, tamamını kopyala. **Yanındaki `blind_key.jsonl` cevap anahtarı, kimseye gönderme.**
+1. `runs/rater_forms-20261227/formlar.gs.txt` dosyasını aç, tamamını kopyala. **Yanındaki `blind_key.jsonl` cevap anahtarı, kimseye gönderme.** 25 Aralık tarihli eski klasörü kullanma.
 2. script.google.com → **Yeni proje**. Ekrandaki kodu sil, kopyaladığını yapıştır, kaydet.
 3. Üstteki listeden `formlariOlustur` işlevini seç, **Çalıştır**'a bas ve izin ver. "Google bu uygulamayı doğrulamadı" uyarısı çıkarsa Gelişmiş bölümünden projeye git: betik senin hesabında çalışıyor.
-4. Altı bağlantı "Yürütme günlüğü"nde yazar. Süre sınırına takılırsa aynı işlevi yeniden çalıştır, kaldığı yerden sürer.
-5. **Her bağlantıyı gizli pencerede aç.** Oturum açmanı isterse formun düzenleme sayfasındaki yayın ayarlarından yanıtlayanları "Bağlantıya sahip olan herkes" yap.
+4. İki bağlantı "Yürütme günlüğü"nde yazar. Süre sınırına takılırsa aynı işlevi yeniden çalıştır.
+5. **Bağlantıyı gizli pencerede aç.** Oturum açmanı isterse formun düzenleme sayfasındaki yayın ayarlarından yanıtlayanları "Bağlantıya sahip olan herkes" yap. Üç doğum günü aralığını da birer kez seçip 1. bölümün açıldığına bak, ama formu gönderme.
+
+## Duyuru metni
+
+> Merhaba, tez araştırmam için gönüllü arıyorum. Bir yapay zekâ asistanına yazılmış kısa mesaj çiftlerine bakıp "aynı yanıt ikisine de uyar mı?" sorusunu yanıtlıyorsunuz. 20–25 dakika sürüyor, telefondan da doldurulabiliyor. Teknik bilgi gerekmiyor, 18 yaşından büyük olmanız yeterli.
+>
+> Ad ve e-posta sormuyoruz. Yanıtlar isimsiz olarak açık bir araştırma veri setinde yayımlanacak.
+>
+> Form: [BAĞLANTI]
+> Son gün: 30 Aralık Çarşamba
+>
+> Lütfen formu tek başınıza, yapay zekâ kullanmadan ve bir kez doldurun. 45–60 dakika daha ayırıp kendi cümlelerini yazmak isteyen olursa bana yazsın, ikinci bir form göndereceğim. Teşekkürler!
+
+İkinci formu isteyen kişiye özelden gönder:
+
+> Çok teşekkürler! Form: [TUZAK FORMU BAĞLANTISI]. Kodun: **D1**. Son gün 29 Aralık Salı. Yazdığın çiftleri lütfen kimseyle paylaşma.
+
+Her kişiye sıradaki kodu ver. Aynı kodu iki kişiye verme.
+
+## Yanıtları izle
+
+Projede `durum` işlevini çalıştırınca her gruptan kaç yanıt geldiği yazar. 20 kişiden 14'ü doldurursa yaklaşık %31 olasılıkla bir grup 3 yanıtın altında kalır. 29 Aralık akşamı böyle bir grup varsa yeni birkaç kişiye formu gönder ve o grubun aralığını seçmelerini söyle.
 
 ## Yanıtları getir
 
-1. Aynı projede `etiketleriDisaAktar` işlevini çalıştır. Drive'ında oluşan `etiketler.csv` dosyasını `runs/rater_forms-20261225/gelen/` klasörüne koy.
+1. Aynı projede `etiketleriDisaAktar` işlevini çalıştır. Drive'ında oluşan `etiketler.csv` dosyasını `runs/rater_forms-20261227/gelen/` klasörüne koy.
 2. `tuzaklariDisaAktar` işlevini çalıştır. `D1.csv` … `D6.csv` dosyalarını **bana gösterme**, [06 numaralı dosyadaki](06-bagimsiz-negatifler.md) gibi içe aktar ve sabitle. Bu dosyaları proje klasörünün dışında tut.
 3. Bana "26 numaralı dosyayı tamamladım" de. Dikkatsiz yanıtları eler, uyumu hesaplar ve insanların onaylamadığı çiftleri havuzdan çıkarırım; araç hazır.
 
@@ -28,6 +49,6 @@ Değerlendirme kuralları [yanıtlardan önce yazıldı](../superpowers/specs/20
 ## Durum
 
 - [ ] Formlar oluştu ve gizli pencerede açıldı
-- [ ] Etiketleme bağlantıları dağıtıldı
-- [ ] Tuzak formu dağıtıldı
+- [ ] Duyuru yapıldı
+- [ ] Tuzak formu 6 kişiye kodlarıyla gönderildi
 - [ ] Yanıtlar geldi

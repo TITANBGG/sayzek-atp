@@ -19,12 +19,12 @@ def _pool() -> list[dict[str, str]]:
 
 def test_forms_hold_the_planned_mix_without_two_pairs_of_one_family() -> None:
     forms = select_pairs(_pool(), seed=42)
-    assert [len(form) for form in forms] == [40] * 5
+    assert [len(form) for form in forms] == [40] * 3
     pairs = [pair for form in forms for pair in form]
-    assert len({pair["pair_id"] for pair in pairs}) == 200
+    assert len({pair["pair_id"] for pair in pairs}) == 120
     mix = Counter(pair["category"] for pair in pairs)
-    assert (mix.pop("paraphrase"), mix.pop("ascii_mixed")) == (90, 10)
-    assert set(mix.values()) == {10}
+    assert (mix.pop("paraphrase"), mix.pop("ascii_mixed")) == (54, 6)
+    assert set(mix.values()) == {6}
     assert len(mix) == 10
     for form in forms:
         assert len({pair["template_id"] for pair in form}) == 40
@@ -58,6 +58,6 @@ def test_script_holds_the_questions_but_no_labels(tmp_path: Path) -> None:
         assert word not in script
     assert all(f"'{code}'" in script for code in CSV_CATEGORY_CODES)
     key = [json.loads(line) for line in (out / "blind_key.jsonl").read_text("utf-8").splitlines()]
-    assert len(key) == 220
+    assert len(key) == 132
     with pytest.raises(FileExistsError):
         main(["--pool", str(POOL), "--out-dir", str(out)])

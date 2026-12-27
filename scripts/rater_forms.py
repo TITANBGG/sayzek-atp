@@ -1,5 +1,6 @@
-"""Build the Google Forms for human raters: blind pair labels and independent traps.
+"""Build the two Google Forms for human raters: blind pair labels and independent traps.
 
+The labelling form has one link; it sends every rater to one of three groups of pairs.
 The output is one Apps Script file that the project owner runs in Google, and the key of the
 labelling forms, which nobody else may see. Only the development pool is read.
 Rules: docs/superpowers/specs/2026-12-25-rater-forms-design.md
@@ -17,8 +18,9 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 TEMPLATE = Path(__file__).with_name("rater_forms.gs")
-N_FORMS = 5
-# Pairs of every category in one form; the ten trap categories get two each.
+# Groups of pairs in the labelling form; the key and the analysis call a group "form".
+N_FORMS = 3
+# Pairs of every category in one group; the ten trap categories get two each.
 POSITIVES = {"paraphrase": 18, "ascii_mixed": 2}
 TRAPS_PER_CATEGORY = 2
 TRIES = 200
@@ -56,7 +58,7 @@ def _fill(pool: Sequence[dict[str, str]], rng: random.Random) -> list[list[dict[
 
 
 def select_pairs(pool: Sequence[dict[str, str]], seed: int) -> list[list[dict[str, str]]]:
-    """200 pairs in five forms: half the same request, half traps, every family once per form."""
+    """120 pairs in three groups: half the same request, half traps, every family once per group."""
     rng = random.Random(seed)
     for _ in range(TRIES):
         forms = _fill(pool, rng)
@@ -103,7 +105,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     (args.out_dir / "formlar.gs.txt").write_bytes(script.encode("utf-8"))
     lines = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in key)
     (args.out_dir / "blind_key.jsonl").write_bytes(lines.encode("utf-8"))
-    logger.info("Wrote %d forms with %d questions", len(shown), len(key))
+    logger.info("Wrote %d groups with %d questions", len(shown), len(key))
     return 0
 
 
