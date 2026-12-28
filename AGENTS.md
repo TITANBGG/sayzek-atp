@@ -3,6 +3,23 @@
 ## Proje Özeti
 SAYZEK-ATP, Türkçe sorgular ve çok adımlı ajan hatları için zorluk temelli yönlendirme ve Türkçe morfolojiye duyarlı anlamsal önbellek sunan, açık kaynaklı, OpenAI uyumlu bir LLM ağ geçidi ve bunu kanıtlayan tekrarlanabilir deney setidir. Bu proje bir **araştırma prototipidir**, platform değildir; altyapı sade başlar, ihtiyaç kanıtlanınca büyür. Tek gerçek plan kaynağı `docs/kaynak/SAYZEK-ATP_Proje_Plani_v3.pdf` ve `docs/PLAN.md` belgeleridir.
 
+## Oturum Başlangıcı (her görevde, sırayla)
+1. **Güncel kopyadan başla.** `git fetch origin` ve `git status -sb` çalıştır. Belgeleri ve kodu güncel `origin/main`'den oku. Ana klasör eski bir dalda kalmış olabilir, oradaki belgelere dayanarak iş seçme.
+2. **Ne durumdayız?** Önce `docs/proje-sahibi/25-ocak-takvimi.md` (teslim **15 Ocak 2027**, tarihlerde bu dosya geçerlidir), sonra `docs/proje-sahibi/21-ertelenen-kararlar.md` (verilmiş kararlar) ve `PREREG.md` §8. İşin kabul ölçütü `docs/phases/faz-*.md` içindedir.
+3. **Kendi dalını aç.** Her görev, `origin/main`'den açılan ayrı bir dalda ve tercihen ayrı bir `git worktree`'de yapılır. `.env` ve `runs/` Git'te olmadığı için worktree'de bulunmaz: komutlara ana klasördeki yollarını ver, `.env` dosyasını kopyalama.
+4. **Çakışmayı denetle.** `git worktree list` ve açık PR'lara bak. Aynı dosyada çalışan başka bir ajan varsa o işi alma. Başkasının dalına, worktree'sine veya `git stash` kaydına dokunma.
+
+Hazır görev mesajları: `docs/runbooks/vscode-ajanlari.md`.
+
+## Çalışma Düzeni ve Yetki
+- **Sormadan yap:** planlanmış adımlar, dal ve PR açma, EVREN'in günlük ücretsiz kotasıyla train/val ve pilot koşuları. PR'ın CI'ı yeşilse ve değişiklik plandaki işse birleştir (merge commit) ve sıradaki işe geç (proje sahibinin tercihi, `2026-12-27`). Küçük kararlarda önerini uygula ve PR'da yaz.
+- **Yalnızca proje sahibinin açık onayıyla:** test dosyasının dondurulması, ön kayıt etiketi, testin açılması, ücretli yargıç veya başka bir ücretli servis, `PREREG.md` hedeflerinin değişmesi, Hugging Face yayını, geri alınamayan silme. Toplu "devam et" onayı bunları kapsamaz.
+- **İnsan işini taklit etme.** D1/D2 etiketlerini, form yanıtlarını, bağımsız tuzakları ve pilotun kör etiketlerini ajan üretemez. Veri gelmediyse işi "bekliyor" olarak bırak ve beklemeyen bir işe geç.
+- **Açma, yazdırma, özetleme:** `blind_key.jsonl`, sabitlenmeden önce tuzak dosyaları (`D1.csv`–`D8.csv`), pilotun kör etiketleri bitmeden otomatik tahminleri. `rater_analysis.py` gibi araçlara anahtarın yalnızca yolunu ver.
+- **Test cevaplarını görme:** `runs/test-gold-audit-*`, `runs/human_validation/test_altin_kararlari.xlsx` ve dondurulmuş test dosyası test altınlarını içerir. Yönlendirici, eşik, puanlayıcı veya istem geliştiren oturum bunları açmaz. Bu dosyaları gerektiren iş ayrı bir oturumda yapılır.
+- **Kota tek:** Aynı anda yalnızca bir EVREN toplama işi çalışır (en çok iki eşzamanlı istek).
+- **`runs/` tek kopyadır:** Var olan dosyayı silme veya üzerine yazma, her koşuya yeni bir klasör aç.
+
 ## Mimari Akış
 ```text
 istek → normalleştirici → [önbellek + guard] → yönlendirici → model katmanı → [cascade] → yanıt
@@ -15,7 +32,7 @@ istek → normalleştirici → [önbellek + guard] → yönlendirici → model k
 - `make test-leakage`: T03 bölünme ve sızıntı denetimi (pilot + `TR-RouteBench v1` taslağı `strict`); herhangi bir sızıntıda çıkış kodu `1`.
 - `make test`: GPU ve ağ gerektirmeyen tüm birim, özellik, altın ve güvenlik testlerini çalıştırır (`-m "not contract and not pilot"`); çekirdek modüllerde (`gateway`, `normalize`, `telemetry`, `store`, `stats`, `scoring`, `manifest`) dosya başına dal kapsamı `≥ %85` olmalıdır (`scripts/check_coverage.py`).
 - `make dev`: `uv run uvicorn sayzek.gateway.app:app --host 127.0.0.1 --port 8000` çalıştırır (ağ geçidini `127.0.0.1:8000` üzerinde başlatır; birincil upstream EVREN API'sidir, anahtar `SAYZEK_UPSTREAM_API_KEY` ortam değişkeninden okunur).
-- `make reproduce`: L1 tekrarlanabilirlik — `configs/reproduce/faz1-trainval-thinking-middle.yaml` planındaki girdileri doğrular, RQ1 tablolarını değişmez çıktı deposundan GPU'suz üretir ve yayımlanmış tablolarla karşılaştırır (`uv run python scripts/reproduce.py`, ≤ 15 dk; `runs/` altındaki girdiler Git'te değildir, `scripts/l1_inputs.py` paketler).
+- `make reproduce`: L1 tekrarlanabilirlik — `configs/reproduce/faz1-trainval-thinking-middle.yaml` planındaki girdileri doğrular, RQ1 tablolarını değişmez çıktı deposundan GPU'suz üretir ve yayımlanmış tablolarla karşılaştırır (`uv run python scripts/reproduce.py`, ≤ 15 dk; bu varsayılan plan eski modellerindir, bugünkü modeller için `--plan configs/reproduce/faz1-trainval-models-20261228.yaml --out-dir runs/<yeni-klasör>`; `runs/` altındaki girdiler Git'te değildir, `scripts/l1_inputs.py` paketler).
 - **Windows (PowerShell) kullanıcıları:** Bu ortamda `make` kurulu değildir; doğrulama ve geliştirme için her zaman doğrudan şu `uv run` eşdeğerlerini kullanın:
   - `uv run ruff check src tests scripts`
   - `uv run ruff format --check src tests scripts`
@@ -42,6 +59,7 @@ istek → normalleştirici → [önbellek + guard] → yönlendirici → model k
 
 ## Sabit Teknik Kararlar ve Anti-Hedefler
 - **Hesaplama ortamı & sunucular (ADR-004):** Yerel donanım deney/model koşusu için kullanılmaz. Birincil upstream EVREN API'sidir (günlük 10M token); yetmezse Kaggle 2× T4 üzerinde vLLM. Yerelde yalnızca GPU'suz testler ve `make reproduce` çalışır. Ağ geçidi yalnızca `localhost` üzerinde dinler; upstream anahtarı yalnızca `SAYZEK_UPSTREAM_API_KEY` ortam değişkenindedir.
+- **Güncel modeller (`2026-12-28`, `PREREG.md` §8 not 12):** `small` = `gemma-4-26b-moe` (düşünme kapalı), `medium` = aynı model düşünerek, `large` = `deepseek-v4.1-flash` düşünerek; kayıt `configs/models-2026-12-28.yaml`. EVREN eski adlara (`gemma-4-31b`, `glm-5.3`) gelen isteği hata vermeden başka modele yönlendirir: yeni koşuda kullanma, yanıttaki model adını denetle. `configs/models.yaml` eski deneyin kaydıdır, değiştirme.
 - **Ağ geçidi:** OpenAI uyumlu `/v1/chat/completions` (SSE dahil), `/v1/models`, `/healthz`. İstemciler yalnızca `base_url` değiştirir; `X-Agent-Step` ipucudur.
 - **Embedding & Normalleştirme:** Kabul edilen Faz 0 kararı (ADR-003, Seçenek A): önbellek embedding'i EVREN API üzerinden `qwen3-embedding-8b` ile alınır (tek kalıcı HTTP bağlantısı, aşama bütçesi `730 ms`, fail-open). `multilingual-e5-small` (int8/ONNX, Kaggle) yalnızca tarihsel alternatif / Faz 2 karşılaştırması ve `BGE-M3` doğruluk üst sınırıdır. Kök bulma ve deasciifier varsayılan kapalıdır; guard ham metin üzerinde çalışır (ADR-009).
 - **Önbellek & Cascade:** Önbellek yalnızca tek kullanıcı mesajlı, `tools` tanımsız, `tool` rolü olmayan isteklerde devrede ve kiracı+kullanıcı/rol kapsamlıdır (ADR-006, Faz 2). Cascade açıkken yanıt tamponlanır (ADR-007, Faz 1).

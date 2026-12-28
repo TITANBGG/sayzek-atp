@@ -6,17 +6,17 @@
 
 | Bölüm | Durum |
 | :--- | :--- |
-| RQ1, yönlendirme | Train ve val ölçümleri bitti, #103'e kadar bütün PR'lar birleşti. Val'de en iyi yönlendirici görev türü kuralı: 89,23 puan, B1'den %95 ucuz |
-| RQ1 testi | Yolu prova edildi, test bölümü kapalı. Sahip kararlarını, insan kontrolünü ve yargıcı bekliyor |
+| RQ1, yönlendirme | Train ve val ölçümleri bugünkü modellerle bitti (28 Aralık). Val'de en iyisi görev türü kuralı: 90,43 puan, B1'den %42 ucuz. Kalite kaybının 3 puanı aşmadığı val'de gösterilemedi ([rapor](../reports/olcumler/2026-12-28-1.4-yeni-modeller/README.md)) |
+| RQ1 testi | Yolu prova edildi, test bölümü kapalı. İnsan kontrolünü, yargıcı ve dondurma iznini bekliyor |
 | RQ2, önbellek | Geliştirme havuzu ve ön ölçümler hazır. Guard kodu formla toplanacak insan tuzaklarını bekliyor (Sert Kapı 6) |
 | RQ3, birleşik sistem | Ağ geçidinde yazıldı, gerçek modellerle denenmedi |
-| RQ4, ajan | 20 görevlik pilot hazır, onay bekliyor |
+| RQ4, ajan | 20 görevlik pilot iki düzende koşuldu, kör etiketleri bekliyor ([15](15-t09-pilot.md)) |
 | Gecikme ve yük | Kayıtlı yanıtlardan süreler hesaplandı, canlı ölçüm yok |
 | Rapor | [Taslak](../reports/nihai-rapor-taslak.md) yazıldı, test sonuçlarının yeri açık |
 
 ## Modeller değişti (28 Aralık)
 
-EVREN `gemma-4-31b` ve `glm-5.3` modellerini kaldırdı. Deney bugünkü modellerle baştan koşuluyor: küçük ve orta katman `gemma-4-26b-moe`, büyük katman `deepseek-v4.1-flash` ([`PREREG.md`](../../PREREG.md) §8, 12. not). Eski sonuçlar ayrı deney olarak kalıyor. Yeni modeller daha hızlı, test yanıtları 31 yerine yaklaşık 6 saatte toplanır.
+EVREN `gemma-4-31b` ve `glm-5.3` modellerini kaldırdı. Train ve val bugünkü modellerle baştan koşuldu: küçük ve orta katman `gemma-4-26b-moe`, büyük katman `deepseek-v4.1-flash` ([`PREREG.md`](../../PREREG.md) §8, 12. not). Eski sonuçlar ayrı deney olarak kalıyor. Yeni modeller daha hızlı, test yanıtları 31 yerine yaklaşık 6 saatte toplanır.
 
 ## Takvim
 
