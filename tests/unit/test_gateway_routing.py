@@ -416,3 +416,73 @@ async def test_frozen_val_all_tiers(tmp_path: Path) -> None:
                 assert json.loads(chat.calls.last.request.content)["model"] == next(
                     m.id for m in cfg.models if m.tier == tier
                 )
+
+
+SERVED_TODAY = Path("configs/models-2026-12-28.yaml")
+
+
+def routed_to(model: str) -> dict[str, Any]:
+    """An answer in which EVREN names the model that really ran."""
+    answer = finished()
+    return {**answer, "usage": {**ANSWER["usage"], "evren": {"routed_model": model}}}
+
+
+@pytest.mark.parametrize("stream", [False, True])
+@pytest.mark.parametrize(
+    ("routed", "error"),
+    [("deepseek/deepseek-v4.1-flash", None), ("other/model", "upstream_model_mismatch")],
+)
+async def test_telemetry_names_the_model_that_really_answered(
+    tmp_path: Path, stream: bool, routed: str, error: str | None
+) -> None:
+    """Regression: on 2026-12-25 EVREN began to answer withdrawn names with other models."""
+    cfg = config(tmp_path, SERVED_TODAY)
+    body = {**BODY, "model": "deepseek-v4.1-flash", "stream": stream}
+    with respx.mock() as mock:
+        if stream:
+            usage = json.dumps({"choices": [], "usage": routed_to(routed)["usage"]})
+            sse = f"data: {usage}\n\ndata: [DONE]\n\n"
+            mock.post(CHAT).respond(200, text=sse, headers={"Content-Type": "text/event-stream"})
+        else:
+            mock.post(CHAT).respond(200, json=routed_to(routed))
+        async with client(cfg) as c:
+            assert (await c.post("/v1/chat/completions", json=body)).status_code == 200
+    (row,) = read_records(cfg.telemetry_path)
+    assert row.model_revision == f"deepseek-v4.1-flash@{routed}"
+    assert row.error == error
+    assert (row.tokens_in, row.tokens_out) == (3, 1)
+
+
+async def test_an_answer_of_another_model_is_not_cached(tmp_path: Path) -> None:
+    cfg = config(tmp_path, SERVED_TODAY)
+    cfg.cache = cached_config(tmp_path).cache
+    body = {**BODY, "model": "deepseek-v4.1-flash"}
+    with respx.mock() as mock:
+        mock.post(EMBED).mock(return_value=vector([1.0, 0.0]))
+        chat = mock.post(CHAT).respond(200, json=routed_to("other/model"))
+        async with client(cfg) as c:
+            for _ in range(2):
+                assert (await c.post("/v1/chat/completions", json=body)).status_code == 200
+        assert chat.call_count == 2
+    assert [row.cache_reason for row in read_records(cfg.telemetry_path)] == [
+        "not_written:model_mismatch"
+    ] * 2
+
+
+async def test_a_cascade_answer_of_another_model_is_labelled_and_not_cached(
+    tmp_path: Path,
+) -> None:
+    cfg = config(tmp_path, SERVED_TODAY)
+    cfg.routing = RoutingConfig()
+    cfg.cascade = CascadeConfig(enabled=True)
+    cfg.cache = cached_config(tmp_path).cache
+    body = {**BODY, "model": "deepseek-v4.1-flash"}
+    with respx.mock() as mock:
+        mock.post(EMBED).mock(return_value=vector([1.0, 0.0]))
+        mock.post(CHAT).respond(200, json=routed_to("other/model"))
+        async with client(cfg) as c:
+            assert (await c.post("/v1/chat/completions", json=body)).status_code == 200
+    (row,) = read_records(cfg.telemetry_path)
+    assert row.error == "upstream_model_mismatch"
+    assert row.model_revision == "deepseek-v4.1-flash@other/model"
+    assert row.cache_reason == "not_written:model_mismatch"

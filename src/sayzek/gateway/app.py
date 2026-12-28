@@ -478,6 +478,42 @@ def _extract_sse_usage(lines: Iterable[str]) -> tuple[int, int, int] | None:
     return found
 
 
+MODEL_MISMATCH = "upstream_model_mismatch"
+
+
+def _swapped_revision(registered: str, response_json: Any) -> str | None:
+    """Return the revision that really answered when it is not the registered one, else None.
+
+    EVREN answers a withdrawn model name with another model and HTTP 200; only
+    `usage.evren.routed_model` tells. Providers that do not report it cannot be checked.
+    """
+    usage = response_json.get("usage") if isinstance(response_json, dict) else None
+    evren = usage.get("evren") if isinstance(usage, dict) else None
+    routed = evren.get("routed_model") if isinstance(evren, dict) else None
+    name, pinned, _source = registered.partition("@")
+    if not pinned or not isinstance(routed, str) or not routed:
+        return None
+    served = f"{name}@{routed}"
+    if served == registered:
+        return None
+    logger.warning("Upstream model mismatch: registered=%s served=%r", registered, served)
+    return served
+
+
+def _swapped_revision_in_sse(registered: str, lines: Iterable[str]) -> str | None:
+    """`_swapped_revision` for whole SSE lines; only the usage event names the model."""
+    for line in lines:
+        if line.startswith("data:") and "routed_model" in line:
+            try:
+                parsed = json.loads(line[5:])
+            except json.JSONDecodeError:
+                continue
+            served = _swapped_revision(registered, parsed)
+            if served is not None:
+                return served
+    return None
+
+
 _TOKEN_DELTA_KEYS = ("content", "reasoning_content", "tool_calls")
 
 
@@ -907,6 +943,7 @@ def create_app(
             tokens_out = 0
             cached_tokens_in = 0
             error_label: str | None = None
+            served_revision = model_info.revision
             client_cancelled = False
             charge_usd = 0.0
             upstream_task: asyncio.Task[dict[str, Any]] | None = None
@@ -948,14 +985,19 @@ def create_app(
                     # Cost of a delivered answer is unknown: charge the reservation (ADR-007).
                     error_label = "upstream_usage_missing"
                     charge_usd = reserve_usd
-                await hook.offer(
-                    upstream_json,
-                    tier=model_info.tier,
-                    cascade_accepted=False,
-                    request_id=request_id,
-                    model_id=model_info.id,
-                    model_revision=model_info.revision,
-                )
+                swapped = _swapped_revision(model_info.revision, upstream_json)
+                if swapped is not None:
+                    error_label, served_revision = MODEL_MISMATCH, swapped
+                    hook.skip_write("model_mismatch")
+                else:
+                    await hook.offer(
+                        upstream_json,
+                        tier=model_info.tier,
+                        cascade_accepted=False,
+                        request_id=request_id,
+                        model_id=model_info.id,
+                        model_revision=model_info.revision,
+                    )
                 return JSONResponse(status_code=200, content=upstream_json)
             except asyncio.CancelledError:
                 client_cancelled = True
@@ -981,7 +1023,7 @@ def create_app(
                     route_decision=route_hint,
                     scores=route_scores,
                     tier=model_info.tier if model_info else None,
-                    model_revision=model_info.revision if model_info else None,
+                    model_revision=served_revision,
                     tokens_in=tokens_in,
                     tokens_out=tokens_out,
                     cached_tokens_in=cached_tokens_in,
@@ -1066,6 +1108,7 @@ async def _handle_streaming_completion(
     # Y5: time spent awaiting upstream chunks only, and time to the first generated output.
     upstream_wait_ms = 0.0
     ttft_ms: float | None = None
+    served_revision = model_info.revision if model_info else None
     # Streamed pass-through answers are not assembled, so they are never written (Faz 2.2).
     hook.skip_write("stream_pass_through")
 
@@ -1098,7 +1141,7 @@ async def _handle_streaming_completion(
             route_decision=route_hint,
             scores=route_scores,
             tier=model_info.tier if model_info else None,
-            model_revision=model_info.revision if model_info else None,
+            model_revision=served_revision,
             tokens_in=tokens_in,
             tokens_out=tokens_out,
             cached_tokens_in=cached_tokens_in,
@@ -1147,11 +1190,12 @@ async def _handle_streaming_completion(
         )
 
     async def event_stream() -> AsyncGenerator[bytes, None]:
-        nonlocal upstream_wait_ms, ttft_ms
+        nonlocal upstream_wait_ms, ttft_ms, served_revision
         tokens_in = 0
         tokens_out = 0
         cached_tokens_in = 0
         error_label: str | None = None
+        swapped: str | None = None
         completed = False
         saw_done = False
         saw_usage = False
@@ -1186,6 +1230,7 @@ async def _handle_streaming_completion(
                     if usage is not None:
                         saw_usage = True
                         tokens_in, tokens_out, cached_tokens_in = usage
+                        swapped = _swapped_revision_in_sse(served_revision or "", lines)
                     if any(_line_is_done(line) for line in lines):
                         saw_done = True
                     if ttft_ms is None and any(_line_has_token(line) for line in lines):
@@ -1197,12 +1242,15 @@ async def _handle_streaming_completion(
                     if usage is not None:
                         saw_usage = True
                         tokens_in, tokens_out, cached_tokens_in = usage
+                        swapped = _swapped_revision_in_sse(served_revision or "", [sse_tail])
                     if _line_is_done(sse_tail):
                         saw_done = True
             if saw_done:
                 completed = True
                 if not saw_usage:
                     error_label = "upstream_usage_missing"
+                elif swapped is not None:
+                    error_label = MODEL_MISMATCH
             else:
                 error_label = "upstream_stream_truncated"
                 trunc_payload = {
@@ -1236,6 +1284,7 @@ async def _handle_streaming_completion(
         finally:
             if not completed and error_label is None:
                 error_label = "client_disconnected"
+            served_revision = swapped or served_revision
             record = build_record(tokens_in, tokens_out, cached_tokens_in, error_label)
             if saw_usage:
                 settle(record.cost.usd)
@@ -1393,14 +1442,20 @@ async def _handle_cascade_completion(
             # A hop's cost is unknown (Y8): label telemetry and charge the reservation.
             error_label = "upstream_usage_missing"
             charge_usd = max(actual_cost, estimated_reserve)
-        await hook.offer(
-            result.response_json,
-            tier=result.final_tier,
-            cascade_accepted=result.final_confidence >= cascade_engine.config.confidence_threshold,
-            request_id=request_id,
-            model_id=result.final_model_id,
-            model_revision=result.final_model_revision,
-        )
+        swapped = _swapped_revision(final_revision, result.response_json)
+        if swapped is not None:
+            error_label, final_revision = MODEL_MISMATCH, swapped
+            hook.skip_write("model_mismatch")
+        else:
+            accepted = result.final_confidence >= cascade_engine.config.confidence_threshold
+            await hook.offer(
+                result.response_json,
+                tier=result.final_tier,
+                cascade_accepted=accepted,
+                request_id=request_id,
+                model_id=result.final_model_id,
+                model_revision=result.final_model_revision,
+            )
 
         if is_stream:
             sse_chunks = buffered_completion_to_sse_chunks(result.response_json)
