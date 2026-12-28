@@ -4,7 +4,7 @@
 
 ## Başlamadan
 
-1. VS Code'da `SayzekProje` klasörünü aç.
+1. VS Code'da `SayzekProje` klasörünü aç. Terminalde `git fetch origin`, sonra `git merge --ff-only origin/main` çalıştır. İkincisi hata verirse zorlama: bir şey değişmemiştir, ajana "ana klasör origin/main'e ilerletilemiyor, nedenini bul, hiçbir şeyi silme" yaz.
 2. Her iş için **yeni bir sohbet** aç ve aşağıdan tek bir mesaj yapıştır.
 3. Bir işi tek yere ver. Aynı işi hem VS Code'da hem Claude projesinde başlatma.
 4. EVREN'den yanıt toplayan işlerden aynı anda yalnızca biri çalışsın.
@@ -14,7 +14,7 @@
 Ne yapılacağını bilmiyorsan bunu yapıştır:
 
 ```text
-AGENTS.md dosyasını oku ve "Oturum Başlangıcı" adımlarını uygula.
+Önce "git fetch origin" çalıştır. AGENTS.md dosyasını origin/main'den oku ve "Oturum Başlangıcı" adımlarını uygula.
 Sonra bana en çok 10 satırda şunları yaz: neredeyiz, benden ne bekleniyor, insan verisi beklemeyen sıradaki iş hangisi.
 Ardından o işe başla. Planlı adımlarda onay isteme. CI yeşilse PR'ı birleştir ve devam et.
 Yalnızca "proje sahibinin açık onayı" listesindeki bir adıma gelirsen dur ve sor.
