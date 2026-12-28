@@ -21,17 +21,17 @@
 | B1, hep büyük | 91,59 | 95,2 / 99,0 / 76,3 / 90,7 | 0,136 | — | — |
 | B1, düşünmeden (ilk yanıt) | 80,75 | 96,9 / 52,2 / 82,7 / 94,4 | 0,060 | %55,6 | — |
 | B3a, hazır RouteLLM | `TODO(ölçülecek)` | | | | |
-| B3b, kNN | 78,63 | 94,6 / 57,7 / 75,0 / 86,1 | 0,075 | %43,4 | 0,759 |
+| B3b, kNN | 78,63 | 94,6 / 57,7 / 75,0 / 86,1 | 0,077 | %43,4 | 0,759 |
 | B3c, anahtar kelime kuralı | 86,00 | 95,2 / 77,1 / 77,6 / 93,5 | 0,146 | −%6,8 | 0,372 |
-| B3c, tek aşamalı doğrusal model | 72,24 | 94,6 / 35,3 / 75,0 / 86,1 | 0,027 | %78,2 | 0,796 |
-| B3c, iki aşamalı | 86,31 | 94,6 / 84,6 / 75,0 / 86,1 | 0,152 | −%13,4 | **0,809** |
-| **Görev türü kuralı, tahminli** | **90,43** | 94,6 / 99,0 / 75,0 / 86,1 | **0,077** | **%41,9** | 0,796 |
+| B3c, tek aşamalı doğrusal model | 72,24 | 94,6 / 35,3 / 75,0 / 86,1 | 0,030 | %78,2 | 0,796 |
+| B3c, iki aşamalı | 86,31 | 94,6 / 84,6 / 75,0 / 86,1 | 0,155 | −%13,4 | **0,809** |
+| **Görev türü kuralı, tahminli** | **90,43** | 94,6 / 99,0 / 75,0 / 86,1 | **0,079** | **%41,9** | 0,796 |
 | B4, cascade (ilk yanıt) | 81,76 | 94,6 / 68,7 / 75,0 / 86,1 | 0,110 | %18,5 | — |
 | B6, oracle | 94,38 | 96,6 / 98,0 / 84,6 / 96,3 | 0,105 | %23,2 | — |
 
 **Düşünmek büyük modele yalnızca sayısal sorularda yarıyor.** Düşünmeden çıkarımda, sınıflandırmada ve ajanda ilk yanıtın puanı daha yüksek, toplam maliyet de yarısından az. Train ve val birlikte de yön aynı: ajan 86,7 → 89,3, sınıflandırma 79,1 → 81,8, çıkarım 93,0 → 94,7, sayısal 95,5 → 54,6. Bu, "sayısalda düşünen, kalanında düşünmeyen büyük model" gibi bir seçeneği akla getiriyor. Val görüldükten sonra ortaya çıktığı için RQ1'e eklenmedi, [IDEAS.md](../../../../IDEAS.md) dosyasına yazıldı.
 
-Eksi işaret, politikanın B1'den pahalı olduğunu gösterir. AUROC ilk yanıttan. B3c'nin AUROC değeri ilk kez 0,80 hedefini geçti, ama bu iyi bir yönlendirme kararı vermeye yetmiyor.
+Maliyet 239 sorunun toplamı ve embedding ücretini içeriyor. *(Düzeltme, 28 Aralık: ilk sürümde embedding kullanan dört satırın maliyeti bu ücret olmadan yazılmıştı. Yüzdeler ve CSV dosyaları değişmedi.)* Eksi işaret, politikanın B1'den pahalı olduğunu gösterir. AUROC ilk yanıttan. B3c'nin AUROC değeri ilk kez 0,80 hedefini geçti, ama bu iyi bir yönlendirme kararı vermeye yetmiyor.
 
 ![Fiyat ile kalite. Yatayda B1'in maliyetinin yüzdesi, dikeyde B1'e göre puan farkı ve %95 güven aralığı](tablolar/quality_cost_price.svg)
 
