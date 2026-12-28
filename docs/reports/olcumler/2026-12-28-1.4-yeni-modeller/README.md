@@ -19,7 +19,7 @@
 | B0, hep küçük | 72,24 | 94,6 / 35,3 / 75,0 / 86,1 | 0,027 | %80,1 | — |
 | Hep orta | 86,61 | 95,0 / 84,6 / 76,9 / 84,3 | 0,231 | −%69,3 | — |
 | B1, hep büyük | 91,59 | 95,2 / 99,0 / 76,3 / 90,7 | 0,136 | — | — |
-@@OFF@@
+| B1, düşünmeden (ilk yanıt) | 80,75 | 96,9 / 52,2 / 82,7 / 94,4 | 0,060 | %55,6 | — |
 | B3a, hazır RouteLLM | `TODO(ölçülecek)` | | | | |
 | B3b, kNN | 78,63 | 94,6 / 57,7 / 75,0 / 86,1 | 0,075 | %43,4 | 0,759 |
 | B3c, anahtar kelime kuralı | 86,00 | 95,2 / 77,1 / 77,6 / 93,5 | 0,146 | −%6,8 | 0,372 |
@@ -28,6 +28,8 @@
 | **Görev türü kuralı, tahminli** | **90,43** | 94,6 / 99,0 / 75,0 / 86,1 | **0,077** | **%41,9** | 0,796 |
 | B4, cascade (ilk yanıt) | 81,76 | 94,6 / 68,7 / 75,0 / 86,1 | 0,110 | %18,5 | — |
 | B6, oracle | 94,38 | 96,6 / 98,0 / 84,6 / 96,3 | 0,105 | %23,2 | — |
+
+**Düşünmek büyük modele yalnızca sayısal sorularda yarıyor.** Düşünmeden çıkarımda, sınıflandırmada ve ajanda ilk yanıtın puanı daha yüksek, toplam maliyet de yarısından az. Train ve val birlikte de yön aynı: ajan 86,7 → 89,3, sınıflandırma 79,1 → 81,8, çıkarım 93,0 → 94,7, sayısal 95,5 → 54,6. Bu, "sayısalda düşünen, kalanında düşünmeyen büyük model" gibi bir seçeneği akla getiriyor. Val görüldükten sonra ortaya çıktığı için RQ1'e eklenmedi, [IDEAS.md](../../../../IDEAS.md) dosyasına yazıldı.
 
 Eksi işaret, politikanın B1'den pahalı olduğunu gösterir. AUROC ilk yanıttan. B3c'nin AUROC değeri ilk kez 0,80 hedefini geçti, ama bu iyi bir yönlendirme kararı vermeye yetmiyor.
 
@@ -76,6 +78,8 @@ uv run python scripts/reproduce.py --plan configs/reproduce/faz1-trainval-models
 ```
 
 Aday araması ve güç hesabı [eski raporun](../2026-12-24-1.4-orta-katman/README.md) 6. bölümündeki komutlarla, bu planın ayar dosyalarıyla yinelenir.
+
+Bütün sütunlar [tablolar](tablolar/policies_three_answers.csv) klasöründe. Kayıtlı yanıtların özeti: 13.580 yanıt, `8bf61cd2aef9058bbaa4f97e8115bd66d96de8dac3b7d89c47df9495a99a90c5`.
 
 ## Uyarılar
 

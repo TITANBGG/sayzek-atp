@@ -36,8 +36,8 @@ store:
       repeats: 1
       tiers: [large]
       packages: [extraction, numeric, classification, agent]
-  records: TODO
-  sha256: TODO
+  records: 13580
+  sha256: 8bf61cd2aef9058bbaa4f97e8115bd66d96de8dac3b7d89c47df9495a99a90c5
 
 variables:
   split: >-
