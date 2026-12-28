@@ -6,7 +6,7 @@ SAYZEK-ATP, Türkçe sorgular ve çok adımlı ajan hatları için zorluk temell
 ## Oturum Başlangıcı (her görevde, sırayla)
 1. **Güncel kopyadan başla.** `git fetch origin` ve `git status -sb` çalıştır. Belgeleri ve kodu güncel `origin/main`'den oku. Ana klasör eski bir dalda kalmış olabilir, oradaki belgelere dayanarak iş seçme.
 2. **Ne durumdayız?** Önce `docs/proje-sahibi/25-ocak-takvimi.md` (teslim **15 Ocak 2027**, tarihlerde bu dosya geçerlidir), sonra `docs/proje-sahibi/21-ertelenen-kararlar.md` (verilmiş kararlar) ve `PREREG.md` §8. İşin kabul ölçütü `docs/phases/faz-*.md` içindedir.
-3. **Kendi dalını aç.** Her görev, `origin/main`'den açılan ayrı bir dalda ve tercihen ayrı bir `git worktree`'de yapılır. `.env` ve `runs/` Git'te olmadığı için worktree'de bulunmaz: komutlara ana klasördeki yollarını ver, `.env` dosyasını kopyalama.
+3. **Kendi dalını aç.** Her görev, `origin/main`'den açılan ayrı bir dalda ve tercihen ayrı bir `git worktree`'de yapılır. `.env` ve `runs/` Git'te olmadığı için worktree'de bulunmaz: komutlara ana klasördeki yollarını ver, `.env` dosyasını kopyalama. Ana klasörü `main`'e veya dalsız duruma (`--detach`) geçirme: her akşam otomatik atılan "Daily sync" commit'i o an açık olan dala gider.
 4. **Çakışmayı denetle.** `git worktree list` ve açık PR'lara bak. Aynı dosyada çalışan başka bir ajan varsa o işi alma. Başkasının dalına, worktree'sine veya `git stash` kaydına dokunma.
 
 Hazır görev mesajları: `docs/runbooks/vscode-ajanlari.md`.
