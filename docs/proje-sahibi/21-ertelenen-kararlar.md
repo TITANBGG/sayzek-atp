@@ -192,3 +192,14 @@ Plan, 5–10 eşzamanlı istekle vLLM üzerinde ölçüm istiyor. Eldeki sunucul
 9 Ocak'a kadar yeter.
 
 Notun: …
+
+## 15. Yeni modellerle maliyet hedefi (%40) değişsin mi?
+
+EVREN'in yeni modelleriyle büyük ve küçük modelin fiyatı birbirine yaklaştı. Görev türü kuralı B1'den val'de %42–44, train'de %40 dolayında ucuz, yani hedefin tam sınırında ([rapor](../reports/olcumler/2026-12-28-1.4-yeni-modeller/README.md)). Ön kayıt, oracle'ın kazancı hedefin altında kaldığı için (val'de %23) hedefi test açılmadan bir kez düşürmene izin veriyor. "Hangi orana" düşeceği ise ön kayıtta yazmıyor.
+
+- [ ] **A (önerim).** %40 kalsın. Sonucu gördükten sonra düşürülen bir hedef zayıf görünür. Hedef testte tutmazsa "bu fiyatlarla gösterilemedi" diye yazarız, bu da geçerli bir bulgudur.
+- [ ] **B.** Hedef düşsün. Oranı sen belirlersin, `PREREG.md`'ye tarihli not ve git etiketi gerekir.
+
+Karar gelmezse A geçerli. Test dondurulmadan (4 Ocak) önce gerekir.
+
+Notun: …

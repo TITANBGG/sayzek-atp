@@ -263,8 +263,8 @@ def select_finalists(rows: Sequence[dict[str, Any]], b1_score: float, b1_cost: f
 
 
 def validate_finalist(args: argparse.Namespace) -> None:
-    """Score candidate 26 once and keep its decisions for the two reporting scenarios."""
-    number = 26
+    """Score the pinned candidate once and keep its decisions for the two reporting scenarios."""
+    number = args.candidate
     train, contexts, labels, targets = load_training(args)
     router = fit_candidate(
         GRID[number - 1], train, labels, targets, contexts, load_tier_capabilities(args.models)
@@ -309,6 +309,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     add_routing_inputs(parser)
     parser.add_argument("--validate", action="store_true", help="Evaluate only the pinned finalist")
+    parser.add_argument(
+        "--candidate",
+        type=int,
+        choices=range(1, len(GRID) + 1),
+        metavar="NUMBER",
+        default=26,
+        help="Finalist that `--validate` scores (default: 26, chosen on 2026-12-17)",
+    )
     parser.add_argument(
         "--scores-from-labels",
         action="store_true",
