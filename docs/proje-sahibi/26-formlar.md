@@ -52,7 +52,7 @@ Değerlendirme kuralları [yanıtlardan önce yazıldı](../superpowers/specs/20
 
 ## Durum
 
-- [ ] Formlar oluştu ve gizli pencerede açıldı
-- [ ] Duyuru yapıldı
-- [ ] Tuzak formu 6 kişiye kodlarıyla gönderildi
+- [x] Formlar oluştu ve oturum açmadan açılıyor *(28 Aralık)*
+- [x] Duyuru yapıldı *(28 Aralık)*
+- [x] Tuzak formu gönderildi *(28 Aralık, proje sahibinin bildirimi)*
 - [ ] Yanıtlar geldi

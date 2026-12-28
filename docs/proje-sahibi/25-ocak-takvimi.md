@@ -48,7 +48,7 @@ D1 ve D2'nin yükü 3 Ocak'a kadar kişi başına yaklaşık 13–20 saat. Gecik
 ## Durum
 
 - [x] Kararlar geldi *(28 Aralık'ta toplu onay; yargıç (17), test boyutu (16, 19), dondurma ve pilotun kör etiketleyicisi açık)*
-- [ ] Formlar dağıtıldı
+- [x] Formlar dağıtıldı *(28 Aralık)*
 - [ ] 22 ve 18 gönderildi
 - [ ] Tuzaklar sabitlendi
 - [ ] Test donduruldu

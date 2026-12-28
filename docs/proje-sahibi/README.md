@@ -8,10 +8,10 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 
 | Son gün | İş | Dosya |
 | :--- | :--- | :--- |
-| Hemen | İki Google formunu oluştur ve dağıt | [26](26-formlar.md) |
 | Hemen | D1 ve D2'ye altın kontrol kitini ve kalibrasyon sayfalarını ayrı ayrı gönder | [22](22-altin-kontrol-kiti.md), [18](18-comparison-kalibrasyon-gonderimi.md) |
 | Hemen | `runs/` klasörünü harici diske kopyala. Model yanıtlarının başka kopyası yok | [24](24-yedek.md) |
 | 30 Aralık | T09 pilotunun eşikleri, bütçesi ve kör etiketleyicisi | [15](15-t09-pilot.md) |
+| 31 Aralık | Form yanıtlarını dışa aktar | [26](26-formlar.md) |
 | 31 Aralık | Tuzakları içe aktar ve sabitle | [06](06-bagimsiz-negatifler.md) |
 | 30 Aralık | RouteLLM'i Kaggle'da bir kez çalıştır | [23](23-routellm-kaggle.md) |
 | 31 Aralık | Önbelleğin doğrulayıcısı ve RQ2 testinin boyutu (6. ve 7. kararlar) | [21](21-ertelenen-kararlar.md) |
@@ -52,5 +52,6 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 25 | [25-ocak-takvimi.md](25-ocak-takvimi.md) | 15 Ocak takvimi, projenin durumu ve sıradaki işler | 5 dk okuma | [ ] |
 | 26 | [26-formlar.md](26-formlar.md) | İnsan formlarını Google hesabında oluştur, dağıt, yanıtları getir | 30 dk | [ ] |
 | 27 | [27-test-altin-kararlari.md](27-test-altin-kararlari.md) | Test sorularında şüpheli çıkan 79 altına karar ver, son tarih 3 Ocak | 2–3 saat | [ ] |
+| 28 | [28-durum-raporu-2026-12-28.md](28-durum-raporu-2026-12-28.md) | 28 Aralık durum raporu: yapılanlar, bulgular ve sıradaki adımlar | 5 dk okuma | [ ] |
 
 Bunlar bitince Faz 0'ı benim tarafımda nasıl kapatacağımı [04-faz0-kapanis-plani.md](04-faz0-kapanis-plani.md) dosyasında yazdım; orada senden ayrıca bir şey istemiyorum, yalnızca takip için.
