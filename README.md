@@ -3,7 +3,7 @@
 Türkçe sorgular ve çok adımlı ajan hatları için zorluk temelli yönlendirme ve Türkçe morfolojiye duyarlı anlamsal önbellek sunan, açık kaynaklı, OpenAI uyumlu LLM ağ geçidi ve tekrarlanabilir deney seti.
 
 > [!NOTE]
-> Bu repo şu anda **Faz 1** aşamasındadır. Ağ geçidi, yönlendiriciler, cascade ve önbellek modülleri çalışıyor. Morfoloji guard'ı ve ajan modülü kendi ön kapılarını (Sert Kapı 6, ADR-008) bekliyor. Güncel sonuçlar: [nihai rapor taslağı](docs/reports/nihai-rapor-taslak.md), [RQ1 tabloları](docs/reports/olcumler/2026-12-24-1.4-orta-katman/README.md) ve [önbelleğin geliştirme ölçümü](docs/reports/olcumler/2026-12-23-2.4-onbellek-parafraz/README.md).
+> Bu repo şu anda **Faz 1** aşamasındadır. Ağ geçidi, yönlendiriciler, cascade ve önbellek modülleri çalışıyor. Morfoloji guard'ı ve ajan modülü kendi ön kapılarını (Sert Kapı 6, ADR-008) bekliyor. Güncel sonuçlar: [nihai rapor taslağı](docs/reports/nihai-rapor-taslak.md), [RQ1 tabloları](docs/reports/olcumler/2026-12-28-1.4-yeni-modeller/README.md) ve [önbelleğin geliştirme ölçümü](docs/reports/olcumler/2026-12-23-2.4-onbellek-parafraz/README.md).
 
 ## 5 Dakikada Çalıştır
 
