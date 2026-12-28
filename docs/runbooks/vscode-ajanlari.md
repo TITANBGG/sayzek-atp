@@ -24,7 +24,7 @@ Yalnızca "proje sahibinin açık onayı" listesindeki bir adıma gelirsen dur v
 
 İnsan verisi beklemiyorlar. Bir iş bitince kutusunu ajan işaretler.
 
-- [ ] **1. Rapor taslağını yeni modellerle güncelle.** Model çağrısı yok.
+- [x] **1. Rapor taslağını yeni modellerle güncelle.** Model çağrısı yok.
 
 ```text
 AGENTS.md'deki başlangıç adımlarını uygula. Görev: docs/reports/nihai-rapor-taslak.md dosyasını 28 Aralık sonuçlarıyla güncelle.

@@ -12,7 +12,7 @@
 | RQ3, birleşik sistem | Ağ geçidinde yazıldı ve gerçek modellerle denendi ([28 Aralık](../reports/olcumler/2026-12-28-3.3-canli-deneme/README.md)), deney 9–12 Ocak'ta |
 | RQ4, ajan | 20 görevlik pilot iki düzende koşuldu, kör etiketleri bekliyor ([15](15-t09-pilot.md)) |
 | Gecikme ve yük | Kayıtlı yanıtlardan süreler hesaplandı, canlı ölçüm yok |
-| Rapor | [Taslak](../reports/nihai-rapor-taslak.md) yazıldı, test sonuçlarının yeri açık |
+| Rapor | [Taslak](../reports/nihai-rapor-taslak.md) bugünkü modellerle güncellendi (28 Aralık), test sonuçlarının yeri açık |
 
 ## Modeller değişti (28 Aralık)
 
