@@ -55,6 +55,16 @@ Kör denetimi sen yapma. Denetleyecek ajan için etiketsiz bir dosya ve kısa bi
 3. kutuyu ancak denetim bittikten sonra işaretle.
 ```
 
+*28 Aralık:* Parafrazlar yazıldı, kör denetim bekliyor. Şimdi **yeni bir sohbet** aç ve yalnızca bunu yapıştır. O sohbete başka bir şey anlatma:
+
+```text
+Bu görevde AGENTS.md'deki "Oturum Başlangıcı" adımlarını uygulama; belge, dal, commit veya PR açma, git komutu çalıştırma.
+Yalnızca ana klasördeki runs/rq3-parafraz-denetim-20261228/TALIMAT.md dosyasını oku ve uygula.
+Klasörün dışında hiçbir dosyayı açma, alt ajan başlatma. Bitince yalnızca "bitti" ve üç sayıyı yaz.
+```
+
+Bitince yazan sohbete `denetim bitti` yaz.
+
 ## Veri gelince verilecek işler
 
 | Ne geldi? | Ajana yaz |
