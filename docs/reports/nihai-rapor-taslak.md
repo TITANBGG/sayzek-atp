@@ -142,7 +142,7 @@ Ayrıntı: [önceki deneyin raporu](olcumler/2026-12-24-1.4-orta-katman/README.m
 
 ### 6.4 Canlı doğrulama
 
-Tablolar kayıtlı yanıtlardan hesaplanıyor. Bunun canlı sistemi yansıtıp yansıtmadığına önceki modellerde öğrenen yönlendiriciyle bakıldı. 239 isteğin 235'i beklenen katmana gitti ve hepsi yanıt aldı. Canlı puan 1,17 düşük çıktı [−3,18; 0,58]. Aralık ±3 sınırını 0,18 puan aştığı için **uyum gösterilemedi** ([rapor](olcumler/2026-12-25-1.7-t02-orta-katman/README.md)). Bugünkü modellerle canlı deneme: `TODO(ölçülecek)`.
+Tablolar kayıtlı yanıtlardan hesaplanıyor. Bunun canlı sistemi yansıtıp yansıtmadığına önceki modellerde öğrenen yönlendiriciyle bakıldı. 239 isteğin 235'i beklenen katmana gitti ve hepsi yanıt aldı. Canlı puan 1,17 düşük çıktı [−3,18; 0,58]. Aralık ±3 sınırını 0,18 puan aştığı için **uyum gösterilemedi** ([rapor](olcumler/2026-12-25-1.7-t02-orta-katman/README.md)). Bugünkü modellerle ağ geçidinin çalıştığı 109 istekle [denendi](olcumler/2026-12-28-3.3-canli-deneme/README.md), uyum ölçümü: `TODO(ölçülecek)`.
 
 ### 6.5 Yanıt süresi
 

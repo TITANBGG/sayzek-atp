@@ -12,7 +12,7 @@ Tarayıcıda `http://127.0.0.1:8501` adresini aç.
 
 ## Canlı soru sormak
 
-Gerekenler: EVREN anahtarı ve `runs/router-orta-katman-20261225/router.json`.
+Gerekenler: EVREN anahtarı ve `runs/router-kural-20261228/router.json`.
 
 1. `configs/gateway.yaml` dosyasında `routing` altındaki `enabled` değerini `true` yap. Bu değişikliği commit'leme.
 2. Birinci pencerede ağ geçidini başlat. `SAYZEK_UPSTREAM_API_KEY` tanımlı olmalı; `SAYZEK_DEMO_API_KEY` için kendin bir değer seç:
@@ -25,7 +25,7 @@ Gerekenler: EVREN anahtarı ve `runs/router-orta-katman-20261225/router.json`.
 
 3. İkinci pencerede aynı iki değişkeni tanımla ve yukarıdaki `streamlit` komutunu çalıştır.
 
-Her soru EVREN'in günlük kotasından harcar. "Yönlendirici seçsin" seçeneği bu dosyadaki öğrenen yönlendiriciyi kullanır, görev türü kuralını değil.
+Her soru EVREN'in günlük kotasından harcar. "Yönlendirici seçsin" seçeneği görev türü kuralını kullanır: sayısal sorular büyük, kalanı küçük modele gider.
 
 ## Bilinmesi gerekenler
 
