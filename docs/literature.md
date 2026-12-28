@@ -7,6 +7,7 @@ Bu belge Faz 0.13 (T06) kapsamında SAYZEK-ATP'nin araştırma sorularını (`RQ
 > - Bu belgedeki künyeler `https://export.arxiv.org/api/query` birincil Atom API kayıtları (`2026-12-03`), `https://aclanthology.org/2023.nlposs-1.24.bib` BibTeX kaydı (`2026-12-03`), `https://api.github.com/repos/ahmetaa/zemberek-nlp` depo kaydı (`2026-12-03`) ve denetimde tek tek açılan arXiv sayfaları (`2611.01077`, `2609.22951`, `2605.18859`, `2601.10245`, `2508.16431`, `2410.10347`) üzerinden denetlenmiştir.
 > - *FrugalGPT* (TMLR 2024), *RouteLLM* (ICLR 2025) hakemli baskıları ve *Zemberek* 2007 makalesinin tam künyesi `2026-12-03` tarihinde birincil kaynaklardan doğrulanmıştır (TMLR PDF'i, ICLR bildiri kitabı, EMO dergi arşivi PDF'i).
 > - `2026-12-23` güncellemesi: dört yeni çalışma (22–25 numaralı kaynaklar) eklendi; künyeleri ve özetleri `arxiv.org/abs` sayfalarından okundu. İlk ikisinin dil kapsamı tam metinden doğrulandı.
+> - `2026-12-28` güncellemesi: Türkiye'den veya Türkçeyi kapsayan iki uygulama ayrı bir bölüme eklendi. Hakemli yayın olmadıkları için 25 çalışmalık tabloya ve kaynakçaya sayılmazlar.
 
 ---
 
@@ -39,6 +40,19 @@ Bu belge Faz 0.13 (T06) kapsamında SAYZEK-ATP'nin araştırma sorularını (`RQ
 | **TwinRouterBench** (P. Yang et al.) | 2026 (`arXiv:2605.18859`) | İngilizce | Çoklu ajan LLM'leri | Statik ve canlı dinamik adım düzeyi ajan yönlendirme kıyaslaması | RQ4 | İngilizce yazılım/araştırma görevlerine yöneliktir; Türkçe araç çağırma, yerel küçük model kısıtları ve OpenAI ağ geçidi `messages[]`/`tools` adım çıkarımı yoktur. |
 | **TRIM** (U. Kapoor et al.) | 2026 (`arXiv:2601.10245`) | İngilizce | Küçük + büyük akıl yürütme | Süreç ödül modeli (PRM) ve adım belirsizliğiyle hedefli adım yönlendirmesi | RQ4 | İngilizce matematik akıl yürütme ve PRM gerektirir; Türkçe plan-and-execute ajanlarında PRM'siz deterministik adım çıkarımı ve yerel küçük modeller değerlendirilmez. |
 | **Dynamic Mixed-Precision Routing for Efficient Multi-step LLM Interaction (DMR)** (Y. Li et al.) | 2026 (`arXiv:2602.02711`) | İngilizce | Yüksek + düşük hassasiyetli aynı LLM | Tüm-uzay çarpanlama (*entire-space factorization*) ve gizli durum tabanlı hafif yönlendiriciyle adım düzeyinde hassasiyet seçimi | RQ4 | Aynı modelin farklı hassasiyet sürümleri arasında geçiş yapar; heterojen model katmanları, Türkçe araç çağrısı şema güvencesi ve OpenAI ağ geçidi uyumluluğu sunmaz. |
+
+---
+
+## Yakın Uygulamalar (Hakemli Yayın Değil)
+
+Bu iki örnek akademik çalışma değildir. Bilgiler kendi sayfalarından `2026-12-28` tarihinde okundu; kodları çalıştırılmadı, sonuçları tarafımızca doğrulanmadı.
+
+| Uygulama | Tür / Tarih | Dil | Yöntem | En Yakın RQ | SAYZEK-ATP'den Farkı |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **[llm-router](https://github.com/abdurrahmanyesilyurt/llm-router)** (GitHub: `abdurrahmanyesilyurt`) | Açık kaynak depo (MIT), 2026-11-18, commit `e3a2144` | Türkçe + İngilizce | Claude Haiku/Sonnet arasında sezgisel, kNN ve cascade yönlendirme; Redis üzerinde anlamsal önbellek; sayı, olumsuzluk (*-me/-siz* dahil) ve karşıt sözcük denetleyen kural tabanlı guard | RQ1 / RQ2 | Bulduğumuz en yakın uygulamadır. 32 çiftlik ayrılmış kümede, 0,88 eşiğinde guard yanlış isabeti %70,6'dan %35,3'e indirir. Yönlendirme testi 36 istemdir, maliyetler tahmindir ve canlı kalite ölçümü koşulmamıştır; yazarı sonuçların kıyaslama sayılmamasını ister. SAYZEK-ATP daha büyük ve sızıntı denetimli Türkçe kümeler, ön kayıt, güven aralığı ve önbellek × yönlendirici deneyiyle ayrılır. |
+| **[OnyRouter](https://api.onysoft.com/blog/onyrouter-otomatik-model-secimi)** (Onysoft, İzmir) | Ticari hizmet, 2026-08-02 (güncelleme 2026-09-14) | Türkçeye özel işlem belirtilmemiş | `onysoft/auto`: önce sezgisel kurallar, kalan istekler için hafif bir sınıflandırıcı model; altı istek türünden birine göre model sınıfı seçimi | RQ1 | Görev türü kuralımıza benzer. İncelenen sayfada yönlendirme doğruluğu, kalite kaybı veya tasarruf ölçümü ve anlamsal önbellek yoktur. Kendisini bu özelliği sunan ilk Türk ağ geçidi olarak tanıtır. |
+
+**Konumlandırma sonucu:** SAYZEK-ATP "Türkiye'deki ilk ağ geçidi", "ilk otomatik yönlendirme" veya "ilk Türkçe önbellek guard'ı" olduğunu iddia etmez. Katkısı, bu yöntemlerin Türkçede tekrarlanabilir biçimde ölçülmesidir.
 
 ---
 
