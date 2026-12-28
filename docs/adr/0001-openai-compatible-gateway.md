@@ -21,6 +21,8 @@ Başlangıçta `routing.router_path` bir kez yüklenir. Aday 26 için proje sahi
 
 Ağ geçidi, tablodaki basit görev türü kuralını da çalıştırabiliyor (`--policy task_type_rule`). İstek türünü söylemediği için bir sınıflandırıcı katmanı istemin embedding'inden tahmin ediyor. Ağ geçidinden geçirilen 307 val sorusunun hepsinde tablodaki katmanı seçti. Beş görev türünden hiçbirine benzemeyen bir istek de bu türlerden birinin katmanına gider. Hangi yönlendiricinin kullanılacağı proje sahibinin [1. kararına](../proje-sahibi/21-ertelenen-kararlar.md) bağlı.
 
+**28 Aralık 2026:** Varsayılan yönlendirici, bugünkü modellerin eğitim etiketleriyle üretilen görev türü kuralı oldu: `runs/router-kural-20261228/router.json` (SHA-256 `699164f29db2f94f932e01ae99f14431ca53e8a87400cb27f6829a6caccdf720`). Önceki dosya sayısal soruları, artık en pahalı katman olan orta katmana gönderiyordu. Ayrıca EVREN kaldırılan bir model adına başka modelle yanıt verdiğinde ağ geçidi bunu `usage.evren.routed_model` alanından anlıyor: telemetriye gerçek modeli ve `upstream_model_mismatch` yazıyor, yanıtı önbelleğe koymuyor, istemciye yine veriyor ([canlı deneme](../reports/olcumler/2026-12-28-3.3-canli-deneme/README.md)).
+
 Son kullanıcı iletisinin metni `qwen3-embedding-8b` ile 730 ms bütçede işlenir. Yetenek filtresi uygulanır. İstemci sınır vermemişse seçilen modelin çıkış sınırı ve kayıtlı düşünme ayarı kullanılır. Yükleme hatası başlangıçta hata düzeyinde kaydedilir. Yükleme, embedding veya puanlama hatalarında desteklenen yedek katman (varsayılan `large`) seçilir. Yedek uygun değilse destekleyen en yüksek katman kullanılır. Hiçbiri uygun değilse 400 döner. Telemetri 1.1 içinde `route_decision` ve başarılı seçimde `scores.small_sufficiency_score` yazılır.
 
 ## Alternatifler

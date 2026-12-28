@@ -35,7 +35,7 @@ Her sayıyı kaynak tabloyla karşılaştır. Test sonucu gereken yerler TODO(ö
 Bitince docs/runbooks/vscode-ajanlari.md içindeki 1. kutuyu işaretle.
 ```
 
-- [ ] **2. Ağ geçidini yeni modellerle canlı dene.** Az sayıda EVREN çağrısı yapar.
+- [x] **2. Ağ geçidini yeni modellerle canlı dene.** Az sayıda EVREN çağrısı yapar.
 
 ```text
 AGENTS.md'deki başlangıç adımlarını uygula. Görev: ağ geçidini configs/models-2026-12-28.yaml modelleriyle canlı dene. Bu daha önce yapılmadı.
