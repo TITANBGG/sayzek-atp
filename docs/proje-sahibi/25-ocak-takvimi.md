@@ -16,7 +16,7 @@
 
 ## Modeller değişti (28 Aralık)
 
-EVREN `gemma-4-31b` ve `glm-5.3` modellerini kaldırdı. Deney bugünkü modellerle baştan koşuluyor: küçük ve orta katman `gemma-4-26b-moe`, büyük katman `deepseek-v4.1-flash` ([`PREREG.md`](../../PREREG.md) §8, 12. not). Eski sonuçlar ayrı deney olarak kalıyor. Aşağıdaki test süreleri eski modellerle ölçülmüştü, train ve val toplaması bitince yenilenecek.
+EVREN `gemma-4-31b` ve `glm-5.3` modellerini kaldırdı. Deney bugünkü modellerle baştan koşuluyor: küçük ve orta katman `gemma-4-26b-moe`, büyük katman `deepseek-v4.1-flash` ([`PREREG.md`](../../PREREG.md) §8, 12. not). Eski sonuçlar ayrı deney olarak kalıyor. Yeni modeller daha hızlı, test yanıtları 31 yerine yaklaşık 6 saatte toplanır.
 
 ## Takvim
 
@@ -27,7 +27,7 @@ EVREN `gemma-4-31b` ve `glm-5.3` modellerini kaldırdı. Deney bugünkü modelle
 | 31 Aralık | Sahip: tuzakları sabitle. D1/D2: kalibrasyon sayfaları. Pilotun kör etiketleri | Uyum (κ) hesabı, yeni puanlayıcı, guard kodu |
 | 1–3 Ocak | Yargıç komutları; [79 test altını](27-test-altin-kararlari.md); 200 kör önbellek çifti ve kitin beşinci sekmesi; RQ4 kapsam kararı | Yargıç analizi, son train/val tabloları, önbellek eşikleri |
 | 4 Ocak | Dondurma izni, ön kayıt notunun onayı, etiket | Ön kayıt notu, dondurma |
-| 4–7 Ocak | RouteLLM'in ikinci koşusu ve yargıcın test koşusu (7) | RQ1 test yanıtları: iki sırada 31, tek sırada 61 saat |
+| 4–7 Ocak | RouteLLM'in ikinci koşusu ve yargıcın test koşusu (7) | RQ1 test yanıtları: iki sırada yaklaşık 6 saat, bir gün yedek |
 | 8–9 Ocak | – | RQ1 açılışı ve tablolar; CacheBench dondurma ve RQ2 testi |
 | 9–12 Ocak | – | RQ3, kalan ablasyonlar, gecikme ölçümü ([14. karar](21-ertelenen-kararlar.md)), pilot geçerse RQ4, demo |
 | 13–14 Ocak | Başka bir bilgisayarda yeniden üretim ([kılavuz](../runbooks/yeniden-uretim.md)); raporun okunması | Rapor ve tez metni, `v1.0` |

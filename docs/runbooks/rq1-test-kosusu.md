@@ -6,7 +6,7 @@ Zincirin tamamı 23 Aralık'ta, yeni orta katmanla da 25 Aralık'ta denendi: val
 
 ## Takvim
 
-28 Aralık 2026'da [25 numaralı takvime](../proje-sahibi/25-ocak-takvimi.md) göre yenilendi. Teslim 15 Ocak 2027'de. Modeller aynı gün değişti (`PREREG.md` §8, 12. not). Aşağıdaki süre ve token tahminleri eski modellerle yapılmıştı, train ve val toplaması bitince yenilenecek. Geriye doğru sayınca:
+28 Aralık 2026'da [25 numaralı takvime](../proje-sahibi/25-ocak-takvimi.md) göre yenilendi. Teslim 15 Ocak 2027'de. Modeller aynı gün değişti (`PREREG.md` §8, 12. not). Süre ve token tahminleri yeni modellerle yenilendi. Geriye doğru sayınca:
 
 | Son gün | Ne bitmiş olmalı | Kim |
 | :--- | :--- | :--- |
@@ -19,7 +19,7 @@ Zincirin tamamı 23 Aralık'ta, yeni orta katmanla da 25 Aralık'ta denendi: val
 | 8–9 Ocak | Açılış ve tablolar (6. adım) | Ben |
 | 13–14 Ocak | Rapor | Birlikte |
 
-Toplama, etiket konur konmaz başlar ve gece gündüz sürer. 10.584 çağrının tahmini süresi tek sırada yaklaşık 61, iki sırada 31 saat (orta katman 24 Aralık'tan beri düşünen `gemma-4-31b`). Gecikirse açılış kayar ve 9–12 Ocak'ın işleri (RQ3, RQ4, gecikme) kısalır.
+Toplama, etiket konur konmaz başlar ve gece gündüz sürer. 10.584 çağrının tahmini süresi iki sırada yaklaşık 5–6, tek sırada 11 saat (28 Aralık'ta train ve val'de ölçülen yanıt sürelerinden). Düşünmesi kapalı B1 yanıtları buna eklenir. Gecikirse açılış kayar ve 9–12 Ocak'ın işleri (RQ3, RQ4, gecikme) kısalır.
 
 ## Başlamadan önce
 
@@ -98,7 +98,7 @@ uv run python scripts/collect_resilient.py configs/experiments/routebench-v1-tes
 uv run python scripts/collect_resilient.py configs/experiments/routebench-v1-test-large-off.yaml --env-file "$ana\.env" --tiers large --wait-for-quota-reset
 ```
 
-İlki soru başına 9 yanıt toplar (1.176 soruda 10.584 çağrı, yaklaşık 6,7 milyon ağırlıklı token). İkincisi ön kaydın istediği "düşünmesi kapalı B1" satırı için soru başına tek yanıt. Kesilirse aynı komut kaldığı yerden sürer.
+İlki soru başına 9 yanıt toplar (1.176 soruda 10.584 çağrı, yaklaşık 5 milyon ağırlıklı token). İkincisi ön kaydın istediği "düşünmesi kapalı B1" satırı için soru başına tek yanıt. Kesilirse aynı komut kaldığı yerden sürer.
 
 ## 5. Puan için gerekenleri hazırla
 
