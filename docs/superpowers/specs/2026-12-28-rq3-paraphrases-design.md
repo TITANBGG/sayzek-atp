@@ -33,7 +33,7 @@ Yazan ajan denetleyemez. Ayrı bir oturum, karıştırılmış 200 çifti görü
 
 > Birinci isteğe verilen doğru yanıt, tek kelimesi değişmeden ikinci isteğin de doğru yanıtı olur mu?
 
-Yanıt `evet`, `hayir` ya da `belirsiz`. Parafraz yalnızca `evet` alırsa kalır. Atılan parafraz düzeltilmez ve yerine yenisi yazılmaz, sayısı pakete göre raporlanır.
+Yanıt `evet`, `hayir` ya da `belirsiz`. Parafraz yalnızca `evet` alırsa kalır. Atılan parafraz düzeltilmez ve yerine yenisi yazılmaz, sayısı pakete göre raporlanır. Denetleyen 200 satırın hepsini yanıtlar; eksik ya da iki kez yazılmış satır varsa kod dosyayı reddeder.
 
 **Denetim ancak iki koşul da sağlanırsa geçerlidir:**
 

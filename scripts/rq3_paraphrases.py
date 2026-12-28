@@ -17,7 +17,7 @@ from itertools import zip_longest
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from scripts.cache_dev_pool import _json_line, _letters, _read_answers, _write_new
+from scripts.cache_dev_pool import _json_line, _letters, _write_new
 
 from sayzek.cache.eligibility import assess_eligibility
 from sayzek.sim.b0_b1 import RouteItem, load_route_items
@@ -28,6 +28,7 @@ logger = logging.getLogger(__name__)
 LABEL_ONLY = "Yalnızca etiketi yaz; başka kelime ekleme."
 REQUEST_LINE = {"numeric": 0, "extraction": 1, "classification": 0}
 KINDS = ("yakin", "uzak", "tuzak")
+ANSWERS = ("evet", "hayir", "belirsiz")
 # The writer saw the golds of these nine while looking at the prompt layout.
 SEEN = frozenset(
     [
@@ -180,6 +181,15 @@ def write_sheet(
         )
     _write_new(key, json.dumps([row.item.item_id for row in rows]) + "\n")
     _write_new(sheet, "\n".join(blocks))
+
+
+def _read_answers(path: Path, key: Sequence[str]) -> dict[str, str]:
+    """Every row must be listed, so that a row nobody looked at never counts as a caught trap."""
+    listed = json.loads(path.read_text(encoding="utf-8"))
+    pairs = [(int(row), answer) for answer in ANSWERS for row in listed[answer]]
+    if sorted(row for row, _ in pairs) != list(range(1, len(key) + 1)):
+        raise ValueError(f"The check must list each of the {len(key)} rows exactly once")
+    return {key[row - 1]: answer for row, answer in pairs}
 
 
 def build(

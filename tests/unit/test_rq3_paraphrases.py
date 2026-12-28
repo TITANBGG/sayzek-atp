@@ -131,7 +131,7 @@ def answer(paths: dict[str, Path], **by_item: str) -> None:
     key = json.loads(paths["key"].read_text(encoding="utf-8"))
     listed = {
         name: [row for row, item_id in enumerate(key, 1) if by_item.get(item_id, "evet") == name]
-        for name in ("evet", "belirsiz")
+        for name in ("evet", "hayir", "belirsiz")
     }
     paths["answers"].write_text(json.dumps(listed), encoding="utf-8")
 
@@ -153,6 +153,17 @@ def test_only_confirmed_paraphrases_are_kept(tmp_path: Path) -> None:
     assert rows[0]["paraphrase"].endswith(NUM_TAIL)
     assert meta["valid"] is True
     assert (meta["kept"], meta["traps_caught"]) == (4, 1)
+
+
+def test_a_check_that_skips_a_row_is_refused(tmp_path: Path) -> None:
+    items, paths = drafted(tmp_path)
+    rq3.write_sheet(items, paths["drafts"], paths["sheet"], paths["key"], seed=42)
+    answer(paths, **{"numeric-002": "atlandı"})
+    with pytest.raises(ValueError, match="exactly once"):
+        rq3.build(
+            items, paths["drafts"], paths["key"], paths["answers"], paths["out.jsonl"], (4, 1)
+        )
+    assert not paths["out.jsonl"].exists()
 
 
 def test_a_check_that_misses_traps_is_not_valid(tmp_path: Path) -> None:
