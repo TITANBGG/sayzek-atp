@@ -36,17 +36,29 @@ api_keys:
     # cannot jointly overrun the budget (S4, AUD-SEC-02). Residual risk: see ADR-007.
     daily_budget_usd: 5.0
 
-# Semantic cache (Faz 2.2; ADR-002, ADR-003, ADR-006). Off until Faz 2.5 picks the similarity
-# threshold on the dev split only; enabling without a threshold is a config error.
+# Semantic cache (Faz 2.2; ADR-002, ADR-003, ADR-006, ADR-011). Off until Faz 2.5 picks the
+# verifier threshold on the dev split only; enabling without a threshold is a config error.
 cache:
   enabled: false
   db_path: "runs/cache.sqlite3"
+  # With the verifier on: optional floor under which a candidate is not even verified.
+  # With the verifier off (embedding-only arm of RQ2): required, and decides alone.
   similarity_threshold: null
   embedding_model: "qwen3-embedding-8b"
   # ADR-003 embedding budget (P95 x 1.5, measured 2026-12-03); slower calls fail open.
   embed_timeout_ms: 730
   # ADR-002 reopen condition: search P95 above 50 ms; slower calls fail open.
   store_timeout_ms: 50
+  # ADR-011: the nearest entry is served only if this model says both messages ask the same thing.
+  # Its prompt is fixed in src/sayzek/cache/verifier.py; errors and timeouts are misses.
+  verifier:
+    enabled: true
+    model: "qwen3.8-flash-next"
+    routed_model: "qwen/qwen3.8-flash-next"
+    threshold: null # log-odds of "evet" that must be exceeded
+    timeout_ms: 3135 # P95 x 1.5, measured 2026-12-23
+    price_per_1m_in_usd: 0.567
+    price_per_1m_out_usd: 1.776
   policy_version: 1
   # ADR-006 L6 LRU cap; provisional (ADR-002 reopen threshold), re-check after Faz 2 memory runs.
   max_entries: 50000

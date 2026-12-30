@@ -9,7 +9,6 @@ import argparse
 import asyncio
 import json
 import logging
-import math
 import random
 import sys
 from collections.abc import Mapping, Sequence
@@ -21,7 +20,8 @@ import yaml
 from numpy.typing import NDArray
 from pydantic import BaseModel, ConfigDict
 
-from sayzek.normalize.turkish import normalize_turkish, turkish_casefold
+from sayzek.cache.verifier import yes_no_log_odds
+from sayzek.normalize.turkish import normalize_turkish
 from sayzek.sim.routebench import resolve_evren_credentials
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -36,7 +36,6 @@ logger = logging.getLogger(__name__)
 type Vector = NDArray[np.float64]
 
 _HUMAN_POSITIVES = {"yeniden_ifade": "paraphrase", "yazim_farki": "ascii_mixed"}
-_FOLD_I = str.maketrans("ı", "i")
 
 
 class ScorerConfig(BaseModel):
@@ -125,24 +124,6 @@ def load_pairs(source: str, path: Path) -> list[PairRow]:
             )
         )
     return rows
-
-
-def yes_no_log_odds(body: Mapping[str, Any]) -> float:
-    """Return log P("evet") - log P("hayır") from the first answer token."""
-    listed = body["choices"][0]["logprobs"]["content"][0]["top_logprobs"]
-    sides: dict[str, list[float]] = {"evet": [], "hayir": []}
-    for entry in listed:
-        token = turkish_casefold(entry["token"]).translate(_FOLD_I).strip()
-        for word, values in sides.items():
-            if token and (word.startswith(token) or token.startswith(word)):
-                values.append(entry["logprob"])
-    if not sides["evet"] and not sides["hayir"]:
-        raise ValueError("neither answer is among the listed tokens")
-    floor = min(entry["logprob"] for entry in listed)  # an unlisted token is at most this likely
-    yes, no = (
-        math.log(sum(map(math.exp, values))) if values else floor for values in sides.values()
-    )
-    return yes - no
 
 
 def build_request(

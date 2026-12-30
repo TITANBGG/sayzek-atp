@@ -29,6 +29,7 @@ from sayzek.cache.semantic import (
     SemanticCache,
 )
 from sayzek.cache.store import VectorStore
+from sayzek.cache.verifier import UpstreamVerifier
 from sayzek.cascade import (
     CascadeConfig,
     CascadeEngine,
@@ -561,11 +562,27 @@ class _CacheHook:
     reason: str | None = None
 
     def fill_timings(self, timings: StageTimings) -> None:
-        """Copy embedding and search latency into the stage timings."""
+        """Copy embedding, search and verification latency into the stage timings."""
         if self.lookup is not None:
             if self.lookup.embed_ms is not None:  # a routed miss has embedded once more
                 timings.embed = (timings.embed or 0.0) + self.lookup.embed_ms
             timings.search = self.lookup.search_ms
+            timings.verify = self.lookup.verify_ms
+
+    def cost(self, answer_usd: float) -> CostRecord:
+        """Return the cost of the request: the answer plus the cache verifier (ADR-011)."""
+        verifier_usd = self.lookup.verify_usd if self.lookup is not None else 0.0
+        return CostRecord(usd=answer_usd + verifier_usd, verifier_usd=verifier_usd)
+
+    @property
+    def verify(self) -> str | None:
+        """What the verifier decided, for telemetry."""
+        return self.lookup.verify if self.lookup is not None else None
+
+    @property
+    def verify_score(self) -> float | None:
+        """Log-odds from the verifier, for telemetry."""
+        return self.lookup.verify_score if self.lookup is not None else None
 
     def skip_write(self, why: str) -> None:
         """Record why a missed request's answer is not offered to the cache."""
@@ -740,6 +757,7 @@ def create_app(
                 store=cache_store,
                 embedder=embedder
                 or UpstreamEmbedder(upstream, model=runtime.cache.embedding_model),
+                verifier=UpstreamVerifier(upstream, runtime.cache.verifier),
             )
 
     @asynccontextmanager
@@ -860,8 +878,11 @@ def create_app(
                     route_decision="cache_hit",
                     scores=None if similarity is None else {"cache_similarity": similarity},
                     stage_ms=timings,
+                    cost=hook.cost(0.0),
                     cache_decision=hook.decision,
                     cache_reason=hook.reason,
+                    cache_verify=hook.verify,
+                    cache_verify_score=hook.verify_score,
                     redacted=runtime.redact_payloads,
                     prompt_sha256=prompt_sha,
                     prompt_text=prompt_text,
@@ -1028,9 +1049,11 @@ def create_app(
                     tokens_out=tokens_out,
                     cached_tokens_in=cached_tokens_in,
                     stage_ms=timings,
-                    cost=CostRecord(usd=cost_usd),
+                    cost=hook.cost(cost_usd),
                     cache_decision=hook.decision,
                     cache_reason=hook.reason,
+                    cache_verify=hook.verify,
+                    cache_verify_score=hook.verify_score,
                     error=error_label,
                     redacted=runtime.redact_payloads,
                     prompt_sha256=prompt_sha,
@@ -1057,6 +1080,7 @@ def create_app(
                         hook.decision = "shared"
                         return await _serve_cache_hit(flight.shared, similarity=None)
                     hook.lookup = await semantic_cache.lookup(hook.request)
+                    guard.record_spend(policy, hook.lookup.verify_usd)
                     hook.decision, hook.reason = hook.lookup.decision, hook.lookup.reason
                     if hook.lookup.entry is not None:
                         hook.reason = f"entry:{hook.lookup.entry.entry_id}"
@@ -1146,9 +1170,11 @@ async def _handle_streaming_completion(
             tokens_out=tokens_out,
             cached_tokens_in=cached_tokens_in,
             stage_ms=timings,
-            cost=CostRecord(usd=_compute_token_cost(model_info, tokens_in, tokens_out)),
+            cost=hook.cost(_compute_token_cost(model_info, tokens_in, tokens_out)),
             cache_decision=hook.decision,
             cache_reason=hook.reason,
+            cache_verify=hook.verify,
+            cache_verify_score=hook.verify_score,
             error=error_label,
             redacted=redact_payloads,
             prompt_sha256=prompt_sha,
@@ -1287,7 +1313,7 @@ async def _handle_streaming_completion(
             served_revision = swapped or served_revision
             record = build_record(tokens_in, tokens_out, cached_tokens_in, error_label)
             if saw_usage:
-                settle(record.cost.usd)
+                settle(_compute_token_cost(model_info, tokens_in, tokens_out))
             elif completed:
                 settle(reserve_usd)
             else:
@@ -1520,9 +1546,11 @@ async def _handle_cascade_completion(
             tokens_out=tokens_out,
             cached_tokens_in=cached_tokens_in,
             stage_ms=timings,
-            cost=CostRecord(usd=actual_cost),
+            cost=hook.cost(actual_cost),
             cache_decision=hook.decision,
             cache_reason=hook.reason,
+            cache_verify=hook.verify,
+            cache_verify_score=hook.verify_score,
             error=error_label,
             redacted=redact_payloads,
             prompt_sha256=prompt_sha,

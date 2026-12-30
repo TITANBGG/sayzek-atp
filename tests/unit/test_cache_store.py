@@ -20,6 +20,7 @@ class _Clock:
 def _put(store: VectorStore, vector: list[float], **overrides: Any) -> int:
     fields: dict[str, Any] = {
         "scope_key": "scope-a",
+        "question": "soru",
         "vector": vector,
         "embedding_revision": "emb@1",
         "response_json": {"id": "r1", "choices": []},

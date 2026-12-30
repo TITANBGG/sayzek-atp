@@ -48,6 +48,7 @@ LEFT_LABELS = ("Hep büyük", "Görev türü kuralı", "Anahtar kelime kuralı")
 STAGES = {
     "embed": "Embedding",
     "search": "Önbellek araması",
+    "verify": "Önbellek doğrulaması",
     "route": "Yönlendirme",
     "upstream": "Model",
     "total": "Toplam",

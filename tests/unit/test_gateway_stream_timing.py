@@ -180,7 +180,7 @@ async def test_non_streaming_leaves_new_fields_empty(tmp_path: Path) -> None:
     rec = _only_record(telemetry)
     assert rec.stage_ms.upstream is not None
     assert rec.stage_ms.ttft is None and rec.stage_ms.upstream_wait is None
-    assert rec.schema_version == TELEMETRY_SCHEMA_VERSION == "1.1"
+    assert rec.schema_version == TELEMETRY_SCHEMA_VERSION == "1.2"
 
 
 def test_stage_timings_old_record_parses() -> None:
