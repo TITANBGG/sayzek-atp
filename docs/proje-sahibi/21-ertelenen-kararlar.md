@@ -203,3 +203,15 @@ EVREN'in yeni modelleriyle büyük ve küçük modelin fiyatı birbirine yaklaş
 Karar gelmezse A geçerli. Test dondurulmadan (4 Ocak) önce gerekir.
 
 Notun: …
+
+## 16. RQ3'e "önce yönlendir, sonra önbelleğe bak" kolu eklensin mi?
+
+30 Aralık provasında önbellek, bugünkü fiyatlarla ve kayıtlı sırayla para kaybettirdi: küçük modelin yanıtları saklanmadığı için bakışların çoğu boşa gidiyor. Önce yönlendirici karar verirse yalnızca büyük modele gidecek istekler bakar, masraf dörtte birine iner ve önbellek kazandırır ([rapor](../reports/olcumler/2026-12-30-3.1-rq3-yeni-modeller/README.md)).
+
+- [ ] **A (önerim).** Kayıtlı sıra ana sonuç olarak kalsın, yeni sıra "keşifsel" etiketiyle ayrı bir satır olsun. Ek model çağrısı yok, `PREREG.md` değişmez, ağ geçidinin kodu da değişmez.
+- [ ] **B.** Ana düzen yeni sıra olsun. `PREREG.md` §7'ye tarihli not gerekir. Sonucu gördükten sonra değiştirilen bir düzen zayıf görünür.
+- [ ] **C.** Yalnızca kayıtlı sıra verilsin.
+
+Karar gelmezse A geçerli. 8 Ocak'a kadar yeter.
+
+Notun: …

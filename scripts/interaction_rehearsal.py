@@ -54,12 +54,18 @@ FloatArray = npt.NDArray[np.float64]
 BoolArray = npt.NDArray[np.bool_]
 
 KINDS: tuple[str, ...] = get_args(RequestKind)
-NEW, PARAPHRASE, TIME_SENSITIVE = (KINDS.index(k) for k in ("new", "paraphrase", "time_sensitive"))
+NEW, REPEAT, PARAPHRASE, TIME_SENSITIVE = (
+    KINDS.index(k) for k in ("new", "repeat", "paraphrase", "time_sensitive")
+)
 REGISTERED_REQUESTS = 1500
 CACHE_QUESTIONS = 250  # PREREG section 7: at most this many CacheBench dev positives
 REPEAT_RATES = (0.20, 0.40, 0.60)
 STREAM_COUNTS = (1, 5, 10, 20, 50, 100, 200, 500)
 REPEATS = 3  # stored answers per question and tier
+# List prices in CR per million tokens and the length of the verifier's fixed text
+# (docs/superpowers/specs/2026-12-30-rq3-new-models-rehearsal-design.md).
+EMBED_PRICE, VERIFY_PRICE_IN, VERIFY_PRICE_OUT = 0.037, 0.567, 1.776
+VERIFY_PROMPT_TOKENS, VERIFY_ANSWER_TOKENS = 110, 2
 LARGE = DEFAULT_TIER_ORDER.index("large")
 
 
@@ -99,6 +105,11 @@ class Pool:
     cost: FloatArray  # (questions, 2, stored answers), CR
     score: FloatArray  # (questions, 2, stored answers), 0-100
     cacheable: BoolArray  # (questions, 2): ADR-006 rule 4 lets the answer be written
+    # Helper calls in CR; None leaves them out, as the first rehearsal did.
+    embed: FloatArray | None = None  # (questions,): one embedding of the question
+    verify: FloatArray | None = None  # (questions,): one verifier call (ADR-011)
+    route: FloatArray | None = None  # (questions,): what the router pays to choose a tier
+    router_first: bool = False  # ask the cache only when the chosen tier's answers are written
 
 
 @dataclass(frozen=True)
@@ -130,7 +141,8 @@ class Stream:
 class Cells:
     """Totals of one stream, indexed [cache][router]."""
 
-    cost: FloatArray
+    cost: FloatArray  # model calls only
+    helper: FloatArray  # embedding and verifier calls of the cache and the router
     score: FloatArray  # mean per request
     hits: IntArray  # with the cache, per router setting
     easy_hits: IntArray
@@ -261,7 +273,11 @@ def run_cells(pool: Pool, stream: Stream, *, paraphrase_hit: float) -> Cells:
     mismatched = found & stream.wrong[first]
     repeated = found & ~stream.wrong[first] & (first < np.arange(n))
 
-    cost, score = np.zeros((2, 2)), np.zeros((2, 2))
+    cost, score, helper = np.zeros((2, 2)), np.zeros((2, 2)), np.zeros((2, 2))
+    embed, verify, route = (
+        np.zeros(n) if price is None else price[stream.question]
+        for price in (pool.embed, pool.verify, pool.route)
+    )
     hits, easy_hits = np.zeros(2, dtype=np.int64), np.zeros(2, dtype=np.int64)
     easy = pool.easy[stream.question]
     for router in (0, 1):
@@ -274,7 +290,17 @@ def run_cells(pool: Pool, stream: Stream, *, paraphrase_hit: float) -> Cells:
         score[1, router] = np.where(mismatched, 0.0, with_cache).mean()
         hits[router] = np.sum(served | mismatched)
         easy_hits[router] = np.sum((served | mismatched) & easy)
-    return Cells(cost, score, hits, easy_hits, int(easy.sum()), int(usable.sum()))
+        # The same text is served without asking the verifier (ADR-011).
+        looks = usable
+        if router and pool.router_first:
+            looks = usable & pool.cacheable[stream.question, router]
+        asks = looks & ~(served & (stream.kind == REPEAT))
+        helper[1, router] = embed[looks].sum() + verify[asks].sum()
+        if router:
+            helper[0, router] = route.sum()
+            routed = np.ones(n, dtype=bool) if pool.router_first else ~(served | mismatched)
+            helper[1, router] += route[routed].sum()
+    return Cells(cost, helper, score, hits, easy_hits, int(easy.sum()), int(usable.sum()))
 
 
 def interaction(cost: FloatArray, score: FloatArray, *, requests: int) -> dict[str, float]:
@@ -461,6 +487,13 @@ def answer_facts(cost: FloatArray, latency_ms: FloatArray) -> dict[str, dict[str
     }
 
 
+def helper_prices(tokens: FloatArray) -> tuple[FloatArray, FloatArray]:
+    """Price of embedding a question and of verifying it against one of the same length."""
+    verify_in = 2 * tokens + VERIFY_PROMPT_TOKENS
+    verify = verify_in * VERIFY_PRICE_IN + VERIFY_ANSWER_TOKENS * VERIFY_PRICE_OUT
+    return tokens * EMBED_PRICE / 1e6, verify / 1e6
+
+
 def load_pools(
     args: argparse.Namespace, train: Sequence[RouteItem]
 ) -> tuple[dict[str, Pool], dict[str, dict[str, float]]]:
@@ -500,7 +533,13 @@ def load_pools(
         "rule": np.array([tier_index[rule[it.package]] for it in items]),
     }
     components = connected_component_ids(train)
-    shared = {
+    embed, verify = helper_prices(
+        np.array([float(ctx.record(it, "small", 0).tokens_in) for it in items])
+    )
+    route = {"b3c": embed, "rule": np.zeros(len(items))}  # the rule is told the task type
+    shared: dict[str, Any] = {
+        "embed": embed,
+        "verify": verify,
         "eligible": np.array([_is_eligible(it) for it in items]),
         "easy": np.array([labelled[it.item_id]["oracle_label"] == "small" for it in items]),
         "component": np.array([components[it.item_id] for it in items]),
@@ -515,6 +554,7 @@ def load_pools(
             ]
             pools[f"{router}/{cascade}"] = Pool(
                 **shared,
+                route=route[router],
                 cost=np.stack([p.cost for p in both], axis=1),
                 score=np.stack([p.score for p in both], axis=1),
                 cacheable=np.stack([p.cacheable for p in both], axis=1),

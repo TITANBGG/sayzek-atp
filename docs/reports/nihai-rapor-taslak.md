@@ -171,7 +171,7 @@ Her eşik, tuzakları dışarıda bırakacak biçimde seçildi. Bu yüzden yanl�
 
 - **Hipotezin ilk yarısı destekleniyor.** Tek ekle anlamı değişen tuzak, başka sözcüklerle kurulmuş parafrazdan embedding'e daha benzer görünüyor.
 - **İkinci yarısı desteklenmiyor.** Eklerin karşılaştırıldığı morfoloji imzası, parafrazların %49'unu reddediyor ve tuzakların %45'ini geçiriyor. Farklı kurulan cümlenin ekleri de farklı oluyor, sayı ya da yer değişince ise ekler aynı kalıyor.
-- **Doğrulama ücretsiz değil.** Aday başına ortanca 0,8 saniye ekliyor. Önceki modellerde önbellek bu yüzden yalnızca büyük modelin yanıtlarında para kazandırıyordu. Bugünkü büyük model çok daha ucuz. Kazancın bugünkü fiyatlarla hesabı: `TODO(ölçülecek)`.
+- **Doğrulama ücretsiz değil.** Aday başına ortanca 0,8 saniye ekliyor. Önceki modellerde önbellek bu yüzden yalnızca büyük modelin yanıtlarında para kazandırıyordu. Bugünkü büyük model çok daha ucuz. Eğitim sorularıyla yapılan [provada](olcumler/2026-12-30-3.1-rq3-yeni-modeller/README.md) önbellek, yönlendirici açıkken masrafını çıkaramadı (bölüm 8).
 - **Havuzu bir dil modeli yazdı.** İnsanların yazdığı 60 tuzağın hiçbiri geçmedi, ama bu sayı %2 hedefini tek başına kanıtlayamaz.
 
 Bağımsız insan tuzaklarıyla test sonucu: `TODO(ölçülecek)`. Ayrıntı: [önbellek raporu](olcumler/2026-12-23-2.4-onbellek-parafraz/README.md).
@@ -179,6 +179,8 @@ Bağımsız insan tuzaklarıyla test sonucu: `TODO(ölçülecek)`. Ayrıntı: [�
 ## 8. RQ3: önbellek ile yönlendirme birlikte
 
 Deney koşulmadı. Önceki modellerin kayıtlı yanıtlarıyla (orta katman `qwen3.8-flash-next`) yapılan [prova](olcumler/2026-12-23-3.1-rq3-provasi/README.md) tasarımın kendisinde bir sorun gösterdi. Hipotez, önbelleğin kolay soruları alacağını varsayıyor. Sistemde ise küçük modelin yanıtları önbelleğe yazılmıyor, dolayısıyla kolay sorular önbelleğe hiç girmiyor. Yönlendiricinin oransal kazancı önbellek olmadan %66, önbellekle %66–67 çıktı.
+
+Prova bugünkü modellerle, embedding ve doğrulama ücretleri de katılarak [yinelendi](olcumler/2026-12-30-3.1-rq3-yeni-modeller/README.md). Önbellek açılınca görev türü kuralının oransal kazancı 11–22 puan düştü. Bu, hipotezin yönü. Ama düşüşün yalnızca 1–4 puanı önbelleğin istekleri almasından geliyor, kalanı her bakışın sabit ücretinden. Önbellek 1.000 istekte 0,03–0,16 CR kaybettirdi; %60 tekrarda aralık sıfırı içeriyor. Sonradan eklenen keşifsel bir hesapta, önce yönlendirip yalnızca yanıtı saklanabilecek istekleri önbelleğe sormak bu kaybı kapattı.
 
 Deneyin sonucu: `TODO(ölçülecek)`.
 
