@@ -49,6 +49,7 @@ class _VectorEmbedder:
 def _put(store: VectorStore, **overrides: Any) -> int:
     fields: dict[str, Any] = {
         "scope_key": "scope-a",
+        "question": "soru",
         "vector": [1.0, 0.0],
         "embedding_revision": "emb@1",
         "response_json": {"id": "r"},

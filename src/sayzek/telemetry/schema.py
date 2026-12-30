@@ -6,7 +6,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
-TELEMETRY_SCHEMA_VERSION = "1.1"  # 1.1: `stage_ms.upstream_wait` and `stage_ms.ttft` (Y5)
+# 1.1: `stage_ms.upstream_wait` and `stage_ms.ttft` (Y5); 1.2: cache verifier (ADR-011)
+TELEMETRY_SCHEMA_VERSION = "1.2"
 
 
 def hash_text(text: str) -> str:
@@ -41,6 +42,7 @@ class StageTimings(BaseModel):
     normalize: float | None = Field(default=None, ge=0.0)
     embed: float | None = Field(default=None, ge=0.0)
     search: float | None = Field(default=None, ge=0.0)
+    verify: float | None = Field(default=None, ge=0.0)
     guard: float | None = Field(default=None, ge=0.0)
     route: float | None = Field(default=None, ge=0.0)
     upstream: float | None = Field(default=None, ge=0.0)
@@ -57,6 +59,8 @@ class CostRecord(BaseModel):
     """Token-based and GPU-second cost metrics kept strictly separate (ADR-005)."""
 
     usd: float = Field(default=0.0, ge=0.0)
+    verifier_usd: float = Field(default=0.0, ge=0.0)
+    """Part of `usd` that the cache verifier cost (ADR-011)."""
     gpu_seconds_isolated: float | None = Field(default=None, ge=0.0)
     gpu_seconds_amortized: float | None = Field(default=None, ge=0.0)
 
@@ -82,6 +86,9 @@ class TelemetryRecord(BaseModel):
     cost: CostRecord = Field(default_factory=CostRecord)
     cache_decision: str | None = None
     cache_reason: str | None = None
+    cache_verify: str | None = None
+    """What the cache verifier decided; None when it had no candidate or is off (ADR-011)."""
+    cache_verify_score: float | None = None
     error: str | None = None
     redacted: bool = True
     prompt_sha256: str | None = None

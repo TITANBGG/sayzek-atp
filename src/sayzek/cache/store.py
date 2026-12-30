@@ -30,6 +30,7 @@ _SCHEMA = """
 CREATE TABLE IF NOT EXISTS cache_entries (
     entry_id INTEGER PRIMARY KEY AUTOINCREMENT,
     scope_key TEXT NOT NULL,
+    question TEXT NOT NULL,
     embedding_revision TEXT NOT NULL,
     dim INTEGER NOT NULL,
     vector BLOB NOT NULL,
@@ -60,6 +61,8 @@ class CacheEntry:
 
     entry_id: int
     similarity: float
+    question: str
+    """Raw message whose answer this is; the verifier compares it (ADR-011)."""
     response_json: dict[str, Any]
     category: str
     source_request_id: str
@@ -84,8 +87,8 @@ def _unit_vector(vector: Sequence[float]) -> npt.NDArray[np.float32]:
 class VectorStore:
     """Thread-safe SQLite-backed store; every call is short and synchronous."""
 
-    SCHEMA_VERSION = 2
-    """Bumped whenever the table layout changes; v2 added `role` (Faz 2.3)."""
+    SCHEMA_VERSION = 3
+    """Bumped whenever the table layout changes; v2 added `role`, v3 `question` (ADR-011)."""
 
     def __init__(
         self,
@@ -143,6 +146,7 @@ class VectorStore:
         self,
         *,
         scope_key: str,
+        question: str,
         vector: Sequence[float],
         embedding_revision: str,
         response_json: dict[str, Any],
@@ -163,13 +167,14 @@ class VectorStore:
         now = self._clock()
         with self._lock, self._conn:
             cursor = self._conn.execute(
-                "INSERT INTO cache_entries (scope_key, embedding_revision, dim, vector,"
+                "INSERT INTO cache_entries (scope_key, question, embedding_revision, dim, vector,"
                 " response_json, category, created_at, expires_at, last_access,"
                 " source_request_id, model_id, model_revision, tenant, user_hash, role,"
                 " schema_version, policy_version, validation_status)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'unverified')",
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'unverified')",
                 (
                     scope_key,
+                    question,
                     embedding_revision,
                     int(unit.size),
                     unit.tobytes(),
@@ -241,7 +246,7 @@ class VectorStore:
         now = self._clock()
         with self._lock:
             rows = self._conn.execute(
-                "SELECT entry_id, vector, response_json, category, source_request_id,"
+                "SELECT entry_id, question, vector, response_json, category, source_request_id,"
                 " model_revision FROM cache_entries"
                 " WHERE scope_key = ? AND embedding_revision = ? AND dim = ?"
                 " AND schema_version = ? AND policy_version = ? AND expires_at > ?",
@@ -271,6 +276,7 @@ class VectorStore:
         return CacheEntry(
             entry_id=int(row["entry_id"]),
             similarity=similarity,
+            question=str(row["question"]),
             response_json=json.loads(row["response_json"]),
             category=str(row["category"]),
             source_request_id=str(row["source_request_id"]),
@@ -278,7 +284,7 @@ class VectorStore:
         )
 
     def provenance(self, entry_id: int) -> dict[str, Any]:
-        """Return the stored metadata of one entry (without vector and answer)."""
+        """Return the stored metadata of one entry (without vector, question and answer)."""
         with self._lock:
             row = self._conn.execute(
                 "SELECT * FROM cache_entries WHERE entry_id = ?", (entry_id,)
@@ -287,7 +293,7 @@ class VectorStore:
             msg = f"No cache entry {entry_id}"
             raise KeyError(msg)
         record = dict(row)
-        return {k: v for k, v in record.items() if k not in ("vector", "response_json")}
+        return {k: v for k, v in record.items() if k not in ("vector", "question", "response_json")}
 
 
 def purge_false_hit_in_file(path: Path, entry_id: int) -> int:

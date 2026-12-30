@@ -1,5 +1,5 @@
 """Semantic cache orchestration (Faz 2.2): eligibility, scoped lookup, write policy,
-single-flight and fail-open (ADR-002, ADR-003, ADR-006).
+verification, single-flight and fail-open (ADR-002, ADR-003, ADR-006, ADR-011).
 
 Every failure inside the cache (key building, embedding, search, write) is reported as a
 decision/reason pair and never raised to the gateway: the request then simply bypasses the cache.
@@ -7,10 +7,11 @@ decision/reason pair and never raised to the gateway: the request then simply by
 
 import asyncio
 import logging
+import math
 import time
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Literal, Self
 
@@ -20,6 +21,7 @@ from sayzek.cache.eligibility import Eligibility, assess_eligibility
 from sayzek.cache.embedder import Embedder
 from sayzek.cache.key import ScopeParts, flight_key, params_fingerprint, scope_key
 from sayzek.cache.store import CacheEntry, VectorStore
+from sayzek.cache.verifier import Verifier, VerifierConfig
 from sayzek.normalize.turkish import normalize_turkish
 
 logger = logging.getLogger(__name__)
@@ -32,6 +34,8 @@ WRITABLE_TIERS = frozenset({"medium", "large"})
 """ADR-006 rule 4: without cascade acceptance only medium/large answers are written."""
 
 LookupDecision = Literal["hit", "miss", "bypass", "error"]
+VerifyOutcome = Literal["accepted", "rejected", "identical", "timeout", "error", "model_mismatch"]
+"""`identical`: the raw texts are equal, so the model was not asked."""
 
 
 class CacheConfig(BaseModel):
@@ -40,6 +44,8 @@ class CacheConfig(BaseModel):
     enabled: bool = False
     db_path: Path = Path("runs/cache.sqlite3")
     similarity_threshold: float | None = Field(default=None, ge=0.0, le=1.0)
+    """Decides alone without the verifier; with it, an optional floor for asking it at all."""
+    verifier: VerifierConfig = Field(default_factory=VerifierConfig)
     embedding_model: str = "qwen3-embedding-8b"
     embed_timeout_ms: float = Field(default=730.0, gt=0.0)
     store_timeout_ms: float = Field(default=50.0, gt=0.0)
@@ -49,7 +55,13 @@ class CacheConfig(BaseModel):
 
     @model_validator(mode="after")
     def _threshold_required_when_enabled(self) -> Self:
-        if self.enabled and self.similarity_threshold is None:
+        if not self.enabled:
+            return self
+        if self.verifier.enabled:
+            if self.verifier.threshold is None:
+                msg = "cache.verifier.threshold is required when the cache is enabled"
+                raise ValueError(msg)
+        elif self.similarity_threshold is None:
             msg = "cache.similarity_threshold is required when the cache is enabled"
             raise ValueError(msg)
         return self
@@ -89,6 +101,10 @@ class LookupResult:
     embedding_revision: str | None = None
     embed_ms: float | None = None
     search_ms: float | None = None
+    verify: VerifyOutcome | None = None
+    verify_score: float | None = None
+    verify_usd: float = 0.0
+    verify_ms: float | None = None
 
 
 @dataclass
@@ -128,13 +144,27 @@ def write_decision(
 class SemanticCache:
     """Scoped semantic cache over an embedded vector store."""
 
-    def __init__(self, *, config: CacheConfig, store: VectorStore, embedder: Embedder) -> None:
-        """Wire configuration, store and embedder; `config.similarity_threshold` must be set."""
-        if config.similarity_threshold is None:
+    def __init__(
+        self,
+        *,
+        config: CacheConfig,
+        store: VectorStore,
+        embedder: Embedder,
+        verifier: Verifier | None = None,
+    ) -> None:
+        """Wire the parts; the threshold of whichever part decides must be set (ADR-011)."""
+        if config.verifier.enabled:
+            if verifier is None or config.verifier.threshold is None:
+                msg = "SemanticCache requires a verifier and cache.verifier.threshold"
+                raise ValueError(msg)
+        elif config.similarity_threshold is None:
             msg = "SemanticCache requires cache.similarity_threshold"
             raise ValueError(msg)
         self._config = config
-        self._threshold = config.similarity_threshold
+        self._threshold = (
+            -math.inf if config.similarity_threshold is None else config.similarity_threshold
+        )
+        self._verifier = verifier if config.verifier.enabled else None
         self._store = store
         self._embedder = embedder
         self._flights: dict[str, asyncio.Future[dict[str, Any] | None]] = {}
@@ -181,7 +211,10 @@ class SemanticCache:
             return CacheRequest(eligibility=Eligibility(eligible=False, reason="cache_error"))
 
     async def lookup(self, request: CacheRequest) -> LookupResult:
-        """Embed the question and search its scope; every failure yields decision `error`."""
+        """Embed the question, search its scope and verify the nearest entry.
+
+        An embedding or search failure yields decision `error`, an unusable verdict `miss`.
+        """
         if not request.eligible:
             return LookupResult(decision="bypass", reason=request.bypass_reason)
         started = time.perf_counter()
@@ -214,7 +247,7 @@ class SemanticCache:
             logger.warning("Cache search failed; bypassing cache", exc_info=True)
             reason = "search_error"
         else:
-            return LookupResult(
+            found = LookupResult(
                 decision="hit" if entry is not None else "miss",
                 entry=entry,
                 vector=embedding.vector,
@@ -222,8 +255,49 @@ class SemanticCache:
                 embed_ms=embed_ms,
                 search_ms=_ms(started),
             )
+            return await self._verified(request, found)
         return LookupResult(
             decision="error", reason=reason, embed_ms=embed_ms, search_ms=_ms(started)
+        )
+
+    async def _verified(self, request: CacheRequest, found: LookupResult) -> LookupResult:
+        """Keep the hit only if the verifier accepts it (ADR-011); its failures are misses."""
+        if found.entry is None or self._verifier is None:
+            return found
+        incoming = request.eligibility.question
+        if found.entry.question == incoming:
+            return replace(found, verify="identical")
+        limit = self._config.verifier.threshold
+        assert limit is not None  # checked in __init__
+        score: float | None = None
+        usd = 0.0
+        outcome: VerifyOutcome
+        started = time.perf_counter()
+        try:
+            verdict = await asyncio.wait_for(
+                self._verifier.verify(found.entry.question, incoming),
+                timeout=self._config.verifier.timeout_ms / 1000.0,
+            )
+        except TimeoutError:
+            outcome = "timeout"
+        except Exception:
+            logger.warning("Cache verification failed; treated as a miss", exc_info=True)
+            outcome = "error"
+        else:
+            score, usd = verdict.log_odds, verdict.usd
+            if score is None:
+                outcome = "model_mismatch"
+            else:
+                outcome = "accepted" if score > limit else "rejected"
+        accepted = outcome == "accepted"
+        return replace(
+            found,
+            decision="hit" if accepted else "miss",
+            entry=found.entry if accepted else None,
+            verify=outcome,
+            verify_score=score,
+            verify_usd=usd,
+            verify_ms=_ms(started),
         )
 
     async def offer(
@@ -251,6 +325,7 @@ class SemanticCache:
                 asyncio.to_thread(
                     self._store.put,
                     scope_key=request.scope_key,
+                    question=request.eligibility.question,
                     vector=lookup.vector,
                     embedding_revision=lookup.embedding_revision,
                     response_json=response_json,
