@@ -26,7 +26,11 @@ Ayarlar [`cache-test-pool-1.yaml`](../../../configs/experiments/cache-test-pool-
 
 ## 3. Çakışma
 
-D1/D2 dev çiftlerinden, pilot çiftlerinden ya da **geliştirme havuzundaki çiftlerden** birine çok benzeyen konu (karakter n-gram benzerliği 0,85 ve üstü) bütünüyle çıkarılır. Bu, kör denetimden önce yapılır. İnsan tuzaklarıyla çakışma, tuzaklar sabitlendikten sonra T03 denetimiyle (yalnızca kimlikler) bakılır.
+D1/D2 dev çiftlerinden, pilot çiftlerinden ya da **geliştirme havuzundaki çiftlerden** birine çok benzeyen konu (karakter n-gram benzerliği 0,85 ve üstü) bütünüyle çıkarılır. Bu, kör denetimden önce yapılır.
+
+Ardından T03'ün embedding taraması da kör denetimden önce koşulur (`qwen3-embedding-8b`, eşik 0,90; geliştirme havuzuna karşı). Bir cümlesi eşiği aşan konu bütünüyle çıkarılır. *(Bu paragraf taslak üretimi sürerken, tarama koşulmadan eklendi.)*
+
+İnsan tuzaklarıyla çakışma, tuzaklar sabitlendikten sonra T03 denetimiyle (yalnızca kimlikler) bakılır.
 
 ## 4. Kim neyi görür?
 

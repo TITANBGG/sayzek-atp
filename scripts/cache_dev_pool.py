@@ -1,6 +1,7 @@
 """Draft and check a pool of cache pairs: development (stage 07) or RQ2 test (task 2.1).
 
-`draft` asks the K10 drafting model for one message family per topic, `sheet` hides ids, labels
+`draft` asks the K10 drafting model for one message family per topic, `pairs` writes the unchecked
+pairs for the T03 audit, `sheet` hides ids, labels
 and categories for a blind check, and `build` keeps only the pairs whose blind answer matches the
 intended label. Protocols: docs/superpowers/specs/2026-12-23-cache-paraphrase-design.md and
 2026-12-30-cachebench-test-pool-design.md. Only counts are logged, never the messages.
@@ -24,7 +25,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict
 
 from sayzek.normalize.turkish import turkish_casefold
-from sayzek.sim.cache_splits import CachePair, load_cache_pairs
+from sayzek.sim.cache_splits import CacheLeakageAuditReport, CachePair, load_cache_pairs
 from sayzek.sim.routebench import resolve_evren_credentials
 from sayzek.sim.splits import _char_ngram_tfidf_vectors, find_sparse_cosine_pairs
 
@@ -310,19 +311,31 @@ def outside_sentences(root: Path, pools: Sequence[str]) -> list[str]:
     ]
 
 
-def _drafted_pairs(cfg: PoolConfig, journal: Path) -> tuple[list[CachePair], dict[str, int]]:
+def leaked_topics(report: Path, pool_id: str) -> set[str]:
+    """Return this pool's topics that a T03 audit report matches with another split."""
+    found = CacheLeakageAuditReport.model_validate_json(report.read_text(encoding="utf-8"))
+    matches = [*found.exact_duplicates, *found.near_duplicates, *found.embedding_near_duplicates]
+    ids = [pair_id for m in matches for pair_id in (m.pair_id_a, m.pair_id_b)]
+    return {i.rsplit("-", 1)[0] for i in ids if i.startswith(f"{pool_id}-")}
+
+
+def _drafted_pairs(
+    cfg: PoolConfig, journal: Path, audit: Path | None
+) -> tuple[list[CachePair], dict[str, int]]:
     families = load_drafts(journal)
     outside = outside_sentences(_ROOT, cfg.compare_with)
     overlap = overlapping_topics(families, outside, threshold=EXTERNAL_OVERLAP)
+    leaked = leaked_topics(audit, cfg.pool_id) - overlap if audit else set()
     topics = build_topics(cfg)
     ascii_ids = {t.topic_id for t in topics[: cfg.ascii_groups]}
     pairs = [
         pair
         for t in topics
-        if t.topic_id in families and t.topic_id not in overlap
+        if t.topic_id in families and t.topic_id not in overlap | leaked
         for pair in family_pairs(t, families[t.topic_id], with_ascii=t.topic_id in ascii_ids)
     ]
-    return pairs, {"topics_drafted": len(families), "topics_overlapping": len(overlap)}
+    counts = {"topics_drafted": len(families), "topics_overlapping": len(overlap)}
+    return pairs, counts | ({"topics_leaked": len(leaked)} if audit else {})
 
 
 def read_answers(path: Path, key: Sequence[str], *, complete: bool) -> dict[str, str]:
@@ -363,7 +376,7 @@ async def _draft(args: argparse.Namespace, cfg: PoolConfig) -> None:
 
 
 def _build(args: argparse.Namespace, cfg: PoolConfig) -> None:
-    pairs, counts = _drafted_pairs(cfg, args.drafts)
+    pairs, counts = _drafted_pairs(cfg, args.drafts, args.audit_report)
     key = json.loads(args.key.read_text(encoding="utf-8"))
     answers = read_answers(args.answers, key, complete=cfg.complete_answers)
     kept, report = apply_answers(pairs, answers)
@@ -404,10 +417,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("command", choices=("draft", "sheet", "build"))
+    parser.add_argument("command", choices=("draft", "pairs", "sheet", "build"))
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--drafts", type=Path, required=True)
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
+    parser.add_argument("--audit-report", type=Path, help="T03 report; matched topics are left out")
     parser.add_argument("--sheet", type=Path)
     parser.add_argument("--key", type=Path)
     parser.add_argument("--answers", type=Path)
@@ -417,8 +431,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.command == "draft":
             asyncio.run(_draft(args, cfg))
+        elif args.command == "pairs":
+            pairs, counts = _drafted_pairs(cfg, args.drafts, args.audit_report)
+            rows = [p.model_dump(exclude_none=True, exclude={"independent"}) for p in pairs]
+            _write_new(args.out, "".join(_json_line(row) for row in rows))
+            logger.info("%d unchecked pairs written; %s", len(pairs), counts)
         elif args.command == "sheet":
-            pairs, counts = _drafted_pairs(cfg, args.drafts)
+            pairs, counts = _drafted_pairs(cfg, args.drafts, args.audit_report)
             sheet, key = blind_rows(pairs, seed=cfg.seed)
             _write_new(args.key, json.dumps(key) + "\n")
             _write_new(args.sheet, "\n".join(sheet) + "\n")

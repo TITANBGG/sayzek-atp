@@ -12,7 +12,11 @@ import pytest
 from scripts import cache_dev_pool as pool
 from scripts.evren_calls import EvrenCaller
 
-from sayzek.sim.cache_splits import load_cache_pairs
+from sayzek.sim.cache_splits import (
+    CacheSplitDataset,
+    audit_cache_splits,
+    load_cache_pairs,
+)
 
 CONFIG = Path(__file__).resolve().parents[2] / "configs/experiments/cache-dev-pool-1.yaml"
 TEST_CONFIG = CONFIG.with_name("cache-test-pool-1.yaml")
@@ -264,3 +268,32 @@ def test_complete_answers_refuse_a_missing_or_repeated_row(
 ) -> None:
     with pytest.raises(ValueError, match="exactly once"):
         pool.read_answers(_answers(tmp_path, content), ["a", "b", "c"], complete=True)
+
+
+def test_topics_matched_by_the_audit_are_left_out(tmp_path: Path, cfg: pool.PoolConfig) -> None:
+    topics = pool.build_topics(cfg)[:2]
+    other = {name: f"{i}. salonun üyelik ücreti?" for i, name in enumerate(pool.MESSAGES)}
+    journal = tmp_path / "drafts.jsonl"
+    journal.write_text(
+        "".join(
+            json.dumps({"topic_id": t.topic_id, "family": family}) + "\n"
+            for t, family in zip(topics, (FAMILY, other), strict=True)
+        ),
+        "utf-8",
+    )
+    run = ["pairs", "--config", str(CONFIG), "--drafts", str(journal)]
+    first = tmp_path / "all.jsonl"
+    assert pool.main([*run, "--out", str(first)]) == 0
+    assert {p.source_group_id for p in load_cache_pairs(first)} == {t.topic_id for t in topics}
+
+    outside = pool.Topic("x-001", "d", "s", ("negation", "entity"))
+    splits = CacheSplitDataset(
+        dev=pool.family_pairs(outside, FAMILY, with_ascii=False)[:1], test=load_cache_pairs(first)
+    )
+    report = tmp_path / "report.json"
+    report.write_text(audit_cache_splits(splits, mode="pilot").model_dump_json(), "utf-8")
+    assert pool.leaked_topics(report, cfg.pool_id) == {topics[0].topic_id}
+
+    second = tmp_path / "clean.jsonl"
+    assert pool.main([*run, "--audit-report", str(report), "--out", str(second)]) == 0
+    assert {p.source_group_id for p in load_cache_pairs(second)} == {topics[1].topic_id}
