@@ -65,10 +65,11 @@ Tek soru sorulur: birinci mesaja verilen yanıt, **tek kelimesi değişmeden** i
 
 ## 4. Etiketleme ve Bölünme
 
-1. **Taslak:** LLM taslakları değerlendirilen katmanlardan (`gemma-4-31b`, `qwen3.8-flash-next`, `glm-5.3`) farklı bir modelle üretilir. Her öğe şablon ve kaynak kimliğini taşır (`provenance = llm_taslak`).
+1. **Taslak:** LLM taslakları önbellekte karar veren doğrulayıcıdan (`qwen3.8-flash-next`, ADR-011) farklı bir modelle üretilir. Üretici `deepseek-v4.1-flash`'tır; 28 Aralık'tan beri yönlendirmenin büyük katmanı da odur, ama RQ2 testinde katmanların yanıtları ölçülmez. Her öğe şablon ve kaynak kimliğini taşır (`provenance = llm_taslak`).
 2. **Onay:** Proje sahibi her öğeyi onaylar. Öğelerin `%20`'si ikinci kişi tarafından kör ve bağımsız etiketlenir; Cohen `κ ≥ 0,80` raporlanır. İkinci kişi bulunamazsa 200 öğelik kör çift etiketleme yapılır ve bu kısıt tezde yazılır.
 3. **Bölünme:** `dev / val / test = 50 / 10 / 40`, rastgele değil `template_id` + `source_group_id` bağlı bileşenlerine göre (Faz 2.7, `src/sayzek/sim/splits.py` ile aynı yöntem). Bölümler arasında birebir, char n-gram ve EVREN embedding yakın kopya taraması çalışır; bütünlük raporu yayımlanır. Komut: `uv run python scripts/audit_splits.py --kind cache --split-input <çiftler.jsonl> --out-dir <dizin> --seed 42 --mode strict [--embed-evren]`; rapor çift metni içermez, yalnızca `pair_id` ve taraf (`a`/`b`) yazar.
-4. **Dondurma:** Test kümesi Faz 2.10'da dondurulur, SHA-256'sı `README.md`'ye yazılır; eşikler yalnızca dev/val'de seçilir (Sert Kapı 7).
+4. **Test havuzu (`2026-12-30`):** Testin ajan tuzakları ve parafrazları geliştirme havuzundan ayrı konularla üretilir. Üretim, kör denetim, D1/D2'nin 200 çifti ve teste girecek çiftlerin seçimi [tasarım notundaki](superpowers/specs/2026-12-30-cachebench-test-pool-design.md) kurallara göre yapılır. Geliştirme havuzunun tamamı dev/val'e ayrılır, bu yüzden bölünme oranı 3. maddedekinden farklı olur.
+5. **Dondurma:** Test kümesi Faz 2.10'da dondurulur, SHA-256'sı `README.md`'ye yazılır; eşikler yalnızca dev/val'de seçilir (Sert Kapı 7).
 
 ## 5. Bağımsız Test Negatifleri (Sert Kapı 6)
 
