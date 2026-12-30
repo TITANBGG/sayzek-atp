@@ -163,12 +163,22 @@ def cmd_import(root: Path, cfg: dict[str, Any]) -> int:
     return 1 if n_errors else 0
 
 
-def _write_sheet_xlsx(path: Path, labeler: str, rows: Sequence[Sequence[str]], due: str) -> None:
+def write_sheet_xlsx(
+    path: Path,
+    labeler: str,
+    rows: Sequence[Sequence[str]],
+    due: str,
+    *,
+    question: str = QUESTION,
+    task: str = "Görev B",
+    unit: str = "cümle",
+) -> None:
+    """Write one blind sheet with a dropdown per row and an instruction page."""
     workbook = Workbook()
     sheet = workbook.active
     assert sheet is not None
     sheet.title = "etiketler"
-    sheet.append([QUESTION])
+    sheet.append([question])
     sheet["A1"].font = Font(bold=True, size=12)
     sheet.append(SHEET_HEADER)
     for cell in sheet[2]:
@@ -194,8 +204,8 @@ def _write_sheet_xlsx(path: Path, labeler: str, rows: Sequence[Sequence[str]], d
     info = workbook.create_sheet("bilgi")
     for line in (
         f"Değerlendirici kodu: {labeler}",
-        "Görev B: 'etiketler' sayfasındaki her satırda iki cümle var.",
-        QUESTION,
+        f"{task}: 'etiketler' sayfasındaki her satırda iki {unit} var.",
+        question,
         "etiket sütununda açılır listeden seçin: evet / hayir / emin_degilim.",
         "Kararsız kaldığınızda emin_degilim seçin; tahmin etmeyin.",
         "İsterseniz not sütununa kısa bir açıklama yazabilirsiniz.",
@@ -233,7 +243,7 @@ def cmd_blind(root: Path, cfg: dict[str, Any], *, force: bool) -> int:
     for labeler, rows in sheets.items():
         xlsx = blind_dir / f"{labeler}_gorev_b.xlsx"
         csv_path = blind_dir / f"{labeler}_gorev_b.csv"
-        _write_sheet_xlsx(xlsx, labeler, rows, due)
+        write_sheet_xlsx(xlsx, labeler, rows, due)
         _write_sheet_csv(csv_path, rows)
         written.extend([xlsx, csv_path])
     write_jsonl(key_path, [k.__dict__ for k in key])

@@ -54,4 +54,11 @@ Sonuç tablosunda insan ve ajan tuzakları **ayrı ayrı** da verilir. Eşik ayn
 
 ## 6. İnsan onayı
 
-Kör denetimi yapan oturum da bir dil modelidir, insan onayı yerine geçmez. [Kılavuz](../../cachebench-kilavuz.md) §4 iki yol tanıyor: çiftlerin %20'sinin ikinci kişi tarafından etiketlenmesi ya da 200 çiftlik kör çift etiketleme. Hiçbiri 15 Ocak'a yetişmezse RQ2 sonucu "ajan denetimli test" notuyla verilir ve bu sınır tezde yazılır.
+Kör denetimi yapan oturum da bir dil modelidir, insan onayı yerine geçmez. [Kılavuz](../../cachebench-kilavuz.md) §4 iki yol tanıyor. [Takvimde](../../proje-sahibi/25-ocak-takvimi.md) ikincisi var: D1 ve D2, 1–3 Ocak'ta aynı 200 çifti birbirinden bağımsız etiketler.
+
+- **Çiftler:** kör denetimden geçenlerden 100 parafraz ve 100 tuzak (kategori başına 10), tohum 43. Bir kategoride 10'dan az çift kalırsa hepsi alınır, eksik başka kategoriyle doldurulmaz. ASCII çiftleri alınmaz, etiketleri kesindir. İki kişi aynı çiftleri farklı sırada görür.
+- **Uyum:** iki kişinin de `evet` ya da `hayir` dediği satırlarda Cohen κ, hedef 0,80. Altında kalırsa öyle raporlanır; yeni etiket toplanarak yükseltilmez.
+- **Eleme:** İki kişinin yanıtı da amaçlanan etiketle aynıysa çift kalır. Birinin bile yanıtı farklıysa ya da `emin_degilim` ise çift atılır ve sayısı yazılır. Bu, §5'teki seçimden önce yapılır.
+- Araç: `scripts/cache_human_check.py`.
+
+Etiketler 15 Ocak'a yetişmezse RQ2 sonucu "ajan denetimli test" notuyla verilir ve bu sınır tezde yazılır.
