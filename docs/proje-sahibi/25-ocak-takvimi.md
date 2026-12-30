@@ -8,7 +8,7 @@
 | :--- | :--- |
 | RQ1, yönlendirme | Train ve val ölçümleri bugünkü modellerle bitti (28 Aralık). Val'de en iyisi görev türü kuralı: 90,43 puan, B1'den %42 ucuz. Kalite kaybının 3 puanı aşmadığı val'de gösterilemedi ([rapor](../reports/olcumler/2026-12-28-1.4-yeni-modeller/README.md)) |
 | RQ1 testi | Yolu prova edildi, test bölümü kapalı. İnsan kontrolünü, yargıcı ve dondurma iznini bekliyor |
-| RQ2, önbellek | Geliştirme havuzu ve ön ölçümler hazır. Test çiftlerinin taslakları 30 Aralık'ta üretiliyor, ayrı bir sohbette kör denetlenecek. Guard kodu formla toplanacak insan tuzaklarını bekliyor (Sert Kapı 6) |
+| RQ2, önbellek | Geliştirme havuzu ve ön ölçümler hazır. Test çiftlerinin taslakları hazır (31 Aralık), ayrı bir sohbette kör denetim bekliyor ([rapor](../reports/olcumler/2026-12-31-2.1-cachebench-test-havuzu/README.md)). Guard kodu formla toplanacak insan tuzaklarını bekliyor (Sert Kapı 6) |
 | RQ3, birleşik sistem | Ağ geçidinde yazıldı ve gerçek modellerle denendi ([28 Aralık](../reports/olcumler/2026-12-28-3.3-canli-deneme/README.md)), deney 9–12 Ocak'ta |
 | RQ4, ajan | 20 görevlik pilot iki düzende koşuldu, kör etiketleri bekliyor ([15](15-t09-pilot.md)) |
 | Gecikme ve yük | Kayıtlı yanıtlardan süreler hesaplandı, canlı ölçüm yok |
