@@ -50,6 +50,8 @@ Bu kural, çiftler ve insan tuzakları görülmeden sabitlendi.
 3. Ajan tuzakları kategoriler sırayla dolaşılarak seçilir. Her kategoride konu numarası küçük olan önce gelir (konular zaten karıştırılmıştır). Biten kategori atlanır.
 4. Denetimden geçen parafrazların ve ASCII çiftlerinin hepsi girer.
 
+Araç: `scripts/cache_test_select.py`. Çıktısı adaydır, dondurma ayrı bir adımdır.
+
 Sonuç tablosunda insan ve ajan tuzakları **ayrı ayrı** da verilir. Eşik aynı üreticinin çiftleriyle seçildiği için ajan tuzaklarındaki sonuç iyimser olabilir; bunu insan tuzakları gösterir.
 
 ## 6. İnsan onayı
