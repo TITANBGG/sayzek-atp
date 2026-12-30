@@ -19,7 +19,7 @@ Bu klasörde senden beklediğim işler var. Her dosya tek bir iş; sırayla git.
 | 3 Ocak | 1–4., 11. ve 13. kararlar, test boyutu | [21](21-ertelenen-kararlar.md), [16](16-test-boyutu-karari.md), [19](19-test-boyutu-karsilastirma-karari.md) |
 | 4 Ocak | Test dosyasının dondurulmasına izin ver, ön kayıt notunu onayla, git etiketini koy | [Test koşusu kılavuzu](../runbooks/rq1-test-kosusu.md) |
 | 7 Ocak | RouteLLM'i test istemleriyle ikinci kez çalıştır, yargıcın test koşusunu başlat | [Test koşusu kılavuzu](../runbooks/rq1-test-kosusu.md) |
-| 8 Ocak | RQ3'ün tasarımı ve gecikme ölçümü (9. ve 14. kararlar) | [21](21-ertelenen-kararlar.md) |
+| 8 Ocak | RQ3'ün tasarımı ve gecikme ölçümü (9., 14. ve 16. kararlar) | [21](21-ertelenen-kararlar.md) |
 | Benden haber bekle | Hugging Face yayını ve 46 sınıflandırma sorusu | [12](12-hf-trainval-yayini.md), [13](13-classification-altin-adaylari.md) |
 
 ## Bütün dosyalar
