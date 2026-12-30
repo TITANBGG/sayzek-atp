@@ -15,6 +15,7 @@ from scripts.evren_calls import EvrenCaller
 from sayzek.sim.cache_splits import load_cache_pairs
 
 CONFIG = Path(__file__).resolve().parents[2] / "configs/experiments/cache-dev-pool-1.yaml"
+TEST_CONFIG = CONFIG.with_name("cache-test-pool-1.yaml")
 FAMILY = {
     "temel": "Kargom yarın Bursa şubesine gelir mi?",
     "yakin": "Paketim yarın Bursa şubesine ulaşır mı?",
@@ -211,3 +212,55 @@ def test_build_writes_the_pool_once(tmp_path: Path, cfg: pool.PoolConfig) -> Non
     before = out.read_bytes()
     assert pool.main(build) == 1
     assert out.read_bytes() == before
+
+
+def test_test_pool_differs_from_the_development_pool_only_in_its_topics(
+    cfg: pool.PoolConfig,
+) -> None:
+    test = pool.load_pool_config(TEST_CONFIG)
+    own = {"pool_id", "seed", "ascii_groups", "compare_with", "use", "complete_answers", "domains"}
+    assert test.model_dump(exclude=own) == cfg.model_dump(exclude=own)
+    assert not set(test.domains) & set(cfg.domains)
+    topics = pool.build_topics(test)
+    assert len(topics) == 200
+    assert Counter(c for t in topics for c in t.categories) == dict.fromkeys(test.categories, 40)
+    assert test.compare_with == ["data/cachebench/dev_pool_1.jsonl"]
+
+
+def test_outside_sentences_include_the_pools_to_compare_with() -> None:
+    root = CONFIG.parents[2]
+    dev = load_cache_pairs(root / "data/cachebench/dev_pool_1.jsonl")
+    alone = pool.outside_sentences(root, [])
+    both = pool.outside_sentences(root, ["data/cachebench/dev_pool_1.jsonl"])
+    assert len(both) == len(alone) + 2 * len(dev)
+    assert dev[0].query_b in both
+
+
+def _answers(tmp_path: Path, content: dict[str, list[int]]) -> Path:
+    path = tmp_path / "answers.json"
+    path.write_text(json.dumps(content), "utf-8")
+    return path
+
+
+def test_complete_answers_accept_every_row_once(tmp_path: Path) -> None:
+    path = _answers(tmp_path, {"evet": [1], "hayir": [3], "belirsiz": [2]})
+    answers = pool.read_answers(path, ["a", "b", "c"], complete=True)
+    assert answers == {"a": "evet", "b": "belirsiz", "c": "hayir"}
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        {"evet": [1], "belirsiz": [2]},
+        {"evet": [1], "hayir": [], "belirsiz": [2]},
+        {"evet": [1, 3], "hayir": [3], "belirsiz": [2]},
+        {"evet": [1], "hayir": [3, 3], "belirsiz": [2]},
+        {"evet": [1], "hayir": [3, 4], "belirsiz": [2]},
+        {"evet": [0, 1], "hayir": [3], "belirsiz": [2]},
+    ],
+)
+def test_complete_answers_refuse_a_missing_or_repeated_row(
+    tmp_path: Path, content: dict[str, list[int]]
+) -> None:
+    with pytest.raises(ValueError, match="exactly once"):
+        pool.read_answers(_answers(tmp_path, content), ["a", "b", "c"], complete=True)

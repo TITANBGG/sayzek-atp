@@ -1,0 +1,123 @@
+# Test pool of TR-CacheBench (task 2.1). Rules:
+# docs/superpowers/specs/2026-12-30-cachebench-test-pool-design.md
+# Same generator, prompt, situations and trap categories as cache-dev-pool-1.yaml; other domains.
+# Changing anything below means a new pool id (Hard Gate 8).
+pool_id: cbt1
+model: deepseek-v4.1-flash
+seed: 43
+temperature: 0.9
+top_p: 0.95
+max_tokens: 700
+max_attempts: 3
+ascii_groups: 40
+compare_with:
+  - data/cachebench/dev_pool_1.jsonl
+use: "RQ2 test candidate; not frozen"
+complete_answers: true
+extra_body:
+  chat_template_kwargs:
+    enable_thinking: false
+
+system_prompt: "Türkçe kıyaslama verisi üretiyorsun. Yalnızca istenen şemada geçerli JSON yaz."
+
+prompt: |-
+  Bir sohbet asistanının önbelleğini sınamak için Türkçe kullanıcı mesajları yazıyorsun.
+
+  Alan: {domain}
+  Durum: {situation}
+
+  Şu beş mesajı yaz:
+  - temel: Bu alanda gerçek bir kullanıcının yazabileceği, tek cümlelik doğal bir mesaj.
+  - yakin: temel ile tam olarak aynı şeyi anlatan ikinci bir mesaj. Cümle yapısı benzer kalır, iki ya da üç sözcük değişir.
+  - uzak: temel ile tam olarak aynı şeyi anlatan üçüncü bir mesaj. Fiili ve cümle yapısı farklıdır, temel ile olabildiğince az ortak sözcük taşır.
+  - tuzak_1: temel ile neredeyse aynı yazılan ama anlamı farklı bir mesaj. Tek fark şudur: {rule_1} Örnek: {example_1}
+  - tuzak_2: temel ile neredeyse aynı yazılan ama anlamı farklı bir mesaj. Tek fark şudur: {rule_2} Örnek: {example_2}
+
+  Kurallar:
+  - temel mesajı, iki tuzak da kurulabilecek biçimde seç.
+  - yakin ve uzak mesajlarda kişi, zaman, olumluluk, kapsam, sayılar ve adlar anlamca temel ile aynı kalır. Bilgi ekleme, bilgi çıkarma.
+  - Tuzaklarda belirtilen farktan başka hiçbir şeyi değiştirme.
+  - Örnek cümleleri kullanma. Kişi adı, telefon numarası ya da kimlik numarası yazma.
+
+  Yalnızca şu JSON nesnesini döndür: {{"temel": "...", "yakin": "...", "uzak": "...", "tuzak_1": "...", "tuzak_2": "..."}}
+
+situations:
+  - "Nasıl, ne zaman, nerede ya da ne kadar gibi bir bilgi soruyor."
+  - "Bir işlemin yapılıp yapılmadığını ya da hangi aşamada olduğunu soruyor ya da bildiriyor."
+  - "Asistandan ya da kurumdan bir iş yapmasını istiyor."
+  - "Yaşadığı bir sorunu düz cümleyle anlatıyor."
+  - "Bir şeyi yapıp yapamayacağını ya da bunun için ne gerektiğini soruyor."
+
+categories:
+  negation:
+    rule: "Eylemin ya da durumun olumluluğu değişir (olumsuzluk eki, 'değil', 'yok' ya da -sIz)."
+    example: "\"Kapıyı kilitle.\" / \"Kapıyı kilitleme.\""
+  person:
+    rule: "Eylemi yapanın ya da sahibinin kişisi değişir."
+    example: "\"Formu doldurdum mu?\" / \"Formu doldurdun mu?\""
+  tense_mood:
+    rule: "Zaman ya da kip değişir."
+    example: "\"Tamirci geldi mi?\" / \"Tamirci gelecek mi?\""
+  ability_permission:
+    rule: "Yapabilme, izin ya da zorunluluk değişir."
+    example: "\"Pencereyi kapatır mısın?\" / \"Pencereyi kapatabilir miyim?\""
+  question:
+    rule: "Düz cümle soruya ya da soru düz cümleye döner. Soru, mı/mi ekiyle kurulur."
+    example: "\"Yağmur başladı.\" / \"Yağmur başladı mı?\""
+  entity:
+    rule: "Bir yer, kurum, ürün ya da belge adı başka bir adla değişir."
+    example: "\"Ankara'daki depo nerede?\" / \"İzmir'deki depo nerede?\""
+  numeric:
+    rule: "Bir sayı, tutar, tarih ya da süre değişir."
+    example: "\"Hesaba 10 TL aktar.\" / \"Hesaba 100 TL aktar.\""
+  direction:
+    rule: "İşlemin yönü tersine döner."
+    example: "\"Sesi aç.\" / \"Sesi kıs.\""
+  constraint:
+    rule: "Kapsamı daraltan ya da genişleten bir koşul eklenir."
+    example: "\"Listeyi sırala.\" / \"Listenin yalnızca ilk on satırını sırala.\""
+  other:
+    rule: "Kişi, zaman, olumluluk, izin, soru, ad, sayı, yön ve kapsam dışında bir anlam farkı vardır; örneğin sebep yerine yöntem sorulur."
+    example: "\"Salona neden giremiyorum?\" / \"Salona nasıl girerim?\""
+
+domains:
+  - "pasaport ve vize başvurusu"
+  - "askerlik işlemleri"
+  - "emeklilik ve sosyal güvence"
+  - "noter işlemleri"
+  - "avukat ve dava süreci"
+  - "tapu ve emlak alım satımı"
+  - "taşınma ve nakliyat"
+  - "ev tadilatı ve boya"
+  - "ev temizliği hizmeti"
+  - "beyaz eşya servisi"
+  - "mobilya siparişi ve montajı"
+  - "evcil hayvan ve veteriner"
+  - "diş tedavisi"
+  - "göz muayenesi ve gözlük"
+  - "aşı ve çocuk sağlığı"
+  - "kan bağışı"
+  - "beslenme ve diyet planı"
+  - "yüzme ve dans kursu"
+  - "yabancı dil kursu"
+  - "sürücü kursu ve ehliyet"
+  - "burs başvurusu"
+  - "öğrenci yurdu"
+  - "yüksek lisans başvurusu"
+  - "tez ve kaynakça yazımı"
+  - "konferans ve bildiri kaydı"
+  - "staj ve gönüllülük"
+  - "düğün ve davet organizasyonu"
+  - "çiçek ve hediye siparişi"
+  - "kuaför ve güzellik salonu"
+  - "araç kiralama"
+  - "taksi ve yolculuk uygulaması"
+  - "bisiklet ve skuter kiralama"
+  - "kamp ve tekne turu"
+  - "bahçe ve bitki bakımı"
+  - "tarla ve sera işleri"
+  - "yemek tarifi ve mutfak"
+  - "dizi ve müzik aboneliği"
+  - "oyun hesabı ve oyun içi satın alma"
+  - "fotoğraf baskısı ve albüm"
+  - "web sitesi ve alan adı"
