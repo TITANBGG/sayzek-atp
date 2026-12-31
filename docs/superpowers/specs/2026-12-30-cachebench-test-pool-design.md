@@ -64,3 +64,16 @@ Kör denetimi yapan oturum da bir dil modelidir, insan onayı yerine geçmez. [K
 - Araç: `scripts/cache_human_check.py`.
 
 Etiketler 15 Ocak'a yetişmezse RQ2 sonucu "ajan denetimli test" notuyla verilir ve bu sınır tezde yazılır.
+
+## 7. Sonuç nasıl okunur?
+
+*(31 Aralık'ta eklendi: test çiftleri puanlanmadan, kör denetimin ve D1/D2'nin yanıtları gelmeden önce.)*
+
+1. **Sabitlenenler.** Dondurulan test dosyasının SHA-256'sı, embedding eşiği, doğrulayıcı eşiği ve iki modelin sürümü, puanlamadan önce tek bir kural dosyasına yazılır ve commit edilir. Eşikler Faz 2.5'te yalnızca geliştirme verisinden seçilir.
+2. **Kollar.** İmza v2, embedding eşiği ve doğrulayıcı aynı çiftlerde ayrı ayrı karar verir. İki hedefi yalnızca doğrulayıcının sonucu belirler, öteki iki kol karşılaştırmadır.
+3. **Yanlış isabet.** Bütün tuzaklarda tek yönlü %95 Clopper–Pearson üst sınırı `≤ %2` olmalıdır. İnsan ve ajan tuzaklarının sonucu ayrıca yazılır. Kategoriler nokta tahmini ve %95 Wilson aralığıyla verilir, tek tek hedefe bağlanmaz.
+4. **Parafraz isabeti.** Nokta tahmini `≥ %60` olmalıdır. Aralık, konular yeniden örneklenerek hesaplanır (10.000 kez, tohum 42). ASCII çiftleri bu orana katılmaz, ayrı yazılır.
+5. **Tek puan.** Her çift bir kez puanlanır, sınıra yakın düşen çift testte yeniden puanlanmaz. Puan eşiği aşmalıdır, eşitlik reddir.
+6. Eksik, yinelenen ya da başka model sürümünden gelen puan varsa tablo üretilmez.
+
+Araç: `scripts/rq2_test_table.py`. Puanlar `scripts/score_cache_pairs.py score --pairs test=<dosya> --scorers cos_plain llm_medium` ile toplanır. Test proje sahibinin onayıyla dondurulup açılmadan bu komut koşulmaz.
